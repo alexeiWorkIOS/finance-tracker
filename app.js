@@ -17,30 +17,33 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
+const svgIcon = window.svgIcon;
+const resolveIconName = window.resolveIconName;
+
 let currentTab = "all", allDocs = [], categories = [], currentUser = null, unsub = null, unsubCats = null;
-let catType = "expense", selectedIcon = "🛒", selectedColor = "#22c55e";
+let catType = "expense", selectedIcon = "shopping-cart", selectedColor = "#22c55e";
 const getCol = () => collection(db, "users", currentUser.uid, "transactions");
 const getCatCol = () => collection(db, "users", currentUser.uid, "categories");
 
 const DEFAULT_CATS = [
-  { name: "Продукты", type: "expense", icon: "🛒", color: "#22c55e" },
-  { name: "Кафе и рестораны", type: "expense", icon: "☕", color: "#f59e0b" },
-  { name: "Транспорт", type: "expense", icon: "🚕", color: "#3b82f6" },
-  { name: "Авто", type: "expense", icon: "🚗", color: "#6366f1" },
-  { name: "Дом и ЖКХ", type: "expense", icon: "🏠", color: "#0ea5e9" },
-  { name: "Подписки", type: "expense", icon: "📱", color: "#a855f7" },
-  { name: "Здоровье", type: "expense", icon: "💊", color: "#ef4444" },
-  { name: "Одежда", type: "expense", icon: "👕", color: "#ec4899" },
-  { name: "Развлечения", type: "expense", icon: "🎬", color: "#f97316" },
-  { name: "Другое", type: "expense", icon: "📦", color: "#64748b" },
-  { name: "Зарплата", type: "income", icon: "💰", color: "#16a34a" },
-  { name: "Подработка", type: "income", icon: "💼", color: "#0ea5e9" },
-  { name: "Подарки", type: "income", icon: "🎁", color: "#a855f7" },
-  { name: "Проценты", type: "income", icon: "📈", color: "#f59e0b" },
-  { name: "Другое", type: "income", icon: "📦", color: "#64748b" }
+  { name: "Продукты", type: "expense", icon: "shopping-cart", color: "#22c55e" },
+  { name: "Кафе и рестораны", type: "expense", icon: "coffee", color: "#f59e0b" },
+  { name: "Транспорт", type: "expense", icon: "bus", color: "#3b82f6" },
+  { name: "Авто", type: "expense", icon: "car", color: "#6366f1" },
+  { name: "Дом и ЖКХ", type: "expense", icon: "house", color: "#0ea5e9" },
+  { name: "Подписки", type: "expense", icon: "calendar-clock", color: "#a855f7" },
+  { name: "Здоровье", type: "expense", icon: "heart-pulse", color: "#ef4444" },
+  { name: "Одежда", type: "expense", icon: "shirt", color: "#ec4899" },
+  { name: "Развлечения", type: "expense", icon: "film", color: "#f97316" },
+  { name: "Другое", type: "expense", icon: "package", color: "#64748b" },
+  { name: "Зарплата", type: "income", icon: "wallet", color: "#16a34a" },
+  { name: "Подработка", type: "income", icon: "briefcase", color: "#0ea5e9" },
+  { name: "Подарки", type: "income", icon: "gift", color: "#a855f7" },
+  { name: "Проценты", type: "income", icon: "trending-up", color: "#f59e0b" },
+  { name: "Другое", type: "income", icon: "package", color: "#64748b" }
 ];
 
-const ICONS = ["🛒", "🍔", "☕", "🍽️", "🚕", "🚌", "⛽", "🚗", "🏠", "💡", "🧾", "📱", "💻", "🌐", "🎮", "🎬", "🎵", "📚", "✈️", "🏖️", "💊", "🏥", "🦷", "💪", "👕", "👟", "💄", "🛍️", "🎁", "🐷", "💰", "💼", "📈", "🏦", "💳", "💵", "🏧", "📦", "🔧", "🧸", "🎓", "🐶", "🍼", "☂️", "🧹", "🔑", "🚬", "🍺", "⚽", "🎯"];
+const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
@@ -143,13 +146,13 @@ document.getElementById("add-btn").onclick = async () => {
   const note = document.getElementById("note").value;
   const cat = categories.find(c => c.id === document.getElementById("category").value);
   if (!amount || amount <= 0) return alert("Введите сумму");
-  if (!cat) return alert("Сначала добавьте категорию в разделе «🗂 Категории»");
+  if (!cat) return alert("Сначала добавьте категорию в разделе «Категории»");
   try {
     await addDoc(getCol(), {
       account, type, amount, note, createdAt: Date.now(),
       category: cat ? cat.name : "Другое",
       categoryId: cat ? cat.id : null,
-      categoryIcon: cat ? cat.icon : "📦",
+      categoryIcon: cat ? cat.icon : "package",
       categoryColor: cat ? cat.color : "#64748b"
     });
     document.getElementById("amount").value = "";
@@ -171,7 +174,7 @@ function fillCategorySelect() {
     og.label = "▾ " + r.name;
     kids.forEach(k => {
       const o = makeCatOption(k);
-      o.textContent = "↳ " + k.icon + " " + k.name;
+      o.textContent = "↳ " + k.name;
       og.appendChild(o);
     });
     sel.appendChild(og);
@@ -189,7 +192,7 @@ function fillCategorySelect() {
 function makeCatOption(c) {
   const o = document.createElement("option");
   o.value = c.id;
-  o.textContent = c.icon + " " + c.name;
+  o.textContent = c.name;
   return o;
 }
 
@@ -227,16 +230,17 @@ function render() {
 
   filtered.forEach(d => {
     const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
-    const badge = currentTab === "all" ? "<span class='badge'>" + ({ card: "💳 Карта", cash: "💵 Наличка", savings: "🐷 Копилка" }[d.account || "card"] || "💳 Карта") + "</span>" : "";
+    const accMeta = { card: ["credit-card", "Карта"], cash: ["banknote", "Наличка"], savings: ["piggy-bank", "Копилка"] }[d.account || "card"] || ["credit-card", "Карта"];
+    const badge = currentTab === "all" ? "<span class='badge'>" + svgIcon(accMeta[0], 12) + accMeta[1] + "</span>" : "";
     const note = d.note ? " (" + esc(d.note) + ")" : "";
-    const icon = d.categoryIcon || "📦";
     const color = d.categoryColor || "#64748b";
+    const iconName = resolveIconName(d.categoryIcon);
     const row = document.createElement("div");
     row.className = "item";
-    row.innerHTML = "<div class='item-left'><span class='cat-ico sm' style='background:" + color + "22'>" + esc(icon) + "</span>" +
+    row.innerHTML = "<div class='item-left'><span class='cat-ico sm' style='background:" + color + "22;color:" + color + "'>" + svgIcon(iconName, 16) + "</span>" +
       "<div><div class='cat'>" + esc(d.category) + badge + note + "</div><div class='date'>" + dateStr + "</div></div></div>" +
       "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
-      (d.type === "income" ? "+" : "-") + fmt(d.amount) + "</span><button class='del' data-id='" + d.id + "'>✕</button></div>";
+      (d.type === "income" ? "+" : "-") + fmt(d.amount) + "</span><button class='del' data-id='" + d.id + "' aria-label='Удалить'>" + svgIcon("trash-2", 14) + "</button></div>";
     listEl.appendChild(row);
   });
 
@@ -279,13 +283,14 @@ function catRow(c, isSub) {
   const ico = document.createElement("span");
   ico.className = "cat-ico";
   ico.style.background = (c.color || "#64748b") + "22";
-  ico.textContent = c.icon || "📦";
+  ico.style.color = c.color || "#64748b";
+  ico.innerHTML = svgIcon(resolveIconName(c.icon), 18);
   const name = document.createElement("span");
   name.className = "cat-name";
   name.textContent = (isSub ? "↳ " : "") + c.name;
   const del = document.createElement("button");
   del.className = "cat-del";
-  del.textContent = "✕";
+  del.innerHTML = svgIcon("trash-2", 15);
   del.onclick = (e) => { e.stopPropagation(); removeCategory(c); };
   row.appendChild(ico);
   row.appendChild(name);
@@ -309,7 +314,7 @@ function openCatForm(c) {
   document.getElementById("cat-edit-id").value = editing ? c.id : "";
   document.getElementById("cat-name").value = editing ? c.name : "";
   document.getElementById("cat-form").style.display = "block";
-  selectedIcon = editing ? c.icon : (catType === "income" ? "💰" : "🛒");
+  selectedIcon = editing ? resolveIconName(c.icon) : (catType === "income" ? "wallet" : "shopping-cart");
   selectedColor = editing ? c.color : "#22c55e";
   const parentSel = document.getElementById("cat-parent");
   parentSel.innerHTML = "";
@@ -335,12 +340,13 @@ function openCatForm(c) {
 function buildIconPicker() {
   const grid = document.getElementById("cat-icons");
   grid.innerHTML = "";
-  ICONS.forEach(ic => {
+  ICONS.forEach(name => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "icon-btn" + (ic === selectedIcon ? " sel" : "");
-    b.textContent = ic;
-    b.onclick = () => { selectedIcon = ic; buildIconPicker(); };
+    b.className = "icon-btn" + (name === selectedIcon ? " sel" : "");
+    b.title = name;
+    b.innerHTML = svgIcon(name, 20);
+    b.onclick = () => { selectedIcon = name; buildIconPicker(); };
     grid.appendChild(b);
   });
 }

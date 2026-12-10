@@ -84,6 +84,15 @@
     .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .seg-btn { padding: 10px 6px; border-radius: 10px; border: 2px solid var(--line); background: var(--soft); color: var(--text); font-weight: 600; cursor: pointer; font-size: 14px; }
     .seg-btn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .ico { display: inline-block; vertical-align: -3px; }
+    .ico-wrap { display: inline-flex; vertical-align: -3px; margin-right: 4px; }
+    .ico-wrap svg { display: block; }
+    .plus-btn svg, .mini-plus svg, .nav-arrow svg, .close-btn svg, .cat-del svg, .del svg { display: block; }
+    .close-btn { display: flex; align-items: center; justify-content: center; }
+    .cat-del, .del { display: inline-flex; align-items: center; justify-content: center; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; vertical-align: 1px; }
+    .badge svg { vertical-align: 0; }
   </style>
 </head>
 <body>
@@ -99,16 +108,16 @@
     <div class="top-bar">
       <span id="user-email"></span>
       <div class="top-actions">
-        <button class="link-btn" id="cats-btn">🗂 Категории</button>
-        <button class="link-btn" id="settings-btn" title="Настройки">⚙️</button>
+        <button class="link-btn" id="cats-btn"><span class="ico-wrap" data-icon="folder-tree"></span>Категории</button>
+        <button class="link-btn" id="settings-btn" aria-label="Настройки" title="Настройки"><span class="ico-wrap" data-icon="settings"></span></button>
         <button class="logout-btn" id="logout-btn">Выйти</button>
       </div>
     </div>
     <div class="tabs">
-      <div class="tab active" data-tab="all">📊 Общий</div>
-      <div class="tab" data-tab="card">💳 Карта</div>
-      <div class="tab" data-tab="cash">💵 Наличка</div>
-      <div class="tab" data-tab="savings">🐷 Копилка</div>
+      <div class="tab active" data-tab="all"><span class="ico-wrap" data-icon="layout-dashboard"></span>Общий</div>
+      <div class="tab" data-tab="card"><span class="ico-wrap" data-icon="credit-card"></span>Карта</div>
+      <div class="tab" data-tab="cash"><span class="ico-wrap" data-icon="banknote"></span>Наличка</div>
+      <div class="tab" data-tab="savings"><span class="ico-wrap" data-icon="piggy-bank"></span>Копилка</div>
     </div>
     <div class="card">
       <div id="bal-title" style="text-align:center; color:var(--muted); font-size:14px;">Общий баланс</div>
@@ -118,31 +127,31 @@
       </div>
       <div class="sub-bals" id="sub-bals">
         <div class="bal-carousel">
-          <button class="nav-arrow" id="bal-prev" aria-label="Предыдущая карта">‹</button>
+          <button class="nav-arrow" id="bal-prev" aria-label="Предыдущая карта"><span data-icon="chevron-left" data-icon-size="18"></span></button>
           <div class="bal-track" id="bal-track">
             <div class="bal-card">
               <div>
-                <div class="bal-card-name">💳 Карта</div>
+                <div class="bal-card-name"><span class="ico-wrap" data-icon="credit-card" data-icon-size="15"></span>Карта</div>
                 <div class="bal-card-sum" id="card-bal">0.00</div>
               </div>
-              <button class="mini-plus" id="plus-card" aria-label="Пополнить карту">+</button>
+              <button class="mini-plus" id="plus-card" aria-label="Пополнить карту"><span data-icon="plus" data-icon-size="14"></span></button>
             </div>
             <div class="bal-card">
               <div>
-                <div class="bal-card-name">💵 Наличка</div>
+                <div class="bal-card-name"><span class="ico-wrap" data-icon="banknote" data-icon-size="15"></span>Наличка</div>
                 <div class="bal-card-sum" id="cash-bal">0.00</div>
               </div>
-              <button class="mini-plus" id="plus-cash" aria-label="Пополнить наличку">+</button>
+              <button class="mini-plus" id="plus-cash" aria-label="Пополнить наличку"><span data-icon="plus" data-icon-size="14"></span></button>
             </div>
             <div class="bal-card">
               <div>
-                <div class="bal-card-name">🐷 Копилка</div>
+                <div class="bal-card-name"><span class="ico-wrap" data-icon="piggy-bank" data-icon-size="15"></span>Копилка</div>
                 <div class="bal-card-sum" id="savings-bal">0.00</div>
               </div>
-              <button class="mini-plus" id="plus-savings" aria-label="Пополнить копилку">+</button>
+              <button class="mini-plus" id="plus-savings" aria-label="Пополнить копилку"><span data-icon="plus" data-icon-size="14"></span></button>
             </div>
           </div>
-          <button class="nav-arrow" id="bal-next" aria-label="Следующая карта">›</button>
+          <button class="nav-arrow" id="bal-next" aria-label="Следующая карта"><span data-icon="chevron-right" data-icon-size="18"></span></button>
         </div>
         <div class="dots" id="bal-dots"></div>
       </div>
@@ -153,9 +162,9 @@
     </div>
     <div class="card">
       <select id="account">
-        <option value="card">💳 Карта</option>
-        <option value="cash">💵 Наличка</option>
-        <option value="savings">🐷 Копилка</option>
+        <option value="card">Карта</option>
+        <option value="cash">Наличка</option>
+        <option value="savings">Копилка</option>
       </select>
       <select id="type">
         <option value="expense">Расход (-)</option>
@@ -176,14 +185,14 @@
     <div class="sheet">
       <div class="sheet-head">
         <div style="font-weight:700; font-size:16px;">Категории</div>
-        <button class="close-btn" id="cat-close">✕</button>
+        <button class="close-btn" id="cat-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
       </div>
       <div class="tabs" id="cat-type-tabs">
         <div class="tab active" data-cat-type="expense">Расходы</div>
         <div class="tab" data-cat-type="income">Доходы</div>
       </div>
       <div id="cat-list" class="cat-list"></div>
-      <button class="sec-btn" id="cat-add-toggle">＋ Новая категория</button>
+      <button class="sec-btn" id="cat-add-toggle"><span class="ico-wrap" data-icon="plus"></span>Новая категория</button>
       <div id="cat-form" class="cat-form" style="display:none;">
         <input type="text" id="cat-name" placeholder="Название (например, Подписки)">
         <select id="cat-parent"></select>
@@ -202,12 +211,12 @@
     <div class="sheet" style="max-width:420px;">
       <div class="sheet-head">
         <div style="font-weight:700; font-size:16px;">Настройки</div>
-        <button class="close-btn" id="settings-close">✕</button>
+        <button class="close-btn" id="settings-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
       </div>
       <div class="field-label">Тема</div>
       <div class="seg" id="theme-seg">
-        <button class="seg-btn" data-theme-val="light">☀️ Светлая</button>
-        <button class="seg-btn" data-theme-val="dark">🌙 Тёмная</button>
+        <button class="seg-btn" data-theme-val="light"><span class="ico-wrap" data-icon="sun" data-icon-size="16"></span>Светлая</button>
+        <button class="seg-btn" data-theme-val="dark"><span class="ico-wrap" data-icon="moon" data-icon-size="16"></span>Тёмная</button>
       </div>
       <div class="field-label">Валюта</div>
       <div class="seg" id="currency-seg">
@@ -217,11 +226,12 @@
         <button class="seg-btn" data-cur="BYN">BYN Белорусский рубль</button>
       </div>
       <div class="field-label">Данные</div>
-      <button class="sec-btn" id="export-btn">⬇️ Экспорт операций в CSV</button>
+      <button class="sec-btn" id="export-btn"><span class="ico-wrap" data-icon="download"></span>Экспорт операций в CSV</button>
       <div id="settings-info" style="font-size:12px; color:var(--muted); margin-top:12px; text-align:center;">Мои Финансы · PWA</div>
     </div>
   </div>
 
+  <script src="icons.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
