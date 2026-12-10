@@ -208,6 +208,10 @@ function render() {
   document.getElementById("card-bal").textContent = fmt(cBal);
   document.getElementById("cash-bal").textContent = fmt(mBal);
   document.getElementById("savings-bal").textContent = fmt(sBal);
+  ["card", "cash", "savings"].forEach(acc => {
+    document.getElementById(acc + "-inc").textContent = (totals[acc].inc > 0 ? "+" : "") + fmt(totals[acc].inc);
+    document.getElementById(acc + "-exp").textContent = (totals[acc].exp > 0 ? "−" : "") + fmt(totals[acc].exp);
+  });
 
   const subBals = document.getElementById("sub-bals"), mainPlus = document.getElementById("main-plus");
   const setUI = (title, bal, inc, exp, showSub) => {

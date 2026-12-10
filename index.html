@@ -48,6 +48,9 @@
     .bal-card-name .ico-wrap { background: rgba(255,255,255,0.2); border-radius: 8px; padding: 5px; margin: 0; }
     .bal-card-name .ico-wrap svg { display: block; }
     .bal-card-sum { font-size: 23px; font-weight: 800; letter-spacing: -0.3px; margin-top: 4px; white-space: nowrap; }
+    .bal-flow { display: flex; gap: 12px; margin-top: 6px; font-size: 11.5px; font-weight: 600; }
+    .bal-flow span:first-child { color: #bbf7d0; }
+    .bal-flow span:last-child { color: #fecaca; }
     .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 3px 10px rgba(15,23,42,0.10); transition: transform 0.15s, background 0.2s; }
     .nav-arrow:hover:not(:disabled) { transform: scale(1.07); }
     .nav-arrow:disabled { opacity: 0.35; cursor: default; }
@@ -160,6 +163,7 @@
               <div>
                 <div class="bal-card-name"><span class="ico-wrap" data-icon="credit-card" data-icon-size="15"></span>Карта</div>
                 <div class="bal-card-sum" id="card-bal">0.00</div>
+                <div class="bal-flow"><span id="card-inc">+0.00</span><span id="card-exp">−0.00</span></div>
               </div>
               <button class="mini-plus" id="plus-card" aria-label="Пополнить карту"><span data-icon="plus" data-icon-size="14"></span></button>
             </div>
@@ -167,6 +171,7 @@
               <div>
                 <div class="bal-card-name"><span class="ico-wrap" data-icon="banknote" data-icon-size="15"></span>Наличка</div>
                 <div class="bal-card-sum" id="cash-bal">0.00</div>
+                <div class="bal-flow"><span id="cash-inc">+0.00</span><span id="cash-exp">−0.00</span></div>
               </div>
               <button class="mini-plus" id="plus-cash" aria-label="Пополнить наличку"><span data-icon="plus" data-icon-size="14"></span></button>
             </div>
@@ -174,6 +179,7 @@
               <div>
                 <div class="bal-card-name"><span class="ico-wrap" data-icon="piggy-bank" data-icon-size="15"></span>Копилка</div>
                 <div class="bal-card-sum" id="savings-bal">0.00</div>
+                <div class="bal-flow"><span id="savings-inc">+0.00</span><span id="savings-exp">−0.00</span></div>
               </div>
               <button class="mini-plus" id="plus-savings" aria-label="Пополнить копилку"><span data-icon="plus" data-icon-size="14"></span></button>
             </div>
