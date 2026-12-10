@@ -8,34 +8,56 @@
   <meta name="theme-color" content="#2563eb">
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px; background: #f3f4f6; color: #1f2937; max-width: 500px; margin: 0 auto; }
+    body { margin: 0 auto; padding: 16px; background: #f3f4f6; color: #1f2937; max-width: 500px; }
+    .tabs { display: flex; background: #e5e7eb; padding: 4px; border-radius: 12px; margin-bottom: 16px; }
+    .tab { flex: 1; text-align: center; padding: 10px 4px; border-radius: 9px; font-weight: 600; font-size: 14px; cursor: pointer; color: #4b5563; }
+    .tab.active { background: #fff; color: #2563eb; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .card { background: #fff; padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
-    .balance { font-size: 28px; font-weight: bold; text-align: center; margin: 8px 0; }
-    .stats { display: flex; justify-content: space-around; font-size: 14px; }
+    .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 8px 0; }
+    .balance { font-size: 30px; font-weight: bold; }
+    .plus-btn { width: 36px; height: 36px; border-radius: 50%; background: #16a34a; color: #fff; border: none; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .sub-bals { display: flex; justify-content: space-around; background: #f9fafb; padding: 10px; border-radius: 12px; margin: 10px 0; font-size: 14px; }
+    .sub-item { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+    .mini-plus { width: 24px; height: 24px; border-radius: 50%; background: #16a34a; color: #fff; border: none; font-size: 16px; cursor: pointer; }
+    .stats { display: flex; justify-content: space-around; font-size: 14px; margin-top: 8px; }
     .inc { color: #16a34a; font-weight: 600; }
     .exp { color: #dc2626; font-weight: 600; }
-    input, select, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 16px; }
-    button { background: #2563eb; color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    button:active { opacity: 0.9; }
+    input, select, button.main-btn { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 16px; background: #fff; }
+    button.main-btn { background: #2563eb; color: #fff; border: none; font-weight: 600; cursor: pointer; }
     .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
     .item:last-child { border-bottom: none; }
     .cat { font-weight: 600; }
-    .date { font-size: 12px; color: #6b7280; }
-    .del { background: none; color: #9ca3af; width: auto; padding: 4px 8px; margin: 0 0 0 8px; font-size: 14px; }
+    .badge { font-size: 11px; background: #e5e7eb; padding: 2px 6px; border-radius: 6px; color: #374151; margin-left: 6px; }
+    .date { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .del { background: none; color: #9ca3af; border: none; padding: 4px 8px; margin-left: 8px; font-size: 14px; cursor: pointer; }
   </style>
 </head>
 <body>
-
+  <div class="tabs">
+    <div class="tab active" data-tab="all">📊 Общий</div>
+    <div class="tab" data-tab="card">💳 Карта</div>
+    <div class="tab" data-tab="cash">💵 Наличка</div>
+  </div>
   <div class="card">
-    <div style="text-align:center; color:#6b7280; font-size:14px;">Текущий баланс</div>
-    <div class="balance" id="balance">0.00</div>
+    <div id="bal-title" style="text-align:center; color:#6b7280; font-size:14px;">Общий баланс</div>
+    <div class="bal-row">
+      <div class="balance" id="main-balance">0.00</div>
+      <button class="plus-btn" id="main-plus" style="display:none;">+</button>
+    </div>
+    <div class="sub-bals" id="sub-bals">
+      <div class="sub-item">💳 Карта: <span id="card-bal">0.00</span> <button class="mini-plus" id="plus-card">+</button></div>
+      <div class="sub-item">💵 Наличка: <span id="cash-bal">0.00</span> <button class="mini-plus" id="plus-cash">+</button></div>
+    </div>
     <div class="stats">
-      <div>Приход: <span class="inc" id="total-inc">0</span></div>
-      <div>Расход: <span class="exp" id="total-exp">0</span></div>
+      <div>Приход: <span class="inc" id="total-inc">0.00</span></div>
+      <div>Расход: <span class="exp" id="total-exp">0.00</span></div>
     </div>
   </div>
-
   <div class="card">
+    <select id="account">
+      <option value="card">💳 Карта</option>
+      <option value="cash">💵 Наличка</option>
+    </select>
     <select id="type">
       <option value="expense">Расход (-)</option>
       <option value="income">Приход (+)</option>
@@ -46,105 +68,16 @@
       <option value="Транспорт">🚕 Транспорт</option>
       <option value="Дом">🏠 Дом и коммуналка</option>
       <option value="Развлечения">🎬 Развлечения</option>
-      <option value="Зарплата">💰 Зарплата / Доход</option>
+      <option value="Зарплата">💰 Зарплата / Пополнение</option>
       <option value="Другое">📦 Другое</option>
     </select>
     <input type="text" id="note" placeholder="Комментарий (необязательно)">
-    <button id="add-btn">Добавить операцию</button>
+    <button class="main-btn" id="add-btn">Добавить операцию</button>
   </div>
-
   <div class="card">
-    <div style="font-weight: 600; margin-bottom: 8px;">История операций</div>
+    <div style="font-weight: 600; margin-bottom: 8px;" id="history-title">Все операции</div>
     <div id="list">Загрузка...</div>
   </div>
-
-  <script type="module">
-    const sdkBase = "https://gstatic.com";
-    const { initializeApp } = await import(`${sdkBase}/firebase-app.js`);
-    const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } = await import(`${sdkBase}/firebase-firestore.js`);
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDhi4TZC8VWF1hkBDXo-hZlunt1uqgtA0U",
-      authDomain: "moneytrack-001" + ".firebaseapp.com",
-      projectId: "moneytrack-001",
-      storageBucket: "moneytrack-001.firebasestorage.app",
-      messagingSenderId: "778536625147",
-      appId: "1:778536625147:web:b63d88be02d8e81b15e15e"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const colRef = collection(db, "transactions");
-
-    document.getElementById("add-btn").addEventListener("click", async () => {
-      const type = document.getElementById("type").value;
-      const amount = parseFloat(document.getElementById("amount").value);
-      const category = document.getElementById("category").value;
-      const note = document.getElementById("note").value;
-
-      if (!amount || amount <= 0) return alert("Введите сумму");
-
-      try {
-        await addDoc(colRef, {
-          type, amount, category, note,
-          createdAt: Date.now()
-        });
-        document.getElementById("amount").value = "";
-        document.getElementById("note").value = "";
-      } catch (e) {
-        alert("Ошибка сохранения: убедитесь, что база Firestore Database создана в тестовом режиме");
-        console.error(e);
-      }
-    });
-
-    const q = query(colRef, orderBy("createdAt", "desc"));
-    onSnapshot(q, (snapshot) => {
-      let inc = 0, exp = 0;
-      const listEl = document.getElementById("list");
-      listEl.innerHTML = "";
-
-      snapshot.forEach((docSnap) => {
-        const d = docSnap.data();
-        if (d.type === "income") inc += d.amount;
-        else exp += d.amount;
-
-        const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: 'numeric', month: 'short' });
-        const row = document.createElement("div");
-        row.className = "item";
-        row.innerHTML = `
-          <div>
-            <div class="cat">${d.category} ${d.note ? `<span style="font-weight:400;color:#6b7280;">(${d.note})</span>` : ""}</div>
-            <div class="date">${dateStr}</div>
-          </div>
-          <div style="display:flex; align-items:center;">
-            <span class="${d.type === 'income' ? 'inc' : 'exp'}">
-              ${d.type === 'income' ? '+' : '-'}${d.amount.toFixed(2)}
-            </span>
-            <button class="del" data-id="${docSnap.id}">✕</button>
-          </div>
-        `;
-        listEl.appendChild(row);
-      });
-
-      if (snapshot.empty) {
-        listEl.innerHTML = "<div style='color:#9ca3af;text-align:center;'>Операций пока нет</div>";
-      }
-
-      document.getElementById("total-inc").textContent = inc.toFixed(2);
-      document.getElementById("total-exp").textContent = exp.toFixed(2);
-      document.getElementById("balance").textContent = (inc - exp).toFixed(2);
-
-      document.querySelectorAll(".del").forEach(btn => {
-        btn.onclick = () => deleteDoc(doc(db, "transactions", btn.dataset.id));
-      });
-    }, (error) => {
-      document.getElementById("list").innerHTML = "<div style='color:#dc2626;text-align:center;'>Ошибка подключения к базе: проверьте настройки Firestore</div>";
-      console.error(error);
-    });
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js");
-    }
-  </script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

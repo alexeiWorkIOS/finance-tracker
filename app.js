@@ -1,0 +1,113 @@
+
+const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
+const { initializeApp } = await import(sdkPath + "/firebase-app.js");
+const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } = await import(sdkPath + "/firebase-firestore.js");
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDhi4TZC8VWF1hkBDXo-hZlunt1uqgtA0U",
+  authDomain: ["moneytrack-001", "firebaseapp", "com"].join("."),
+  projectId: "moneytrack-001",
+  storageBucket: ["moneytrack-001", "firebasestorage", "app"].join("."),
+  messagingSenderId: "778536625147",
+  appId: "1:778536625147:web:b63d88be02d8e81b15e15e"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const colRef = collection(db, "transactions");
+
+let currentTab = "all";
+let allDocs = [];
+
+function quickTopUp(acc) {
+  document.getElementById("account").value = acc;
+  document.getElementById("type").value = "income";
+  document.getElementById("category").value = "Зарплата";
+  const amountInput = document.getElementById("amount");
+  amountInput.focus();
+  amountInput.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+document.getElementById("plus-card").onclick = () => quickTopUp("card");
+document.getElementById("plus-cash").onclick = () => quickTopUp("cash");
+document.getElementById("main-plus").onclick = () => { if (currentTab !== "all") quickTopUp(currentTab); };
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentTab = tab.dataset.tab;
+    if (currentTab !== "all") document.getElementById("account").value = currentTab;
+    render();
+  };
+});
+
+document.getElementById("add-btn").onclick = async () => {
+  const account = document.getElementById("account").value;
+  const type = document.getElementById("type").value;
+  const amount = parseFloat(document.getElementById("amount").value);
+  const category = document.getElementById("category").value;
+  const note = document.getElementById("note").value;
+  if (!amount || amount <= 0) return alert("Введите сумму");
+  try {
+    await addDoc(colRef, { account, type, amount, category, note, createdAt: Date.now() });
+    document.getElementById("amount").value = "";
+    document.getElementById("note").value = "";
+  } catch (e) {
+    alert("Ошибка сохранения: " + e.message);
+  }
+};
+
+function render() {
+  let cInc = 0, cExp = 0, mInc = 0, mExp = 0;
+  allDocs.forEach(d => {
+    if ((d.account || "card") === "card") d.type === "income" ? cInc += d.amount : cExp += d.amount;
+    else d.type === "income" ? mInc += d.amount : mExp += d.amount;
+  });
+  const cBal = cInc - cExp, mBal = mInc - mExp;
+  document.getElementById("card-bal").textContent = cBal.toFixed(2);
+  document.getElementById("cash-bal").textContent = mBal.toFixed(2);
+
+  const subBals = document.getElementById("sub-bals");
+  const mainPlus = document.getElementById("main-plus");
+  const setUI = (title, bal, inc, exp, hist, showSub) => {
+    document.getElementById("bal-title").textContent = title;
+    document.getElementById("main-balance").textContent = bal.toFixed(2);
+    document.getElementById("total-inc").textContent = inc.toFixed(2);
+    document.getElementById("total-exp").textContent = exp.toFixed(2);
+    document.getElementById("history-title").textContent = hist;
+    subBals.style.display = showSub ? "flex" : "none";
+    mainPlus.style.display = showSub ? "none" : "flex";
+  };
+
+  if (currentTab === "all") setUI("Общий баланс", cBal + mBal, cInc + mInc, cExp + mExp, "Все операции", true);
+  else if (currentTab === "card") setUI("Баланс карты", cBal, cInc, cExp, "Операции по карте", false);
+  else setUI("Баланс наличных", mBal, mInc, mExp, "Операции по наличным", false);
+
+  const filtered = allDocs.filter(d => currentTab === "all" || (d.account || "card") === currentTab);
+  const listEl = document.getElementById("list");
+  listEl.innerHTML = filtered.length ? "" : "<div style='color:#9ca3af;text-align:center;'>Операций пока нет</div>";
+
+  filtered.forEach(d => {
+    const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+    const badge = currentTab === "all" ? "<span class='badge'>" + ((d.account || "card") === "card" ? "💳 Карта" : "💵 Наличка") + "</span>" : "";
+    const note = d.note ? " (" + d.note + ")" : "";
+    const row = document.createElement("div");
+    row.className = "item";
+    row.innerHTML = "<div><div class='cat'>" + d.category + badge + note + "</div><div class='date'>" + dateStr + "</div></div>" +
+      "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
+      (d.type === "income" ? "+" : "-") + d.amount.toFixed(2) + "</span><button class='del' data-id='" + d.id + "'>✕</button></div>";
+    listEl.appendChild(row);
+  });
+
+  document.querySelectorAll(".del").forEach(b => b.onclick = () => deleteDoc(doc(db, "transactions", b.dataset.id)));
+}
+
+onSnapshot(query(colRef, orderBy("createdAt", "desc")), snap => {
+  allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  render();
+}, err => {
+  document.getElementById("list").innerHTML = "<div style='color:#dc2626;text-align:center;'>Ошибка базы: " + err.message + "</div>";
+});
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
