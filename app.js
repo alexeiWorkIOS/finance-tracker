@@ -51,17 +51,18 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
-    version: "Beta v0.1",
+    version: "v0.0.2",
     date: "11 декабря 2026",
     items: [
       { icon: "key", title: "Синхронизация по коду", text: "Несколько аккаунтов могут вести общие операции и категории." },
       { icon: "palette", title: "Пол и цвет имени", text: "В настройках можно выбрать пол: имя станет синим или розовым." },
       { icon: "trending-up", title: "Бренд MyCash", text: "Новая шапка, изумрудный акцент и плашка BETA." },
-      { icon: "lightbulb", title: "Шторка «Что нового»", text: "Главные изменения показываются при первом запуске после обновления." }
+      { icon: "lightbulb", title: "Шторка «Что нового»", text: "Главные изменения показываются при первом запуске после обновления." },
+      { icon: "package", title: "Версия в шапке", text: "Рядом с BETA показывается номер текущей версии." }
     ]
   },
   {
-    version: "v0.0.2",
+    version: "v0.0.1",
     date: "10 декабря 2026",
     items: [
       { icon: "calendar-days", title: "Тепловая карта трат", text: "Календарь расходов за последние 12 месяцев." },
@@ -71,7 +72,7 @@ const UPDATES = [
     ]
   },
   {
-    version: "v0.0.1",
+    version: "v0.0.0",
     date: "10 декабря 2026",
     items: [
       { icon: "folder-tree", title: "Категории и подкатегории", text: "Свои иконки, цвета и вложенность." },
@@ -80,6 +81,7 @@ const UPDATES = [
     ]
   }
 ];
+const APP_VERSION = UPDATES[0].version;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
 let currency = localStorage.getItem("currency") || "₽";
@@ -126,7 +128,7 @@ function setGender(g) {
   applyNameColor();
 }
 
-const WHATS_NEW_VERSION = "0.1";
+const WHATS_NEW_VERSION = APP_VERSION;
 
 function openWhatsNew() {
   const ov = document.getElementById("whats-new-overlay");
@@ -167,6 +169,8 @@ document.addEventListener("keydown", e => {
 applyTheme(localStorage.getItem("theme") || "light");
 setCurrency(currency);
 setGender(gender);
+document.getElementById("brand-version").textContent = APP_VERSION;
+document.getElementById("whats-new-ver").textContent = "Beta " + APP_VERSION;
 
 document.getElementById("login-btn").onclick = async () => {
   try {

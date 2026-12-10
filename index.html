@@ -93,6 +93,7 @@
     .brand { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
     .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; color: var(--brand); }
     .brand-beta { font-size: 9px; font-weight: 800; letter-spacing: 0.6px; line-height: 1.3; padding: 2px 5px; border-radius: 5px; background: var(--brand-soft); color: var(--brand); }
+    .brand-version { font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px; color: var(--muted); }
     .top-actions { display: flex; align-items: center; gap: 14px; }
     .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .top-left #user-email { min-width: 0; }
@@ -236,7 +237,7 @@
         <span id="user-email"></span>
         <button class="cal-link" id="calendar-btn" aria-label="Календарь расходов" title="Календарь расходов"><span class="ico-wrap" data-icon="calendar-days"></span></button>
       </div>
-      <div class="brand"><span class="brand-name">MyCash</span><span class="brand-beta">BETA</span></div>
+      <div class="brand"><span class="brand-name">MyCash</span><span class="brand-beta">BETA</span><span class="brand-version" id="brand-version"></span></div>
       <button class="link-btn" id="profile-btn"><span class="ico-wrap" data-icon="user"></span>Профиль</button>
     </div>
     <div class="tabs">
@@ -479,7 +480,7 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver">Beta v0.1</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.2</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
