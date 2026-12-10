@@ -45,6 +45,7 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
 let currency = localStorage.getItem("currency") || "₽";
+if (currency === "Br") { currency = "BYN"; localStorage.setItem("currency", "BYN"); }
 const fmt = n => n.toFixed(2) + " " + currency;
 
 function applyTheme(t) {
