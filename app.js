@@ -44,6 +44,27 @@ const ICONS = ["🛒", "🍔", "☕", "🍽️", "🚕", "🚌", "⛽", "🚗", 
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
+let currency = localStorage.getItem("currency") || "₽";
+const fmt = n => n.toFixed(2) + " " + currency;
+
+function applyTheme(t) {
+  document.body.dataset.theme = t;
+  localStorage.setItem("theme", t);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t === "dark" ? "#0f172a" : "#2563eb");
+  document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
+}
+
+function setCurrency(c) {
+  currency = c;
+  localStorage.setItem("currency", c);
+  document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.cur === c));
+  if (currentUser) render();
+}
+
+applyTheme(localStorage.getItem("theme") || "light");
+setCurrency(currency);
+
 document.getElementById("login-btn").onclick = async () => {
   try {
     await signInWithEmailAndPassword(auth, document.getElementById("email").value.trim(), document.getElementById("password").value);
@@ -150,16 +171,16 @@ function render() {
   });
   const balanceOf = a => totals[a].inc - totals[a].exp;
   const cBal = balanceOf("card"), mBal = balanceOf("cash"), sBal = balanceOf("savings");
-  document.getElementById("card-bal").textContent = cBal.toFixed(2);
-  document.getElementById("cash-bal").textContent = mBal.toFixed(2);
-  document.getElementById("savings-bal").textContent = sBal.toFixed(2);
+  document.getElementById("card-bal").textContent = fmt(cBal);
+  document.getElementById("cash-bal").textContent = fmt(mBal);
+  document.getElementById("savings-bal").textContent = fmt(sBal);
 
   const subBals = document.getElementById("sub-bals"), mainPlus = document.getElementById("main-plus");
   const setUI = (title, bal, inc, exp, hist, showSub) => {
     document.getElementById("bal-title").textContent = title;
-    document.getElementById("main-balance").textContent = bal.toFixed(2);
-    document.getElementById("total-inc").textContent = inc.toFixed(2);
-    document.getElementById("total-exp").textContent = exp.toFixed(2);
+    document.getElementById("main-balance").textContent = fmt(bal);
+    document.getElementById("total-inc").textContent = fmt(inc);
+    document.getElementById("total-exp").textContent = fmt(exp);
     document.getElementById("history-title").textContent = hist;
     subBals.style.display = showSub ? "grid" : "none";
     mainPlus.style.display = showSub ? "none" : "flex";
@@ -185,7 +206,7 @@ function render() {
     row.innerHTML = "<div class='item-left'><span class='cat-ico sm' style='background:" + color + "22'>" + esc(icon) + "</span>" +
       "<div><div class='cat'>" + esc(d.category) + badge + note + "</div><div class='date'>" + dateStr + "</div></div></div>" +
       "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
-      (d.type === "income" ? "+" : "-") + d.amount.toFixed(2) + "</span><button class='del' data-id='" + d.id + "'>✕</button></div>";
+      (d.type === "income" ? "+" : "-") + fmt(d.amount) + "</span><button class='del' data-id='" + d.id + "'>✕</button></div>";
     listEl.appendChild(row);
   });
 
@@ -353,6 +374,43 @@ document.querySelectorAll("#cat-type-tabs .tab").forEach(tab => {
   };
 });
 
+document.getElementById("settings-btn").onclick = () => {
+  document.getElementById("settings-overlay").style.display = "flex";
+};
+document.getElementById("settings-close").onclick = () => {
+  document.getElementById("settings-overlay").style.display = "none";
+};
+document.getElementById("settings-overlay").onclick = (e) => {
+  if (e.target.id === "settings-overlay") document.getElementById("settings-overlay").style.display = "none";
+};
+document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.onclick = () => applyTheme(b.dataset.themeVal));
+document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.onclick = () => setCurrency(b.dataset.cur));
+document.getElementById("export-btn").onclick = exportCsv;
+
+function exportCsv() {
+  const accName = { card: "Карта", cash: "Наличка", savings: "Копилка" };
+  const rows = [["Дата", "Тип", "Счёт", "Категория", "Комментарий", "Сумма"]];
+  allDocs.forEach(d => {
+    rows.push([
+      new Date(d.createdAt).toLocaleString("ru-RU"),
+      d.type === "income" ? "Приход" : "Расход",
+      accName[d.account] || "Карта",
+      d.category || "",
+      d.note || "",
+      d.amount.toFixed(2)
+    ]);
+  });
+  const csv = "\uFEFF" + rows.map(r => r.map(v => "\"" + String(v).replace(/"/g, '""') + "\"").join(";")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "finance-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 onAuthStateChanged(auth, user => {
   currentUser = user;
   if (unsub) { unsub(); unsub = null; }
@@ -378,6 +436,7 @@ onAuthStateChanged(auth, user => {
     document.getElementById("auth-view").style.display = "block";
     document.getElementById("app-view").style.display = "none";
     document.getElementById("cat-overlay").style.display = "none";
+    document.getElementById("settings-overlay").style.display = "none";
     allDocs = [];
     categories = [];
     document.getElementById("category").innerHTML = "";
