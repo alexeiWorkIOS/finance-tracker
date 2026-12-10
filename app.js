@@ -48,6 +48,38 @@ const DEFAULT_CATS = [
 
 const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
+
+const UPDATES = [
+  {
+    version: "Beta v0.1",
+    date: "11 декабря 2026",
+    items: [
+      { icon: "key", title: "Синхронизация по коду", text: "Несколько аккаунтов могут вести общие операции и категории." },
+      { icon: "palette", title: "Пол и цвет имени", text: "В настройках можно выбрать пол: имя станет синим или розовым." },
+      { icon: "trending-up", title: "Бренд MyCash", text: "Новая шапка, изумрудный акцент и плашка BETA." },
+      { icon: "lightbulb", title: "Шторка «Что нового»", text: "Главные изменения показываются при первом запуске после обновления." }
+    ]
+  },
+  {
+    version: "v0.0.2",
+    date: "10 декабря 2026",
+    items: [
+      { icon: "calendar-days", title: "Тепловая карта трат", text: "Календарь расходов за последние 12 месяцев." },
+      { icon: "credit-card", title: "Карты счетов", text: "Свайпаемые карточки с балансом, приходом и расходом." },
+      { icon: "receipt", title: "Операции", text: "Фильтры по счёту и типу, время операции и комментарии." },
+      { icon: "trending-up", title: "Компактные суммы", text: "Большие суммы сокращаются и не ломают вёрстку." }
+    ]
+  },
+  {
+    version: "v0.0.1",
+    date: "10 декабря 2026",
+    items: [
+      { icon: "folder-tree", title: "Категории и подкатегории", text: "Свои иконки, цвета и вложенность." },
+      { icon: "settings", title: "Настройки", text: "Тёмная тема, валюта и экспорт операций в CSV." },
+      { icon: "smartphone", title: "PWA", text: "Приложение можно установить на главный экран телефона." }
+    ]
+  }
+];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
 let currency = localStorage.getItem("currency") || "₽";
@@ -386,6 +418,31 @@ function renderRecent() {
   latest.forEach(d => el.appendChild(opRow(d, false)));
 }
 
+function renderUpdates() {
+  const list = document.getElementById("updates-list");
+  if (!list) return;
+  list.innerHTML = "";
+  UPDATES.forEach((u, idx) => {
+    const card = document.createElement("article");
+    card.className = "update-card" + (idx === 0 ? " latest" : "");
+    const head = document.createElement("div");
+    head.className = "update-head";
+    head.innerHTML = "<span class='update-badge'>" + esc(u.version) + "</span><span class='update-date'>" + esc(u.date) + "</span>";
+    card.appendChild(head);
+    const items = document.createElement("div");
+    items.className = "update-items";
+    u.items.forEach(it => {
+      const row = document.createElement("div");
+      row.className = "update-item";
+      row.innerHTML = "<span class='update-ico'>" + svgIcon(it.icon, 18) + "</span>" +
+        "<div><div class='update-title'>" + esc(it.title) + "</div><div class='update-text'>" + esc(it.text) + "</div></div>";
+      items.appendChild(row);
+    });
+    card.appendChild(items);
+    list.appendChild(card);
+  });
+}
+
 function opRow(d, withDelete) {
   const dt = new Date(d.createdAt);
   const dateStr = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + ", " +
@@ -580,6 +637,27 @@ document.getElementById("menu-settings").onclick = () => {
   updateSyncUI();
   document.getElementById("settings-overlay").style.display = "flex";
 };
+
+function openUpdates() {
+  ["app-view", "profile-view", "ops-view", "calendar-view"].forEach(id => {
+    document.getElementById(id).style.display = "none";
+  });
+  document.getElementById("settings-overlay").style.display = "none";
+  document.getElementById("updates-view").style.display = "block";
+  renderUpdates();
+  window.scrollTo(0, 0);
+}
+
+function closeUpdates() {
+  document.getElementById("updates-view").style.display = "none";
+  document.getElementById("profile-view").style.display = "block";
+  updateSyncUI();
+  document.getElementById("settings-overlay").style.display = "flex";
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("menu-updates").onclick = openUpdates;
+document.getElementById("updates-back").onclick = closeUpdates;
 document.getElementById("settings-close").onclick = () => {
   document.getElementById("settings-overlay").style.display = "none";
 };
@@ -947,6 +1025,7 @@ onAuthStateChanged(auth, user => {
     document.getElementById("profile-view").style.display = "none";
     document.getElementById("ops-view").style.display = "none";
     document.getElementById("calendar-view").style.display = "none";
+    document.getElementById("updates-view").style.display = "none";
     document.getElementById("cat-overlay").style.display = "none";
     document.getElementById("settings-overlay").style.display = "none";
     document.getElementById("whats-new-overlay").style.display = "none";
