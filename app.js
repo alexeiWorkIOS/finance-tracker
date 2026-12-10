@@ -51,6 +51,15 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
+    version: "v0.0.5",
+    date: "11 декабря 2026",
+    items: [
+      { icon: "gift", title: "Гирлянда и шапка", text: "Над BETA зажглась гирлянда, а буква M целиком наряжена Дедом Морозом." },
+      { icon: "lightbulb", title: "Новогодняя тема", text: "Тёмный зимний фон, снегопад и золотые акценты. Включается в настройках." },
+      { icon: "palette", title: "Снегопад на экране", text: "В новогодней теме по интерфейсу летят снежинки." }
+    ]
+  },
+  {
     version: "v0.0.4",
     date: "11 декабря 2026",
     items: [
@@ -115,8 +124,26 @@ function applyTheme(t) {
   document.body.dataset.theme = t;
   localStorage.setItem("theme", t);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", t === "dark" ? "#0f172a" : "#2563eb");
+  const colors = { dark: "#0f172a", newyear: "#0a1020" };
+  if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
+  if (t === "newyear") buildSnowfall();
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
+}
+
+function buildSnowfall() {
+  const el = document.getElementById("snowfall");
+  if (!el || el.childElementCount) return;
+  let html = "";
+  for (let i = 0; i < 22; i++) {
+    const size = (Math.random() * 2.6 + 1.8).toFixed(1);
+    const left = (Math.random() * 100).toFixed(1);
+    const dur = (Math.random() * 7 + 8).toFixed(1);
+    const delay = (-Math.random() * 15).toFixed(1);
+    const drift = Math.round(Math.random() * 50 - 25);
+    const op = (Math.random() * 0.45 + 0.35).toFixed(2);
+    html += '<i style="--x:' + left + '%;--s:' + size + 'px;--d:' + dur + 's;--dl:' + delay + 's;--drift:' + drift + 'px;--o:' + op + '"></i>';
+  }
+  el.innerHTML = html;
 }
 
 function setCurrency(c) {

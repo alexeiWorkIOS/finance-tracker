@@ -24,6 +24,19 @@
       --brand: #34d399; --brand-soft: rgba(52, 211, 153, 0.16);
       --green: #4ade80; --red: #f87171;
     }
+    body[data-theme="newyear"] {
+      --bg: #0a1020; --surface: #141e31; --text: #e8eef8; --muted: #9aa9c0;
+      --line: #26344c; --field: #0f1829; --chip: #22314a; --soft: #18243a;
+      --accent: #f5c451; --accent-soft: rgba(245, 196, 81, 0.15); --btn: #047857;
+      --brand: #34d399; --brand-soft: rgba(52, 211, 153, 0.16);
+      --green: #4ade80; --red: #fb7185;
+      background:
+        radial-gradient(1100px 520px at 12% -8%, rgba(52, 211, 153, 0.12), transparent 60%),
+        radial-gradient(900px 480px at 92% -4%, rgba(239, 68, 68, 0.12), transparent 60%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    body[data-theme="newyear"] .card { border: 1px solid rgba(148, 163, 184, 0.13); box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35); }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0 auto; padding: 16px; background: var(--bg); color: var(--text); max-width: 500px; }
     .card { background: var(--surface); padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
@@ -94,7 +107,7 @@
     .top-bar-home .top-left { justify-self: start; }
     .top-bar-home #profile-btn { justify-self: end; }
     .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; animation: brandIn .55s cubic-bezier(.22,1,.36,1) both; --snow: rgba(5,150,105,0.7); }
-    body[data-theme="dark"] .brand { --snow: rgba(255,255,255,0.9); }
+    body[data-theme="dark"] .brand, body[data-theme="newyear"] .brand { --snow: rgba(255,255,255,0.9); }
     .brand-name {
       position: relative; z-index: 1;
       font-size: 16.5px; font-weight: 800; letter-spacing: -0.4px;
@@ -105,7 +118,8 @@
       filter: drop-shadow(0 2px 6px rgba(16,185,129,0.22));
       animation: brandShine 7s ease-in-out infinite;
     }
-    body[data-theme="dark"] .brand-name {
+    body[data-theme="dark"] .brand-name,
+    body[data-theme="newyear"] .brand-name {
       background-image: linear-gradient(100deg, #34d399 0%, #6ee7b7 22%, #d1fae5 45%, #34d399 68%, #6ee7b7 100%);
       filter: drop-shadow(0 2px 8px rgba(52,211,153,0.3));
     }
@@ -117,12 +131,31 @@
     }
     .santa-hat {
       position: absolute; z-index: 2;
-      width: 14px; height: auto;
-      top: -4.5px; left: -2px;
-      transform: rotate(-7deg);
+      width: 18px; height: auto;
+      top: -5px; left: -3px;
+      transform: rotate(-6deg);
       filter: drop-shadow(0 1px 2px rgba(15,23,42,0.42));
       pointer-events: none;
     }
+    .beta-wrap { position: relative; display: inline-flex; align-items: center; }
+    .garland { position: absolute; left: -4px; right: -4px; top: -8px; height: 9px; z-index: 2; pointer-events: none; }
+    .garland::before {
+      content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 15px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.55);
+      border-radius: 50%;
+    }
+    body[data-theme="dark"] .garland::before,
+    body[data-theme="newyear"] .garland::before { border-bottom-color: rgba(226, 232, 240, 0.4); }
+    .garland i {
+      position: absolute; width: 3.5px; height: 3.5px; border-radius: 50%;
+      background: var(--c); box-shadow: 0 0 5px 1px var(--c);
+      animation: xmasTwinkle 2.4s ease-in-out infinite;
+    }
+    .garland i:nth-child(1) { left: 7%; top: 1px; --c: #f87171; animation-delay: 0s; }
+    .garland i:nth-child(2) { left: 28%; top: 4px; --c: #fbbf24; animation-delay: .35s; }
+    .garland i:nth-child(3) { left: 49%; top: 6px; --c: #34d399; animation-delay: .7s; }
+    .garland i:nth-child(4) { left: 70%; top: 4px; --c: #60a5fa; animation-delay: 1.05s; }
+    .garland i:nth-child(5) { left: 91%; top: 1px; --c: #f472b6; animation-delay: 1.4s; }
     .brand-beta {
       position: relative; z-index: 1; overflow: hidden;
       font-size: 9px; font-weight: 800; letter-spacing: 0.6px; line-height: 1.3; padding: 2px 5px; border-radius: 5px;
@@ -135,7 +168,8 @@
       transform: translateX(-140%);
       animation: betaSweep 5s ease-in-out infinite;
     }
-    body[data-theme="dark"] .brand-beta::after { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%); }
+    body[data-theme="dark"] .brand-beta::after,
+    body[data-theme="newyear"] .brand-beta::after { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%); }
     .brand-version { position: relative; z-index: 1; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px; color: var(--muted); animation: brandIn .7s .1s cubic-bezier(.22,1,.36,1) both; }
     .brand-snow { position: absolute; inset: -18px -12px -10px; z-index: 0; overflow: hidden; pointer-events: none; }
     .brand-snow i { position: absolute; top: -6px; width: 3px; height: 3px; border-radius: 50%; background: var(--snow); opacity: 0; animation: snowFall 5s linear infinite; }
@@ -146,6 +180,15 @@
     .brand-snow i:nth-child(5) { left: 68%; width: 3px; height: 3px; animation-delay: 1.9s; animation-duration: 4.9s; }
     .brand-snow i:nth-child(6) { left: 82%; width: 2px; height: 2px; animation-delay: .3s; animation-duration: 5.2s; }
     .brand-snow i:nth-child(7) { left: 93%; width: 2.5px; height: 2.5px; animation-delay: 3.2s; animation-duration: 4.4s; }
+    .snowfall { position: fixed; inset: 0; z-index: 45; display: none; overflow: hidden; pointer-events: none; }
+    body[data-theme="newyear"] .snowfall { display: block; }
+    .snowfall i {
+      position: absolute; top: -12px; left: var(--x);
+      width: var(--s); height: var(--s); border-radius: 50%;
+      background: #fff; opacity: var(--o);
+      filter: blur(0.2px);
+      animation: snowScreen var(--d) linear var(--dl) infinite;
+    }
     .top-actions { display: flex; align-items: center; gap: 14px; }
     .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .top-left #user-email { min-width: 0; }
@@ -203,6 +246,8 @@
     .cat-form { margin-top: 10px; }
 
     .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    #theme-seg { grid-template-columns: repeat(3, 1fr); }
+    #theme-seg .seg-btn { font-size: 12.5px; padding: 9px 4px; }
     .seg-btn { padding: 10px 6px; border-radius: 10px; border: 2px solid var(--line); background: var(--soft); color: var(--text); font-weight: 600; cursor: pointer; font-size: 14px; }
     .seg-btn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
@@ -239,7 +284,8 @@
     .update-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
     .update-badge { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; padding: 4px 8px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); }
     .update-card.latest .update-badge { background: var(--brand); color: #fff; }
-    body[data-theme="dark"] .update-card.latest .update-badge { color: #062a1e; }
+    body[data-theme="dark"] .update-card.latest .update-badge,
+    body[data-theme="newyear"] .update-card.latest .update-badge { color: #062a1e; }
     .update-date { font-size: 12px; font-weight: 600; color: var(--muted); }
     .update-items { display: flex; flex-direction: column; }
     .update-item { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed var(--line); }
@@ -262,7 +308,8 @@
     .wn-item-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
     .wn-item-text { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
     #whats-new-ok { margin-top: 0; background: var(--brand); color: #fff; box-shadow: 0 6px 16px rgba(4,120,87,0.28); }
-    body[data-theme="dark"] #whats-new-ok { color: #062a1e; }
+    body[data-theme="dark"] #whats-new-ok,
+    body[data-theme="newyear"] #whats-new-ok { color: #062a1e; }
     .whats-new-overlay.closing { animation: wnFadeOut .2s ease forwards; }
     .whats-new-overlay.closing .whats-new-sheet { animation: wnDown .2s ease forwards; }
     @keyframes wnUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -278,9 +325,18 @@
       75% { opacity: .65; }
       100% { transform: translate3d(7px, 44px, 0); opacity: 0; }
     }
+    @keyframes xmasTwinkle {
+      0%, 100% { opacity: .45; transform: scale(.9); }
+      45% { opacity: 1; transform: scale(1.3); }
+    }
+    @keyframes snowScreen {
+      0% { transform: translate3d(0, -6vh, 0); }
+      100% { transform: translate3d(var(--drift, 0px), 108vh, 0); }
+    }
     @media (prefers-reduced-motion: reduce) {
       .whats-new-overlay, .whats-new-sheet, .whats-new-overlay.closing, .whats-new-overlay.closing .whats-new-sheet,
-      .brand, .brand-name, .brand-version, .brand-beta::after, .brand-snow i { animation: none; }
+      .brand, .brand-name, .brand-version, .brand-beta::after, .brand-snow i, .garland i, .snowfall i { animation: none; }
+      .snowfall { display: none !important; }
     }
   </style>
 </head>
@@ -302,7 +358,10 @@
       <div class="brand">
         <span class="brand-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="brand-name" role="img" aria-label="MyCash"><span class="brand-m">M<svg class="santa-hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M2.6 13.7C3.5 7.3 7.8 3.5 13.4 3.4c2.5-.1 4.7.9 6.2 2.7l-7.1 7.6Z" fill="#dc2626"/><rect x="2.1" y="12.8" width="11.4" height="4.2" rx="2.1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/><circle cx="20.7" cy="5.5" r="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/></svg></span>yCash</span>
-        <span class="brand-beta">BETA</span>
+        <span class="beta-wrap">
+          <span class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="brand-beta">BETA</span>
+        </span>
         <span class="brand-version" id="brand-version"></span>
       </div>
       <button class="link-btn" id="profile-btn"><span class="ico-wrap" data-icon="user"></span>Профиль</button>
@@ -510,6 +569,7 @@
       <div class="seg" id="theme-seg">
         <button class="seg-btn" data-theme-val="light"><span class="ico-wrap" data-icon="sun" data-icon-size="16"></span>Светлая</button>
         <button class="seg-btn" data-theme-val="dark"><span class="ico-wrap" data-icon="moon" data-icon-size="16"></span>Тёмная</button>
+        <button class="seg-btn" data-theme-val="newyear"><span class="ico-wrap" data-icon="gift" data-icon-size="16"></span>Новый год</button>
       </div>
       <div class="field-label">Пол</div>
       <div class="seg" id="gender-seg">
@@ -547,25 +607,25 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.4</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.5</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
           <span class="wn-ico" data-icon="gift" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Новогодний логотип</div>
-            <div class="wn-item-text">Буква M наряжена Дедом Морозом, а вокруг летит снежок.</div>
-          </div>
-        </div>
-        <div class="wn-item">
-          <span class="wn-ico" data-icon="trending-up" data-icon-size="20"></span>
-          <div>
-            <div class="wn-item-title">Анимированный бренд</div>
-            <div class="wn-item-text">Плавный изумрудный градиент и блик на плашке BETA.</div>
+            <div class="wn-item-title">Новогоднее оформление</div>
+            <div class="wn-item-text">Большая шапка Деда Мороза на букве M и гирлянда на плашке BETA.</div>
           </div>
         </div>
         <div class="wn-item">
           <span class="wn-ico" data-icon="lightbulb" data-icon-size="20"></span>
+          <div>
+            <div class="wn-item-title">Новогодняя тема</div>
+            <div class="wn-item-text">Тёмный зимний фон, снегопад и золотые акценты — в настройках темы.</div>
+          </div>
+        </div>
+        <div class="wn-item">
+          <span class="wn-ico" data-icon="package" data-icon-size="20"></span>
           <div>
             <div class="wn-item-title">История обновлений</div>
             <div class="wn-item-text">Все изменения теперь в разделе «Что нового» в профиле.</div>
@@ -575,6 +635,8 @@
       <button class="main-btn" id="whats-new-ok">Круто, погнали</button>
     </div>
   </div>
+
+  <div class="snowfall" id="snowfall" aria-hidden="true"></div>
 
   <script src="icons.js"></script>
   <script type="module" src="app.js"></script>
