@@ -93,8 +93,10 @@
     .top-bar-home { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
     .top-bar-home .top-left { justify-self: start; }
     .top-bar-home #profile-btn { justify-self: end; }
-    .brand { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; animation: brandIn .55s cubic-bezier(.22,1,.36,1) both; }
+    .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; animation: brandIn .55s cubic-bezier(.22,1,.36,1) both; --snow: rgba(5,150,105,0.7); }
+    body[data-theme="dark"] .brand { --snow: rgba(255,255,255,0.9); }
     .brand-name {
+      position: relative; z-index: 1;
       font-size: 16.5px; font-weight: 800; letter-spacing: -0.4px;
       background: linear-gradient(100deg, #047857 0%, #059669 26%, #34d399 45%, #047857 70%, #059669 100%);
       background-size: 220% 100%;
@@ -107,8 +109,22 @@
       background-image: linear-gradient(100deg, #34d399 0%, #6ee7b7 22%, #d1fae5 45%, #34d399 68%, #6ee7b7 100%);
       filter: drop-shadow(0 2px 8px rgba(52,211,153,0.3));
     }
+    .brand-m {
+      position: relative; display: inline;
+      background: linear-gradient(160deg, #f43f5e 0%, #dc2626 48%, #b91c1c 100%);
+      -webkit-background-clip: text; background-clip: text;
+      filter: drop-shadow(0 2px 5px rgba(220,38,38,0.3));
+    }
+    .santa-hat {
+      position: absolute; z-index: 2;
+      width: 14px; height: auto;
+      top: -4.5px; left: -2px;
+      transform: rotate(-7deg);
+      filter: drop-shadow(0 1px 2px rgba(15,23,42,0.42));
+      pointer-events: none;
+    }
     .brand-beta {
-      position: relative; overflow: hidden;
+      position: relative; z-index: 1; overflow: hidden;
       font-size: 9px; font-weight: 800; letter-spacing: 0.6px; line-height: 1.3; padding: 2px 5px; border-radius: 5px;
       background: var(--brand-soft); color: var(--brand);
       box-shadow: inset 0 0 0 1px rgba(4,120,87,0.14), 0 2px 6px rgba(4,120,87,0.12);
@@ -120,7 +136,16 @@
       animation: betaSweep 5s ease-in-out infinite;
     }
     body[data-theme="dark"] .brand-beta::after { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%); }
-    .brand-version { font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px; color: var(--muted); animation: brandIn .7s .1s cubic-bezier(.22,1,.36,1) both; }
+    .brand-version { position: relative; z-index: 1; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px; color: var(--muted); animation: brandIn .7s .1s cubic-bezier(.22,1,.36,1) both; }
+    .brand-snow { position: absolute; inset: -18px -12px -10px; z-index: 0; overflow: hidden; pointer-events: none; }
+    .brand-snow i { position: absolute; top: -6px; width: 3px; height: 3px; border-radius: 50%; background: var(--snow); opacity: 0; animation: snowFall 5s linear infinite; }
+    .brand-snow i:nth-child(1) { left: 4%; width: 3px; height: 3px; animation-delay: 0s; animation-duration: 4.6s; }
+    .brand-snow i:nth-child(2) { left: 19%; width: 2px; height: 2px; animation-delay: 1.4s; animation-duration: 5.4s; }
+    .brand-snow i:nth-child(3) { left: 33%; width: 2.5px; height: 2.5px; animation-delay: .6s; animation-duration: 4.1s; }
+    .brand-snow i:nth-child(4) { left: 52%; width: 2px; height: 2px; animation-delay: 2.6s; animation-duration: 5.8s; }
+    .brand-snow i:nth-child(5) { left: 68%; width: 3px; height: 3px; animation-delay: 1.9s; animation-duration: 4.9s; }
+    .brand-snow i:nth-child(6) { left: 82%; width: 2px; height: 2px; animation-delay: .3s; animation-duration: 5.2s; }
+    .brand-snow i:nth-child(7) { left: 93%; width: 2.5px; height: 2.5px; animation-delay: 3.2s; animation-duration: 4.4s; }
     .top-actions { display: flex; align-items: center; gap: 14px; }
     .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .top-left #user-email { min-width: 0; }
@@ -247,9 +272,15 @@
     @keyframes brandIn { from { opacity: 0; transform: translateY(-5px) scale(.96); } to { opacity: 1; transform: none; } }
     @keyframes brandShine { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
     @keyframes betaSweep { 0%, 55% { transform: translateX(-140%); } 85%, 100% { transform: translateX(140%); } }
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -4px, 0); opacity: 0; }
+      12% { opacity: .9; }
+      75% { opacity: .65; }
+      100% { transform: translate3d(7px, 44px, 0); opacity: 0; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .whats-new-overlay, .whats-new-sheet, .whats-new-overlay.closing, .whats-new-overlay.closing .whats-new-sheet,
-      .brand, .brand-name, .brand-version, .brand-beta::after { animation: none; }
+      .brand, .brand-name, .brand-version, .brand-beta::after, .brand-snow i { animation: none; }
     }
   </style>
 </head>
@@ -268,7 +299,12 @@
         <span id="user-email"></span>
         <button class="cal-link" id="calendar-btn" aria-label="Календарь расходов" title="Календарь расходов"><span class="ico-wrap" data-icon="calendar-days"></span></button>
       </div>
-      <div class="brand"><span class="brand-name">MyCash</span><span class="brand-beta">BETA</span><span class="brand-version" id="brand-version"></span></div>
+      <div class="brand">
+        <span class="brand-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name" role="img" aria-label="MyCash"><span class="brand-m">M<svg class="santa-hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M2.6 13.7C3.5 7.3 7.8 3.5 13.4 3.4c2.5-.1 4.7.9 6.2 2.7l-7.1 7.6Z" fill="#dc2626"/><rect x="2.1" y="12.8" width="11.4" height="4.2" rx="2.1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/><circle cx="20.7" cy="5.5" r="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/></svg></span>yCash</span>
+        <span class="brand-beta">BETA</span>
+        <span class="brand-version" id="brand-version"></span>
+      </div>
       <button class="link-btn" id="profile-btn"><span class="ico-wrap" data-icon="user"></span>Профиль</button>
     </div>
     <div class="tabs">
@@ -511,28 +547,28 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.2</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.4</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
-          <span class="wn-ico" data-icon="key" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="gift" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Синхронизация по коду</div>
-            <div class="wn-item-text">Подключите несколько аккаунтов по коду — операции и категории будут общими.</div>
-          </div>
-        </div>
-        <div class="wn-item">
-          <span class="wn-ico" data-icon="palette" data-icon-size="20"></span>
-          <div>
-            <div class="wn-item-title">Пол и цвет имени</div>
-            <div class="wn-item-text">Выберите пол в настройках — имя подсветится синим или розовым.</div>
+            <div class="wn-item-title">Новогодний логотип</div>
+            <div class="wn-item-text">Буква M наряжена Дедом Морозом, а вокруг летит снежок.</div>
           </div>
         </div>
         <div class="wn-item">
           <span class="wn-ico" data-icon="trending-up" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Новый бренд MyCash</div>
-            <div class="wn-item-text">Обновлённая шапка и контрастный изумрудный акцент.</div>
+            <div class="wn-item-title">Анимированный бренд</div>
+            <div class="wn-item-text">Плавный изумрудный градиент и блик на плашке BETA.</div>
+          </div>
+        </div>
+        <div class="wn-item">
+          <span class="wn-ico" data-icon="lightbulb" data-icon-size="20"></span>
+          <div>
+            <div class="wn-item-title">История обновлений</div>
+            <div class="wn-item-text">Все изменения теперь в разделе «Что нового» в профиле.</div>
           </div>
         </div>
       </div>
