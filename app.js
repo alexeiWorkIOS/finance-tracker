@@ -224,6 +224,7 @@ function render() {
   else if (currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp, false);
   else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp, false);
 
+  renderRecent();
   renderList();
 }
 
@@ -236,24 +237,40 @@ function renderList() {
 
   const listEl = document.getElementById("list");
   listEl.innerHTML = filtered.length ? "" : "<div style='color:#9ca3af;text-align:center;'>Операций пока нет</div>";
+  filtered.forEach(d => listEl.appendChild(opRow(d, true)));
+}
 
-  filtered.forEach(d => {
-    const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
-    const accMeta = { card: ["credit-card", "Карта"], cash: ["banknote", "Наличка"], savings: ["piggy-bank", "Копилка"] }[d.account || "card"] || ["credit-card", "Карта"];
-    const badge = "<span class='badge'>" + svgIcon(accMeta[0], 12) + accMeta[1] + "</span>";
-    const color = d.categoryColor || "#64748b";
-    const iconName = resolveIconName(d.categoryIcon);
-    const row = document.createElement("div");
-    row.className = "item";
-    row.innerHTML = "<div class='item-main'><div class='item-left'><span class='cat-ico sm' style='background:" + color + "22;color:" + color + "'>" + svgIcon(iconName, 16) + "</span>" +
-      "<div><div class='cat'>" + esc(d.category) + badge + "</div><div class='date'>" + dateStr + "</div></div></div>" +
-      "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
-      (d.type === "income" ? "+" : "-") + fmt(d.amount) + "</span><button class='del' data-id='" + d.id + "' aria-label='Удалить'>" + svgIcon("trash-2", 14) + "</button></div></div>" +
-      (d.note ? "<div class='item-note'>" + esc(d.note) + "</div>" : "");
-    listEl.appendChild(row);
-  });
+function renderRecent() {
+  const el = document.getElementById("recent-list");
+  if (!el) return;
+  const latest = allDocs.slice(0, 5);
+  el.innerHTML = latest.length ? "" : "<div class='recent-empty'>Операций пока нет</div>";
+  latest.forEach(d => el.appendChild(opRow(d, false)));
+}
 
-  document.querySelectorAll(".del").forEach(b => b.onclick = () => deleteDoc(doc(db, "users", currentUser.uid, "transactions", b.dataset.id)));
+function opRow(d, withDelete) {
+  const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+  const accMeta = { card: ["credit-card", "Карта"], cash: ["banknote", "Наличка"], savings: ["piggy-bank", "Копилка"] }[d.account || "card"] || ["credit-card", "Карта"];
+  const badge = "<span class='badge'>" + svgIcon(accMeta[0], 12) + accMeta[1] + "</span>";
+  const color = d.categoryColor || "#64748b";
+  const iconName = resolveIconName(d.categoryIcon);
+  const del = withDelete ? "<button class='del' aria-label='Удалить'>" + svgIcon("trash-2", 14) + "</button>" : "";
+  const row = document.createElement("div");
+  row.className = "item" + (withDelete ? "" : " item-click");
+  row.innerHTML = "<div class='item-main'><div class='item-left'><span class='cat-ico sm' style='background:" + color + "22;color:" + color + "'>" + svgIcon(iconName, 16) + "</span>" +
+    "<div><div class='cat'>" + esc(d.category) + badge + "</div><div class='date'>" + dateStr + "</div></div></div>" +
+    "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
+    (d.type === "income" ? "+" : "-") + fmt(d.amount) + "</span>" + del + "</div></div>" +
+    (d.note ? "<div class='item-note'>" + esc(d.note) + "</div>" : "");
+  if (withDelete) {
+    row.querySelector(".del").onclick = (e) => {
+      e.stopPropagation();
+      deleteDoc(doc(db, "users", currentUser.uid, "transactions", d.id));
+    };
+  } else {
+    row.onclick = openOps;
+  }
+  return row;
 }
 
 async function seedCategories() {
@@ -471,13 +488,15 @@ document.getElementById("profile-name-input").addEventListener("keydown", e => {
   if (e.key === "Enter") document.getElementById("profile-save").click();
 });
 
-document.getElementById("open-ops").onclick = () => {
+function openOps() {
   document.getElementById("app-view").style.display = "none";
   document.getElementById("profile-view").style.display = "none";
   document.getElementById("ops-view").style.display = "block";
   renderList();
   window.scrollTo(0, 0);
-};
+}
+
+document.getElementById("open-ops").onclick = openOps;
 
 document.getElementById("ops-back").onclick = () => {
   document.getElementById("ops-view").style.display = "none";
@@ -549,6 +568,7 @@ onAuthStateChanged(auth, user => {
     allDocs = [];
     categories = [];
     document.getElementById("category").innerHTML = "";
+    document.getElementById("recent-list").innerHTML = "";
   }
 });
 

@@ -52,6 +52,8 @@
     .item-main { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .item-note { margin-top: 6px; padding-left: 40px; font-size: 12.5px; color: var(--muted); line-height: 1.45; word-break: break-word; white-space: pre-wrap; }
+    .item-click { cursor: pointer; }
+    .recent-empty { color: var(--muted); text-align: center; padding: 10px 0 14px; font-size: 14px; }
     .cat { font-weight: 600; }
     .cat-ico { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
     .cat-ico.sm { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
@@ -185,6 +187,7 @@
     </div>
     <div class="card" style="padding: 6px 12px;">
       <button class="menu-row" id="open-ops"><span data-icon="receipt" data-icon-size="18"></span>Все операции<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+      <div id="recent-list"><div class="recent-empty">Операций пока нет</div></div>
     </div>
   </div>
 
