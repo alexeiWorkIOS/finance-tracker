@@ -249,7 +249,9 @@ function renderRecent() {
 }
 
 function opRow(d, withDelete) {
-  const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+  const dt = new Date(d.createdAt);
+  const dateStr = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + ", " +
+    dt.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   const accMeta = { card: ["credit-card", "Карта"], cash: ["banknote", "Наличка"], savings: ["piggy-bank", "Копилка"] }[d.account || "card"] || ["credit-card", "Карта"];
   const badge = "<span class='badge'>" + svgIcon(accMeta[0], 12) + accMeta[1] + "</span>";
   const color = d.categoryColor || "#64748b";
