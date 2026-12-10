@@ -20,7 +20,7 @@ const auth = getAuth(app);
 const svgIcon = window.svgIcon;
 const resolveIconName = window.resolveIconName;
 
-let currentTab = "all", allDocs = [], categories = [], currentUser = null, unsub = null, unsubCats = null;
+let allDocs = [], categories = [], currentUser = null, unsub = null, unsubCats = null;
 let catType = "expense", selectedIcon = "shopping-cart", selectedColor = "#22c55e";
 let opsFilter = "all", opsType = "all";
 const getCol = () => collection(db, "users", currentUser.uid, "transactions");
@@ -96,46 +96,6 @@ function quickTopUp(acc) {
 document.getElementById("plus-card").onclick = () => quickTopUp("card");
 document.getElementById("plus-cash").onclick = () => quickTopUp("cash");
 document.getElementById("plus-savings").onclick = () => quickTopUp("savings");
-document.getElementById("main-plus").onclick = () => { if (currentTab !== "all") quickTopUp(currentTab); };
-
-const balTrack = document.getElementById("bal-track");
-const balDots = document.getElementById("bal-dots");
-
-function balStep() {
-  const card = balTrack.querySelector(".bal-card");
-  return card ? card.offsetWidth + 10 : balTrack.clientWidth;
-}
-
-function updateBalNav() {
-  const max = balTrack.scrollWidth - balTrack.clientWidth - 1;
-  document.getElementById("bal-prev").disabled = balTrack.scrollLeft <= 0;
-  document.getElementById("bal-next").disabled = balTrack.scrollLeft >= max;
-  const idx = Math.round(balTrack.scrollLeft / balStep());
-  balDots.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === idx));
-}
-
-Array.from(balTrack.children).forEach((card, i) => {
-  const dot = document.createElement("span");
-  dot.className = "dot" + (i === 0 ? " active" : "");
-  dot.onclick = () => balTrack.scrollTo({ left: i * balStep(), behavior: "smooth" });
-  balDots.appendChild(dot);
-});
-
-document.getElementById("bal-prev").onclick = () => balTrack.scrollBy({ left: -balStep(), behavior: "smooth" });
-document.getElementById("bal-next").onclick = () => balTrack.scrollBy({ left: balStep(), behavior: "smooth" });
-balTrack.addEventListener("scroll", updateBalNav);
-window.addEventListener("resize", updateBalNav);
-updateBalNav();
-
-document.querySelectorAll("#app-view .tabs .tab").forEach(tab => {
-  tab.onclick = () => {
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    currentTab = tab.dataset.tab;
-    if (currentTab !== "all") document.getElementById("account").value = currentTab;
-    render();
-  };
-});
 
 document.getElementById("type").onchange = fillCategorySelect;
 
@@ -209,20 +169,15 @@ function render() {
   document.getElementById("cash-bal").textContent = fmt(mBal);
   document.getElementById("savings-bal").textContent = fmt(sBal);
 
-  const subBals = document.getElementById("sub-bals"), mainPlus = document.getElementById("main-plus");
-  const setUI = (title, bal, inc, exp, showSub) => {
-    document.getElementById("bal-title").textContent = title;
-    document.getElementById("main-balance").textContent = fmt(bal);
-    document.getElementById("total-inc").textContent = fmt(inc);
-    document.getElementById("total-exp").textContent = fmt(exp);
-    subBals.style.display = showSub ? "block" : "none";
-    mainPlus.style.display = showSub ? "none" : "flex";
-  };
-
-  if (currentTab === "all") setUI("Общий баланс", cBal + mBal + sBal, totals.card.inc + totals.cash.inc + totals.savings.inc, totals.card.exp + totals.cash.exp + totals.savings.exp, true);
-  else if (currentTab === "card") setUI("Баланс карты", cBal, totals.card.inc, totals.card.exp, false);
-  else if (currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp, false);
-  else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp, false);
+  const totalInc = totals.card.inc + totals.cash.inc + totals.savings.inc;
+  const totalExp = totals.card.exp + totals.cash.exp + totals.savings.exp;
+  document.getElementById("main-balance").textContent = fmt(cBal + mBal + sBal);
+  document.getElementById("total-inc").textContent = fmt(totalInc);
+  document.getElementById("total-exp").textContent = fmt(totalExp);
+  ["card", "cash", "savings"].forEach(acc => {
+    document.getElementById(acc + "-inc").textContent = (totals[acc].inc > 0 ? "+" : "") + fmt(totals[acc].inc);
+    document.getElementById(acc + "-exp").textContent = (totals[acc].exp > 0 ? "−" : "") + fmt(totals[acc].exp);
+  });
 
   renderRecent();
   renderList();
