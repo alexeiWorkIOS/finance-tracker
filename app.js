@@ -51,6 +51,14 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
+    version: "v0.0.3",
+    date: "11 декабря 2026",
+    items: [
+      { icon: "trending-up", title: "Анимированный логотип", text: "Название MyCash теперь с плавным изумрудным градиентом." },
+      { icon: "lightbulb", title: "Блик на BETA", text: "Плашка BETA мягко подсвечивается бликом." }
+    ]
+  },
+  {
     version: "v0.0.2",
     date: "11 декабря 2026",
     items: [
