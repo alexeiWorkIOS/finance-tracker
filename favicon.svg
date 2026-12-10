@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="#121417" />
+  <text x="256" y="330" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="210" font-weight="800" textLength="405" lengthAdjust="spacingAndGlyphs" fill="#6EE7B7">MC</text>
+  <circle cx="410" cy="100" r="26" fill="#FF9F1C" />
+</svg>
