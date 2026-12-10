@@ -651,8 +651,6 @@ function openUpdates() {
 function closeUpdates() {
   document.getElementById("updates-view").style.display = "none";
   document.getElementById("profile-view").style.display = "block";
-  updateSyncUI();
-  document.getElementById("settings-overlay").style.display = "flex";
   window.scrollTo(0, 0);
 }
 
