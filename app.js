@@ -51,6 +51,14 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
+    version: "v0.0.6",
+    date: "11 декабря 2026",
+    items: [
+      { icon: "lightbulb", title: "Гирлянда под BETA", text: "Лампочки теперь висят под плашкой BETA." },
+      { icon: "gift", title: "Снег на карточках", text: "В новогодней теме по верхним краям блоков лежит снег." }
+    ]
+  },
+  {
     version: "v0.0.5",
     date: "11 декабря 2026",
     items: [

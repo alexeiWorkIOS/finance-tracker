@@ -36,7 +36,19 @@
         var(--bg);
       background-attachment: fixed;
     }
-    body[data-theme="newyear"] .card { border: 1px solid rgba(148, 163, 184, 0.13); box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35); }
+    body[data-theme="newyear"] .card,
+    body[data-theme="newyear"] .update-card {
+      border: 1px solid rgba(148, 163, 184, 0.13);
+      border-top-color: rgba(226, 240, 255, 0.28);
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35);
+      background-image:
+        radial-gradient(ellipse 22px 10px at 18px 0, rgba(240, 248, 255, 0.92), transparent 72%),
+        radial-gradient(ellipse 15px 7px at 58px 0, rgba(240, 248, 255, 0.7), transparent 72%),
+        radial-gradient(ellipse 26px 11px at 101px 0, rgba(240, 248, 255, 0.86), transparent 72%);
+      background-size: 120px 18px;
+      background-repeat: repeat-x;
+      background-position: 0 0;
+    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0 auto; padding: 16px; background: var(--bg); color: var(--text); max-width: 500px; }
     .card { background: var(--surface); padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
@@ -138,9 +150,9 @@
       pointer-events: none;
     }
     .beta-wrap { position: relative; display: inline-flex; align-items: center; }
-    .garland { position: absolute; left: -4px; right: -4px; top: -8px; height: 9px; z-index: 2; pointer-events: none; }
+    .garland { position: absolute; left: -4px; right: -4px; top: calc(100% - 1px); height: 9px; z-index: 2; pointer-events: none; }
     .garland::before {
-      content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 15px;
+      content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 15px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.55);
       border-radius: 50%;
     }
@@ -607,21 +619,21 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.5</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.6</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
           <span class="wn-ico" data-icon="gift" data-icon-size="20"></span>
           <div>
             <div class="wn-item-title">Новогоднее оформление</div>
-            <div class="wn-item-text">Большая шапка Деда Мороза на букве M и гирлянда на плашке BETA.</div>
+            <div class="wn-item-text">Шапка Деда Мороза на букве M и гирлянда под плашкой BETA.</div>
           </div>
         </div>
         <div class="wn-item">
           <span class="wn-ico" data-icon="lightbulb" data-icon-size="20"></span>
           <div>
             <div class="wn-item-title">Новогодняя тема</div>
-            <div class="wn-item-text">Тёмный зимний фон, снегопад и золотые акценты — в настройках темы.</div>
+            <div class="wn-item-text">Тёмный зимний фон, снегопад и снег на краях карточек — в настройках темы.</div>
           </div>
         </div>
         <div class="wn-item">
