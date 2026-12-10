@@ -93,6 +93,16 @@
     .cat-del, .del { display: inline-flex; align-items: center; justify-content: center; }
     .badge { display: inline-flex; align-items: center; gap: 4px; vertical-align: 1px; }
     .badge svg { vertical-align: 0; }
+
+    .profile-head { text-align: center; }
+    .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--soft); color: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; border: 2px solid var(--line); }
+    .profile-name { font-size: 18px; font-weight: 700; }
+    .profile-email { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: break-all; }
+    .profile-menu { padding: 4px 12px; }
+    .menu-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 0; background: none; border: none; border-bottom: 1px solid var(--line); color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
+    .menu-row:last-child { border-bottom: none; }
+    .menu-row .chev { margin-left: auto; color: var(--muted); }
+    .menu-row.danger { color: var(--red); }
   </style>
 </head>
 <body>
@@ -107,11 +117,7 @@
   <div id="app-view" style="display:none;">
     <div class="top-bar">
       <span id="user-email"></span>
-      <div class="top-actions">
-        <button class="link-btn" id="cats-btn"><span class="ico-wrap" data-icon="folder-tree"></span>Категории</button>
-        <button class="link-btn" id="settings-btn" aria-label="Настройки" title="Настройки"><span class="ico-wrap" data-icon="settings"></span></button>
-        <button class="logout-btn" id="logout-btn">Выйти</button>
-      </div>
+      <button class="link-btn" id="profile-btn"><span class="ico-wrap" data-icon="user"></span>Профиль</button>
     </div>
     <div class="tabs">
       <div class="tab active" data-tab="all"><span class="ico-wrap" data-icon="layout-dashboard"></span>Общий</div>
@@ -178,6 +184,28 @@
     <div class="card">
       <div style="font-weight: 600; margin-bottom: 8px;" id="history-title">Все операции</div>
       <div id="list">Загрузка...</div>
+    </div>
+  </div>
+
+  <div id="profile-view" style="display:none;">
+    <div class="top-bar">
+      <button class="link-btn" id="profile-back"><span class="ico-wrap" data-icon="chevron-left"></span>Назад</button>
+      <span style="font-weight:700; color:var(--text);">Профиль</span>
+    </div>
+    <div class="card profile-head">
+      <div class="avatar"><span data-icon="user" data-icon-size="30"></span></div>
+      <div class="profile-name" id="profile-name">Без имени</div>
+      <div class="profile-email" id="profile-email"></div>
+    </div>
+    <div class="card">
+      <div class="field-label" style="margin-top:0;">Имя профиля</div>
+      <input type="text" id="profile-name-input" placeholder="Ваше имя" maxlength="50" style="margin-top:0;">
+      <button class="main-btn" id="profile-save">Сохранить имя</button>
+    </div>
+    <div class="card profile-menu">
+      <button class="menu-row" id="menu-cats"><span data-icon="folder-tree" data-icon-size="18"></span>Категории<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+      <button class="menu-row" id="menu-settings"><span data-icon="settings" data-icon-size="18"></span>Настройки<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+      <button class="menu-row danger" id="menu-logout"><span data-icon="log-out" data-icon-size="18"></span>Выйти<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
     </div>
   </div>
 

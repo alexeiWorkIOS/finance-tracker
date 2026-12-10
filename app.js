@@ -2,7 +2,7 @@
 const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
 const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch } = await import(sdkPath + "/firebase-firestore.js");
-const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } = await import(sdkPath + "/firebase-auth.js");
+const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } = await import(sdkPath + "/firebase-auth.js");
 
 const firebaseConfig = {
   apiKey: "AIzaSyDhi4TZC8VWF1hkBDXo-hZlunt1uqgtA0U",
@@ -81,7 +81,7 @@ document.getElementById("reg-btn").onclick = async () => {
   } catch (e) { alert("Ошибка регистрации: " + e.message); }
 };
 
-document.getElementById("logout-btn").onclick = () => signOut(auth);
+document.getElementById("menu-logout").onclick = () => signOut(auth);
 
 function quickTopUp(acc) {
   document.getElementById("account").value = acc;
@@ -390,7 +390,7 @@ document.getElementById("cat-add-toggle").onclick = () => {
   else openCatForm(null);
 };
 
-document.getElementById("cats-btn").onclick = () => {
+document.getElementById("menu-cats").onclick = () => {
   document.getElementById("cat-overlay").style.display = "flex";
   renderCatList();
   hideCatForm();
@@ -410,7 +410,7 @@ document.querySelectorAll("#cat-type-tabs .tab").forEach(tab => {
   };
 });
 
-document.getElementById("settings-btn").onclick = () => {
+document.getElementById("menu-settings").onclick = () => {
   document.getElementById("settings-overlay").style.display = "flex";
 };
 document.getElementById("settings-close").onclick = () => {
@@ -422,6 +422,45 @@ document.getElementById("settings-overlay").onclick = (e) => {
 document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.onclick = () => applyTheme(b.dataset.themeVal));
 document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.onclick = () => setCurrency(b.dataset.cur));
 document.getElementById("export-btn").onclick = exportCsv;
+
+function syncHeaderName() {
+  const el = document.getElementById("user-email");
+  el.textContent = currentUser ? (currentUser.displayName || currentUser.email) : "";
+  el.title = currentUser ? currentUser.email : "";
+}
+
+function fillProfileFields() {
+  const name = (currentUser && currentUser.displayName) || "";
+  document.getElementById("profile-name").textContent = name || "Без имени";
+  document.getElementById("profile-email").textContent = currentUser ? currentUser.email : "";
+  document.getElementById("profile-name-input").value = name;
+}
+
+document.getElementById("profile-btn").onclick = () => {
+  document.getElementById("app-view").style.display = "none";
+  document.getElementById("profile-view").style.display = "block";
+  fillProfileFields();
+  window.scrollTo(0, 0);
+};
+
+document.getElementById("profile-back").onclick = () => {
+  document.getElementById("profile-view").style.display = "none";
+  document.getElementById("app-view").style.display = "block";
+};
+
+document.getElementById("profile-save").onclick = async () => {
+  if (!currentUser) return;
+  const name = document.getElementById("profile-name-input").value.trim().slice(0, 50);
+  try {
+    await updateProfile(currentUser, { displayName: name || null });
+    syncHeaderName();
+    fillProfileFields();
+  } catch (e) { alert("Ошибка сохранения имени: " + e.message); }
+};
+
+document.getElementById("profile-name-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("profile-save").click();
+});
 
 function exportCsv() {
   const accName = { card: "Карта", cash: "Наличка", savings: "Копилка" };
@@ -454,7 +493,8 @@ onAuthStateChanged(auth, user => {
   if (user) {
     document.getElementById("auth-view").style.display = "none";
     document.getElementById("app-view").style.display = "block";
-    document.getElementById("user-email").textContent = user.email;
+    syncHeaderName();
+    fillProfileFields();
     document.getElementById("cat-overlay").style.display = "none";
 
     unsubCats = onSnapshot(query(getCatCol(), orderBy("createdAt", "asc")), snap => {
@@ -471,6 +511,7 @@ onAuthStateChanged(auth, user => {
   } else {
     document.getElementById("auth-view").style.display = "block";
     document.getElementById("app-view").style.display = "none";
+    document.getElementById("profile-view").style.display = "none";
     document.getElementById("cat-overlay").style.display = "none";
     document.getElementById("settings-overlay").style.display = "none";
     allDocs = [];
