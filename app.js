@@ -51,6 +51,13 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&
 let currency = localStorage.getItem("currency") || "₽";
 if (currency === "Br") { currency = "BYN"; localStorage.setItem("currency", "BYN"); }
 const fmt = n => n.toFixed(2) + " " + currency;
+const fmtCompact = n => {
+  const abs = Math.abs(n);
+  const unit = abs >= 1e9 ? [1e9, "млрд"] : abs >= 1e6 ? [1e6, "млн"] : null;
+  if (!unit) return fmt(n);
+  const v = (n / unit[0]).toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+  return v + " " + unit[1] + " " + currency;
+};
 
 function applyTheme(t) {
   document.body.dataset.theme = t;
@@ -205,12 +212,12 @@ function render() {
   });
   const balanceOf = a => totals[a].inc - totals[a].exp;
   const cBal = balanceOf("card"), mBal = balanceOf("cash"), sBal = balanceOf("savings");
-  document.getElementById("card-bal").textContent = fmt(cBal);
-  document.getElementById("cash-bal").textContent = fmt(mBal);
-  document.getElementById("savings-bal").textContent = fmt(sBal);
+  document.getElementById("card-bal").textContent = fmtCompact(cBal);
+  document.getElementById("cash-bal").textContent = fmtCompact(mBal);
+  document.getElementById("savings-bal").textContent = fmtCompact(sBal);
   ["card", "cash", "savings"].forEach(acc => {
-    document.getElementById(acc + "-inc").textContent = (totals[acc].inc > 0 ? "+" : "") + fmt(totals[acc].inc);
-    document.getElementById(acc + "-exp").textContent = (totals[acc].exp > 0 ? "−" : "") + fmt(totals[acc].exp);
+    document.getElementById(acc + "-inc").textContent = (totals[acc].inc > 0 ? "+" : "") + fmtCompact(totals[acc].inc);
+    document.getElementById(acc + "-exp").textContent = (totals[acc].exp > 0 ? "−" : "") + fmtCompact(totals[acc].exp);
   });
 
   const subBals = document.getElementById("sub-bals"), mainPlus = document.getElementById("main-plus");
@@ -218,9 +225,9 @@ function render() {
     const balIcon = { all: "landmark", card: "credit-card", cash: "banknote", savings: "piggy-bank" }[currentTab] || "landmark";
     document.getElementById("bal-icon").innerHTML = svgIcon(balIcon, 15);
     document.getElementById("bal-title-text").textContent = title;
-    document.getElementById("main-balance").textContent = fmt(bal);
-    document.getElementById("total-inc").textContent = fmt(inc);
-    document.getElementById("total-exp").textContent = fmt(exp);
+    document.getElementById("main-balance").textContent = fmtCompact(bal);
+    document.getElementById("total-inc").textContent = fmtCompact(inc);
+    document.getElementById("total-exp").textContent = fmtCompact(exp);
     subBals.style.display = showSub ? "block" : "none";
     mainPlus.style.display = showSub ? "none" : "flex";
   };
