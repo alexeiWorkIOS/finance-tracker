@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>MyFin</title>
+  <title>Мои Финансы</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
   <style>
@@ -85,6 +85,12 @@
     .date { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .del { background: none; color: var(--muted); border: none; padding: 4px 8px; margin-left: 8px; font-size: 14px; cursor: pointer; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+    .top-bar-home { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
+    .top-bar-home .top-left { justify-self: start; }
+    .top-bar-home #profile-btn { justify-self: end; }
+    .brand { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; color: var(--accent); }
+    .brand-beta { font-size: 9px; font-weight: 800; letter-spacing: 0.6px; line-height: 1.3; padding: 2px 5px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); }
     .top-actions { display: flex; align-items: center; gap: 14px; }
     .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .top-left #user-email { min-width: 0; }
@@ -172,7 +178,7 @@
 </head>
 <body>
   <div id="auth-view" class="card" style="display:none; margin-top:40px;">
-    <h3 style="margin:0 0 8px; text-align:center;">Вход в MyFin</h3>
+    <h3 style="margin:0 0 8px; text-align:center;">Вход в Мои Финансы</h3>
     <input type="email" id="email" placeholder="Электронная почта">
     <input type="password" id="password" placeholder="Пароль (минимум 6 символов)">
     <button class="main-btn" id="login-btn">Войти</button>
@@ -180,11 +186,12 @@
   </div>
 
   <div id="app-view" style="display:none;">
-    <div class="top-bar">
+    <div class="top-bar top-bar-home">
       <div class="top-left">
         <span id="user-email"></span>
         <button class="cal-link" id="calendar-btn" aria-label="Календарь расходов" title="Календарь расходов"><span class="ico-wrap" data-icon="calendar-days"></span></button>
       </div>
+      <div class="brand"><span class="brand-name">MyCash</span><span class="brand-beta">BETA</span></div>
       <button class="link-btn" id="profile-btn"><span class="ico-wrap" data-icon="user"></span>Профиль</button>
     </div>
     <div class="tabs">
@@ -404,7 +411,7 @@
       </div>
       <div class="field-label">Данные</div>
       <button class="sec-btn" id="export-btn"><span class="ico-wrap" data-icon="download"></span>Экспорт операций в CSV</button>
-      <div id="settings-info" style="font-size:12px; color:var(--muted); margin-top:12px; text-align:center;">MyFin · PWA</div>
+      <div id="settings-info" style="font-size:12px; color:var(--muted); margin-top:12px; text-align:center;">Мои Финансы · PWA</div>
     </div>
   </div>
 
