@@ -1,7 +1,7 @@
 
 const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } = await import(sdkPath + "/firebase-firestore.js");
+const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch } = await import(sdkPath + "/firebase-firestore.js");
 const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } = await import(sdkPath + "/firebase-auth.js");
 
 const firebaseConfig = {
@@ -17,8 +17,32 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-let currentTab = "all", allDocs = [], currentUser = null, unsub = null;
+let currentTab = "all", allDocs = [], categories = [], currentUser = null, unsub = null, unsubCats = null;
+let catType = "expense", selectedIcon = "🛒", selectedColor = "#22c55e";
 const getCol = () => collection(db, "users", currentUser.uid, "transactions");
+const getCatCol = () => collection(db, "users", currentUser.uid, "categories");
+
+const DEFAULT_CATS = [
+  { name: "Продукты", type: "expense", icon: "🛒", color: "#22c55e" },
+  { name: "Кафе и рестораны", type: "expense", icon: "☕", color: "#f59e0b" },
+  { name: "Транспорт", type: "expense", icon: "🚕", color: "#3b82f6" },
+  { name: "Авто", type: "expense", icon: "🚗", color: "#6366f1" },
+  { name: "Дом и ЖКХ", type: "expense", icon: "🏠", color: "#0ea5e9" },
+  { name: "Подписки", type: "expense", icon: "📱", color: "#a855f7" },
+  { name: "Здоровье", type: "expense", icon: "💊", color: "#ef4444" },
+  { name: "Одежда", type: "expense", icon: "👕", color: "#ec4899" },
+  { name: "Развлечения", type: "expense", icon: "🎬", color: "#f97316" },
+  { name: "Другое", type: "expense", icon: "📦", color: "#64748b" },
+  { name: "Зарплата", type: "income", icon: "💰", color: "#16a34a" },
+  { name: "Подработка", type: "income", icon: "💼", color: "#0ea5e9" },
+  { name: "Подарки", type: "income", icon: "🎁", color: "#a855f7" },
+  { name: "Проценты", type: "income", icon: "📈", color: "#f59e0b" },
+  { name: "Другое", type: "income", icon: "📦", color: "#64748b" }
+];
+
+const ICONS = ["🛒", "🍔", "☕", "🍽️", "🚕", "🚌", "⛽", "🚗", "🏠", "💡", "🧾", "📱", "💻", "🌐", "🎮", "🎬", "🎵", "📚", "✈️", "🏖️", "💊", "🏥", "🦷", "💪", "👕", "👟", "💄", "🛍️", "🎁", "🐷", "💰", "💼", "📈", "🏦", "💳", "💵", "🏧", "📦", "🔧", "🧸", "🎓", "🐶", "🍼", "☂️", "🧹", "🔑", "🚬", "🍺", "⚽", "🎯"];
+const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
 document.getElementById("login-btn").onclick = async () => {
   try {
@@ -37,7 +61,7 @@ document.getElementById("logout-btn").onclick = () => signOut(auth);
 function quickTopUp(acc) {
   document.getElementById("account").value = acc;
   document.getElementById("type").value = "income";
-  document.getElementById("category").value = "Зарплата";
+  fillCategorySelect();
   const inp = document.getElementById("amount");
   inp.focus();
   inp.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -48,7 +72,7 @@ document.getElementById("plus-cash").onclick = () => quickTopUp("cash");
 document.getElementById("plus-savings").onclick = () => quickTopUp("savings");
 document.getElementById("main-plus").onclick = () => { if (currentTab !== "all") quickTopUp(currentTab); };
 
-document.querySelectorAll(".tab").forEach(tab => {
+document.querySelectorAll("#app-view .tabs .tab").forEach(tab => {
   tab.onclick = () => {
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
     tab.classList.add("active");
@@ -58,20 +82,65 @@ document.querySelectorAll(".tab").forEach(tab => {
   };
 });
 
+document.getElementById("type").onchange = fillCategorySelect;
+
 document.getElementById("add-btn").onclick = async () => {
   if (!currentUser) return;
   const account = document.getElementById("account").value;
   const type = document.getElementById("type").value;
   const amount = parseFloat(document.getElementById("amount").value);
-  const category = document.getElementById("category").value;
   const note = document.getElementById("note").value;
+  const cat = categories.find(c => c.id === document.getElementById("category").value);
   if (!amount || amount <= 0) return alert("Введите сумму");
+  if (!cat) return alert("Сначала добавьте категорию в разделе «🗂 Категории»");
   try {
-    await addDoc(getCol(), { account, type, amount, category, note, createdAt: Date.now() });
+    await addDoc(getCol(), {
+      account, type, amount, note, createdAt: Date.now(),
+      category: cat ? cat.name : "Другое",
+      categoryId: cat ? cat.id : null,
+      categoryIcon: cat ? cat.icon : "📦",
+      categoryColor: cat ? cat.color : "#64748b"
+    });
     document.getElementById("amount").value = "";
     document.getElementById("note").value = "";
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 };
+
+function fillCategorySelect() {
+  const type = document.getElementById("type").value;
+  const sel = document.getElementById("category");
+  const prev = sel.value;
+  sel.innerHTML = "";
+  const roots = categories.filter(c => c.type === type && !c.parentId);
+  roots.forEach(r => {
+    const kids = categories.filter(c => c.parentId === r.id);
+    sel.appendChild(makeCatOption(r));
+    if (!kids.length) return;
+    const og = document.createElement("optgroup");
+    og.label = "▾ " + r.name;
+    kids.forEach(k => {
+      const o = makeCatOption(k);
+      o.textContent = "↳ " + k.icon + " " + k.name;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  if (!roots.length) {
+    const o = document.createElement("option");
+    o.value = "";
+    o.textContent = "Нет категорий — добавьте в «Категории»";
+    o.disabled = true;
+    sel.appendChild(o);
+  }
+  if (categories.some(c => c.id === prev)) sel.value = prev;
+}
+
+function makeCatOption(c) {
+  const o = document.createElement("option");
+  o.value = c.id;
+  o.textContent = c.icon + " " + c.name;
+  return o;
+}
 
 function render() {
   const totals = { card: { inc: 0, exp: 0 }, cash: { inc: 0, exp: 0 }, savings: { inc: 0, exp: 0 } };
@@ -92,7 +161,7 @@ function render() {
     document.getElementById("total-inc").textContent = inc.toFixed(2);
     document.getElementById("total-exp").textContent = exp.toFixed(2);
     document.getElementById("history-title").textContent = hist;
-    subBals.style.display = showSub ? "flex" : "none";
+    subBals.style.display = showSub ? "grid" : "none";
     mainPlus.style.display = showSub ? "none" : "flex";
   };
 
@@ -108,10 +177,13 @@ function render() {
   filtered.forEach(d => {
     const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
     const badge = currentTab === "all" ? "<span class='badge'>" + ({ card: "💳 Карта", cash: "💵 Наличка", savings: "🐷 Копилка" }[d.account || "card"] || "💳 Карта") + "</span>" : "";
-    const note = d.note ? " (" + d.note + ")" : "";
+    const note = d.note ? " (" + esc(d.note) + ")" : "";
+    const icon = d.categoryIcon || "📦";
+    const color = d.categoryColor || "#64748b";
     const row = document.createElement("div");
     row.className = "item";
-    row.innerHTML = "<div><div class='cat'>" + d.category + badge + note + "</div><div class='date'>" + dateStr + "</div></div>" +
+    row.innerHTML = "<div class='item-left'><span class='cat-ico sm' style='background:" + color + "22'>" + esc(icon) + "</span>" +
+      "<div><div class='cat'>" + esc(d.category) + badge + note + "</div><div class='date'>" + dateStr + "</div></div></div>" +
       "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
       (d.type === "income" ? "+" : "-") + d.amount.toFixed(2) + "</span><button class='del' data-id='" + d.id + "'>✕</button></div>";
     listEl.appendChild(row);
@@ -120,13 +192,184 @@ function render() {
   document.querySelectorAll(".del").forEach(b => b.onclick = () => deleteDoc(doc(db, "users", currentUser.uid, "transactions", b.dataset.id)));
 }
 
+async function seedCategories() {
+  if (localStorage.getItem("catsSeeded:" + currentUser.uid)) return;
+  const batch = writeBatch(db);
+  const base = Date.now();
+  DEFAULT_CATS.forEach((c, i) => {
+    const ref = doc(getCatCol());
+    batch.set(ref, { ...c, parentId: null, createdAt: base + i });
+  });
+  try {
+    await batch.commit();
+    localStorage.setItem("catsSeeded:" + currentUser.uid, "1");
+  } catch (e) { console.error("seed categories", e); }
+}
+
+function sortedCats(list) {
+  return list.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+}
+
+function renderCatList() {
+  const listEl = document.getElementById("cat-list");
+  listEl.innerHTML = "";
+  const items = categories.filter(c => c.type === catType);
+  const roots = sortedCats(items.filter(c => !c.parentId));
+  if (!roots.length) listEl.innerHTML = "<div class='empty'>Категорий пока нет</div>";
+  roots.forEach(r => {
+    listEl.appendChild(catRow(r, false));
+    sortedCats(items.filter(c => c.parentId === r.id)).forEach(k => listEl.appendChild(catRow(k, true)));
+  });
+}
+
+function catRow(c, isSub) {
+  const row = document.createElement("div");
+  row.className = "cat-row" + (isSub ? " cat-sub" : "");
+  const ico = document.createElement("span");
+  ico.className = "cat-ico";
+  ico.style.background = (c.color || "#64748b") + "22";
+  ico.textContent = c.icon || "📦";
+  const name = document.createElement("span");
+  name.className = "cat-name";
+  name.textContent = (isSub ? "↳ " : "") + c.name;
+  const del = document.createElement("button");
+  del.className = "cat-del";
+  del.textContent = "✕";
+  del.onclick = (e) => { e.stopPropagation(); removeCategory(c); };
+  row.appendChild(ico);
+  row.appendChild(name);
+  row.appendChild(del);
+  row.onclick = () => openCatForm(c);
+  return row;
+}
+
+async function removeCategory(c) {
+  const kids = categories.filter(x => x.parentId === c.id);
+  const msg = "Удалить категорию «" + c.name + "»" + (kids.length ? " вместе с подкатегориями (" + kids.length + ")" : "") + "?";
+  if (!confirm(msg)) return;
+  const batch = writeBatch(db);
+  kids.forEach(k => batch.delete(doc(getCatCol(), k.id)));
+  batch.delete(doc(getCatCol(), c.id));
+  try { await batch.commit(); } catch (e) { alert("Ошибка удаления: " + e.message); }
+}
+
+function openCatForm(c) {
+  const editing = !!c;
+  document.getElementById("cat-edit-id").value = editing ? c.id : "";
+  document.getElementById("cat-name").value = editing ? c.name : "";
+  document.getElementById("cat-form").style.display = "block";
+  selectedIcon = editing ? c.icon : (catType === "income" ? "💰" : "🛒");
+  selectedColor = editing ? c.color : "#22c55e";
+  const parentSel = document.getElementById("cat-parent");
+  parentSel.innerHTML = "";
+  const none = document.createElement("option");
+  none.value = "";
+  none.textContent = "Без родителя (основная категория)";
+  parentSel.appendChild(none);
+  const hasKids = editing && categories.some(x => x.parentId === c.id);
+  sortedCats(categories.filter(x => x.type === catType && !x.parentId && (!editing || x.id !== c.id))).forEach(r => {
+    const o = document.createElement("option");
+    o.value = r.id;
+    o.textContent = "↳ " + r.icon + " " + r.name;
+    parentSel.appendChild(o);
+  });
+  parentSel.value = editing && c.parentId ? c.parentId : "";
+  parentSel.disabled = hasKids;
+  buildIconPicker();
+  buildColorPicker();
+  document.getElementById("cat-name").focus();
+  document.getElementById("cat-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function buildIconPicker() {
+  const grid = document.getElementById("cat-icons");
+  grid.innerHTML = "";
+  ICONS.forEach(ic => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "icon-btn" + (ic === selectedIcon ? " sel" : "");
+    b.textContent = ic;
+    b.onclick = () => { selectedIcon = ic; buildIconPicker(); };
+    grid.appendChild(b);
+  });
+}
+
+function buildColorPicker() {
+  const row = document.getElementById("cat-colors");
+  row.innerHTML = "";
+  COLORS.forEach(col => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "color-btn" + (col === selectedColor ? " sel" : "");
+    b.style.background = col;
+    b.onclick = () => { selectedColor = col; buildColorPicker(); };
+    row.appendChild(b);
+  });
+}
+
+function hideCatForm() {
+  document.getElementById("cat-form").style.display = "none";
+  document.getElementById("cat-edit-id").value = "";
+  document.getElementById("cat-name").value = "";
+}
+
+document.getElementById("cat-save").onclick = async () => {
+  if (!currentUser) return;
+  const name = document.getElementById("cat-name").value.trim();
+  if (!name) return alert("Введите название категории");
+  const parentId = document.getElementById("cat-parent").value || null;
+  const editId = document.getElementById("cat-edit-id").value;
+  const data = { name, type: catType, icon: selectedIcon, color: selectedColor, parentId };
+  try {
+    if (editId) await updateDoc(doc(getCatCol(), editId), data);
+    else await addDoc(getCatCol(), { ...data, createdAt: Date.now() });
+    hideCatForm();
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+};
+
+document.getElementById("cat-cancel").onclick = hideCatForm;
+document.getElementById("cat-add-toggle").onclick = () => {
+  if (document.getElementById("cat-form").style.display === "block") hideCatForm();
+  else openCatForm(null);
+};
+
+document.getElementById("cats-btn").onclick = () => {
+  document.getElementById("cat-overlay").style.display = "flex";
+  renderCatList();
+  hideCatForm();
+};
+document.getElementById("cat-close").onclick = () => { document.getElementById("cat-overlay").style.display = "none"; };
+document.getElementById("cat-overlay").onclick = (e) => {
+  if (e.target.id === "cat-overlay") document.getElementById("cat-overlay").style.display = "none";
+};
+
+document.querySelectorAll("#cat-type-tabs .tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll("#cat-type-tabs .tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    catType = tab.dataset.catType;
+    renderCatList();
+    hideCatForm();
+  };
+});
+
 onAuthStateChanged(auth, user => {
   currentUser = user;
   if (unsub) { unsub(); unsub = null; }
+  if (unsubCats) { unsubCats(); unsubCats = null; }
   if (user) {
     document.getElementById("auth-view").style.display = "none";
     document.getElementById("app-view").style.display = "block";
     document.getElementById("user-email").textContent = user.email;
+    document.getElementById("cat-overlay").style.display = "none";
+
+    unsubCats = onSnapshot(query(getCatCol(), orderBy("createdAt", "asc")), snap => {
+      categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (snap.empty) seedCategories();
+      fillCategorySelect();
+      renderCatList();
+    }, err => console.error("categories", err));
+
     unsub = onSnapshot(query(getCol(), orderBy("createdAt", "desc")), snap => {
       allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       render();
@@ -134,7 +377,10 @@ onAuthStateChanged(auth, user => {
   } else {
     document.getElementById("auth-view").style.display = "block";
     document.getElementById("app-view").style.display = "none";
+    document.getElementById("cat-overlay").style.display = "none";
     allDocs = [];
+    categories = [];
+    document.getElementById("category").innerHTML = "";
   }
 });
 
