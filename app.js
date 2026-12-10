@@ -22,6 +22,7 @@ const resolveIconName = window.resolveIconName;
 
 let currentTab = "all", allDocs = [], categories = [], currentUser = null, unsub = null, unsubCats = null;
 let catType = "expense", selectedIcon = "shopping-cart", selectedColor = "#22c55e";
+let opsFilter = "all";
 const getCol = () => collection(db, "users", currentUser.uid, "transactions");
 const getCatCol = () => collection(db, "users", currentUser.uid, "categories");
 
@@ -209,29 +210,37 @@ function render() {
   document.getElementById("savings-bal").textContent = fmt(sBal);
 
   const subBals = document.getElementById("sub-bals"), mainPlus = document.getElementById("main-plus");
-  const setUI = (title, bal, inc, exp, hist, showSub) => {
+  const setUI = (title, bal, inc, exp, showSub) => {
     document.getElementById("bal-title").textContent = title;
     document.getElementById("main-balance").textContent = fmt(bal);
     document.getElementById("total-inc").textContent = fmt(inc);
     document.getElementById("total-exp").textContent = fmt(exp);
-    document.getElementById("history-title").textContent = hist;
     subBals.style.display = showSub ? "block" : "none";
     mainPlus.style.display = showSub ? "none" : "flex";
   };
 
-  if (currentTab === "all") setUI("Общий баланс", cBal + mBal + sBal, totals.card.inc + totals.cash.inc + totals.savings.inc, totals.card.exp + totals.cash.exp + totals.savings.exp, "Все операции", true);
-  else if (currentTab === "card") setUI("Баланс карты", cBal, totals.card.inc, totals.card.exp, "Операции по карте", false);
-  else if (currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp, "Операции по наличным", false);
-  else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp, "Операции по копилке", false);
+  if (currentTab === "all") setUI("Общий баланс", cBal + mBal + sBal, totals.card.inc + totals.cash.inc + totals.savings.inc, totals.card.exp + totals.cash.exp + totals.savings.exp, true);
+  else if (currentTab === "card") setUI("Баланс карты", cBal, totals.card.inc, totals.card.exp, false);
+  else if (currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp, false);
+  else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp, false);
 
-  const filtered = allDocs.filter(d => currentTab === "all" || (d.account || "card") === currentTab);
+  renderList();
+}
+
+function renderList() {
+  const filtered = allDocs.filter(d => opsFilter === "all" || (d.account || "card") === opsFilter);
+  let inc = 0, exp = 0;
+  filtered.forEach(d => { if (d.type === "income") inc += d.amount; else exp += d.amount; });
+  document.getElementById("ops-inc").textContent = fmt(inc);
+  document.getElementById("ops-exp").textContent = fmt(exp);
+
   const listEl = document.getElementById("list");
   listEl.innerHTML = filtered.length ? "" : "<div style='color:#9ca3af;text-align:center;'>Операций пока нет</div>";
 
   filtered.forEach(d => {
     const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
     const accMeta = { card: ["credit-card", "Карта"], cash: ["banknote", "Наличка"], savings: ["piggy-bank", "Копилка"] }[d.account || "card"] || ["credit-card", "Карта"];
-    const badge = currentTab === "all" ? "<span class='badge'>" + svgIcon(accMeta[0], 12) + accMeta[1] + "</span>" : "";
+    const badge = "<span class='badge'>" + svgIcon(accMeta[0], 12) + accMeta[1] + "</span>";
     const note = d.note ? " (" + esc(d.note) + ")" : "";
     const color = d.categoryColor || "#64748b";
     const iconName = resolveIconName(d.categoryIcon);
@@ -462,6 +471,28 @@ document.getElementById("profile-name-input").addEventListener("keydown", e => {
   if (e.key === "Enter") document.getElementById("profile-save").click();
 });
 
+document.getElementById("open-ops").onclick = () => {
+  document.getElementById("app-view").style.display = "none";
+  document.getElementById("profile-view").style.display = "none";
+  document.getElementById("ops-view").style.display = "block";
+  renderList();
+  window.scrollTo(0, 0);
+};
+
+document.getElementById("ops-back").onclick = () => {
+  document.getElementById("ops-view").style.display = "none";
+  document.getElementById("app-view").style.display = "block";
+};
+
+document.querySelectorAll("#ops-filter .tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll("#ops-filter .tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    opsFilter = tab.dataset.ops;
+    renderList();
+  };
+});
+
 function exportCsv() {
   const accName = { card: "Карта", cash: "Наличка", savings: "Копилка" };
   const rows = [["Дата", "Тип", "Счёт", "Категория", "Комментарий", "Сумма"]];
@@ -512,6 +543,7 @@ onAuthStateChanged(auth, user => {
     document.getElementById("auth-view").style.display = "block";
     document.getElementById("app-view").style.display = "none";
     document.getElementById("profile-view").style.display = "none";
+    document.getElementById("ops-view").style.display = "none";
     document.getElementById("cat-overlay").style.display = "none";
     document.getElementById("settings-overlay").style.display = "none";
     allDocs = [];
