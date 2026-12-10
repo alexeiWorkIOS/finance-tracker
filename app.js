@@ -94,6 +94,44 @@ function setGender(g) {
   applyNameColor();
 }
 
+const WHATS_NEW_VERSION = "0.1";
+
+function openWhatsNew() {
+  const ov = document.getElementById("whats-new-overlay");
+  if (!ov || ov.style.display === "flex") return;
+  ov.classList.remove("closing");
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  setTimeout(() => document.getElementById("whats-new-ok").focus(), 120);
+}
+
+function closeWhatsNew() {
+  const ov = document.getElementById("whats-new-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  localStorage.setItem("whatsNewSeen", WHATS_NEW_VERSION);
+  ov.classList.add("closing");
+  setTimeout(() => {
+    ov.style.display = "none";
+    ov.classList.remove("closing");
+    document.body.classList.remove("sheet-open");
+  }, 210);
+}
+
+function maybeShowWhatsNew() {
+  if (!currentUser) return;
+  if (localStorage.getItem("whatsNewSeen") === WHATS_NEW_VERSION) return;
+  openWhatsNew();
+}
+
+document.getElementById("whats-new-ok").onclick = closeWhatsNew;
+document.getElementById("whats-new-overlay").onclick = (e) => {
+  if (e.target.id === "whats-new-overlay") closeWhatsNew();
+};
+document.addEventListener("keydown", e => {
+  const ov = document.getElementById("whats-new-overlay");
+  if (e.key === "Escape" && ov && ov.style.display === "flex") closeWhatsNew();
+});
+
 applyTheme(localStorage.getItem("theme") || "light");
 setCurrency(currency);
 setGender(gender);
@@ -901,6 +939,7 @@ onAuthStateChanged(auth, user => {
       }).catch(() => {});
     }
     subscribeData();
+    setTimeout(maybeShowWhatsNew, 500);
   } else {
     syncCode = "";
     document.getElementById("auth-view").style.display = "block";
@@ -910,6 +949,9 @@ onAuthStateChanged(auth, user => {
     document.getElementById("calendar-view").style.display = "none";
     document.getElementById("cat-overlay").style.display = "none";
     document.getElementById("settings-overlay").style.display = "none";
+    document.getElementById("whats-new-overlay").style.display = "none";
+    document.getElementById("whats-new-overlay").classList.remove("closing");
+    document.body.classList.remove("sheet-open");
     allDocs = [];
     categories = [];
     updateSyncUI();
