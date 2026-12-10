@@ -71,7 +71,7 @@
     .color-btn.sel { box-shadow: 0 0 0 2px var(--text); }
     .cat-form { margin-top: 10px; }
 
-    .seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+    .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .seg-btn { padding: 10px 6px; border-radius: 10px; border: 2px solid var(--line); background: var(--soft); color: var(--text); font-weight: 600; cursor: pointer; font-size: 14px; }
     .seg-btn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
   </style>
@@ -179,6 +179,7 @@
         <button class="seg-btn" data-cur="₽">₽ Рубль</button>
         <button class="seg-btn" data-cur="$">$ Доллар</button>
         <button class="seg-btn" data-cur="€">€ Евро</button>
+        <button class="seg-btn" data-cur="Br">Br Белорусский рубль</button>
       </div>
       <div class="field-label">Данные</div>
       <button class="sec-btn" id="export-btn">⬇️ Экспорт операций в CSV</button>
