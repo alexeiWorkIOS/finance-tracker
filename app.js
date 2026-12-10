@@ -22,7 +22,7 @@ const resolveIconName = window.resolveIconName;
 
 let currentTab = "all", allDocs = [], categories = [], currentUser = null, unsub = null, unsubCats = null;
 let catType = "expense", selectedIcon = "shopping-cart", selectedColor = "#22c55e";
-let opsFilter = "all";
+let opsFilter = "all", opsType = "all";
 const getCol = () => collection(db, "users", currentUser.uid, "transactions");
 const getCatCol = () => collection(db, "users", currentUser.uid, "categories");
 
@@ -229,7 +229,7 @@ function render() {
 }
 
 function renderList() {
-  const filtered = allDocs.filter(d => opsFilter === "all" || (d.account || "card") === opsFilter);
+  const filtered = allDocs.filter(d => (opsFilter === "all" || (d.account || "card") === opsFilter) && (opsType === "all" || d.type === opsType));
   let inc = 0, exp = 0;
   filtered.forEach(d => { if (d.type === "income") inc += d.amount; else exp += d.amount; });
   document.getElementById("ops-inc").textContent = fmt(inc);
@@ -510,6 +510,15 @@ document.querySelectorAll("#ops-filter .tab").forEach(tab => {
     document.querySelectorAll("#ops-filter .tab").forEach(t => t.classList.remove("active"));
     tab.classList.add("active");
     opsFilter = tab.dataset.ops;
+    renderList();
+  };
+});
+
+document.querySelectorAll("#ops-type-filter .tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll("#ops-type-filter .tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    opsType = tab.dataset.opsType;
     renderList();
   };
 });
