@@ -1,7 +1,7 @@
 
 const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch } = await import(sdkPath + "/firebase-firestore.js");
+const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove } = await import(sdkPath + "/firebase-firestore.js");
 const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } = await import(sdkPath + "/firebase-auth.js");
 
 const firebaseConfig = {
@@ -23,8 +23,10 @@ const resolveIconName = window.resolveIconName;
 let currentTab = "all", allDocs = [], categories = [], currentUser = null, unsub = null, unsubCats = null;
 let catType = "expense", selectedIcon = "shopping-cart", selectedColor = "#22c55e";
 let opsFilter = "all", opsType = "all";
-const getCol = () => collection(db, "users", currentUser.uid, "transactions");
-const getCatCol = () => collection(db, "users", currentUser.uid, "categories");
+let syncCode = "";
+const getCol = () => syncCode ? collection(db, "spaces", syncCode, "transactions") : collection(db, "users", currentUser.uid, "transactions");
+const getCatCol = () => syncCode ? collection(db, "spaces", syncCode, "categories") : collection(db, "users", currentUser.uid, "categories");
+const syncStorageKey = uid => "syncSpace:" + uid;
 
 const DEFAULT_CATS = [
   { name: "Продукты", type: "expense", icon: "shopping-cart", color: "#22c55e" },
@@ -365,7 +367,7 @@ function opRow(d, withDelete) {
   if (withDelete) {
     row.querySelector(".del").onclick = (e) => {
       e.stopPropagation();
-      deleteDoc(doc(db, "users", currentUser.uid, "transactions", d.id));
+      deleteDoc(doc(getCol(), d.id));
     };
   } else {
     row.onclick = openOps;
@@ -537,6 +539,7 @@ document.querySelectorAll("#cat-type-tabs .tab").forEach(tab => {
 });
 
 document.getElementById("menu-settings").onclick = () => {
+  updateSyncUI();
   document.getElementById("settings-overlay").style.display = "flex";
 };
 document.getElementById("settings-close").onclick = () => {
@@ -549,6 +552,219 @@ document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.onclick = () => 
 document.querySelectorAll("#gender-seg .seg-btn").forEach(b => b.onclick = () => setGender(b.dataset.gender));
 document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.onclick = () => setCurrency(b.dataset.cur));
 document.getElementById("export-btn").onclick = exportCsv;
+
+function updateSyncUI() {
+  const active = !!syncCode;
+  document.getElementById("sync-private").style.display = active ? "none" : "block";
+  document.getElementById("sync-active").style.display = active ? "block" : "none";
+  if (active) document.getElementById("sync-code-label").textContent = syncCode;
+}
+
+function makeSyncCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+async function uniqueSyncCode() {
+  for (let i = 0; i < 6; i++) {
+    const code = makeSyncCode();
+    const snap = await getDoc(doc(db, "spaces", code));
+    if (!snap.exists()) return code;
+  }
+  throw new Error("Не удалось создать код, попробуйте ещё раз");
+}
+
+async function commitWrites(ops) {
+  for (let i = 0; i < ops.length; i += 400) {
+    const batch = writeBatch(db);
+    ops.slice(i, i + 400).forEach(op => batch.set(op.ref, op.data));
+    await batch.commit();
+  }
+}
+
+async function copyToSpace(code, srcCats, srcDocs, merge) {
+  const catCol = collection(db, "spaces", code, "categories");
+  const txCol = collection(db, "spaces", code, "transactions");
+  let existing = [];
+  if (merge) {
+    const snap = await getDocs(catCol);
+    existing = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+
+  const idMap = {};
+  const catOps = [];
+  const addOrMatch = (c, parentId) => {
+    let match = existing.find(e => e.type === c.type && e.name === c.name && (e.parentId || null) === parentId);
+    if (!match) {
+      const ref = doc(catCol);
+      const data = {
+        name: c.name, type: c.type, icon: c.icon, color: c.color,
+        parentId, createdAt: c.createdAt || Date.now()
+      };
+      catOps.push({ ref, data });
+      match = { id: ref.id, ...data };
+      existing.push(match);
+    }
+    idMap[c.id] = match.id;
+  };
+  srcCats.filter(c => !c.parentId).forEach(c => addOrMatch(c, null));
+  srcCats.filter(c => c.parentId).forEach(c => addOrMatch(c, idMap[c.parentId] || null));
+  await commitWrites(catOps);
+
+  const txOps = srcDocs.map(t => {
+    const { id, ...data } = t;
+    data.categoryId = (data.categoryId && idMap[data.categoryId]) || null;
+    return { ref: doc(txCol), data };
+  });
+  await commitWrites(txOps);
+}
+
+function activateSyncSpace(code) {
+  syncCode = code;
+  if (currentUser) localStorage.setItem(syncStorageKey(currentUser.uid), code);
+  subscribeData();
+  updateSyncUI();
+}
+
+function deactivateSyncSpace() {
+  syncCode = "";
+  if (currentUser) localStorage.removeItem(syncStorageKey(currentUser.uid));
+  subscribeData();
+  updateSyncUI();
+}
+
+async function createSyncSpace() {
+  const uid = currentUser.uid;
+  let cats = categories.slice();
+  const docs = allDocs.slice();
+  if (!cats.length) {
+    cats = DEFAULT_CATS.map((c, i) => ({ ...c, id: "default-" + i, parentId: null, createdAt: Date.now() + i }));
+  }
+  const code = await uniqueSyncCode();
+  const ref = doc(db, "spaces", code);
+  await setDoc(ref, {
+    code,
+    ownerUid: uid,
+    createdAt: Date.now(),
+    members: [uid],
+    imported: { [uid]: true }
+  });
+  try {
+    await copyToSpace(code, cats, docs, false);
+  } catch (e) {
+    try { await deleteDoc(ref); } catch (_) {}
+    throw e;
+  }
+  activateSyncSpace(code);
+}
+
+async function joinSyncSpace(rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) throw new Error("Код должен состоять из 6 символов");
+  const uid = currentUser.uid;
+  const ref = doc(db, "spaces", code);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) throw new Error("Код не найден");
+  const space = snap.data() || {};
+  const imported = !!(space.imported && space.imported[uid]);
+
+  if (!imported) {
+    await updateDoc(ref, { members: arrayUnion(uid), ["imported." + uid]: true });
+    try {
+      await copyToSpace(code, categories.slice(), allDocs.slice(), true);
+    } catch (e) {
+      await updateDoc(ref, { members: arrayRemove(uid), ["imported." + uid]: false }).catch(() => {});
+      throw e;
+    }
+  } else if (!(space.members || []).includes(uid)) {
+    await updateDoc(ref, { members: arrayUnion(uid) });
+  }
+  activateSyncSpace(code);
+}
+
+async function withSyncBusy(btn, busyText, fn) {
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = busyText;
+  try {
+    await fn();
+  } catch (e) {
+    alert("Синхронизация: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+
+document.getElementById("sync-create").onclick = () => {
+  if (!currentUser) return;
+  withSyncBusy(document.getElementById("sync-create"), "Создаём код…", createSyncSpace);
+};
+
+document.getElementById("sync-join-btn").onclick = () => {
+  if (!currentUser) return;
+  withSyncBusy(document.getElementById("sync-join-btn"), "Подключаемся…", async () => {
+    await joinSyncSpace(document.getElementById("sync-code-input").value);
+    document.getElementById("sync-code-input").value = "";
+  });
+};
+
+document.getElementById("sync-code-input").addEventListener("input", e => {
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+});
+
+document.getElementById("sync-code-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("sync-join-btn").click();
+});
+
+document.getElementById("sync-copy").onclick = async () => {
+  if (!syncCode) return;
+  try {
+    await navigator.clipboard.writeText(syncCode);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = syncCode;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  const btn = document.getElementById("sync-copy");
+  const label = btn.textContent;
+  btn.textContent = "Скопировано";
+  setTimeout(() => { btn.textContent = label; }, 1500);
+};
+
+document.getElementById("sync-leave").onclick = () => {
+  if (!syncCode || !currentUser) return;
+  if (!confirm("Отключиться от синхронизации? Общие данные останутся у остальных участников.")) return;
+  deactivateSyncSpace();
+};
+
+function subscribeData() {
+  if (unsub) { unsub(); unsub = null; }
+  if (unsubCats) { unsubCats(); unsubCats = null; }
+  if (!currentUser) return;
+  allDocs = [];
+  categories = [];
+  fillCategorySelect();
+  renderCatList();
+  render();
+
+  unsubCats = onSnapshot(query(getCatCol(), orderBy("createdAt", "asc")), snap => {
+    categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (snap.empty && !syncCode) seedCategories();
+    fillCategorySelect();
+    renderCatList();
+  }, err => console.error("categories", err));
+
+  unsub = onSnapshot(query(getCol(), orderBy("createdAt", "desc")), snap => {
+    allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, err => { document.getElementById("list").innerHTML = "<div style='color:#dc2626;'>Ошибка: " + err.message + "</div>"; });
+}
 
 function syncHeaderName() {
   const el = document.getElementById("user-email");
@@ -671,18 +887,22 @@ onAuthStateChanged(auth, user => {
     fillProfileFields();
     document.getElementById("cat-overlay").style.display = "none";
 
-    unsubCats = onSnapshot(query(getCatCol(), orderBy("createdAt", "asc")), snap => {
-      categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (snap.empty) seedCategories();
-      fillCategorySelect();
-      renderCatList();
-    }, err => console.error("categories", err));
-
-    unsub = onSnapshot(query(getCol(), orderBy("createdAt", "desc")), snap => {
-      allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      render();
-    }, err => { document.getElementById("list").innerHTML = "<div style='color:#dc2626;'>Ошибка: " + err.message + "</div>"; });
+    syncCode = localStorage.getItem(syncStorageKey(user.uid)) || "";
+    updateSyncUI();
+    if (syncCode) {
+      const cachedCode = syncCode;
+      getDoc(doc(db, "spaces", cachedCode)).then(snap => {
+        if (!snap.exists() && syncCode === cachedCode) {
+          syncCode = "";
+          localStorage.removeItem(syncStorageKey(user.uid));
+          updateSyncUI();
+          subscribeData();
+        }
+      }).catch(() => {});
+    }
+    subscribeData();
   } else {
+    syncCode = "";
     document.getElementById("auth-view").style.display = "block";
     document.getElementById("app-view").style.display = "none";
     document.getElementById("profile-view").style.display = "none";
@@ -692,6 +912,7 @@ onAuthStateChanged(auth, user => {
     document.getElementById("settings-overlay").style.display = "none";
     allDocs = [];
     categories = [];
+    updateSyncUI();
     document.getElementById("category").innerHTML = "";
     document.getElementById("recent-list").innerHTML = "";
   }

@@ -145,6 +145,11 @@
     .seg-btn { padding: 10px 6px; border-radius: 10px; border: 2px solid var(--line); background: var(--soft); color: var(--text); font-weight: 600; cursor: pointer; font-size: 14px; }
     .seg-btn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
+    .sync-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 12px; padding: 10px 12px; }
+    .sync-code { font-size: 22px; font-weight: 800; letter-spacing: 3px; color: var(--accent); }
+    .sync-hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    #sync-code-input { text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
+
     .ico { display: inline-block; vertical-align: -3px; }
     .ico-wrap { display: inline-flex; vertical-align: -3px; margin-right: 4px; }
     .ico-wrap svg { display: block; }
@@ -381,6 +386,21 @@
         <button class="seg-btn" data-cur="$">$ Доллар</button>
         <button class="seg-btn" data-cur="€">€ Евро</button>
         <button class="seg-btn" data-cur="BYN">BYN Белорусский рубль</button>
+      </div>
+      <div class="field-label">Синхронизация</div>
+      <div id="sync-private">
+        <button class="sec-btn" id="sync-create" style="margin-top:0;">Создать код синхронизации</button>
+        <input type="text" id="sync-code-input" placeholder="Введите код" maxlength="6" autocomplete="off" spellcheck="false">
+        <button class="sec-btn" id="sync-join-btn">Подключиться по коду</button>
+        <div class="sync-hint">Создайте код на одном аккаунте и введите его на другом — операции и категории станут общими.</div>
+      </div>
+      <div id="sync-active" style="display:none;">
+        <div class="sync-box">
+          <span class="sync-code" id="sync-code-label"></span>
+          <button class="link-btn" id="sync-copy">Копировать</button>
+        </div>
+        <button class="sec-btn" id="sync-leave">Отключиться от синхронизации</button>
+        <div class="sync-hint">Данные общие для всех аккаунтов, подключённых по этому коду. Изменения появляются в реальном времени.</div>
       </div>
       <div class="field-label">Данные</div>
       <button class="sec-btn" id="export-btn"><span class="ico-wrap" data-icon="download"></span>Экспорт операций в CSV</button>
