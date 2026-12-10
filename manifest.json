@@ -1,6 +1,6 @@
 {
-  "name": "Мои Финансы",
-  "short_name": "Финансы",
+  "name": "MyFin",
+  "short_name": "MyFin",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
