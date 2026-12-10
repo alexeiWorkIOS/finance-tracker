@@ -215,7 +215,9 @@ function render() {
 
   const subBals = document.getElementById("sub-bals"), mainPlus = document.getElementById("main-plus");
   const setUI = (title, bal, inc, exp, showSub) => {
-    document.getElementById("bal-title").textContent = title;
+    const balIcon = { all: "landmark", card: "credit-card", cash: "banknote", savings: "piggy-bank" }[currentTab] || "landmark";
+    document.getElementById("bal-icon").innerHTML = svgIcon(balIcon, 15);
+    document.getElementById("bal-title-text").textContent = title;
     document.getElementById("main-balance").textContent = fmt(bal);
     document.getElementById("total-inc").textContent = fmt(inc);
     document.getElementById("total-exp").textContent = fmt(exp);

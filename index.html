@@ -31,8 +31,9 @@
     .balance-card::before { width: 220px; height: 220px; top: -120px; right: -80px; background: radial-gradient(circle, rgba(37,99,235,0.18), transparent 68%); }
     .balance-card::after { width: 200px; height: 200px; bottom: -130px; left: -70px; background: radial-gradient(circle, rgba(34,197,94,0.14), transparent 68%); }
     .balance-card > * { position: relative; z-index: 1; }
-    .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 6px 0 10px; }
-    .balance { font-size: 34px; font-weight: 800; letter-spacing: -0.6px; }
+    .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 5px 0 9px; }
+    .bal-title { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .balance { font-size: 26px; font-weight: 800; letter-spacing: -0.4px; }
     .plus-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--green); color: #fff; border: none; font-size: 22px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(22,163,74,0.35); }
     .sub-bals { margin: 6px 0 2px; }
     .bal-carousel { display: flex; align-items: center; gap: 8px; }
@@ -150,7 +151,7 @@
       <div class="tab" data-tab="savings"><span class="ico-wrap" data-icon="piggy-bank"></span>Копилка</div>
     </div>
     <div class="card balance-card">
-      <div id="bal-title" style="text-align:center; color:var(--muted); font-size:14px;">Общий баланс</div>
+      <div id="bal-title" class="bal-title"><span class="ico-wrap" id="bal-icon" data-icon="landmark" data-icon-size="15"></span><span id="bal-title-text">Общий баланс</span></div>
       <div class="bal-row">
         <div class="balance" id="main-balance">0.00</div>
         <button class="plus-btn" id="main-plus" style="display:none;">+</button>
