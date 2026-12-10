@@ -11,12 +11,14 @@
       --bg: #f3f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280;
       --line: #e5e7eb; --field: #fff; --chip: #e5e7eb; --soft: #f9fafb;
       --accent: #2563eb; --accent-soft: #eff6ff; --btn: #2563eb;
+      --brand: #047857; --brand-soft: #d1fae5;
       --green: #16a34a; --red: #dc2626;
     }
     body[data-theme="dark"] {
       --bg: #0f172a; --surface: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
       --line: #334155; --field: #0f172a; --chip: #334155; --soft: #243044;
       --accent: #60a5fa; --accent-soft: #1e3a5f; --btn: #2563eb;
+      --brand: #34d399; --brand-soft: rgba(52, 211, 153, 0.16);
       --green: #4ade80; --red: #f87171;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -89,8 +91,8 @@
     .top-bar-home .top-left { justify-self: start; }
     .top-bar-home #profile-btn { justify-self: end; }
     .brand { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
-    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; color: var(--accent); }
-    .brand-beta { font-size: 9px; font-weight: 800; letter-spacing: 0.6px; line-height: 1.3; padding: 2px 5px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; color: var(--brand); }
+    .brand-beta { font-size: 9px; font-weight: 800; letter-spacing: 0.6px; line-height: 1.3; padding: 2px 5px; border-radius: 5px; background: var(--brand-soft); color: var(--brand); }
     .top-actions { display: flex; align-items: center; gap: 14px; }
     .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .top-left #user-email { min-width: 0; }
