@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Мои Финансы</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f3f4f6; color: #1f2937; max-width: 500px; margin: 0 auto; }
+    .card { background: #fff; padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
+    .balance { font-size: 28px; font-weight: bold; text-align: center; margin: 8px 0; }
+    .stats { display: flex; justify-content: space-around; font-size: 14px; }
+    .inc { color: #16a34a; font-weight: 600; }
+    .exp { color: #dc2626; font-weight: 600; }
+    input, select, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 16px; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button:active { opacity: 0.9; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+    .item:last-child { border-bottom: none; }
+    .cat { font-weight: 600; }
+    .date { font-size: 12px; color: #6b7280; }
+    .del { background: none; color: #9ca3af; width: auto; padding: 4px 8px; margin: 0 0 0 8px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div style="text-align:center; color:#6b7280; font-size:14px;">Текущий баланс</div>
+    <div class="balance" id="balance">0.00</div>
+    <div class="stats">
+      <div>Приход: <span class="inc" id="total-inc">0</span></div>
+      <div>Расход: <span class="exp" id="total-exp">0</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <select id="type">
+      <option value="expense">Расход (-)</option>
+      <option value="income">Приход (+)</option>
+    </select>
+    <input type="number" id="amount" placeholder="Сумма" step="0.01" inputmode="decimal">
+    <select id="category">
+      <option value="Еда">🍔 Еда и продукты</option>
+      <option value="Транспорт">🚕 Транспорт</option>
+      <option value="Дом">🏠 Дом и коммуналка</option>
+      <option value="Развлечения">🎬 Развлечения</option>
+      <option value="Зарплата">💰 Зарплата / Доход</option>
+      <option value="Другое">📦 Другое</option>
+    </select>
+    <input type="text" id="note" placeholder="Комментарий (необязательно)">
+    <button id="add-btn">Добавить операцию</button>
+  </div>
+
+  <div class="card">
+    <div style="font-weight: 600; margin-bottom: 8px;">История операций</div>
+    <div id="list">Загрузка...</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } from "https://gstatic.com";
+
+    // ВСТАВЬТЕ СЮДА СВОЙ CONFIG ИЗ FIREBASE
+    const firebaseConfig = {
+      apiKey: "ВАШ_API_KEY",
+      authDomain: "ВАШ_https://firebaseapp.com",
+      projectId: "ВАШ_PROJECT_ID",
+      storageBucket: "ВАШ_https://appspot.com",
+      messagingSenderId: "ВАШ_SENDER_ID",
+      appId: "ВАШ_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const colRef = collection(db, "transactions");
+
+    // Добавление записи
+    document.getElementById("add-btn").addEventListener("click", async () => {
+      const type = document.getElementById("type").value;
+      const amount = parseFloat(document.getElementById("amount").value);
+      const category = document.getElementById("category").value;
+      const note = document.getElementById("note").value;
+
+      if (!amount || amount <= 0) return alert("Введите сумму");
+
+      await addDoc(colRef, {
+        type, amount, category, note,
+        createdAt: Date.now()
+      });
+
+      document.getElementById("amount").value = "";
+      document.getElementById("note").value = "";
+    });
+
+    // Чтение данных в реальном времени
+    const q = query(colRef, orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      let inc = 0, exp = 0;
+      const listEl = document.getElementById("list");
+      listEl.innerHTML = "";
+
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        if (d.type === "income") inc += d.amount;
+        else exp += d.amount;
+
+        const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: 'numeric', month: 'short' });
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div>
+            <div class="cat">${d.category} ${d.note ? `<span style="font-weight:400;color:#6b7280;">(${d.note})</span>` : ""}</div>
+            <div class="date">${dateStr}</div>
+          </div>
+          <div style="display:flex; align-items:center;">
+            <span class="${d.type === 'income' ? 'inc' : 'exp'}">
+              ${d.type === 'income' ? '+' : '-'}${d.amount.toFixed(2)}
+            </span>
+            <button class="del" data-id="${docSnap.id}">✕</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      if (snapshot.empty) listEl.innerHTML = "<div style='color:#9ca3af;text-align:center;'>Операций пока нет</div>";
+
+      document.getElementById("total-inc").textContent = inc.toFixed(2);
+      document.getElementById("total-exp").textContent = exp.toFixed(2);
+      document.getElementById("balance").textContent = (inc - exp).toFixed(2);
+
+      document.querySelectorAll(".del").forEach(btn => {
+        btn.onclick = () => deleteDoc(doc(db, "transactions", btn.dataset.id));
+      });
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+</body>
+</html>
