@@ -28,8 +28,18 @@
     .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 8px 0; }
     .balance { font-size: 30px; font-weight: bold; }
     .plus-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff; border: none; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .sub-bals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--soft); padding: 10px; border-radius: 12px; margin: 10px 0; font-size: 13px; }
-    .sub-item { display: flex; justify-content: center; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; }
+    .sub-bals { margin: 10px 0; }
+    .bal-carousel { display: flex; align-items: center; gap: 6px; }
+    .bal-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; flex: 1; padding: 2px; scrollbar-width: none; }
+    .bal-track::-webkit-scrollbar { display: none; }
+    .bal-card { flex: 0 0 100%; scroll-snap-align: start; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .bal-card-name { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .bal-card-sum { font-size: 22px; font-weight: 700; margin-top: 2px; white-space: nowrap; }
+    .nav-arrow { width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--chip); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .nav-arrow:disabled { opacity: 0.35; cursor: default; }
+    .dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); cursor: pointer; transition: width 0.2s, background 0.2s; }
+    .dot.active { width: 18px; border-radius: 3px; background: var(--accent); }
     .mini-plus { width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; border: none; font-size: 16px; cursor: pointer; }
     .stats { display: flex; justify-content: space-around; font-size: 14px; margin-top: 8px; }
     .inc { color: var(--green); font-weight: 600; }
@@ -107,9 +117,34 @@
         <button class="plus-btn" id="main-plus" style="display:none;">+</button>
       </div>
       <div class="sub-bals" id="sub-bals">
-        <div class="sub-item">💳 Карта: <span id="card-bal">0.00</span> <button class="mini-plus" id="plus-card">+</button></div>
-        <div class="sub-item">💵 Наличка: <span id="cash-bal">0.00</span> <button class="mini-plus" id="plus-cash">+</button></div>
-        <div class="sub-item">🐷 Копилка: <span id="savings-bal">0.00</span> <button class="mini-plus" id="plus-savings">+</button></div>
+        <div class="bal-carousel">
+          <button class="nav-arrow" id="bal-prev" aria-label="Предыдущая карта">‹</button>
+          <div class="bal-track" id="bal-track">
+            <div class="bal-card">
+              <div>
+                <div class="bal-card-name">💳 Карта</div>
+                <div class="bal-card-sum" id="card-bal">0.00</div>
+              </div>
+              <button class="mini-plus" id="plus-card" aria-label="Пополнить карту">+</button>
+            </div>
+            <div class="bal-card">
+              <div>
+                <div class="bal-card-name">💵 Наличка</div>
+                <div class="bal-card-sum" id="cash-bal">0.00</div>
+              </div>
+              <button class="mini-plus" id="plus-cash" aria-label="Пополнить наличку">+</button>
+            </div>
+            <div class="bal-card">
+              <div>
+                <div class="bal-card-name">🐷 Копилка</div>
+                <div class="bal-card-sum" id="savings-bal">0.00</div>
+              </div>
+              <button class="mini-plus" id="plus-savings" aria-label="Пополнить копилку">+</button>
+            </div>
+          </div>
+          <button class="nav-arrow" id="bal-next" aria-label="Следующая карта">›</button>
+        </div>
+        <div class="dots" id="bal-dots"></div>
       </div>
       <div class="stats">
         <div>Приход: <span class="inc" id="total-inc">0.00</span></div>

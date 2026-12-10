@@ -94,6 +94,35 @@ document.getElementById("plus-cash").onclick = () => quickTopUp("cash");
 document.getElementById("plus-savings").onclick = () => quickTopUp("savings");
 document.getElementById("main-plus").onclick = () => { if (currentTab !== "all") quickTopUp(currentTab); };
 
+const balTrack = document.getElementById("bal-track");
+const balDots = document.getElementById("bal-dots");
+
+function balStep() {
+  const card = balTrack.querySelector(".bal-card");
+  return card ? card.offsetWidth + 10 : balTrack.clientWidth;
+}
+
+function updateBalNav() {
+  const max = balTrack.scrollWidth - balTrack.clientWidth - 1;
+  document.getElementById("bal-prev").disabled = balTrack.scrollLeft <= 0;
+  document.getElementById("bal-next").disabled = balTrack.scrollLeft >= max;
+  const idx = Math.round(balTrack.scrollLeft / balStep());
+  balDots.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === idx));
+}
+
+Array.from(balTrack.children).forEach((card, i) => {
+  const dot = document.createElement("span");
+  dot.className = "dot" + (i === 0 ? " active" : "");
+  dot.onclick = () => balTrack.scrollTo({ left: i * balStep(), behavior: "smooth" });
+  balDots.appendChild(dot);
+});
+
+document.getElementById("bal-prev").onclick = () => balTrack.scrollBy({ left: -balStep(), behavior: "smooth" });
+document.getElementById("bal-next").onclick = () => balTrack.scrollBy({ left: balStep(), behavior: "smooth" });
+balTrack.addEventListener("scroll", updateBalNav);
+window.addEventListener("resize", updateBalNav);
+updateBalNav();
+
 document.querySelectorAll("#app-view .tabs .tab").forEach(tab => {
   tab.onclick = () => {
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -183,7 +212,7 @@ function render() {
     document.getElementById("total-inc").textContent = fmt(inc);
     document.getElementById("total-exp").textContent = fmt(exp);
     document.getElementById("history-title").textContent = hist;
-    subBals.style.display = showSub ? "grid" : "none";
+    subBals.style.display = showSub ? "block" : "none";
     mainPlus.style.display = showSub ? "none" : "flex";
   };
 
