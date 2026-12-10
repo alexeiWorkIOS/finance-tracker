@@ -26,15 +26,39 @@
     .tab { flex: 1; text-align: center; padding: 10px 2px; border-radius: 9px; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--muted); }
     .tab.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .type-tabs { margin-top: -8px; margin-bottom: 12px; }
-    .balance { font-size: 30px; font-weight: bold; }
-    .acc-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    .acc-card { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
-    .acc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .acc-name { font-size: 13px; color: var(--muted); font-weight: 700; }
-    .acc-sum { font-size: 20px; font-weight: 700; margin-top: 2px; white-space: nowrap; }
-    .acc-flow { display: flex; gap: 14px; margin-top: 3px; font-size: 12.5px; }
-    .mini-plus { width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: #fff; border: none; font-size: 16px; cursor: pointer; }
+    .balance-card { position: relative; overflow: hidden; }
+    .balance-card::before, .balance-card::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+    .balance-card::before { width: 220px; height: 220px; top: -120px; right: -80px; background: radial-gradient(circle, rgba(37,99,235,0.18), transparent 68%); }
+    .balance-card::after { width: 200px; height: 200px; bottom: -130px; left: -70px; background: radial-gradient(circle, rgba(34,197,94,0.14), transparent 68%); }
+    .balance-card > * { position: relative; z-index: 1; }
+    .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 6px 0 10px; }
+    .balance { font-size: 34px; font-weight: 800; letter-spacing: -0.6px; }
+    .plus-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--green); color: #fff; border: none; font-size: 22px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(22,163,74,0.35); }
+    .sub-bals { margin: 6px 0 2px; }
+    .bal-carousel { display: flex; align-items: center; gap: 8px; }
+    .bal-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; flex: 1; padding: 3px; scrollbar-width: none; }
+    .bal-track::-webkit-scrollbar { display: none; }
+    .bal-card { position: relative; overflow: hidden; flex: 0 0 100%; scroll-snap-align: start; border: none; border-radius: 16px; padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; min-height: 82px; box-shadow: 0 8px 20px rgba(15,23,42,0.18); }
+    .bal-card::after { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.13); top: -52px; right: -32px; pointer-events: none; }
+    .bal-card > * { position: relative; z-index: 1; }
+    .bal-card[data-acc="card"] { background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%); }
+    .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #047857 0%, #10b981 100%); }
+    .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #9d174d 0%, #ec4899 100%); }
+    .bal-card-name { font-size: 12.5px; color: rgba(255,255,255,0.85); font-weight: 700; letter-spacing: 0.2px; display: flex; align-items: center; gap: 7px; }
+    .bal-card-name .ico-wrap { background: rgba(255,255,255,0.2); border-radius: 8px; padding: 5px; margin: 0; }
+    .bal-card-name .ico-wrap svg { display: block; }
+    .bal-card-sum { font-size: 23px; font-weight: 800; letter-spacing: -0.3px; margin-top: 4px; white-space: nowrap; }
+    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 3px 10px rgba(15,23,42,0.10); transition: transform 0.15s, background 0.2s; }
+    .nav-arrow:hover:not(:disabled) { transform: scale(1.07); }
+    .nav-arrow:disabled { opacity: 0.35; cursor: default; }
+    .dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); cursor: pointer; transition: width 0.25s, background 0.25s; }
+    .dot.active { width: 20px; border-radius: 3px; background: var(--accent); }
+    .bal-card .mini-plus { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .bal-card .mini-plus svg { display: block; }
     .stats { display: flex; justify-content: space-around; font-size: 14px; margin-top: 8px; }
+    .balance-card .stats { gap: 8px; margin-top: 12px; }
+    .balance-card .stats > div { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--soft); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
     .inc { color: var(--green); font-weight: 600; }
     .exp { color: var(--red); font-weight: 600; }
     input, select, button.main-btn { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 16px; background: var(--field); color: var(--text); }
@@ -85,7 +109,7 @@
     .ico { display: inline-block; vertical-align: -3px; }
     .ico-wrap { display: inline-flex; vertical-align: -3px; margin-right: 4px; }
     .ico-wrap svg { display: block; }
-    .mini-plus svg, .close-btn svg, .cat-del svg, .del svg { display: block; }
+    .plus-btn svg, .mini-plus svg, .nav-arrow svg, .close-btn svg, .cat-del svg, .del svg { display: block; }
     .close-btn { display: flex; align-items: center; justify-content: center; }
     .cat-del, .del { display: inline-flex; align-items: center; justify-content: center; }
     .badge { display: inline-flex; align-items: center; gap: 4px; vertical-align: 1px; }
@@ -116,47 +140,51 @@
       <span id="user-email"></span>
       <button class="link-btn" id="profile-btn"><span class="ico-wrap" data-icon="user"></span>Профиль</button>
     </div>
-    <div class="card">
+    <div class="tabs">
+      <div class="tab active" data-tab="all"><span class="ico-wrap" data-icon="layout-dashboard"></span>Общий</div>
+      <div class="tab" data-tab="card"><span class="ico-wrap" data-icon="credit-card"></span>Карта</div>
+      <div class="tab" data-tab="cash"><span class="ico-wrap" data-icon="banknote"></span>Наличка</div>
+      <div class="tab" data-tab="savings"><span class="ico-wrap" data-icon="piggy-bank"></span>Копилка</div>
+    </div>
+    <div class="card balance-card">
       <div id="bal-title" style="text-align:center; color:var(--muted); font-size:14px;">Общий баланс</div>
-      <div class="balance" id="main-balance" style="text-align:center;">0.00</div>
+      <div class="bal-row">
+        <div class="balance" id="main-balance">0.00</div>
+        <button class="plus-btn" id="main-plus" style="display:none;">+</button>
+      </div>
+      <div class="sub-bals" id="sub-bals">
+        <div class="bal-carousel">
+          <button class="nav-arrow" id="bal-prev" aria-label="Предыдущая карта"><span data-icon="chevron-left" data-icon-size="18"></span></button>
+          <div class="bal-track" id="bal-track">
+            <div class="bal-card" data-acc="card">
+              <div>
+                <div class="bal-card-name"><span class="ico-wrap" data-icon="credit-card" data-icon-size="15"></span>Карта</div>
+                <div class="bal-card-sum" id="card-bal">0.00</div>
+              </div>
+              <button class="mini-plus" id="plus-card" aria-label="Пополнить карту"><span data-icon="plus" data-icon-size="14"></span></button>
+            </div>
+            <div class="bal-card" data-acc="cash">
+              <div>
+                <div class="bal-card-name"><span class="ico-wrap" data-icon="banknote" data-icon-size="15"></span>Наличка</div>
+                <div class="bal-card-sum" id="cash-bal">0.00</div>
+              </div>
+              <button class="mini-plus" id="plus-cash" aria-label="Пополнить наличку"><span data-icon="plus" data-icon-size="14"></span></button>
+            </div>
+            <div class="bal-card" data-acc="savings">
+              <div>
+                <div class="bal-card-name"><span class="ico-wrap" data-icon="piggy-bank" data-icon-size="15"></span>Копилка</div>
+                <div class="bal-card-sum" id="savings-bal">0.00</div>
+              </div>
+              <button class="mini-plus" id="plus-savings" aria-label="Пополнить копилку"><span data-icon="plus" data-icon-size="14"></span></button>
+            </div>
+          </div>
+          <button class="nav-arrow" id="bal-next" aria-label="Следующая карта"><span data-icon="chevron-right" data-icon-size="18"></span></button>
+        </div>
+        <div class="dots" id="bal-dots"></div>
+      </div>
       <div class="stats">
         <div>Приход: <span class="inc" id="total-inc">0.00</span></div>
         <div>Расход: <span class="exp" id="total-exp">0.00</span></div>
-      </div>
-      <div class="acc-stack" id="sub-bals">
-        <div class="acc-card">
-          <div class="acc-head">
-            <div class="acc-name"><span class="ico-wrap" data-icon="credit-card" data-icon-size="16"></span>Карта</div>
-            <button class="mini-plus" id="plus-card" aria-label="Пополнить карту"><span data-icon="plus" data-icon-size="14"></span></button>
-          </div>
-          <div class="acc-sum" id="card-bal">0.00</div>
-          <div class="acc-flow">
-            <span class="inc" id="card-inc">0.00</span>
-            <span class="exp" id="card-exp">0.00</span>
-          </div>
-        </div>
-        <div class="acc-card">
-          <div class="acc-head">
-            <div class="acc-name"><span class="ico-wrap" data-icon="banknote" data-icon-size="16"></span>Наличка</div>
-            <button class="mini-plus" id="plus-cash" aria-label="Пополнить наличку"><span data-icon="plus" data-icon-size="14"></span></button>
-          </div>
-          <div class="acc-sum" id="cash-bal">0.00</div>
-          <div class="acc-flow">
-            <span class="inc" id="cash-inc">0.00</span>
-            <span class="exp" id="cash-exp">0.00</span>
-          </div>
-        </div>
-        <div class="acc-card">
-          <div class="acc-head">
-            <div class="acc-name"><span class="ico-wrap" data-icon="piggy-bank" data-icon-size="16"></span>Копилка</div>
-            <button class="mini-plus" id="plus-savings" aria-label="Пополнить копилку"><span data-icon="plus" data-icon-size="14"></span></button>
-          </div>
-          <div class="acc-sum" id="savings-bal">0.00</div>
-          <div class="acc-flow">
-            <span class="inc" id="savings-inc">0.00</span>
-            <span class="exp" id="savings-exp">0.00</span>
-          </div>
-        </div>
       </div>
     </div>
     <div class="card">
