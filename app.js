@@ -2,6 +2,7 @@
 const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
 const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } = await import(sdkPath + "/firebase-firestore.js");
+const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } = await import(sdkPath + "/firebase-auth.js");
 
 const firebaseConfig = {
   apiKey: "AIzaSyDhi4TZC8VWF1hkBDXo-hZlunt1uqgtA0U",
@@ -14,18 +15,32 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const colRef = collection(db, "transactions");
+const auth = getAuth(app);
 
-let currentTab = "all";
-let allDocs = [];
+let currentTab = "all", allDocs = [], currentUser = null, unsub = null;
+const getCol = () => collection(db, "users", currentUser.uid, "transactions");
+
+document.getElementById("login-btn").onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(auth, document.getElementById("email").value.trim(), document.getElementById("password").value);
+  } catch (e) { alert("Ошибка входа: " + e.message); }
+};
+
+document.getElementById("reg-btn").onclick = async () => {
+  try {
+    await createUserWithEmailAndPassword(auth, document.getElementById("email").value.trim(), document.getElementById("password").value);
+  } catch (e) { alert("Ошибка регистрации: " + e.message); }
+};
+
+document.getElementById("logout-btn").onclick = () => signOut(auth);
 
 function quickTopUp(acc) {
   document.getElementById("account").value = acc;
   document.getElementById("type").value = "income";
   document.getElementById("category").value = "Зарплата";
-  const amountInput = document.getElementById("amount");
-  amountInput.focus();
-  amountInput.scrollIntoView({ behavior: "smooth", block: "center" });
+  const inp = document.getElementById("amount");
+  inp.focus();
+  inp.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 document.getElementById("plus-card").onclick = () => quickTopUp("card");
@@ -43,6 +58,7 @@ document.querySelectorAll(".tab").forEach(tab => {
 });
 
 document.getElementById("add-btn").onclick = async () => {
+  if (!currentUser) return;
   const account = document.getElementById("account").value;
   const type = document.getElementById("type").value;
   const amount = parseFloat(document.getElementById("amount").value);
@@ -50,12 +66,10 @@ document.getElementById("add-btn").onclick = async () => {
   const note = document.getElementById("note").value;
   if (!amount || amount <= 0) return alert("Введите сумму");
   try {
-    await addDoc(colRef, { account, type, amount, category, note, createdAt: Date.now() });
+    await addDoc(getCol(), { account, type, amount, category, note, createdAt: Date.now() });
     document.getElementById("amount").value = "";
     document.getElementById("note").value = "";
-  } catch (e) {
-    alert("Ошибка сохранения: " + e.message);
-  }
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
 };
 
 function render() {
@@ -68,8 +82,7 @@ function render() {
   document.getElementById("card-bal").textContent = cBal.toFixed(2);
   document.getElementById("cash-bal").textContent = mBal.toFixed(2);
 
-  const subBals = document.getElementById("sub-bals");
-  const mainPlus = document.getElementById("main-plus");
+  const subBals = document.getElementById("sub-bals"), mainPlus = document.getElementById("main-plus");
   const setUI = (title, bal, inc, exp, hist, showSub) => {
     document.getElementById("bal-title").textContent = title;
     document.getElementById("main-balance").textContent = bal.toFixed(2);
@@ -100,14 +113,25 @@ function render() {
     listEl.appendChild(row);
   });
 
-  document.querySelectorAll(".del").forEach(b => b.onclick = () => deleteDoc(doc(db, "transactions", b.dataset.id)));
+  document.querySelectorAll(".del").forEach(b => b.onclick = () => deleteDoc(doc(db, "users", currentUser.uid, "transactions", b.dataset.id)));
 }
 
-onSnapshot(query(colRef, orderBy("createdAt", "desc")), snap => {
-  allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  render();
-}, err => {
-  document.getElementById("list").innerHTML = "<div style='color:#dc2626;text-align:center;'>Ошибка базы: " + err.message + "</div>";
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  if (unsub) { unsub(); unsub = null; }
+  if (user) {
+    document.getElementById("auth-view").style.display = "none";
+    document.getElementById("app-view").style.display = "block";
+    document.getElementById("user-email").textContent = user.email;
+    unsub = onSnapshot(query(getCol(), orderBy("createdAt", "desc")), snap => {
+      allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      render();
+    }, err => { document.getElementById("list").innerHTML = "<div style='color:#dc2626;'>Ошибка: " + err.message + "</div>"; });
+  } else {
+    document.getElementById("auth-view").style.display = "block";
+    document.getElementById("app-view").style.display = "none";
+    allDocs = [];
+  }
 });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
