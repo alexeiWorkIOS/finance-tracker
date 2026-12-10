@@ -74,8 +74,27 @@ function setCurrency(c) {
   if (currentUser) render();
 }
 
+let gender = localStorage.getItem("gender") || "";
+
+function applyNameColor() {
+  ["user-email", "profile-name"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("name-male", gender === "male");
+    el.classList.toggle("name-female", gender === "female");
+  });
+}
+
+function setGender(g) {
+  gender = g;
+  localStorage.setItem("gender", g);
+  document.querySelectorAll("#gender-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.gender === g));
+  applyNameColor();
+}
+
 applyTheme(localStorage.getItem("theme") || "light");
 setCurrency(currency);
+setGender(gender);
 
 document.getElementById("login-btn").onclick = async () => {
   try {
@@ -527,6 +546,7 @@ document.getElementById("settings-overlay").onclick = (e) => {
   if (e.target.id === "settings-overlay") document.getElementById("settings-overlay").style.display = "none";
 };
 document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.onclick = () => applyTheme(b.dataset.themeVal));
+document.querySelectorAll("#gender-seg .seg-btn").forEach(b => b.onclick = () => setGender(b.dataset.gender));
 document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.onclick = () => setCurrency(b.dataset.cur));
 document.getElementById("export-btn").onclick = exportCsv;
 
