@@ -11,13 +11,13 @@
     body { margin: 0 auto; padding: 16px; background: #f3f4f6; color: #1f2937; max-width: 500px; }
     .card { background: #fff; padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
     .tabs { display: flex; background: #e5e7eb; padding: 4px; border-radius: 12px; margin-bottom: 16px; }
-    .tab { flex: 1; text-align: center; padding: 10px 4px; border-radius: 9px; font-weight: 600; font-size: 14px; cursor: pointer; color: #4b5563; }
+    .tab { flex: 1; text-align: center; padding: 10px 2px; border-radius: 9px; font-weight: 600; font-size: 13px; cursor: pointer; color: #4b5563; }
     .tab.active { background: #fff; color: #2563eb; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 8px 0; }
     .balance { font-size: 30px; font-weight: bold; }
     .plus-btn { width: 36px; height: 36px; border-radius: 50%; background: #16a34a; color: #fff; border: none; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .sub-bals { display: flex; justify-content: space-around; background: #f9fafb; padding: 10px; border-radius: 12px; margin: 10px 0; font-size: 14px; }
-    .sub-item { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+    .sub-bals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #f9fafb; padding: 10px; border-radius: 12px; margin: 10px 0; font-size: 13px; }
+    .sub-item { display: flex; justify-content: center; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; }
     .mini-plus { width: 24px; height: 24px; border-radius: 50%; background: #16a34a; color: #fff; border: none; font-size: 16px; cursor: pointer; }
     .stats { display: flex; justify-content: space-around; font-size: 14px; margin-top: 8px; }
     .inc { color: #16a34a; font-weight: 600; }
@@ -54,6 +54,7 @@
       <div class="tab active" data-tab="all">📊 Общий</div>
       <div class="tab" data-tab="card">💳 Карта</div>
       <div class="tab" data-tab="cash">💵 Наличка</div>
+      <div class="tab" data-tab="savings">🐷 Копилка</div>
     </div>
     <div class="card">
       <div id="bal-title" style="text-align:center; color:#6b7280; font-size:14px;">Общий баланс</div>
@@ -64,6 +65,7 @@
       <div class="sub-bals" id="sub-bals">
         <div class="sub-item">💳 Карта: <span id="card-bal">0.00</span> <button class="mini-plus" id="plus-card">+</button></div>
         <div class="sub-item">💵 Наличка: <span id="cash-bal">0.00</span> <button class="mini-plus" id="plus-cash">+</button></div>
+        <div class="sub-item">🐷 Копилка: <span id="savings-bal">0.00</span> <button class="mini-plus" id="plus-savings">+</button></div>
       </div>
       <div class="stats">
         <div>Приход: <span class="inc" id="total-inc">0.00</span></div>
@@ -74,6 +76,7 @@
       <select id="account">
         <option value="card">💳 Карта</option>
         <option value="cash">💵 Наличка</option>
+        <option value="savings">🐷 Копилка</option>
       </select>
       <select id="type">
         <option value="expense">Расход (-)</option>

@@ -45,6 +45,7 @@ function quickTopUp(acc) {
 
 document.getElementById("plus-card").onclick = () => quickTopUp("card");
 document.getElementById("plus-cash").onclick = () => quickTopUp("cash");
+document.getElementById("plus-savings").onclick = () => quickTopUp("savings");
 document.getElementById("main-plus").onclick = () => { if (currentTab !== "all") quickTopUp(currentTab); };
 
 document.querySelectorAll(".tab").forEach(tab => {
@@ -73,14 +74,16 @@ document.getElementById("add-btn").onclick = async () => {
 };
 
 function render() {
-  let cInc = 0, cExp = 0, mInc = 0, mExp = 0;
+  const totals = { card: { inc: 0, exp: 0 }, cash: { inc: 0, exp: 0 }, savings: { inc: 0, exp: 0 } };
   allDocs.forEach(d => {
-    if ((d.account || "card") === "card") d.type === "income" ? cInc += d.amount : cExp += d.amount;
-    else d.type === "income" ? mInc += d.amount : mExp += d.amount;
+    const acc = totals[d.account] ? d.account : "card";
+    if (d.type === "income") totals[acc].inc += d.amount; else totals[acc].exp += d.amount;
   });
-  const cBal = cInc - cExp, mBal = mInc - mExp;
+  const balanceOf = a => totals[a].inc - totals[a].exp;
+  const cBal = balanceOf("card"), mBal = balanceOf("cash"), sBal = balanceOf("savings");
   document.getElementById("card-bal").textContent = cBal.toFixed(2);
   document.getElementById("cash-bal").textContent = mBal.toFixed(2);
+  document.getElementById("savings-bal").textContent = sBal.toFixed(2);
 
   const subBals = document.getElementById("sub-bals"), mainPlus = document.getElementById("main-plus");
   const setUI = (title, bal, inc, exp, hist, showSub) => {
@@ -93,9 +96,10 @@ function render() {
     mainPlus.style.display = showSub ? "none" : "flex";
   };
 
-  if (currentTab === "all") setUI("Общий баланс", cBal + mBal, cInc + mInc, cExp + mExp, "Все операции", true);
-  else if (currentTab === "card") setUI("Баланс карты", cBal, cInc, cExp, "Операции по карте", false);
-  else setUI("Баланс наличных", mBal, mInc, mExp, "Операции по наличным", false);
+  if (currentTab === "all") setUI("Общий баланс", cBal + mBal + sBal, totals.card.inc + totals.cash.inc + totals.savings.inc, totals.card.exp + totals.cash.exp + totals.savings.exp, "Все операции", true);
+  else if (currentTab === "card") setUI("Баланс карты", cBal, totals.card.inc, totals.card.exp, "Операции по карте", false);
+  else if (currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp, "Операции по наличным", false);
+  else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp, "Операции по копилке", false);
 
   const filtered = allDocs.filter(d => currentTab === "all" || (d.account || "card") === currentTab);
   const listEl = document.getElementById("list");
@@ -103,7 +107,7 @@ function render() {
 
   filtered.forEach(d => {
     const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
-    const badge = currentTab === "all" ? "<span class='badge'>" + ((d.account || "card") === "card" ? "💳 Карта" : "💵 Наличка") + "</span>" : "";
+    const badge = currentTab === "all" ? "<span class='badge'>" + ({ card: "💳 Карта", cash: "💵 Наличка", savings: "🐷 Копилка" }[d.account || "card"] || "💳 Карта") + "</span>" : "";
     const note = d.note ? " (" + d.note + ")" : "";
     const row = document.createElement("div");
     row.className = "item";
