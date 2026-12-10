@@ -1,6 +1,6 @@
 {
-  "name": "MyFin",
-  "short_name": "MyFin",
+  "name": "MyCash",
+  "short_name": "MyCash",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
