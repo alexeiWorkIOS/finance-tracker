@@ -241,15 +241,15 @@ function renderList() {
     const dateStr = new Date(d.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
     const accMeta = { card: ["credit-card", "Карта"], cash: ["banknote", "Наличка"], savings: ["piggy-bank", "Копилка"] }[d.account || "card"] || ["credit-card", "Карта"];
     const badge = "<span class='badge'>" + svgIcon(accMeta[0], 12) + accMeta[1] + "</span>";
-    const note = d.note ? " (" + esc(d.note) + ")" : "";
     const color = d.categoryColor || "#64748b";
     const iconName = resolveIconName(d.categoryIcon);
     const row = document.createElement("div");
     row.className = "item";
-    row.innerHTML = "<div class='item-left'><span class='cat-ico sm' style='background:" + color + "22;color:" + color + "'>" + svgIcon(iconName, 16) + "</span>" +
-      "<div><div class='cat'>" + esc(d.category) + badge + note + "</div><div class='date'>" + dateStr + "</div></div></div>" +
+    row.innerHTML = "<div class='item-main'><div class='item-left'><span class='cat-ico sm' style='background:" + color + "22;color:" + color + "'>" + svgIcon(iconName, 16) + "</span>" +
+      "<div><div class='cat'>" + esc(d.category) + badge + "</div><div class='date'>" + dateStr + "</div></div></div>" +
       "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
-      (d.type === "income" ? "+" : "-") + fmt(d.amount) + "</span><button class='del' data-id='" + d.id + "' aria-label='Удалить'>" + svgIcon("trash-2", 14) + "</button></div>";
+      (d.type === "income" ? "+" : "-") + fmt(d.amount) + "</span><button class='del' data-id='" + d.id + "' aria-label='Удалить'>" + svgIcon("trash-2", 14) + "</button></div></div>" +
+      (d.note ? "<div class='item-note'>" + esc(d.note) + "</div>" : "");
     listEl.appendChild(row);
   });
 
