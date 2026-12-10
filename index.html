@@ -59,24 +59,23 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } from "https://gstatic.com";
+    const sdkBase = "https://gstatic.com";
+    const { initializeApp } = await import(`${sdkBase}/firebase-app.js`);
+    const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } = await import(`${sdkBase}/firebase-firestore.js`);
 
-    // ВСТАВЬТЕ СЮДА СВОЙ CONFIG ИЗ FIREBASE
     const firebaseConfig = {
-      apiKey: "ВАШ_API_KEY",
-      authDomain: "ВАШ_https://firebaseapp.com",
-      projectId: "ВАШ_PROJECT_ID",
-      storageBucket: "ВАШ_https://appspot.com",
-      messagingSenderId: "ВАШ_SENDER_ID",
-      appId: "ВАШ_APP_ID"
+      apiKey: "AIzaSyDhi4TZC8VWF1hkBDXo-hZlunt1uqgtA0U",
+      authDomain: "moneytrack-001" + ".firebaseapp.com",
+      projectId: "moneytrack-001",
+      storageBucket: "moneytrack-001.firebasestorage.app",
+      messagingSenderId: "778536625147",
+      appId: "1:778536625147:web:b63d88be02d8e81b15e15e"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const colRef = collection(db, "transactions");
 
-    // Добавление записи
     document.getElementById("add-btn").addEventListener("click", async () => {
       const type = document.getElementById("type").value;
       const amount = parseFloat(document.getElementById("amount").value);
@@ -85,16 +84,19 @@
 
       if (!amount || amount <= 0) return alert("Введите сумму");
 
-      await addDoc(colRef, {
-        type, amount, category, note,
-        createdAt: Date.now()
-      });
-
-      document.getElementById("amount").value = "";
-      document.getElementById("note").value = "";
+      try {
+        await addDoc(colRef, {
+          type, amount, category, note,
+          createdAt: Date.now()
+        });
+        document.getElementById("amount").value = "";
+        document.getElementById("note").value = "";
+      } catch (e) {
+        alert("Ошибка сохранения: убедитесь, что база Firestore Database создана в тестовом режиме");
+        console.error(e);
+      }
     });
 
-    // Чтение данных в реальном времени
     const q = query(colRef, orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
       let inc = 0, exp = 0;
@@ -124,7 +126,9 @@
         listEl.appendChild(row);
       });
 
-      if (snapshot.empty) listEl.innerHTML = "<div style='color:#9ca3af;text-align:center;'>Операций пока нет</div>";
+      if (snapshot.empty) {
+        listEl.innerHTML = "<div style='color:#9ca3af;text-align:center;'>Операций пока нет</div>";
+      }
 
       document.getElementById("total-inc").textContent = inc.toFixed(2);
       document.getElementById("total-exp").textContent = exp.toFixed(2);
@@ -133,6 +137,9 @@
       document.querySelectorAll(".del").forEach(btn => {
         btn.onclick = () => deleteDoc(doc(db, "transactions", btn.dataset.id));
       });
+    }, (error) => {
+      document.getElementById("list").innerHTML = "<div style='color:#dc2626;text-align:center;'>Ошибка подключения к базе: проверьте настройки Firestore</div>";
+      console.error(error);
     });
 
     if ("serviceWorker" in navigator) {
