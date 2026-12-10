@@ -86,6 +86,34 @@
     .del { background: none; color: var(--muted); border: none; padding: 4px 8px; margin-left: 8px; font-size: 14px; cursor: pointer; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
     .top-actions { display: flex; align-items: center; gap: 14px; }
+    .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .top-left #user-email { min-width: 0; }
+    .cal-link { background: var(--chip); border: none; width: 28px; height: 28px; border-radius: 50%; color: var(--accent); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; }
+    .cal-link .ico-wrap { margin: 0; }
+    .cal-link svg { display: block; }
+
+    .cal-caption { font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
+    .cal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .cal-stat { background: var(--soft); border-radius: 10px; padding: 8px 6px; text-align: center; min-width: 0; }
+    .cal-stat-label { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-stat-val { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .heatmap-body { display: flex; gap: 6px; }
+    .heatmap-days { display: grid; grid-template-rows: repeat(7, 12px); gap: 3px; padding-top: 18px; font-size: 9px; color: var(--muted); flex-shrink: 0; }
+    .heatmap-days span { line-height: 12px; }
+    .heatmap-scroll { flex: 1; min-width: 0; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -ms-overflow-style: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%); }
+    .heatmap-scroll::-webkit-scrollbar { display: none; }
+    .heatmap-inner { width: max-content; }
+    .heatmap-months { position: relative; height: 14px; margin-bottom: 4px; }
+    .heatmap-months span { position: absolute; top: 0; font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .heatmap-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); grid-auto-columns: 12px; gap: 3px; }
+    .heatmap-cell { width: 12px; height: 12px; border-radius: 3px; background: var(--soft); display: block; }
+    .heatmap-cell.lvl0 { background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+    .heatmap-cell.lvl1 { background: #bbf7d0; }
+    .heatmap-cell.lvl2 { background: #fde047; }
+    .heatmap-cell.lvl3 { background: #fb923c; }
+    .heatmap-cell.lvl4 { background: #ef4444; }
+    .heatmap-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+    .heatmap-legend .heatmap-cell { width: 10px; height: 10px; border-radius: 2px; }
     .logout-btn, .link-btn { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 0; font-size: 13px; }
     #user-email { border: 3px solid var(--green); border-radius: 8px; padding: 2px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -144,7 +172,10 @@
 
   <div id="app-view" style="display:none;">
     <div class="top-bar">
-      <span id="user-email"></span>
+      <div class="top-left">
+        <span id="user-email"></span>
+        <button class="cal-link" id="calendar-btn" aria-label="Календарь расходов" title="Календарь расходов"><span class="ico-wrap" data-icon="calendar-days"></span></button>
+      </div>
       <button class="link-btn" id="profile-btn"><span class="ico-wrap" data-icon="user"></span>Профиль</button>
     </div>
     <div class="tabs">
@@ -242,6 +273,37 @@
     </div>
     <div class="card">
       <div id="list">Операций пока нет</div>
+    </div>
+  </div>
+
+  <div id="calendar-view" style="display:none;">
+    <div class="top-bar">
+      <button class="link-btn" id="cal-back"><span class="ico-wrap" data-icon="chevron-left"></span>Назад</button>
+      <span style="font-weight:700; color:var(--text);">Тепловая карта трат</span>
+    </div>
+    <div class="card">
+      <div class="cal-caption">Календарь расходов за последние 12 месяцев. Каждый квадрат — один день.</div>
+      <div class="cal-stats">
+        <div class="cal-stat"><div class="cal-stat-label">Всего трат</div><div class="cal-stat-val" id="cal-total">0.00</div></div>
+        <div class="cal-stat"><div class="cal-stat-label">В среднем в день</div><div class="cal-stat-val" id="cal-avg">0.00</div></div>
+        <div class="cal-stat"><div class="cal-stat-label">Дней без трат</div><div class="cal-stat-val"><span id="cal-nospend">0</span> дн.</div></div>
+      </div>
+      <div class="heatmap-body">
+        <div class="heatmap-days">
+          <span>Пн</span><span></span><span>Ср</span><span></span><span>Пт</span><span></span><span></span>
+        </div>
+        <div class="heatmap-scroll" id="heatmap-scroll">
+          <div class="heatmap-inner">
+            <div class="heatmap-months" id="cal-months"></div>
+            <div class="heatmap-grid" id="heatmap"></div>
+          </div>
+        </div>
+      </div>
+      <div class="heatmap-legend">
+        <span>Меньше</span>
+        <i class="heatmap-cell lvl0"></i><i class="heatmap-cell lvl1"></i><i class="heatmap-cell lvl2"></i><i class="heatmap-cell lvl3"></i><i class="heatmap-cell lvl4"></i>
+        <span>Больше</span>
+      </div>
     </div>
   </div>
 

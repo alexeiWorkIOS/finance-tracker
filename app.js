@@ -239,6 +239,72 @@ function render() {
 
   renderRecent();
   renderList();
+  if (document.getElementById("calendar-view").style.display !== "none") renderHeatmap();
+}
+
+function renderHeatmap() {
+  const grid = document.getElementById("heatmap");
+  const monthsEl = document.getElementById("cal-months");
+  if (!grid || !monthsEl) return;
+  const DAY = 86400000;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const dow = (today.getDay() + 6) % 7;
+  const start = new Date(today.getTime() - (dow + 52 * 7) * DAY);
+  const totalDays = Math.round((today - start) / DAY) + 1;
+
+  const sums = {};
+  allDocs.forEach(d => {
+    if (d.type !== "expense") return;
+    const dt = new Date(d.createdAt);
+    const key = dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate();
+    sums[key] = (sums[key] || 0) + d.amount;
+  });
+
+  let total = 0, noSpend = 0, max = 0;
+  const cells = [];
+  for (let i = 0; i < totalDays; i++) {
+    const dt = new Date(start.getTime() + i * DAY);
+    const key = dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate();
+    const val = sums[key] || 0;
+    total += val;
+    if (!val) noSpend++;
+    if (val > max) max = val;
+    cells.push([dt, val]);
+  }
+
+  grid.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  cells.forEach(([dt, val]) => {
+    const cell = document.createElement("i");
+    const lvl = val > 0 ? Math.max(1, Math.min(4, Math.ceil((val / (max || 1)) * 4))) : 0;
+    cell.className = "heatmap-cell lvl" + lvl;
+    cell.title = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) +
+      " — " + (val > 0 ? fmt(val) : "нет трат");
+    frag.appendChild(cell);
+  });
+  grid.appendChild(frag);
+
+  monthsEl.innerHTML = "";
+  const monthNames = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+  let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+  while (cur <= today) {
+    const week = Math.max(0, Math.floor(Math.round((cur - start) / DAY) / 7));
+    const label = document.createElement("span");
+    label.textContent = monthNames[cur.getMonth()];
+    label.style.left = (week * 15) + "px";
+    monthsEl.appendChild(label);
+    cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+  }
+
+  document.getElementById("cal-total").textContent = fmtCompact(total);
+  document.getElementById("cal-avg").textContent = fmtCompact(total / totalDays);
+  document.getElementById("cal-nospend").textContent = noSpend;
+
+  requestAnimationFrame(() => {
+    const sc = document.getElementById("heatmap-scroll");
+    sc.scrollLeft = sc.scrollWidth;
+  });
 }
 
 function renderList() {
@@ -503,6 +569,20 @@ document.getElementById("profile-name-input").addEventListener("keydown", e => {
   if (e.key === "Enter") document.getElementById("profile-save").click();
 });
 
+document.getElementById("calendar-btn").onclick = () => {
+  document.getElementById("app-view").style.display = "none";
+  document.getElementById("profile-view").style.display = "none";
+  document.getElementById("ops-view").style.display = "none";
+  document.getElementById("calendar-view").style.display = "block";
+  renderHeatmap();
+  window.scrollTo(0, 0);
+};
+
+document.getElementById("cal-back").onclick = () => {
+  document.getElementById("calendar-view").style.display = "none";
+  document.getElementById("app-view").style.display = "block";
+};
+
 function openOps() {
   document.getElementById("app-view").style.display = "none";
   document.getElementById("profile-view").style.display = "none";
@@ -587,6 +667,7 @@ onAuthStateChanged(auth, user => {
     document.getElementById("app-view").style.display = "none";
     document.getElementById("profile-view").style.display = "none";
     document.getElementById("ops-view").style.display = "none";
+    document.getElementById("calendar-view").style.display = "none";
     document.getElementById("cat-overlay").style.display = "none";
     document.getElementById("settings-overlay").style.display = "none";
     allDocs = [];
