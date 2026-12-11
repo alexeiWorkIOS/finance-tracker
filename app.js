@@ -52,6 +52,15 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
+    version: "v0.0.10",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "palette", title: "Своя палитра", text: "Выберите фон, цвет карточек, акцент и текст." },
+      { icon: "brush", title: "Мгновенная настройка", text: "Цвета применяются сразу, без перезагрузки." },
+      { icon: "settings", title: "Сохраняется на устройстве", text: "Ваша палитра останется после закрытия приложения." }
+    ]
+  },
+  {
     version: "v0.0.9",
     date: "12 декабря 2026",
     items: [
@@ -162,16 +171,113 @@ const fmtShort = n => {
   return Math.round(n).toLocaleString("ru-RU") + " " + currency;
 };
 
+const CUSTOM_DEFAULTS = { bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937" };
+const CUSTOM_FIELDS = { bg: "ct-bg", surface: "ct-surface", accent: "ct-accent", text: "ct-text" };
+
+function loadCustomTheme() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("customTheme") || "null");
+    if (saved) {
+      const merged = { ...CUSTOM_DEFAULTS, ...saved };
+      if (Object.keys(CUSTOM_DEFAULTS).every(k => /^#[0-9a-f]{6}$/i.test(merged[k]))) return merged;
+    }
+  } catch (_) {}
+  return { ...CUSTOM_DEFAULTS };
+}
+
+let customTheme = loadCustomTheme();
+
+function hexToRgb(hex) {
+  let h = String(hex || "").replace("#", "");
+  if (h.length === 3) h = h.split("").map(c => c + c).join("");
+  const n = parseInt(h, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function rgbToHex(r, g, b) {
+  const part = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+  return "#" + part(r) + part(g) + part(b);
+}
+
+function mixHex(a, b, t) {
+  const A = hexToRgb(a), B = hexToRgb(b);
+  return rgbToHex(A.r + (B.r - A.r) * t, A.g + (B.g - A.g) * t, A.b + (B.b - A.b) * t);
+}
+
+function isDarkHex(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) < 0.35;
+}
+
+function updateCustomSwatch() {
+  const sw = document.getElementById("custom-swatch");
+  if (!sw) return;
+  sw.style.setProperty("--s1", customTheme.bg);
+  sw.style.setProperty("--s2", customTheme.accent);
+  sw.style.setProperty("--s3", customTheme.surface);
+}
+
+function syncCustomInputs() {
+  Object.entries(CUSTOM_FIELDS).forEach(([key, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = customTheme[key];
+  });
+}
+
+function applyCustomTheme() {
+  const { bg, surface, accent, text } = customTheme;
+  const dark = isDarkHex(bg);
+  const vars = {
+    "--bg": bg,
+    "--surface": surface,
+    "--text": text,
+    "--muted": mixHex(text, bg, dark ? 0.42 : 0.48),
+    "--line": mixHex(bg, text, dark ? 0.22 : 0.13),
+    "--field": dark ? mixHex(surface, "#000000", 0.22) : surface,
+    "--chip": mixHex(bg, text, dark ? 0.13 : 0.08),
+    "--soft": mixHex(surface, bg, dark ? 0.38 : 0.55),
+    "--accent": accent,
+    "--accent-soft": mixHex(surface, accent, dark ? 0.28 : 0.14),
+    "--btn": accent,
+    "--brand": accent,
+    "--brand-soft": mixHex(surface, accent, dark ? 0.28 : 0.14),
+    "--brand-2": mixHex(accent, "#ffffff", dark ? 0.45 : 0.35),
+    "--green": dark ? "#4ade80" : "#16a34a",
+    "--red": dark ? "#fb7185" : "#dc2626",
+    "--on-accent": isDarkHex(accent) ? "#ffffff" : "#111827"
+  };
+  let style = document.getElementById("custom-theme-style");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "custom-theme-style";
+    document.head.appendChild(style);
+  }
+  style.textContent = "body[data-theme=\"custom\"]{" +
+    Object.entries(vars).map(([k, v]) => k + ":" + v).join(";") + "}";
+  document.body.classList.toggle("custom-dark", dark);
+  updateCustomSwatch();
+}
+
 function applyTheme(t) {
   document.body.dataset.theme = t;
   localStorage.setItem("theme", t);
   const meta = document.querySelector('meta[name="theme-color"]');
-  const colors = {
-    dark: "#0f172a", newyear: "#0a1020", ocean: "#eaf6fb",
-    sunset: "#fff1e6", forest: "#eef6ec", lavender: "#f3f0fb", graphite: "#111418"
-  };
-  if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
-  if (t === "newyear") buildSnowfall();
+  if (t === "custom") {
+    applyCustomTheme();
+    if (meta) meta.setAttribute("content", customTheme.bg);
+    syncCustomInputs();
+  } else {
+    document.body.classList.remove("custom-dark");
+    const colors = {
+      dark: "#0f172a", newyear: "#0a1020", ocean: "#eaf6fb",
+      sunset: "#fff1e6", forest: "#eef6ec", lavender: "#f3f0fb", graphite: "#111418"
+    };
+    if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
+    if (t === "newyear") buildSnowfall();
+  }
+  const box = document.getElementById("custom-theme-box");
+  if (box) box.style.display = t === "custom" ? "block" : "none";
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
 }
 
@@ -354,6 +460,8 @@ document.addEventListener("keydown", e => {
 });
 
 applyTheme(localStorage.getItem("theme") || "light");
+updateCustomSwatch();
+syncCustomInputs();
 setCurrency(currency);
 setGender(gender);
 document.getElementById("brand-version").textContent = APP_VERSION;
@@ -981,6 +1089,20 @@ document.getElementById("settings-overlay").onclick = (e) => {
   if (e.target.id === "settings-overlay") document.getElementById("settings-overlay").style.display = "none";
 };
 document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.onclick = () => applyTheme(b.dataset.themeVal));
+document.querySelectorAll("#custom-theme-box input[type=color]").forEach(inp => {
+  inp.addEventListener("input", () => {
+    const key = inp.dataset.key;
+    if (!key || !/^#[0-9a-f]{6}$/i.test(inp.value)) return;
+    customTheme[key] = inp.value;
+    localStorage.setItem("customTheme", JSON.stringify(customTheme));
+    applyTheme("custom");
+  });
+});
+document.getElementById("custom-theme-reset").onclick = () => {
+  customTheme = { ...CUSTOM_DEFAULTS };
+  localStorage.setItem("customTheme", JSON.stringify(customTheme));
+  applyTheme("custom");
+};
 document.querySelectorAll("#gender-seg .seg-btn").forEach(b => b.onclick = () => setGender(b.dataset.gender));
 document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.onclick = () => setCurrency(b.dataset.cur));
 document.getElementById("export-btn").onclick = exportCsv;

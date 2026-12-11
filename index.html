@@ -114,6 +114,20 @@
       filter: drop-shadow(0 2px 8px rgba(34, 211, 238, 0.3));
     }
     body[data-theme="dark"], body[data-theme="newyear"], body[data-theme="graphite"] { color-scheme: dark; }
+    body[data-theme="custom"] { color-scheme: light; }
+    body[data-theme="custom"].custom-dark { color-scheme: dark; }
+    body[data-theme="custom"] .brand-name {
+      background-image: linear-gradient(100deg, var(--brand) 0%, var(--brand-2, var(--accent)) 26%, var(--brand-2, var(--accent)) 45%, var(--brand) 70%, var(--brand-2, var(--accent)) 100%);
+      filter: drop-shadow(0 2px 7px rgba(15, 23, 42, 0.18));
+    }
+    body[data-theme="custom"].custom-dark .name-male { color: #60a5fa; }
+    body[data-theme="custom"].custom-dark .name-female { color: #f472b6; }
+    body[data-theme="custom"].custom-dark .brand { --snow: rgba(255, 255, 255, 0.9); }
+    body[data-theme="custom"].custom-dark .garland::before { border-bottom-color: rgba(226, 232, 240, 0.4); }
+    body[data-theme="custom"] button.main-btn,
+    body[data-theme="custom"] #whats-new-ok,
+    body[data-theme="custom"] .update-card.latest .update-badge { color: var(--on-accent, #fff); }
+    body[data-theme="custom"] #whats-new-ok { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18); }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0 auto; padding: 16px; background: var(--bg); color: var(--text); max-width: 500px; }
     .card { background: var(--surface); padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
@@ -444,6 +458,21 @@
       content: ""; position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px;
       border-radius: 50%; background: var(--s3); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
     }
+    #theme-seg .theme-custom { grid-column: 1 / -1; }
+    .custom-theme-box { margin-top: 10px; padding: 11px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+    .custom-theme-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .custom-theme-head .link-btn { font-size: 12px; }
+    .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .palette-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; font-size: 10.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .palette-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .palette-item input[type="color"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 36px; margin: 0; padding: 0;
+      border: 1px solid var(--line); border-radius: 10px; background: none; cursor: pointer;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.10);
+    }
+    .palette-item input[type="color"]::-webkit-color-swatch-wrapper { padding: 3px; }
+    .palette-item input[type="color"]::-webkit-color-swatch { border: none; border-radius: 7px; }
+    .palette-item input[type="color"]::-moz-color-swatch { border: none; border-radius: 7px; }
     .seg-btn { padding: 10px 6px; border-radius: 10px; border: 2px solid var(--line); background: var(--soft); color: var(--text); font-weight: 600; cursor: pointer; font-size: 14px; }
     .seg-btn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
@@ -914,6 +943,20 @@
         <button class="seg-btn" data-theme-val="forest"><span class="theme-swatch" style="--s1:#e3f3df;--s2:#15803d;--s3:#86efac"></span>Лесная</button>
         <button class="seg-btn" data-theme-val="lavender"><span class="theme-swatch" style="--s1:#ede9fe;--s2:#7c3aed;--s3:#c4b5fd"></span>Лаванда</button>
         <button class="seg-btn" data-theme-val="graphite"><span class="theme-swatch" style="--s1:#1b2027;--s2:#22d3ee;--s3:#f5c451"></span>Графит</button>
+        <button class="seg-btn theme-custom" data-theme-val="custom"><span class="theme-swatch" id="custom-swatch" style="--s1:#eef2ff;--s2:#4f46e5;--s3:#ffffff"></span>Своя палитра</button>
+      </div>
+      <div id="custom-theme-box" class="custom-theme-box" style="display:none;">
+        <div class="custom-theme-head">
+          <span>Палитра цветов</span>
+          <button class="link-btn" id="custom-theme-reset">Сбросить</button>
+        </div>
+        <div class="palette-grid">
+          <label class="palette-item"><input type="color" id="ct-bg" data-key="bg" value="#eef2ff"><span>Фон</span></label>
+          <label class="palette-item"><input type="color" id="ct-surface" data-key="surface" value="#ffffff"><span>Карточки</span></label>
+          <label class="palette-item"><input type="color" id="ct-accent" data-key="accent" value="#4f46e5"><span>Акцент</span></label>
+          <label class="palette-item"><input type="color" id="ct-text" data-key="text" value="#1f2937"><span>Текст</span></label>
+        </div>
+        <div class="sync-hint" style="margin-top: 8px;">Цвета применяются сразу и сохраняются на устройстве.</div>
       </div>
       <div class="field-label">Пол</div>
       <div class="seg" id="gender-seg">
@@ -951,28 +994,28 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.9</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.10</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
           <span class="wn-ico" data-icon="palette" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Пять новых тем</div>
-            <div class="wn-item-text">Морская, Закат, Лесная, Лаванда и Графит — на любой вкус.</div>
+            <div class="wn-item-title">Своя палитра</div>
+            <div class="wn-item-text">Выберите фон, цвет карточек, акцент и текст под себя.</div>
           </div>
         </div>
         <div class="wn-item">
           <span class="wn-ico" data-icon="brush" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Превью оформления</div>
-            <div class="wn-item-text">В настройках у каждой темы есть цветной образец.</div>
+            <div class="wn-item-title">Мгновенная настройка</div>
+            <div class="wn-item-text">Цвета применяются сразу, без перезагрузки.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="sun" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="settings" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Мгновенное переключение</div>
-            <div class="wn-item-text">Тема применяется сразу и запоминается на устройстве.</div>
+            <div class="wn-item-title">Сохраняется на устройстве</div>
+            <div class="wn-item-text">Ваша палитра останется после закрытия приложения.</div>
           </div>
         </div>
       </div>
