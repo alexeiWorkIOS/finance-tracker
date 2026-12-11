@@ -49,6 +49,71 @@
       background-repeat: repeat-x;
       background-position: 0 0;
     }
+    body[data-theme="ocean"] {
+      --bg: #eaf6fb; --surface: #fff; --text: #123342; --muted: #5d7f90;
+      --line: #d2e7f0; --field: #fff; --chip: #d9edf5; --soft: #f1f9fc;
+      --accent: #0e7490; --accent-soft: #d9f2f8; --btn: #0891b2;
+      --brand: #0e7490; --brand-soft: #cff4f8;
+      --green: #0f9d76; --red: #e11d48;
+      background:
+        radial-gradient(900px 480px at 8% -6%, rgba(34, 211, 238, 0.16), transparent 60%),
+        radial-gradient(800px 420px at 96% 0%, rgba(14, 116, 144, 0.10), transparent 62%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    body[data-theme="sunset"] {
+      --bg: #fff1e6; --surface: #fffaf5; --text: #482312; --muted: #9c6b52;
+      --line: #f8d9c2; --field: #fffdfb; --chip: #fbe1cd; --soft: #fff6ee;
+      --accent: #c2410c; --accent-soft: #ffedd5; --btn: #ea580c;
+      --brand: #b45309; --brand-soft: #fdeccd;
+      --green: #15803d; --red: #be123c;
+      background:
+        radial-gradient(900px 480px at 10% -8%, rgba(251, 146, 60, 0.22), transparent 60%),
+        radial-gradient(800px 420px at 94% 0%, rgba(244, 114, 182, 0.14), transparent 62%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    body[data-theme="forest"] {
+      --bg: #eef6ec; --surface: #fff; --text: #1d3424; --muted: #5f7b65;
+      --line: #d6e8d2; --field: #fff; --chip: #dcecd7; --soft: #f3faf1;
+      --accent: #15803d; --accent-soft: #dcfce7; --btn: #16a34a;
+      --brand: #166534; --brand-soft: #dcfce7;
+      --green: #15803d; --red: #dc2626;
+      background:
+        radial-gradient(900px 480px at 6% -8%, rgba(74, 222, 128, 0.18), transparent 60%),
+        radial-gradient(800px 420px at 96% 0%, rgba(22, 163, 74, 0.10), transparent 62%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    body[data-theme="lavender"] {
+      --bg: #f3f0fb; --surface: #fff; --text: #2f2448; --muted: #7a6f96;
+      --line: #e3dcf5; --field: #fff; --chip: #e8e1f7; --soft: #f8f5fe;
+      --accent: #7c3aed; --accent-soft: #ede9fe; --btn: #8b5cf6;
+      --brand: #6d28d9; --brand-soft: #ede9fe;
+      --green: #15803d; --red: #db2777;
+      background:
+        radial-gradient(900px 480px at 8% -8%, rgba(167, 139, 250, 0.22), transparent 60%),
+        radial-gradient(800px 420px at 96% 0%, rgba(244, 114, 182, 0.12), transparent 62%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    body[data-theme="graphite"] {
+      --bg: #111418; --surface: #1b2027; --text: #e6e9ee; --muted: #9aa3af;
+      --line: #2d343e; --field: #0e1115; --chip: #2a313b; --soft: #212831;
+      --accent: #22d3ee; --accent-soft: #123842; --btn: #0891b2;
+      --brand: #22d3ee; --brand-soft: rgba(34, 211, 238, 0.14);
+      --green: #34d399; --red: #fb7185;
+      background:
+        radial-gradient(900px 480px at 10% -8%, rgba(34, 211, 238, 0.10), transparent 62%),
+        radial-gradient(800px 420px at 92% 0%, rgba(148, 163, 184, 0.08), transparent 62%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    body[data-theme="graphite"] .brand-name {
+      background-image: linear-gradient(100deg, #22d3ee 0%, #67e8f9 22%, #cffafe 45%, #22d3ee 68%, #67e8f9 100%);
+      filter: drop-shadow(0 2px 8px rgba(34, 211, 238, 0.3));
+    }
+    body[data-theme="dark"], body[data-theme="newyear"], body[data-theme="graphite"] { color-scheme: dark; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0 auto; padding: 16px; background: var(--bg); color: var(--text); max-width: 500px; }
     .card { background: var(--surface); padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
@@ -96,6 +161,64 @@
     .balance-card .stats { gap: 8px; margin-top: 12px; }
     .balance-card .stats > div { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--soft); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
     .balance-card .stats > div > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Тайник: закладка на блоке баланса */
+    .balance-card > .stash-tab {
+      position: absolute; top: 0; right: 16px; z-index: 3;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 8px 13px 11px; border: none; border-radius: 0 0 9px 9px;
+      background: linear-gradient(165deg, #f0b429 0%, #d97706 42%, #b45309 100%);
+      color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: .2px;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(146, 64, 14, .38), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(120,53,15,.35);
+      transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+    }
+    .balance-card > .stash-tab::after {
+      content: ""; position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px;
+      transform: translateX(-50%) rotate(45deg); background: #b45309; border-radius: 2px;
+      box-shadow: 2px 2px 3px rgba(120,53,15,.25); z-index: -1;
+    }
+    .balance-card > .stash-tab:hover {
+      filter: brightness(1.07); transform: translateY(1px);
+      box-shadow: 0 4px 10px rgba(146, 64, 14, .35), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(120,53,15,.35);
+    }
+    .stash-tab-ico { display: flex; }
+    .stash-tab svg { display: block; }
+    /* Тайник: окно с сундуком */
+    .stash-sheet { max-width: 420px; }
+    .stash-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+    .stash-title .ico-wrap { color: #d97706; }
+    .stash-chest { position: relative; width: min(320px, 92%); margin: 4px auto 10px; }
+    .stash-chest svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 20px rgba(120,53,15,.28)); }
+    .stash-sum {
+      position: absolute; left: 50%; top: 67%; transform: translate(-50%, -50%);
+      width: 62%; padding: 6px 8px 7px; text-align: center;
+      background: linear-gradient(180deg, rgba(59,30,6,.82), rgba(38,19,4,.9));
+      border: 1px solid rgba(253,230,138,.42); border-radius: 11px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 10px rgba(46,22,4,.35);
+      pointer-events: none;
+    }
+    .stash-sum-label { font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,247,214,.72); }
+    .stash-sum-val { font-size: clamp(17px, 5.4vw, 22px); font-weight: 800; letter-spacing: -.4px; color: #fde68a; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+    .stash-hint { font-size: 11.5px; line-height: 1.45; color: var(--muted); text-align: center; margin: 0 auto 12px; max-width: 300px; }
+    .stash-form { background: var(--soft); border-radius: 14px; padding: 12px; }
+    .stash-form .field-label { margin: 0 0 8px; }
+    .stash-form input { margin-top: 9px; }
+    .stash-form .seg-btn { padding: 8px 6px; font-size: 13px; }
+    .stash-form #stash-add { margin-top: 10px; }
+    .stash-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 16px 0 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .stash-ops { max-height: 230px; overflow-y: auto; }
+    .stash-op { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+    .stash-op:last-child { border-bottom: none; }
+    .stash-op-main { min-width: 0; flex: 1; }
+    .stash-op-cat { font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stash-op-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stash-op-right { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .stash-op-val { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+    .stash-op-del { color: var(--muted); }
+    .stash-empty { padding: 14px 0 6px; text-align: center; color: var(--muted); font-size: 13px; }
+    @media (max-width: 380px) {
+      .balance-card > .stash-tab { right: 10px; padding: 7px 10px 10px; font-size: 10.5px; gap: 4px; }
+    }
     .inc { color: var(--green); font-weight: 600; }
     .exp { color: var(--red); font-weight: 600; }
     input, select, button.main-btn { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); font-size: 16px; background: var(--field); color: var(--text); }
@@ -119,7 +242,7 @@
     .top-bar-home .top-left { justify-self: start; }
     .top-bar-home #profile-btn { justify-self: end; }
     .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; animation: brandIn .55s cubic-bezier(.22,1,.36,1) both; --snow: rgba(5,150,105,0.7); }
-    body[data-theme="dark"] .brand, body[data-theme="newyear"] .brand { --snow: rgba(255,255,255,0.9); }
+    body[data-theme="dark"] .brand, body[data-theme="newyear"] .brand, body[data-theme="graphite"] .brand { --snow: rgba(255,255,255,0.9); }
     .brand-name {
       position: relative; z-index: 1;
       font-size: 16.5px; font-weight: 800; letter-spacing: -0.4px;
@@ -157,7 +280,8 @@
       border-radius: 50%;
     }
     body[data-theme="dark"] .garland::before,
-    body[data-theme="newyear"] .garland::before { border-bottom-color: rgba(226, 232, 240, 0.4); }
+    body[data-theme="newyear"] .garland::before,
+    body[data-theme="graphite"] .garland::before { border-bottom-color: rgba(226, 232, 240, 0.4); }
     .garland i {
       position: absolute; width: 3.5px; height: 3.5px; border-radius: 50%;
       background: var(--c); box-shadow: 0 0 5px 1px var(--c);
@@ -181,7 +305,8 @@
       animation: betaSweep 5s ease-in-out infinite;
     }
     body[data-theme="dark"] .brand-beta::after,
-    body[data-theme="newyear"] .brand-beta::after { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%); }
+    body[data-theme="newyear"] .brand-beta::after,
+    body[data-theme="graphite"] .brand-beta::after { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%); }
     .brand-version { position: relative; z-index: 1; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px; color: var(--muted); animation: brandIn .7s .1s cubic-bezier(.22,1,.36,1) both; }
     .brand-snow { position: absolute; inset: -18px -12px -10px; z-index: 0; overflow: hidden; pointer-events: none; }
     .brand-snow i { position: absolute; top: -6px; width: 3px; height: 3px; border-radius: 50%; background: var(--snow); opacity: 0; animation: snowFall 5s linear infinite; }
@@ -280,8 +405,12 @@
     #user-email { padding: 2px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .name-male { color: #2563eb; }
     .name-female { color: #db2777; }
-    body[data-theme="dark"] .name-male { color: #60a5fa; }
-    body[data-theme="dark"] .name-female { color: #f472b6; }
+    body[data-theme="dark"] .name-male,
+    body[data-theme="newyear"] .name-male,
+    body[data-theme="graphite"] .name-male { color: #60a5fa; }
+    body[data-theme="dark"] .name-female,
+    body[data-theme="newyear"] .name-female,
+    body[data-theme="graphite"] .name-female { color: #f472b6; }
 
     .overlay { position: fixed; inset: 0; background: rgba(17,24,39,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .sheet { background: var(--surface); color: var(--text); border-radius: 18px; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
@@ -304,8 +433,17 @@
     .cat-form { margin-top: 10px; }
 
     .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    #theme-seg { grid-template-columns: repeat(3, 1fr); }
-    #theme-seg .seg-btn { font-size: 12.5px; padding: 9px 4px; }
+    #theme-seg { grid-template-columns: repeat(2, 1fr); }
+    #theme-seg .seg-btn { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 8px 10px; text-align: left; line-height: 1.2; }
+    .theme-swatch {
+      width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; position: relative; overflow: hidden;
+      background: linear-gradient(135deg, var(--s1), var(--s2));
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.10), 0 2px 5px rgba(15, 23, 42, 0.14);
+    }
+    .theme-swatch::after {
+      content: ""; position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px;
+      border-radius: 50%; background: var(--s3); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+    }
     .seg-btn { padding: 10px 6px; border-radius: 10px; border: 2px solid var(--line); background: var(--soft); color: var(--text); font-weight: 600; cursor: pointer; font-size: 14px; }
     .seg-btn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
@@ -343,7 +481,8 @@
     .update-badge { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; padding: 4px 8px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); }
     .update-card.latest .update-badge { background: var(--brand); color: #fff; }
     body[data-theme="dark"] .update-card.latest .update-badge,
-    body[data-theme="newyear"] .update-card.latest .update-badge { color: #062a1e; }
+    body[data-theme="newyear"] .update-card.latest .update-badge,
+    body[data-theme="graphite"] .update-card.latest .update-badge { color: #062a1e; }
     .update-date { font-size: 12px; font-weight: 600; color: var(--muted); }
     .update-items { display: flex; flex-direction: column; }
     .update-item { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed var(--line); }
@@ -367,7 +506,8 @@
     .wn-item-text { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
     #whats-new-ok { margin-top: 0; background: var(--brand); color: #fff; box-shadow: 0 6px 16px rgba(4,120,87,0.28); }
     body[data-theme="dark"] #whats-new-ok,
-    body[data-theme="newyear"] #whats-new-ok { color: #062a1e; }
+    body[data-theme="newyear"] #whats-new-ok,
+    body[data-theme="graphite"] #whats-new-ok { color: #062a1e; }
     .whats-new-overlay.closing { animation: wnFadeOut .2s ease forwards; }
     .whats-new-overlay.closing .whats-new-sheet { animation: wnDown .2s ease forwards; }
     @keyframes wnUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -440,6 +580,9 @@
       <div class="tab" data-tab="savings"><span class="ico-wrap" data-icon="piggy-bank"></span>Копилка</div>
     </div>
     <div class="card balance-card">
+      <button class="stash-tab" id="stash-btn" aria-label="Открыть тайник" title="Тайник">
+        <span class="stash-tab-ico" data-icon="key" data-icon-size="13"></span>Тайник
+      </button>
       <div id="bal-title" class="bal-title"><span class="ico-wrap" id="bal-icon" data-icon="landmark" data-icon-size="15"></span><span id="bal-title-text">Общий баланс</span></div>
       <div class="bal-row">
         <div class="balance" id="main-balance">0.00</div>
@@ -687,6 +830,74 @@
     </div>
   </div>
 
+  <div id="stash-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="stash-title">
+    <div class="sheet stash-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="stash-title"><span class="ico-wrap" data-icon="key" data-icon-size="18"></span>Тайник</div>
+        <button class="close-btn" id="stash-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="stash-chest">
+        <svg viewBox="0 0 260 190" role="img" aria-label="Сундук с личными накоплениями">
+          <defs>
+            <linearGradient id="chestWood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b97a34" />
+              <stop offset=".5" stop-color="#8b5220" />
+              <stop offset="1" stop-color="#5b3210" />
+            </linearGradient>
+            <linearGradient id="chestLid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#cf9142" />
+              <stop offset=".55" stop-color="#9a5c22" />
+              <stop offset="1" stop-color="#6b3c12" />
+            </linearGradient>
+            <linearGradient id="chestGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fde68a" />
+              <stop offset=".35" stop-color="#f5c451" />
+              <stop offset=".7" stop-color="#d99a1f" />
+              <stop offset="1" stop-color="#b97a12" />
+            </linearGradient>
+            <radialGradient id="chestGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#fbbf24" stop-opacity=".42" />
+              <stop offset="1" stop-color="#fbbf24" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="130" cy="171" rx="96" ry="14" fill="url(#chestGlow)" />
+          <path d="M44 92c0-31 22-51 86-51s86 20 86 51z" fill="url(#chestLid)" stroke="#4a2709" stroke-width="3" />
+          <path d="M52 84c6-21 27-33 78-33s72 12 78 33" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="4" stroke-linecap="round" />
+          <rect x="40" y="90" width="180" height="74" rx="11" fill="url(#chestWood)" stroke="#4a2709" stroke-width="3" />
+          <path d="M74 94v66M106 94v66M154 94v66M186 94v66" stroke="rgba(40,18,2,.26)" stroke-width="2" />
+          <rect x="36" y="86" width="188" height="12" rx="6" fill="url(#chestGold)" stroke="#8a5a13" stroke-width="1.5" />
+          <path d="M78 44c-4 13-6 27-6 46v70M182 44c4 13 6 27 6 46v70" stroke="url(#chestGold)" stroke-width="9" fill="none" stroke-linecap="round" />
+          <rect x="115" y="80" width="30" height="34" rx="7" fill="url(#chestGold)" stroke="#8a5a13" stroke-width="2" />
+          <circle cx="130" cy="93" r="4.5" fill="#5b3a12" />
+          <path d="M130 96v9" stroke="#5b3a12" stroke-width="3.5" stroke-linecap="round" />
+          <g fill="#fde68a" opacity=".9">
+            <path d="M34 52l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
+            <path d="M228 66l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z" opacity=".7" />
+          </g>
+        </svg>
+        <div class="stash-sum">
+          <div class="stash-sum-label">В тайнике</div>
+          <div class="stash-sum-val" id="stash-total">0.00</div>
+        </div>
+      </div>
+      <div class="stash-hint">Личный тайник. Его баланс не входит в общий и виден только вам.</div>
+      <div class="stash-form">
+        <div class="field-label">Добавить операцию</div>
+        <div class="seg" id="stash-type">
+          <button class="seg-btn sel" data-stash-type="income"><span class="ico-wrap" data-icon="plus" data-icon-size="14"></span>Пополнить</button>
+          <button class="seg-btn" data-stash-type="expense"><span class="ico-wrap" data-icon="banknote" data-icon-size="14"></span>Снять</button>
+        </div>
+        <input type="number" id="stash-amount" placeholder="Сумма" step="0.01" inputmode="decimal">
+        <input type="text" id="stash-category" list="stash-cats" placeholder="Категория (своя)" maxlength="40" autocomplete="off">
+        <datalist id="stash-cats"></datalist>
+        <input type="text" id="stash-note" placeholder="Комментарий (необязательно)" maxlength="80">
+        <button class="main-btn" id="stash-add">Добавить</button>
+      </div>
+      <div class="stash-sec-head"><span>История тайника</span><span id="stash-count"></span></div>
+      <div class="stash-ops" id="stash-list"></div>
+    </div>
+  </div>
+
   <div id="settings-overlay" class="overlay" style="display:none;">
     <div class="sheet" style="max-width:420px;">
       <div class="sheet-head">
@@ -695,9 +906,14 @@
       </div>
       <div class="field-label">Тема</div>
       <div class="seg" id="theme-seg">
-        <button class="seg-btn" data-theme-val="light"><span class="ico-wrap" data-icon="sun" data-icon-size="16"></span>Светлая</button>
-        <button class="seg-btn" data-theme-val="dark"><span class="ico-wrap" data-icon="moon" data-icon-size="16"></span>Тёмная</button>
-        <button class="seg-btn" data-theme-val="newyear"><span class="ico-wrap" data-icon="gift" data-icon-size="16"></span>Новый год</button>
+        <button class="seg-btn" data-theme-val="light"><span class="theme-swatch" style="--s1:#ffffff;--s2:#2563eb;--s3:#e5e7eb"></span>Светлая</button>
+        <button class="seg-btn" data-theme-val="dark"><span class="theme-swatch" style="--s1:#1e293b;--s2:#60a5fa;--s3:#0f172a"></span>Тёмная</button>
+        <button class="seg-btn" data-theme-val="newyear"><span class="theme-swatch" style="--s1:#141e31;--s2:#f5c451;--s3:#34d399"></span>Новый год</button>
+        <button class="seg-btn" data-theme-val="ocean"><span class="theme-swatch" style="--s1:#dff6fc;--s2:#0e7490;--s3:#67e8f9"></span>Морская</button>
+        <button class="seg-btn" data-theme-val="sunset"><span class="theme-swatch" style="--s1:#ffe7d1;--s2:#ea580c;--s3:#fbbf24"></span>Закат</button>
+        <button class="seg-btn" data-theme-val="forest"><span class="theme-swatch" style="--s1:#e3f3df;--s2:#15803d;--s3:#86efac"></span>Лесная</button>
+        <button class="seg-btn" data-theme-val="lavender"><span class="theme-swatch" style="--s1:#ede9fe;--s2:#7c3aed;--s3:#c4b5fd"></span>Лаванда</button>
+        <button class="seg-btn" data-theme-val="graphite"><span class="theme-swatch" style="--s1:#1b2027;--s2:#22d3ee;--s3:#f5c451"></span>Графит</button>
       </div>
       <div class="field-label">Пол</div>
       <div class="seg" id="gender-seg">
@@ -735,28 +951,28 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.7</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.9</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
-          <span class="wn-ico" data-icon="trending-up" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="palette" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Анализ трат</div>
-            <div class="wn-item-text">Кнопка с иконкой в блоке счетов открывает разбор расходов.</div>
+            <div class="wn-item-title">Пять новых тем</div>
+            <div class="wn-item-text">Морская, Закат, Лесная, Лаванда и Графит — на любой вкус.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="target" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="brush" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Диаграмма по категориям</div>
-            <div class="wn-item-text">Анимированная диаграмма покажет, на что уходит больше всего.</div>
+            <div class="wn-item-title">Превью оформления</div>
+            <div class="wn-item-text">В настройках у каждой темы есть цветной образец.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="calendar-clock" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="sun" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Период и счёт</div>
-            <div class="wn-item-text">Смотрите статистику за неделю, месяц, год или всё время — по всем счетам или отдельно.</div>
+            <div class="wn-item-title">Мгновенное переключение</div>
+            <div class="wn-item-text">Тема применяется сразу и запоминается на устройстве.</div>
           </div>
         </div>
       </div>

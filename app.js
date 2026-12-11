@@ -52,6 +52,24 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
+    version: "v0.0.9",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "palette", title: "Пять новых тем", text: "Морская, Закат, Лесная, Лаванда и Графит." },
+      { icon: "brush", title: "Превью оформления", text: "В настройках у каждой темы есть цветной образец." },
+      { icon: "sun", title: "Мгновенное переключение", text: "Тема применяется сразу и запоминается на устройстве." }
+    ]
+  },
+  {
+    version: "v0.0.8",
+    date: "11 декабря 2026",
+    items: [
+      { icon: "key", title: "Тайник", text: "Закладка в блоке баланса открывает личный сундук с суммой." },
+      { icon: "wallet", title: "Свои категории", text: "В тайнике можно писать собственные категории для операций." },
+      { icon: "receipt", title: "Отдельный учёт", text: "Тайник не входит в общий баланс и виден только вам." }
+    ]
+  },
+  {
     version: "v0.0.7",
     date: "11 декабря 2026",
     items: [
@@ -148,7 +166,10 @@ function applyTheme(t) {
   document.body.dataset.theme = t;
   localStorage.setItem("theme", t);
   const meta = document.querySelector('meta[name="theme-color"]');
-  const colors = { dark: "#0f172a", newyear: "#0a1020" };
+  const colors = {
+    dark: "#0f172a", newyear: "#0a1020", ocean: "#eaf6fb",
+    sunset: "#fff1e6", forest: "#eef6ec", lavender: "#f3f0fb", graphite: "#111418"
+  };
   if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
   if (t === "newyear") buildSnowfall();
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
@@ -195,6 +216,102 @@ function setGender(g) {
   applyNameColor();
 }
 
+/* Тайник — личная копилка пользователя, не входит в общий баланс */
+let unsubStash = null, stashDocs = [], stashType = "income";
+
+const getStashCol = () => collection(db, "users", currentUser.uid, "stash");
+
+function openStash() {
+  if (!currentUser) return;
+  const ov = document.getElementById("stash-overlay");
+  if (!ov || ov.style.display === "flex") return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  if (unsubStash) { unsubStash(); unsubStash = null; }
+  unsubStash = onSnapshot(query(getStashCol(), orderBy("createdAt", "desc")), snap => {
+    stashDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderStash();
+  }, err => console.error("stash", err));
+  renderStash();
+}
+
+function closeStash() {
+  const ov = document.getElementById("stash-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
+  if (unsubStash) { unsubStash(); unsubStash = null; }
+}
+
+function renderStash() {
+  const total = stashDocs.reduce((s, d) => s + (d.type === "income" ? Number(d.amount) || 0 : -(Number(d.amount) || 0)), 0);
+  const totalEl = document.getElementById("stash-total");
+  if (totalEl) totalEl.textContent = fmtCompact(total);
+  const countEl = document.getElementById("stash-count");
+  if (countEl) countEl.textContent = stashDocs.length ? stashDocs.length + " " + opWord(stashDocs.length) : "";
+
+  const list = document.getElementById("stash-list");
+  if (!list) return;
+  list.innerHTML = stashDocs.length ? "" : "<div class='stash-empty'>Пока пусто. Добавьте первую операцию.</div>";
+  stashDocs.forEach(d => {
+    const row = document.createElement("div");
+    row.className = "stash-op";
+    const dt = new Date(d.createdAt || Date.now());
+    const dateStr = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + ", " +
+      dt.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    const income = d.type === "income";
+    row.innerHTML = "<div class='stash-op-main'><div class='stash-op-cat'>" + esc(d.category || "Другое") + "</div>" +
+      "<div class='stash-op-meta'>" + dateStr + (d.note ? " · " + esc(d.note) : "") + "</div></div>" +
+      "<div class='stash-op-right'><span class='stash-op-val " + (income ? "inc" : "exp") + "'>" +
+      (income ? "+" : "−") + fmt(Number(d.amount) || 0) + "</span>" +
+      "<button class='cat-del stash-op-del' aria-label='Удалить'>" + svgIcon("trash-2", 14) + "</button></div>";
+    row.querySelector(".stash-op-del").onclick = () => removeStashOp(d.id);
+    list.appendChild(row);
+  });
+
+  const dl = document.getElementById("stash-cats");
+  if (dl) {
+    const cats = [...new Set(stashDocs.map(d => d.category).filter(Boolean))].slice(0, 30);
+    dl.innerHTML = cats.map(c => "<option value=\"" + esc(c) + "\"></option>").join("");
+  }
+}
+
+async function addStashOp() {
+  if (!currentUser) return;
+  const amount = parseFloat(document.getElementById("stash-amount").value);
+  if (!amount || amount <= 0) return alert("Введите сумму");
+  const category = document.getElementById("stash-category").value.trim().slice(0, 40) || "Другое";
+  const note = document.getElementById("stash-note").value.trim().slice(0, 80);
+  try {
+    await addDoc(getStashCol(), { type: stashType, amount, category, note, createdAt: Date.now() });
+    document.getElementById("stash-amount").value = "";
+    document.getElementById("stash-category").value = "";
+    document.getElementById("stash-note").value = "";
+    document.getElementById("stash-amount").focus();
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+async function removeStashOp(id) {
+  if (!confirm("Удалить операцию из тайника?")) return;
+  try { await deleteDoc(doc(getStashCol(), id)); } catch (e) { alert("Ошибка удаления: " + e.message); }
+}
+
+document.getElementById("stash-btn").onclick = openStash;
+document.getElementById("stash-close").onclick = closeStash;
+document.getElementById("stash-overlay").onclick = (e) => {
+  if (e.target.id === "stash-overlay") closeStash();
+};
+document.getElementById("stash-add").onclick = addStashOp;
+["stash-amount", "stash-category", "stash-note"].forEach(id => {
+  document.getElementById(id).addEventListener("keydown", e => {
+    if (e.key === "Enter") addStashOp();
+  });
+});
+document.querySelectorAll("#stash-type .seg-btn").forEach(btn => btn.onclick = () => {
+  stashType = btn.dataset.stashType;
+  document.querySelectorAll("#stash-type .seg-btn").forEach(b => b.classList.toggle("sel", b === btn));
+});
+
 const WHATS_NEW_VERSION = APP_VERSION;
 
 function openWhatsNew() {
@@ -229,8 +346,11 @@ document.getElementById("whats-new-overlay").onclick = (e) => {
   if (e.target.id === "whats-new-overlay") closeWhatsNew();
 };
 document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
   const ov = document.getElementById("whats-new-overlay");
-  if (e.key === "Escape" && ov && ov.style.display === "flex") closeWhatsNew();
+  if (ov && ov.style.display === "flex") closeWhatsNew();
+  const stashOv = document.getElementById("stash-overlay");
+  if (stashOv && stashOv.style.display === "flex") closeStash();
 });
 
 applyTheme(localStorage.getItem("theme") || "light");
@@ -1233,6 +1353,11 @@ onAuthStateChanged(auth, user => {
   currentUser = user;
   if (unsub) { unsub(); unsub = null; }
   if (unsubCats) { unsubCats(); unsubCats = null; }
+  if (unsubStash) { unsubStash(); unsubStash = null; }
+  stashDocs = [];
+  const stashOv = document.getElementById("stash-overlay");
+  if (stashOv) stashOv.style.display = "none";
+  document.body.classList.remove("sheet-open");
   if (user) {
     document.getElementById("auth-view").style.display = "none";
     document.getElementById("app-view").style.display = "block";
