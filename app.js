@@ -56,6 +56,15 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
+    version: "v0.0.18",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "palette", title: "Своя палитра в окне", text: "Открывается отдельным окном с живым предпросмотром." },
+      { icon: "brush", title: "Детальная настройка", text: "10 цветов: основные, элементы и финансы." },
+      { icon: "settings", title: "Сохранение", text: "Палитра запоминается на устройстве." }
+    ]
+  },
+  {
     version: "v0.0.17",
     date: "12 декабря 2026",
     items: [
@@ -239,8 +248,17 @@ const fmtShort = n => {
 };
 
 const THEMES = ["light", "dark", "gray", "custom"];
-const CUSTOM_DEFAULTS = { bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937" };
-const CUSTOM_FIELDS = { bg: "ct-bg", surface: "ct-surface", accent: "ct-accent", text: "ct-text" };
+const CUSTOM_DEFAULTS = {
+  bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937",
+  field: "#ffffff", line: "#d6dcee", muted: "#6c7380", btn: "#4f46e5",
+  green: "#16a34a", red: "#dc2626"
+};
+const CUSTOM_FIELDS = {
+  bg: "ct-bg", surface: "ct-surface", accent: "ct-accent", text: "ct-text",
+  field: "ct-field", line: "ct-line", muted: "ct-muted", btn: "ct-btn",
+  green: "ct-green", red: "ct-red"
+};
+const CUSTOM_ADVANCED = ["field", "line", "muted", "btn", "green", "red"];
 
 function loadCustomTheme() {
   try {
@@ -253,7 +271,15 @@ function loadCustomTheme() {
   return { ...CUSTOM_DEFAULTS };
 }
 
+function loadCustomTouched() {
+  try {
+    const arr = JSON.parse(localStorage.getItem("customTouched") || "[]");
+    return Array.isArray(arr) ? arr.filter(k => CUSTOM_ADVANCED.includes(k)) : [];
+  } catch (_) { return []; }
+}
+
 let customTheme = loadCustomTheme();
+let customTouched = new Set(loadCustomTouched());
 
 function hexToRgb(hex) {
   let h = String(hex || "").replace("#", "");
@@ -278,6 +304,32 @@ function isDarkHex(hex) {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) < 0.35;
 }
 
+function deriveCustom() {
+  const dark = isDarkHex(customTheme.bg);
+  return {
+    field: dark ? mixHex(customTheme.surface, "#000000", 0.22) : customTheme.surface,
+    line: mixHex(customTheme.bg, customTheme.text, dark ? 0.22 : 0.13),
+    muted: mixHex(customTheme.text, customTheme.bg, dark ? 0.42 : 0.48),
+    btn: customTheme.accent,
+    green: dark ? "#4ade80" : "#16a34a",
+    red: dark ? "#fb7185" : "#dc2626"
+  };
+}
+
+function deriveUntouched() {
+  const derived = deriveCustom();
+  CUSTOM_ADVANCED.forEach(k => {
+    if (!customTouched.has(k)) customTheme[k] = derived[k];
+  });
+}
+
+deriveUntouched();
+
+function saveCustomTheme() {
+  localStorage.setItem("customTheme", JSON.stringify(customTheme));
+  localStorage.setItem("customTouched", JSON.stringify([...customTouched]));
+}
+
 function updateCustomSwatch() {
   const sw = document.getElementById("custom-swatch");
   if (!sw) return;
@@ -290,6 +342,9 @@ function syncCustomInputs() {
   Object.entries(CUSTOM_FIELDS).forEach(([key, id]) => {
     const el = document.getElementById(id);
     if (el) el.value = customTheme[key];
+    document.querySelectorAll('[data-hex="' + key + '"]').forEach(h => {
+      h.textContent = String(customTheme[key] || "").toUpperCase();
+    });
   });
 }
 
@@ -300,20 +355,20 @@ function applyCustomTheme() {
     "--bg": bg,
     "--surface": surface,
     "--text": text,
-    "--muted": mixHex(text, bg, dark ? 0.42 : 0.48),
-    "--line": mixHex(bg, text, dark ? 0.22 : 0.13),
-    "--field": dark ? mixHex(surface, "#000000", 0.22) : surface,
+    "--muted": customTheme.muted,
+    "--line": customTheme.line,
+    "--field": customTheme.field,
     "--chip": mixHex(bg, text, dark ? 0.13 : 0.08),
     "--soft": mixHex(surface, bg, dark ? 0.38 : 0.55),
     "--accent": accent,
     "--accent-soft": mixHex(surface, accent, dark ? 0.28 : 0.14),
-    "--btn": accent,
+    "--btn": customTheme.btn,
     "--brand": accent,
     "--brand-soft": mixHex(surface, accent, dark ? 0.28 : 0.14),
     "--brand-2": mixHex(accent, "#ffffff", dark ? 0.45 : 0.35),
-    "--green": dark ? "#4ade80" : "#16a34a",
-    "--red": dark ? "#fb7185" : "#dc2626",
-    "--on-accent": isDarkHex(accent) ? "#ffffff" : "#111827"
+    "--green": customTheme.green,
+    "--red": customTheme.red,
+    "--on-accent": isDarkHex(customTheme.btn) ? "#ffffff" : "#111827"
   };
   let style = document.getElementById("custom-theme-style");
   if (!style) {
@@ -341,9 +396,24 @@ function applyTheme(t) {
     const colors = { dark: "#0f172a", gray: "#dfe3e8" };
     if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
   }
-  const box = document.getElementById("custom-theme-box");
-  if (box) box.style.display = t === "custom" ? "block" : "none";
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
+}
+
+function openPalette() {
+  applyTheme("custom");
+  const ov = document.getElementById("palette-overlay");
+  if (!ov) return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  applyCustomTheme();
+  syncCustomInputs();
+}
+
+function closePalette() {
+  const ov = document.getElementById("palette-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
 }
 
 function setCurrency(c) {
@@ -688,6 +758,8 @@ document.addEventListener("keydown", e => {
   if (stashOv && stashOv.style.display === "flex") closeStash();
   const debtsOv = document.getElementById("debts-overlay");
   if (debtsOv && debtsOv.style.display === "flex") closeDebts();
+  const paletteOv = document.getElementById("palette-overlay");
+  if (paletteOv && paletteOv.style.display === "flex") closePalette();
   const adminOv = document.getElementById("admin-overlay");
   if (adminOv && adminOv.style.display === "flex") closeAdmin();
 });
@@ -1328,20 +1400,32 @@ document.getElementById("admin-close").onclick = closeAdmin;
 document.getElementById("admin-overlay").onclick = (e) => {
   if (e.target.id === "admin-overlay") closeAdmin();
 };
-document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.onclick = () => applyTheme(b.dataset.themeVal));
-document.querySelectorAll("#custom-theme-box input[type=color]").forEach(inp => {
+document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.onclick = () => {
+  applyTheme(b.dataset.themeVal);
+  if (b.dataset.themeVal === "custom") openPalette();
+});
+document.querySelectorAll("#palette-overlay input[type=color]").forEach(inp => {
   inp.addEventListener("input", () => {
     const key = inp.dataset.key;
-    if (!key || !/^#[0-9a-f]{6}$/i.test(inp.value)) return;
+    if (!key || !(key in CUSTOM_DEFAULTS) || !/^#[0-9a-f]{6}$/i.test(inp.value)) return;
     customTheme[key] = inp.value;
-    localStorage.setItem("customTheme", JSON.stringify(customTheme));
+    if (CUSTOM_ADVANCED.includes(key)) customTouched.add(key);
+    else deriveUntouched();
+    saveCustomTheme();
     applyTheme("custom");
   });
 });
-document.getElementById("custom-theme-reset").onclick = () => {
+document.getElementById("palette-reset").onclick = () => {
   customTheme = { ...CUSTOM_DEFAULTS };
-  localStorage.setItem("customTheme", JSON.stringify(customTheme));
+  customTouched.clear();
+  deriveUntouched();
+  saveCustomTheme();
   applyTheme("custom");
+};
+document.getElementById("palette-close").onclick = closePalette;
+document.getElementById("palette-done").onclick = closePalette;
+document.getElementById("palette-overlay").onclick = (e) => {
+  if (e.target.id === "palette-overlay") closePalette();
 };
 document.querySelectorAll("#gender-seg .seg-btn").forEach(b => b.onclick = () => setGender(b.dataset.gender));
 document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.onclick = () => setCurrency(b.dataset.cur));
@@ -1984,6 +2068,8 @@ onAuthStateChanged(auth, user => {
   if (debtsOv) debtsOv.style.display = "none";
   const adminOv = document.getElementById("admin-overlay");
   if (adminOv) adminOv.style.display = "none";
+  const paletteOv = document.getElementById("palette-overlay");
+  if (paletteOv) paletteOv.style.display = "none";
   document.body.classList.remove("sheet-open");
   updateAdminUI();
   if (user) {
