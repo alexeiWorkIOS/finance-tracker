@@ -381,6 +381,64 @@
     .ana-strip-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ana-strip .chev { color: var(--brand); flex-shrink: 0; display: flex; }
 
+    .debt-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(245, 158, 11, 0.13), transparent 78%); border-radius: 12px; color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }
+    .debt-strip:hover { border-color: #d97706; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(217, 119, 6, 0.14); }
+    .debt-strip:active { transform: scale(0.99); }
+    .debt-strip-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #b45309, #f59e0b); color: #fff; box-shadow: 0 4px 10px rgba(180, 83, 9, 0.28); }
+    body[data-theme="newyear"] .debt-strip-ico { background: linear-gradient(135deg, #f5c451, #fbbf24); color: #3b2a05; box-shadow: 0 4px 12px rgba(245, 196, 81, 0.35); }
+    .debt-strip-ico svg { display: block; }
+    .debt-strip-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .debt-strip-title { font-size: 13.5px; font-weight: 700; }
+    .debt-strip-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .debt-strip-sum { font-size: 12.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .debt-strip .chev { color: #d97706; flex-shrink: 0; display: flex; }
+    .debts-sheet { max-width: 430px; }
+    .debts-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .debt-stat { position: relative; overflow: hidden; border-radius: 14px; padding: 11px 12px; }
+    .debt-stat::after { content: ""; position: absolute; right: -30px; top: -34px; width: 80px; height: 80px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); pointer-events: none; }
+    .debt-stat > * { position: relative; z-index: 1; }
+    .debt-stat.lent { background: linear-gradient(135deg, #047857, #10b981); color: #fff; }
+    .debt-stat.borrowed { background: linear-gradient(135deg, #9d174d, #ec4899); color: #fff; }
+    .debt-stat-label { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.78); }
+    .debt-stat-val { font-size: clamp(16px, 4.6vw, 20px); font-weight: 800; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .debt-net { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0 12px; font-size: 12px; color: var(--muted); }
+    .debt-net b { font-size: 13px; font-weight: 800; }
+    .debt-form { background: var(--soft); border-radius: 14px; padding: 12px; }
+    .debt-form .field-label { margin: 0 0 8px; }
+    .debt-form input { margin-top: 9px; }
+    .debt-form .seg-btn { padding: 8px 6px; font-size: 12.5px; }
+    .debt-form #debt-add { margin-top: 10px; }
+    #debt-type .seg-btn.sel[data-debt-type="lent"] { border-color: #059669; background: #d1fae5; color: #047857; }
+    #debt-type .seg-btn.sel[data-debt-type="borrowed"] { border-color: #db2777; background: #fce7f3; color: #be185d; }
+    body[data-theme="dark"] #debt-type .seg-btn.sel[data-debt-type="lent"],
+    body[data-theme="newyear"] #debt-type .seg-btn.sel[data-debt-type="lent"],
+    body[data-theme="graphite"] #debt-type .seg-btn.sel[data-debt-type="lent"],
+    body.custom-dark #debt-type .seg-btn.sel[data-debt-type="lent"] { border-color: #34d399; background: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
+    body[data-theme="dark"] #debt-type .seg-btn.sel[data-debt-type="borrowed"],
+    body[data-theme="newyear"] #debt-type .seg-btn.sel[data-debt-type="borrowed"],
+    body[data-theme="graphite"] #debt-type .seg-btn.sel[data-debt-type="borrowed"],
+    body.custom-dark #debt-type .seg-btn.sel[data-debt-type="borrowed"] { border-color: #f472b6; background: rgba(244, 114, 182, 0.14); color: #fbcfe8; }
+    .debts-list { display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; }
+    .debt-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .debt-row:last-child { border-bottom: none; }
+    .debt-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #047857, #10b981); }
+    .debt-row.borrowed .debt-avatar { background: linear-gradient(135deg, #9d174d, #ec4899); }
+    .debt-main { min-width: 0; flex: 1; }
+    .debt-person { font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .debt-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .debt-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+    .debt-amount { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+    .debt-amount.lent { color: var(--green); }
+    .debt-amount.borrowed { color: var(--red); }
+    .debt-actions { display: flex; gap: 2px; }
+    .debt-act { display: inline-flex; align-items: center; justify-content: center; padding: 3px; border: none; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+    .debt-act:hover { background: var(--chip); color: var(--text); }
+    .debt-act.paid { color: var(--green); }
+    .debt-row.closed { opacity: 0.62; }
+    .debt-row.closed .debt-person { text-decoration: line-through; }
+    .debts-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0 6px; }
+    .debts-closed-toggle { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 8px; padding: 8px; border: none; background: none; color: var(--accent); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+
     .ana-chips { display: flex; gap: 7px; margin: -4px 0 14px; overflow-x: auto; scrollbar-width: none; }
     .ana-chips::-webkit-scrollbar { display: none; }
     .ana-chip { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
@@ -490,6 +548,23 @@
     .badge { display: inline-flex; align-items: center; gap: 4px; vertical-align: 1px; }
     .badge svg { vertical-align: 0; }
 
+    .auth-community { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--muted); }
+    .auth-community b { color: var(--brand); font-size: 14px; font-weight: 800; }
+    .auth-community-ico { width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--brand-soft); color: var(--brand); }
+    .auth-community-ico svg { display: block; }
+
+    .community-card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; }
+    .community-card::after { content: ""; position: absolute; right: -50px; top: -70px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, var(--brand-soft), transparent 70%); pointer-events: none; }
+    .community-card > * { position: relative; z-index: 1; }
+    .community-ico { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #047857, #10b981); color: #fff; box-shadow: 0 6px 14px rgba(4, 120, 87, 0.28); }
+    .community-ico svg { display: block; }
+    body[data-theme="newyear"] .community-ico { background: linear-gradient(135deg, #f5c451, #fbbf24); color: #3b2a05; box-shadow: 0 6px 14px rgba(245, 196, 81, 0.32); }
+    .community-text { min-width: 0; }
+    .community-num { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.1; background: linear-gradient(100deg, var(--brand), var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .community-label { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    [data-users-count] { display: inline-block; }
+    .count-pop { animation: countPop 0.45s cubic-bezier(.22, 1, .36, 1); }
+
     .profile-head { text-align: center; }
     .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--soft); color: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; border: 2px solid var(--line); }
     .profile-name { font-size: 18px; font-weight: 700; }
@@ -568,6 +643,10 @@
       from { width: 0; }
       to { width: var(--w, 0%); }
     }
+    @keyframes countPop {
+      0% { opacity: 0; transform: translateY(3px) scale(0.9); }
+      100% { opacity: 1; transform: none; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .whats-new-overlay, .whats-new-sheet, .whats-new-overlay.closing, .whats-new-overlay.closing .whats-new-sheet,
       .brand, .brand-name, .brand-version, .brand-beta::after, .brand-snow i, .garland i, .snowfall i,
@@ -583,6 +662,10 @@
     <input type="password" id="password" placeholder="Пароль (минимум 6 символов)">
     <button class="main-btn" id="login-btn">Войти</button>
     <button class="sec-btn" id="reg-btn">Зарегистрироваться</button>
+    <div class="auth-community">
+      <span class="auth-community-ico" data-icon="users" data-icon-size="17"></span>
+      <span><b data-users-count>—</b> пользователей уже в MyCash</span>
+    </div>
   </div>
 
   <div id="app-view" style="display:none;">
@@ -662,6 +745,17 @@
           <span class="ana-strip-title">Анализ трат</span>
           <span class="ana-strip-sub">На что уходит больше всего</span>
         </span>
+        <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
+      </button>
+      <button class="debt-strip" id="open-debts" aria-label="Открыть долги">
+        <span class="debt-strip-ico" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></svg>
+        </span>
+        <span class="debt-strip-text">
+          <span class="debt-strip-title">Долги</span>
+          <span class="debt-strip-sub" id="debts-strip-sub">Кто кому должен</span>
+        </span>
+        <span class="debt-strip-sum" id="debts-strip-sum">—</span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
     </div>
@@ -805,6 +899,13 @@
       <div class="profile-name" id="profile-name">Без имени</div>
       <div class="profile-email" id="profile-email"></div>
     </div>
+    <div class="card community-card">
+      <span class="community-ico" data-icon="users" data-icon-size="22"></span>
+      <div class="community-text">
+        <div class="community-num" data-users-count>—</div>
+        <div class="community-label">зарегистрированных пользователей</div>
+      </div>
+    </div>
     <div class="card">
       <div class="field-label" style="margin-top:0;">Имя профиля</div>
       <input type="text" id="profile-name-input" placeholder="Ваше имя" maxlength="50" style="margin-top:0;">
@@ -856,6 +957,41 @@
         <button class="main-btn" id="cat-save">Сохранить</button>
         <button class="sec-btn" id="cat-cancel">Отмена</button>
       </div>
+    </div>
+  </div>
+
+  <div id="debts-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="debts-title">
+    <div class="sheet debts-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="debts-title"><span class="ico-wrap" data-icon="scale" data-icon-size="18"></span>Долги</div>
+        <button class="close-btn" id="debts-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="debts-hero">
+        <div class="debt-stat lent">
+          <div class="debt-stat-label">Мне должны</div>
+          <div class="debt-stat-val" id="debts-lent">0.00</div>
+        </div>
+        <div class="debt-stat borrowed">
+          <div class="debt-stat-label">Я должен</div>
+          <div class="debt-stat-val" id="debts-borrowed">0.00</div>
+        </div>
+      </div>
+      <div class="debt-net">Итог: <b id="debts-net">0.00</b></div>
+      <div class="debt-form">
+        <div class="field-label">Добавить долг</div>
+        <div class="seg" id="debt-type">
+          <button class="seg-btn sel" data-debt-type="lent">Мне должны</button>
+          <button class="seg-btn" data-debt-type="borrowed">Я должен</button>
+        </div>
+        <input type="text" id="debt-person" placeholder="Имя человека" maxlength="40" autocomplete="off">
+        <input type="number" id="debt-amount" placeholder="Сумма" step="0.01" inputmode="decimal">
+        <input type="text" id="debt-note" placeholder="Комментарий (необязательно)" maxlength="80">
+        <button class="main-btn" id="debt-add">Добавить долг</button>
+      </div>
+      <div class="stash-sec-head"><span>Активные долги</span><span id="debts-count"></span></div>
+      <div class="debts-list" id="debts-list"></div>
+      <button class="debts-closed-toggle" id="debts-closed-toggle" style="display:none;">Показать закрытые</button>
+      <div class="debts-list" id="debts-closed-list" style="display:none;"></div>
     </div>
   </div>
 
@@ -994,28 +1130,28 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.10</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.12</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
-          <span class="wn-ico" data-icon="palette" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="scale" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Своя палитра</div>
-            <div class="wn-item-text">Выберите фон, цвет карточек, акцент и текст под себя.</div>
+            <div class="wn-item-title">Долги</div>
+            <div class="wn-item-text">Новый раздел под «Анализом трат» — всё, кто кому должен.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="brush" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="users" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Мгновенная настройка</div>
-            <div class="wn-item-text">Цвета применяются сразу, без перезагрузки.</div>
+            <div class="wn-item-title">Кто кому должен</div>
+            <div class="wn-item-text">«Мне должны» и «Я должен» с общим итогом.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="settings" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="check" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Сохраняется на устройстве</div>
-            <div class="wn-item-text">Ваша палитра останется после закрытия приложения.</div>
+            <div class="wn-item-title">Погашение</div>
+            <div class="wn-item-text">Закрывайте долги и смотрите историю.</div>
           </div>
         </div>
       </div>

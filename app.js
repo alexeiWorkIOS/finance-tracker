@@ -1,7 +1,7 @@
 
 const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove } = await import(sdkPath + "/firebase-firestore.js");
+const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction } = await import(sdkPath + "/firebase-firestore.js");
 const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } = await import(sdkPath + "/firebase-auth.js");
 
 const firebaseConfig = {
@@ -20,13 +20,15 @@ const auth = getAuth(app);
 const svgIcon = window.svgIcon;
 const resolveIconName = window.resolveIconName;
 
-let currentTab = "all", allDocs = [], categories = [], currentUser = null, unsub = null, unsubCats = null;
+let currentTab = "all", allDocs = [], categories = [], currentUser = null, unsub = null, unsubCats = null, unsubDebts = null;
 let catType = "expense", selectedIcon = "shopping-cart", selectedColor = "#22c55e";
 let opsFilter = "all", opsType = "all";
 let anaPeriod = "month", anaAccount = "all";
+let debtDocs = [], debtType = "lent", debtsShowClosed = false;
 let syncCode = "";
 const getCol = () => syncCode ? collection(db, "spaces", syncCode, "transactions") : collection(db, "users", currentUser.uid, "transactions");
 const getCatCol = () => syncCode ? collection(db, "spaces", syncCode, "categories") : collection(db, "users", currentUser.uid, "categories");
+const getDebtCol = () => syncCode ? collection(db, "spaces", syncCode, "debts") : collection(db, "users", currentUser.uid, "debts");
 const syncStorageKey = uid => "syncSpace:" + uid;
 
 const DEFAULT_CATS = [
@@ -51,6 +53,24 @@ const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
 
 const UPDATES = [
+  {
+    version: "v0.0.12",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "scale", title: "Долги", text: "Новый раздел под «Анализом трат»." },
+      { icon: "users", title: "Кто кому должен", text: "«Мне должны» и «Я должен» с общим итогом." },
+      { icon: "check", title: "Погашение", text: "Закрывайте долги и смотрите историю." }
+    ]
+  },
+  {
+    version: "v0.0.11",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "users", title: "Счётчик пользователей", text: "Красивая плашка показывает, сколько людей уже в MyCash." },
+      { icon: "user", title: "Виден на входе и в профиле", text: "Счётчик есть на экране входа и в вашем профиле." },
+      { icon: "trending-up", title: "Растёт вместе с вами", text: "Каждый новый пользователь сразу увеличивает число." }
+    ]
+  },
   {
     version: "v0.0.10",
     date: "12 декабря 2026",
@@ -418,6 +438,158 @@ document.querySelectorAll("#stash-type .seg-btn").forEach(btn => btn.onclick = (
   document.querySelectorAll("#stash-type .seg-btn").forEach(b => b.classList.toggle("sel", b === btn));
 });
 
+/* Долги — кто кому должен */
+function debtWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "долг";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "долга";
+  return "долгов";
+}
+
+function renderDebts() {
+  const active = debtDocs.filter(d => !d.paid);
+  const closed = debtDocs.filter(d => d.paid);
+  const lent = active.filter(d => d.type !== "borrowed").reduce((s, d) => s + (Number(d.amount) || 0), 0);
+  const borrowed = active.filter(d => d.type === "borrowed").reduce((s, d) => s + (Number(d.amount) || 0), 0);
+  const net = lent - borrowed;
+
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setText("debts-lent", fmtCompact(lent));
+  setText("debts-borrowed", fmtCompact(borrowed));
+  const netEl = document.getElementById("debts-net");
+  if (netEl) {
+    netEl.textContent = (net > 0 ? "+" : net < 0 ? "−" : "") + fmtCompact(Math.abs(net));
+    netEl.className = net > 0 ? "inc" : net < 0 ? "exp" : "";
+  }
+  setText("debts-count", active.length ? active.length + " " + debtWord(active.length) : "");
+
+  const stripSum = document.getElementById("debts-strip-sum");
+  if (stripSum) {
+    stripSum.textContent = active.length ? (net > 0 ? "+" : net < 0 ? "−" : "") + fmtCompact(Math.abs(net)) : "—";
+    stripSum.className = "debt-strip-sum " + (net > 0 ? "inc" : net < 0 ? "exp" : "");
+  }
+  setText("debts-strip-sub", active.length ? active.length + " " + debtWord(active.length) : "Кто кому должен");
+
+  const list = document.getElementById("debts-list");
+  if (list) {
+    list.innerHTML = active.length ? "" : "<div class='debts-empty'>Пока активных долгов нет.<br>Добавьте первый — и он появится здесь.</div>";
+    active.forEach(d => list.appendChild(debtRow(d)));
+  }
+
+  const closedList = document.getElementById("debts-closed-list");
+  const toggle = document.getElementById("debts-closed-toggle");
+  if (closedList && toggle) {
+    closedList.innerHTML = "";
+    closedList.style.display = debtsShowClosed ? "flex" : "none";
+    toggle.style.display = closed.length ? "flex" : "none";
+    toggle.textContent = (debtsShowClosed ? "Скрыть закрытые" : "Показать закрытые") + " (" + closed.length + ")";
+    if (debtsShowClosed) closed.forEach(d => closedList.appendChild(debtRow(d)));
+  }
+}
+
+function debtRow(d) {
+  const row = document.createElement("div");
+  const borrowed = d.type === "borrowed";
+  row.className = "debt-row" + (borrowed ? " borrowed" : "") + (d.paid ? " closed" : "");
+  const person = d.person || "Без имени";
+  const initials = person.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
+  const dt = new Date((d.paid ? d.paidAt : d.createdAt) || Date.now());
+  const dateStr = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+  const meta = dateStr + (d.note ? " · " + d.note : "") + (d.paid ? " · закрыт" : "");
+  row.innerHTML = "<div class='debt-avatar'>" + esc(initials) + "</div>" +
+    "<div class='debt-main'><div class='debt-person'>" + esc(person) + "</div>" +
+    "<div class='debt-meta'>" + esc(meta) + "</div></div>" +
+    "<div class='debt-side'><span class='debt-amount " + (borrowed ? "borrowed" : "lent") + "'>" +
+    (borrowed ? "−" : "+") + fmt(Number(d.amount) || 0) + "</span>" +
+    "<div class='debt-actions'>" +
+    (d.paid ? "" : "<button class='debt-act paid' title='Погасить' aria-label='Погасить долг'>" + svgIcon("check", 15) + "</button>") +
+    "<button class='debt-act' title='Удалить' aria-label='Удалить долг'>" + svgIcon("trash-2", 14) + "</button>" +
+    "</div></div>";
+  if (!d.paid) row.querySelector(".paid").onclick = () => markDebtPaid(d);
+  row.querySelector(".debt-act:last-child").onclick = () => removeDebt(d);
+  return row;
+}
+
+function openDebts() {
+  if (!currentUser) return;
+  const ov = document.getElementById("debts-overlay");
+  if (!ov || ov.style.display === "flex") return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  renderDebts();
+}
+
+function closeDebts() {
+  const ov = document.getElementById("debts-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
+}
+
+async function addDebt() {
+  if (!currentUser) return;
+  const person = document.getElementById("debt-person").value.trim().slice(0, 40);
+  const amount = parseFloat(document.getElementById("debt-amount").value);
+  const note = document.getElementById("debt-note").value.trim().slice(0, 80);
+  if (!person) return alert("Введите имя человека");
+  if (!amount || amount <= 0) return alert("Введите сумму");
+  try {
+    await addDoc(getDebtCol(), { type: debtType, person, amount, note, paid: false, paidAt: null, createdAt: Date.now() });
+    document.getElementById("debt-person").value = "";
+    document.getElementById("debt-amount").value = "";
+    document.getElementById("debt-note").value = "";
+    document.getElementById("debt-person").focus();
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+async function markDebtPaid(d) {
+  if (!confirm("Отметить долг как погашенный?")) return;
+  try {
+    await updateDoc(doc(getDebtCol(), d.id), { paid: true, paidAt: Date.now() });
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+async function removeDebt(d) {
+  if (!confirm("Удалить запись о долге?")) return;
+  try {
+    await deleteDoc(doc(getDebtCol(), d.id));
+  } catch (e) { alert("Ошибка удаления: " + e.message); }
+}
+
+function subscribeDebts() {
+  if (unsubDebts) { unsubDebts(); unsubDebts = null; }
+  debtDocs = [];
+  renderDebts();
+  if (!currentUser) return;
+  unsubDebts = onSnapshot(query(getDebtCol(), orderBy("createdAt", "desc")), snap => {
+    debtDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderDebts();
+  }, err => console.error("debts", err));
+}
+
+document.getElementById("open-debts").onclick = openDebts;
+document.getElementById("debts-close").onclick = closeDebts;
+document.getElementById("debts-overlay").onclick = (e) => {
+  if (e.target.id === "debts-overlay") closeDebts();
+};
+document.getElementById("debt-add").onclick = addDebt;
+["debt-person", "debt-amount", "debt-note"].forEach(id => {
+  document.getElementById(id).addEventListener("keydown", e => {
+    if (e.key === "Enter") addDebt();
+  });
+});
+document.querySelectorAll("#debt-type .seg-btn").forEach(btn => btn.onclick = () => {
+  debtType = btn.dataset.debtType;
+  document.querySelectorAll("#debt-type .seg-btn").forEach(b => b.classList.toggle("sel", b === btn));
+});
+document.getElementById("debts-closed-toggle").onclick = () => {
+  debtsShowClosed = !debtsShowClosed;
+  renderDebts();
+};
+
 const WHATS_NEW_VERSION = APP_VERSION;
 
 function openWhatsNew() {
@@ -457,6 +629,8 @@ document.addEventListener("keydown", e => {
   if (ov && ov.style.display === "flex") closeWhatsNew();
   const stashOv = document.getElementById("stash-overlay");
   if (stashOv && stashOv.style.display === "flex") closeStash();
+  const debtsOv = document.getElementById("debts-overlay");
+  if (debtsOv && debtsOv.style.display === "flex") closeDebts();
 });
 
 applyTheme(localStorage.getItem("theme") || "light");
@@ -466,6 +640,7 @@ setCurrency(currency);
 setGender(gender);
 document.getElementById("brand-version").textContent = APP_VERSION;
 document.getElementById("whats-new-ver").textContent = "Beta " + APP_VERSION;
+subscribeUsersCount();
 
 document.getElementById("login-btn").onclick = async () => {
   try {
@@ -1300,12 +1475,18 @@ document.getElementById("sync-leave").onclick = () => {
 function subscribeData() {
   if (unsub) { unsub(); unsub = null; }
   if (unsubCats) { unsubCats(); unsubCats = null; }
-  if (!currentUser) return;
+  if (unsubDebts) { unsubDebts(); unsubDebts = null; }
+  if (!currentUser) {
+    debtDocs = [];
+    renderDebts();
+    return;
+  }
   allDocs = [];
   categories = [];
   fillCategorySelect();
   renderCatList();
   render();
+  subscribeDebts();
 
   unsubCats = onSnapshot(query(getCatCol(), orderBy("createdAt", "asc")), snap => {
     categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1331,6 +1512,44 @@ function fillProfileFields() {
   document.getElementById("profile-name").textContent = name || "Без имени";
   document.getElementById("profile-email").textContent = currentUser ? currentUser.email : "";
   document.getElementById("profile-name-input").value = name;
+}
+
+let registeredUsers = null;
+
+function renderUsersCount() {
+  const text = registeredUsers == null ? "—" : Number(registeredUsers).toLocaleString("ru-RU");
+  document.querySelectorAll("[data-users-count]").forEach(el => {
+    el.textContent = text;
+    el.classList.remove("count-pop");
+    void el.offsetWidth;
+    el.classList.add("count-pop");
+  });
+}
+
+function subscribeUsersCount() {
+  onSnapshot(doc(db, "stats", "users"), snap => {
+    registeredUsers = snap.exists() ? Number(snap.data().count) || 0 : 0;
+    renderUsersCount();
+  }, err => {
+    console.error("users count", err);
+    registeredUsers = null;
+    renderUsersCount();
+  });
+}
+
+async function registerUserProfile(user) {
+  try {
+    await runTransaction(db, async tx => {
+      const profRef = doc(db, "profiles", user.uid);
+      const prof = await tx.get(profRef);
+      if (prof.exists()) return;
+      const statRef = doc(db, "stats", "users");
+      const stat = await tx.get(statRef);
+      const current = stat.exists() ? Number(stat.data().count) || 0 : 0;
+      tx.set(profRef, { createdAt: Date.now() });
+      tx.set(statRef, { count: current + 1, updatedAt: Date.now() }, { merge: true });
+    });
+  } catch (e) { console.error("register profile", e); }
 }
 
 document.getElementById("profile-btn").onclick = () => {
@@ -1476,9 +1695,13 @@ onAuthStateChanged(auth, user => {
   if (unsub) { unsub(); unsub = null; }
   if (unsubCats) { unsubCats(); unsubCats = null; }
   if (unsubStash) { unsubStash(); unsubStash = null; }
+  if (unsubDebts) { unsubDebts(); unsubDebts = null; }
   stashDocs = [];
+  debtDocs = [];
   const stashOv = document.getElementById("stash-overlay");
   if (stashOv) stashOv.style.display = "none";
+  const debtsOv = document.getElementById("debts-overlay");
+  if (debtsOv) debtsOv.style.display = "none";
   document.body.classList.remove("sheet-open");
   if (user) {
     document.getElementById("auth-view").style.display = "none";
@@ -1501,6 +1724,7 @@ onAuthStateChanged(auth, user => {
       }).catch(() => {});
     }
     subscribeData();
+    registerUserProfile(user);
     setTimeout(maybeShowWhatsNew, 500);
   } else {
     syncCode = "";

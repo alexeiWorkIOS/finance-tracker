@@ -14,6 +14,19 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == userId;
     }
 
+    match /profiles/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn() && request.auth.uid == userId;
+      allow update, delete: if false;
+    }
+
+    match /stats/{docId} {
+      allow get: if true;
+      allow create: if signedIn() && request.resource.data.count is int && request.resource.data.count == 1;
+      allow update: if signedIn() && request.resource.data.count is int && request.resource.data.count == resource.data.count + 1;
+      allow delete: if false;
+    }
+
     match /spaces/{code} {
       allow get: if signedIn();
       allow list: if false;
