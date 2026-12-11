@@ -1,7 +1,7 @@
 
 const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction } = await import(sdkPath + "/firebase-firestore.js");
+const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction, increment } = await import(sdkPath + "/firebase-firestore.js");
 const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } = await import(sdkPath + "/firebase-auth.js");
 
 const firebaseConfig = {
@@ -16,6 +16,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
+const ADMIN_PUBLIC_ID = "MC-8FA9UKWD";
 
 const svgIcon = window.svgIcon;
 const resolveIconName = window.resolveIconName;
@@ -25,6 +26,7 @@ let catType = "expense", selectedIcon = "shopping-cart", selectedColor = "#22c55
 let opsFilter = "all", opsType = "all";
 let anaPeriod = "month", anaAccount = "all";
 let debtDocs = [], debtType = "lent", debtsShowClosed = false;
+let unsubAdmin = null, adminProfiles = [], sessionTimer = null, activeSince = 0;
 let syncCode = "";
 const getCol = () => syncCode ? collection(db, "spaces", syncCode, "transactions") : collection(db, "users", currentUser.uid, "transactions");
 const getCatCol = () => syncCode ? collection(db, "spaces", syncCode, "categories") : collection(db, "users", currentUser.uid, "categories");
@@ -53,6 +55,33 @@ const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
 
 const UPDATES = [
+  {
+    version: "v0.0.17",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "palette", title: "Три темы и своя", text: "Светлая, Тёмная, Серая и настраиваемая палитра." },
+      { icon: "brush", title: "Своя палитра", text: "Выберите фон, карточки, акцент и текст под себя." },
+      { icon: "settings", title: "Сохраняется", text: "Цвета применяются сразу и запоминаются на устройстве." }
+    ]
+  },
+  {
+    version: "v0.0.16",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "palette", title: "Три темы", text: "Светлая, Тёмная и Серая — без лишнего." },
+      { icon: "brush", title: "Серая тема", text: "Нейтральное оформление со спокойными цветами." },
+      { icon: "settings", title: "Проще настройки", text: "Выбор темы теперь занимает один ряд." }
+    ]
+  },
+  {
+    version: "v0.0.15",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "shield", title: "Админка", text: "Доступ по ID MC-8FA9UKWD в настройках." },
+      { icon: "users", title: "Пользователи", text: "Счётчики, имена и статус онлайн." },
+      { icon: "clock", title: "Время в приложении", text: "Сколько времени каждый проводит в MyCash." }
+    ]
+  },
   {
     version: "v0.0.14",
     date: "12 декабря 2026",
@@ -209,6 +238,7 @@ const fmtShort = n => {
   return Math.round(n).toLocaleString("ru-RU") + " " + currency;
 };
 
+const THEMES = ["light", "dark", "gray", "custom"];
 const CUSTOM_DEFAULTS = { bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937" };
 const CUSTOM_FIELDS = { bg: "ct-bg", surface: "ct-surface", accent: "ct-accent", text: "ct-text" };
 
@@ -298,6 +328,7 @@ function applyCustomTheme() {
 }
 
 function applyTheme(t) {
+  if (!THEMES.includes(t)) t = "light";
   document.body.dataset.theme = t;
   localStorage.setItem("theme", t);
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -307,32 +338,12 @@ function applyTheme(t) {
     syncCustomInputs();
   } else {
     document.body.classList.remove("custom-dark");
-    const colors = {
-      dark: "#0f172a", newyear: "#0a1020", ocean: "#eaf6fb",
-      sunset: "#fff1e6", forest: "#eef6ec", lavender: "#f3f0fb", graphite: "#111418"
-    };
+    const colors = { dark: "#0f172a", gray: "#dfe3e8" };
     if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
-    if (t === "newyear") buildSnowfall();
   }
   const box = document.getElementById("custom-theme-box");
   if (box) box.style.display = t === "custom" ? "block" : "none";
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
-}
-
-function buildSnowfall() {
-  const el = document.getElementById("snowfall");
-  if (!el || el.childElementCount) return;
-  let html = "";
-  for (let i = 0; i < 22; i++) {
-    const size = (Math.random() * 2.6 + 1.8).toFixed(1);
-    const left = (Math.random() * 100).toFixed(1);
-    const dur = (Math.random() * 7 + 8).toFixed(1);
-    const delay = (-Math.random() * 15).toFixed(1);
-    const drift = Math.round(Math.random() * 50 - 25);
-    const op = (Math.random() * 0.45 + 0.35).toFixed(2);
-    html += '<i style="--x:' + left + '%;--s:' + size + 'px;--d:' + dur + 's;--dl:' + delay + 's;--drift:' + drift + 'px;--o:' + op + '"></i>';
-  }
-  el.innerHTML = html;
 }
 
 function setCurrency(c) {
@@ -677,6 +688,8 @@ document.addEventListener("keydown", e => {
   if (stashOv && stashOv.style.display === "flex") closeStash();
   const debtsOv = document.getElementById("debts-overlay");
   if (debtsOv && debtsOv.style.display === "flex") closeDebts();
+  const adminOv = document.getElementById("admin-overlay");
+  if (adminOv && adminOv.style.display === "flex") closeAdmin();
 });
 
 applyTheme(localStorage.getItem("theme") || "light");
@@ -1282,6 +1295,7 @@ document.querySelectorAll("#cat-type-tabs .tab").forEach(tab => {
 
 document.getElementById("menu-settings").onclick = () => {
   updateSyncUI();
+  updateAdminUI();
   document.getElementById("settings-overlay").style.display = "flex";
 };
 
@@ -1308,6 +1322,11 @@ document.getElementById("settings-close").onclick = () => {
 };
 document.getElementById("settings-overlay").onclick = (e) => {
   if (e.target.id === "settings-overlay") document.getElementById("settings-overlay").style.display = "none";
+};
+document.getElementById("open-admin").onclick = openAdmin;
+document.getElementById("admin-close").onclick = closeAdmin;
+document.getElementById("admin-overlay").onclick = (e) => {
+  if (e.target.id === "admin-overlay") closeAdmin();
 };
 document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.onclick = () => applyTheme(b.dataset.themeVal));
 document.querySelectorAll("#custom-theme-box input[type=color]").forEach(inp => {
@@ -1601,18 +1620,192 @@ function subscribeUsersCount() {
 }
 
 async function registerUserProfile(user) {
+  const now = Date.now();
+  const publicId = makeUserId(user.uid);
+  const name = String(user.displayName || (user.email ? user.email.split("@")[0] : "") || "Без имени").slice(0, 60);
   try {
     await runTransaction(db, async tx => {
       const profRef = doc(db, "profiles", user.uid);
       const prof = await tx.get(profRef);
-      if (prof.exists()) return;
+      if (prof.exists()) {
+        tx.set(profRef, { publicId, name, lastSeen: now }, { merge: true });
+        return;
+      }
       const statRef = doc(db, "stats", "users");
       const stat = await tx.get(statRef);
       const current = stat.exists() ? Number(stat.data().count) || 0 : 0;
-      tx.set(profRef, { createdAt: Date.now() });
-      tx.set(statRef, { count: current + 1, updatedAt: Date.now() }, { merge: true });
+      tx.set(profRef, { publicId, name, createdAt: now, lastSeen: now, totalTime: 0 });
+      tx.set(statRef, { count: current + 1, updatedAt: now }, { merge: true });
     });
-  } catch (e) { console.error("register profile", e); }
+    return true;
+  } catch (e) {
+    console.error("register profile", e);
+    return false;
+  }
+}
+
+function currentProfileRef() {
+  return currentUser ? doc(db, "profiles", currentUser.uid) : null;
+}
+
+function sendSessionTime(ms) {
+  const ref = currentProfileRef();
+  if (!ref || ms < 1000) return;
+  updateDoc(ref, { totalTime: increment(ms), lastSeen: Date.now() }).catch(e => console.error("session time", e));
+}
+
+function markSeen() {
+  const ref = currentProfileRef();
+  if (ref) updateDoc(ref, { lastSeen: Date.now() }).catch(() => {});
+}
+
+function startSessionTracking() {
+  stopSessionTracking();
+  activeSince = document.visibilityState === "visible" ? Date.now() : 0;
+  sessionTimer = setInterval(() => {
+    if (!currentUser) return;
+    if (document.visibilityState !== "visible") { activeSince = 0; return; }
+    const now = Date.now();
+    if (!activeSince) activeSince = now;
+    const elapsed = now - activeSince;
+    activeSince = now;
+    if (elapsed >= 1000) sendSessionTime(elapsed);
+  }, 30000);
+  markSeen();
+}
+
+function stopSessionTracking() {
+  if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+  if (activeSince && document.visibilityState === "visible") {
+    const elapsed = Date.now() - activeSince;
+    activeSince = 0;
+    if (elapsed >= 1000) sendSessionTime(elapsed);
+  } else {
+    activeSince = 0;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!currentUser) return;
+  if (document.visibilityState === "visible") {
+    activeSince = Date.now();
+    markSeen();
+  } else if (activeSince) {
+    const elapsed = Date.now() - activeSince;
+    activeSince = 0;
+    if (elapsed >= 1000) sendSessionTime(elapsed);
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  if (activeSince && currentUser) {
+    const elapsed = Date.now() - activeSince;
+    activeSince = 0;
+    if (elapsed >= 1000) sendSessionTime(elapsed);
+  }
+});
+
+function isAdminUser() {
+  return !!currentUser && makeUserId(currentUser.uid) === ADMIN_PUBLIC_ID;
+}
+
+function updateAdminUI() {
+  const sec = document.getElementById("admin-settings");
+  if (sec) sec.style.display = isAdminUser() ? "block" : "none";
+}
+
+function userWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "пользователь";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "пользователя";
+  return "пользователей";
+}
+
+function formatDuration(ms) {
+  const totalMin = Math.floor((Number(ms) || 0) / 60000);
+  if (totalMin < 1) return "0 мин";
+  const h = Math.floor(totalMin / 60), m = totalMin % 60;
+  if (h && m) return h + " ч " + m + " мин";
+  if (h) return h + " ч";
+  return m + " мин";
+}
+
+function presenceText(lastSeen) {
+  if (!lastSeen) return "не заходил";
+  const diff = Date.now() - lastSeen;
+  if (diff < 90000) return "онлайн";
+  if (diff < 3600000) return Math.max(1, Math.round(diff / 60000)) + " мин назад";
+  if (diff < 86400000) return Math.round(diff / 3600000) + " ч назад";
+  return new Date(lastSeen).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+}
+
+function renderAdmin() {
+  const users = adminProfiles.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const now = Date.now();
+  const online = users.filter(u => u.lastSeen && now - u.lastSeen < 90000).length;
+  const totalTime = users.reduce((s, u) => s + (Number(u.totalTime) || 0), 0);
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  set("admin-users-total", users.length.toLocaleString("ru-RU"));
+  set("admin-online", online.toLocaleString("ru-RU"));
+  set("admin-total-time", formatDuration(totalTime));
+  set("admin-avg-time", users.length ? formatDuration(totalTime / users.length) : "—");
+  set("admin-count-label", users.length ? users.length + " " + userWord(users.length) : "");
+
+  const list = document.getElementById("admin-users-list");
+  if (!list) return;
+  if (!users.length) {
+    list.innerHTML = "<div class='admin-empty'>Пользователей пока нет.</div>";
+    return;
+  }
+  list.innerHTML = "";
+  users.forEach(u => {
+    const name = u.name || "Без имени";
+    const initials = name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
+    const isOnline = u.lastSeen && now - u.lastSeen < 90000;
+    const created = u.createdAt
+      ? new Date(u.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" })
+      : "—";
+    const row = document.createElement("div");
+    row.className = "admin-user";
+    row.innerHTML = "<div class='admin-avatar'>" + esc(initials) + "</div>" +
+      "<div class='admin-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
+      "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i></div>" +
+      "<div class='admin-id'>" + esc(u.publicId || "—") + "</div>" +
+      "<div class='admin-meta'>Регистрация: " + esc(created) + " · " + esc(presenceText(u.lastSeen)) + "</div></div>" +
+      "<div class='admin-time'><div class='admin-time-val'>" + formatDuration(u.totalTime) + "</div>" +
+      "<div class='admin-time-sub'>в приложении</div></div>";
+    list.appendChild(row);
+  });
+}
+
+function openAdmin() {
+  if (!isAdminUser()) return;
+  document.getElementById("settings-overlay").style.display = "none";
+  const ov = document.getElementById("admin-overlay");
+  if (!ov || ov.style.display === "flex") return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  renderAdmin();
+  if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
+  unsubAdmin = onSnapshot(query(collection(db, "profiles"), orderBy("createdAt", "desc")), snap => {
+    adminProfiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderAdmin();
+  }, err => {
+    console.error("admin profiles", err);
+    const list = document.getElementById("admin-users-list");
+    if (list) list.innerHTML = "<div class='admin-empty'>Не удалось загрузить пользователей.<br>Проверьте правила Firestore.</div>";
+  });
+}
+
+function closeAdmin() {
+  const ov = document.getElementById("admin-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
+  if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
 }
 
 document.getElementById("profile-btn").onclick = () => {
@@ -1632,6 +1825,7 @@ document.getElementById("profile-save").onclick = async () => {
   const name = document.getElementById("profile-name-input").value.trim().slice(0, 50);
   try {
     await updateProfile(currentUser, { displayName: name || null });
+    updateDoc(doc(db, "profiles", currentUser.uid), { name: name || "Без имени" }).catch(() => {});
     syncHeaderName();
     fillProfileFields();
   } catch (e) { alert("Ошибка сохранения имени: " + e.message); }
@@ -1774,18 +1968,24 @@ function exportCsv() {
 }
 
 onAuthStateChanged(auth, user => {
+  if (currentUser && (!user || user.uid !== currentUser.uid)) stopSessionTracking();
   currentUser = user;
   if (unsub) { unsub(); unsub = null; }
   if (unsubCats) { unsubCats(); unsubCats = null; }
   if (unsubStash) { unsubStash(); unsubStash = null; }
   if (unsubDebts) { unsubDebts(); unsubDebts = null; }
+  if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
   stashDocs = [];
   debtDocs = [];
+  adminProfiles = [];
   const stashOv = document.getElementById("stash-overlay");
   if (stashOv) stashOv.style.display = "none";
   const debtsOv = document.getElementById("debts-overlay");
   if (debtsOv) debtsOv.style.display = "none";
+  const adminOv = document.getElementById("admin-overlay");
+  if (adminOv) adminOv.style.display = "none";
   document.body.classList.remove("sheet-open");
+  updateAdminUI();
   if (user) {
     document.getElementById("auth-view").style.display = "none";
     document.getElementById("app-view").style.display = "block";
@@ -1807,7 +2007,7 @@ onAuthStateChanged(auth, user => {
       }).catch(() => {});
     }
     subscribeData();
-    registerUserProfile(user);
+    registerUserProfile(user).then(ok => { if (ok) startSessionTracking(); });
     setTimeout(maybeShowWhatsNew, 500);
   } else {
     syncCode = "";

@@ -10,14 +10,26 @@ service cloud.firestore {
       return signedIn() && request.auth.uid in get(/databases/$(database)/documents/spaces/$(code)).data.members;
     }
 
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.publicId == "MC-8FA9UKWD";
+    }
+
     match /users/{userId}/{document=**} {
       allow read, write: if signedIn() && request.auth.uid == userId;
     }
 
     match /profiles/{userId} {
-      allow get: if signedIn() && request.auth.uid == userId;
-      allow create: if signedIn() && request.auth.uid == userId;
-      allow update, delete: if false;
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn() && request.auth.uid == userId && request.resource.data.publicId is string;
+      allow update: if signedIn() && request.auth.uid == userId &&
+        request.resource.data.publicId is string &&
+        (
+          !("publicId" in resource.data) ||
+          request.resource.data.publicId == resource.data.publicId
+        );
+      allow delete: if false;
     }
 
     match /stats/{docId} {

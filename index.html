@@ -24,96 +24,19 @@
       --brand: #34d399; --brand-soft: rgba(52, 211, 153, 0.16);
       --green: #4ade80; --red: #f87171;
     }
-    body[data-theme="newyear"] {
-      --bg: #0a1020; --surface: #141e31; --text: #e8eef8; --muted: #9aa9c0;
-      --line: #26344c; --field: #0f1829; --chip: #22314a; --soft: #18243a;
-      --accent: #f5c451; --accent-soft: rgba(245, 196, 81, 0.15); --btn: #047857;
-      --brand: #34d399; --brand-soft: rgba(52, 211, 153, 0.16);
-      --green: #4ade80; --red: #fb7185;
-      background:
-        radial-gradient(1100px 520px at 12% -8%, rgba(52, 211, 153, 0.12), transparent 60%),
-        radial-gradient(900px 480px at 92% -4%, rgba(239, 68, 68, 0.12), transparent 60%),
-        var(--bg);
-      background-attachment: fixed;
-    }
-    body[data-theme="newyear"] .card,
-    body[data-theme="newyear"] .update-card {
-      border: 1px solid rgba(148, 163, 184, 0.13);
-      border-top-color: rgba(226, 240, 255, 0.28);
-      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35);
-      background-image:
-        radial-gradient(ellipse 22px 10px at 18px 0, rgba(240, 248, 255, 0.92), transparent 72%),
-        radial-gradient(ellipse 15px 7px at 58px 0, rgba(240, 248, 255, 0.7), transparent 72%),
-        radial-gradient(ellipse 26px 11px at 101px 0, rgba(240, 248, 255, 0.86), transparent 72%);
-      background-size: 120px 18px;
-      background-repeat: repeat-x;
-      background-position: 0 0;
-    }
-    body[data-theme="ocean"] {
-      --bg: #eaf6fb; --surface: #fff; --text: #123342; --muted: #5d7f90;
-      --line: #d2e7f0; --field: #fff; --chip: #d9edf5; --soft: #f1f9fc;
-      --accent: #0e7490; --accent-soft: #d9f2f8; --btn: #0891b2;
-      --brand: #0e7490; --brand-soft: #cff4f8;
-      --green: #0f9d76; --red: #e11d48;
-      background:
-        radial-gradient(900px 480px at 8% -6%, rgba(34, 211, 238, 0.16), transparent 60%),
-        radial-gradient(800px 420px at 96% 0%, rgba(14, 116, 144, 0.10), transparent 62%),
-        var(--bg);
-      background-attachment: fixed;
-    }
-    body[data-theme="sunset"] {
-      --bg: #fff1e6; --surface: #fffaf5; --text: #482312; --muted: #9c6b52;
-      --line: #f8d9c2; --field: #fffdfb; --chip: #fbe1cd; --soft: #fff6ee;
-      --accent: #c2410c; --accent-soft: #ffedd5; --btn: #ea580c;
-      --brand: #b45309; --brand-soft: #fdeccd;
-      --green: #15803d; --red: #be123c;
-      background:
-        radial-gradient(900px 480px at 10% -8%, rgba(251, 146, 60, 0.22), transparent 60%),
-        radial-gradient(800px 420px at 94% 0%, rgba(244, 114, 182, 0.14), transparent 62%),
-        var(--bg);
-      background-attachment: fixed;
-    }
-    body[data-theme="forest"] {
-      --bg: #eef6ec; --surface: #fff; --text: #1d3424; --muted: #5f7b65;
-      --line: #d6e8d2; --field: #fff; --chip: #dcecd7; --soft: #f3faf1;
-      --accent: #15803d; --accent-soft: #dcfce7; --btn: #16a34a;
-      --brand: #166534; --brand-soft: #dcfce7;
+    body[data-theme="gray"] {
+      --bg: #dfe3e8; --surface: #f8f9fb; --text: #24292f; --muted: #626b76;
+      --line: #cbd2da; --field: #fff; --chip: #d5dbe2; --soft: #eef0f3;
+      --accent: #4b5563; --accent-soft: #e3e7ec; --btn: #4b5563;
+      --brand: #4b5563; --brand-soft: #e3e7ec;
       --green: #15803d; --red: #dc2626;
       background:
-        radial-gradient(900px 480px at 6% -8%, rgba(74, 222, 128, 0.18), transparent 60%),
-        radial-gradient(800px 420px at 96% 0%, rgba(22, 163, 74, 0.10), transparent 62%),
+        radial-gradient(900px 480px at 8% -6%, rgba(148, 163, 184, 0.22), transparent 60%),
+        radial-gradient(800px 420px at 96% 0%, rgba(100, 116, 139, 0.12), transparent 62%),
         var(--bg);
       background-attachment: fixed;
     }
-    body[data-theme="lavender"] {
-      --bg: #f3f0fb; --surface: #fff; --text: #2f2448; --muted: #7a6f96;
-      --line: #e3dcf5; --field: #fff; --chip: #e8e1f7; --soft: #f8f5fe;
-      --accent: #7c3aed; --accent-soft: #ede9fe; --btn: #8b5cf6;
-      --brand: #6d28d9; --brand-soft: #ede9fe;
-      --green: #15803d; --red: #db2777;
-      background:
-        radial-gradient(900px 480px at 8% -8%, rgba(167, 139, 250, 0.22), transparent 60%),
-        radial-gradient(800px 420px at 96% 0%, rgba(244, 114, 182, 0.12), transparent 62%),
-        var(--bg);
-      background-attachment: fixed;
-    }
-    body[data-theme="graphite"] {
-      --bg: #111418; --surface: #1b2027; --text: #e6e9ee; --muted: #9aa3af;
-      --line: #2d343e; --field: #0e1115; --chip: #2a313b; --soft: #212831;
-      --accent: #22d3ee; --accent-soft: #123842; --btn: #0891b2;
-      --brand: #22d3ee; --brand-soft: rgba(34, 211, 238, 0.14);
-      --green: #34d399; --red: #fb7185;
-      background:
-        radial-gradient(900px 480px at 10% -8%, rgba(34, 211, 238, 0.10), transparent 62%),
-        radial-gradient(800px 420px at 92% 0%, rgba(148, 163, 184, 0.08), transparent 62%),
-        var(--bg);
-      background-attachment: fixed;
-    }
-    body[data-theme="graphite"] .brand-name {
-      background-image: linear-gradient(100deg, #22d3ee 0%, #67e8f9 22%, #cffafe 45%, #22d3ee 68%, #67e8f9 100%);
-      filter: drop-shadow(0 2px 8px rgba(34, 211, 238, 0.3));
-    }
-    body[data-theme="dark"], body[data-theme="newyear"], body[data-theme="graphite"] { color-scheme: dark; }
+    body[data-theme="dark"] { color-scheme: dark; }
     body[data-theme="custom"] { color-scheme: light; }
     body[data-theme="custom"].custom-dark { color-scheme: dark; }
     body[data-theme="custom"] .brand-name {
@@ -256,7 +179,7 @@
     .top-bar-home .top-left { justify-self: start; }
     .top-bar-home #profile-btn { justify-self: end; }
     .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; animation: brandIn .55s cubic-bezier(.22,1,.36,1) both; --snow: rgba(5,150,105,0.7); }
-    body[data-theme="dark"] .brand, body[data-theme="newyear"] .brand, body[data-theme="graphite"] .brand { --snow: rgba(255,255,255,0.9); }
+    body[data-theme="dark"] .brand { --snow: rgba(255,255,255,0.9); }
     .brand-name {
       position: relative; z-index: 1;
       font-size: 16.5px; font-weight: 800; letter-spacing: -0.4px;
@@ -267,8 +190,7 @@
       filter: drop-shadow(0 2px 6px rgba(16,185,129,0.22));
       animation: brandShine 7s ease-in-out infinite;
     }
-    body[data-theme="dark"] .brand-name,
-    body[data-theme="newyear"] .brand-name {
+    body[data-theme="dark"] .brand-name {
       background-image: linear-gradient(100deg, #34d399 0%, #6ee7b7 22%, #d1fae5 45%, #34d399 68%, #6ee7b7 100%);
       filter: drop-shadow(0 2px 8px rgba(52,211,153,0.3));
     }
@@ -293,9 +215,7 @@
       border-bottom: 1px solid rgba(148, 163, 184, 0.55);
       border-radius: 50%;
     }
-    body[data-theme="dark"] .garland::before,
-    body[data-theme="newyear"] .garland::before,
-    body[data-theme="graphite"] .garland::before { border-bottom-color: rgba(226, 232, 240, 0.4); }
+    body[data-theme="dark"] .garland::before { border-bottom-color: rgba(226, 232, 240, 0.4); }
     .garland i {
       position: absolute; width: 3.5px; height: 3.5px; border-radius: 50%;
       background: var(--c); box-shadow: 0 0 5px 1px var(--c);
@@ -318,9 +238,7 @@
       transform: translateX(-140%);
       animation: betaSweep 5s ease-in-out infinite;
     }
-    body[data-theme="dark"] .brand-beta::after,
-    body[data-theme="newyear"] .brand-beta::after,
-    body[data-theme="graphite"] .brand-beta::after { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%); }
+    body[data-theme="dark"] .brand-beta::after { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%); }
     .brand-version { position: relative; z-index: 1; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px; color: var(--muted); animation: brandIn .7s .1s cubic-bezier(.22,1,.36,1) both; }
     .brand-snow { position: absolute; inset: -18px -12px -10px; z-index: 0; overflow: hidden; pointer-events: none; }
     .brand-snow i { position: absolute; top: -6px; width: 3px; height: 3px; border-radius: 50%; background: var(--snow); opacity: 0; animation: snowFall 5s linear infinite; }
@@ -331,15 +249,6 @@
     .brand-snow i:nth-child(5) { left: 68%; width: 3px; height: 3px; animation-delay: 1.9s; animation-duration: 4.9s; }
     .brand-snow i:nth-child(6) { left: 82%; width: 2px; height: 2px; animation-delay: .3s; animation-duration: 5.2s; }
     .brand-snow i:nth-child(7) { left: 93%; width: 2.5px; height: 2.5px; animation-delay: 3.2s; animation-duration: 4.4s; }
-    .snowfall { position: fixed; inset: 0; z-index: 45; display: none; overflow: hidden; pointer-events: none; }
-    body[data-theme="newyear"] .snowfall { display: block; }
-    .snowfall i {
-      position: absolute; top: -12px; left: var(--x);
-      width: var(--s); height: var(--s); border-radius: 50%;
-      background: #fff; opacity: var(--o);
-      filter: blur(0.2px);
-      animation: snowScreen var(--d) linear var(--dl) infinite;
-    }
     .top-actions { display: flex; align-items: center; gap: 14px; }
     .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .top-left #user-email { min-width: 0; }
@@ -374,7 +283,6 @@
     .ana-strip:hover { border-color: var(--brand); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(4,120,87,0.14); }
     .ana-strip:active { transform: scale(0.99); }
     .ana-strip-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #047857, #10b981); color: #fff; box-shadow: 0 4px 10px rgba(4,120,87,0.3); }
-    body[data-theme="newyear"] .ana-strip-ico { background: linear-gradient(135deg, #f5c451, #fbbf24); color: #3b2a05; box-shadow: 0 4px 12px rgba(245,196,81,0.35); }
     .ana-strip-ico svg { display: block; }
     .ana-strip-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
     .ana-strip-title { font-size: 13.5px; font-weight: 700; }
@@ -385,7 +293,6 @@
     .debt-strip:hover { border-color: #d97706; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(217, 119, 6, 0.14); }
     .debt-strip:active { transform: scale(0.99); }
     .debt-strip-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #b45309, #f59e0b); color: #fff; box-shadow: 0 4px 10px rgba(180, 83, 9, 0.28); }
-    body[data-theme="newyear"] .debt-strip-ico { background: linear-gradient(135deg, #f5c451, #fbbf24); color: #3b2a05; box-shadow: 0 4px 12px rgba(245, 196, 81, 0.35); }
     .debt-strip-ico svg { display: block; }
     .debt-strip-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
     .debt-strip-title { font-size: 13.5px; font-weight: 700; }
@@ -417,12 +324,8 @@
     #debt-type .seg-btn.sel[data-debt-type="lent"] { border-color: #059669; background: #d1fae5; color: #047857; }
     #debt-type .seg-btn.sel[data-debt-type="borrowed"] { border-color: #db2777; background: #fce7f3; color: #be185d; }
     body[data-theme="dark"] #debt-type .seg-btn.sel[data-debt-type="lent"],
-    body[data-theme="newyear"] #debt-type .seg-btn.sel[data-debt-type="lent"],
-    body[data-theme="graphite"] #debt-type .seg-btn.sel[data-debt-type="lent"],
     body.custom-dark #debt-type .seg-btn.sel[data-debt-type="lent"] { border-color: #34d399; background: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
     body[data-theme="dark"] #debt-type .seg-btn.sel[data-debt-type="borrowed"],
-    body[data-theme="newyear"] #debt-type .seg-btn.sel[data-debt-type="borrowed"],
-    body[data-theme="graphite"] #debt-type .seg-btn.sel[data-debt-type="borrowed"],
     body.custom-dark #debt-type .seg-btn.sel[data-debt-type="borrowed"] { border-color: #f472b6; background: rgba(244, 114, 182, 0.14); color: #fbcfe8; }
     .debts-list { display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; }
     .debt-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
@@ -449,7 +352,6 @@
     .ana-chips::-webkit-scrollbar { display: none; }
     .ana-chip { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
     .ana-chip.sel { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
-    body[data-theme="newyear"] .ana-chip.sel { background: rgba(245,196,81,0.16); border-color: #f5c451; color: #f5c451; }
     .ana-hero { padding-bottom: 14px; }
     .ana-donut-wrap { position: relative; width: min(232px, 70vw); margin: 0 auto 12px; }
     .ana-donut { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
@@ -483,12 +385,8 @@
     #user-email { padding: 2px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .name-male { color: #2563eb; }
     .name-female { color: #db2777; }
-    body[data-theme="dark"] .name-male,
-    body[data-theme="newyear"] .name-male,
-    body[data-theme="graphite"] .name-male { color: #60a5fa; }
-    body[data-theme="dark"] .name-female,
-    body[data-theme="newyear"] .name-female,
-    body[data-theme="graphite"] .name-female { color: #f472b6; }
+    body[data-theme="dark"] .name-male { color: #60a5fa; }
+    body[data-theme="dark"] .name-female { color: #f472b6; }
 
     .overlay { position: fixed; inset: 0; background: rgba(17,24,39,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .sheet { background: var(--surface); color: var(--text); border-radius: 18px; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
@@ -512,17 +410,16 @@
 
     .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     #theme-seg { grid-template-columns: repeat(2, 1fr); }
-    #theme-seg .seg-btn { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 8px 10px; text-align: left; line-height: 1.2; }
+    #theme-seg .seg-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 11.5px; padding: 9px 4px; text-align: center; line-height: 1.15; }
     .theme-swatch {
-      width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; position: relative; overflow: hidden;
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; position: relative; overflow: hidden;
       background: linear-gradient(135deg, var(--s1), var(--s2));
       box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.10), 0 2px 5px rgba(15, 23, 42, 0.14);
     }
     .theme-swatch::after {
-      content: ""; position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px;
+      content: ""; position: absolute; right: -4px; bottom: -4px; width: 14px; height: 14px;
       border-radius: 50%; background: var(--s3); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
     }
-    #theme-seg .theme-custom { grid-column: 1 / -1; }
     .custom-theme-box { margin-top: 10px; padding: 11px; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
     .custom-theme-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; font-size: 12px; font-weight: 700; color: var(--muted); }
     .custom-theme-head .link-btn { font-size: 12px; }
@@ -564,12 +461,38 @@
     .community-card > * { position: relative; z-index: 1; }
     .community-ico { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #047857, #10b981); color: #fff; box-shadow: 0 6px 14px rgba(4, 120, 87, 0.28); }
     .community-ico svg { display: block; }
-    body[data-theme="newyear"] .community-ico { background: linear-gradient(135deg, #f5c451, #fbbf24); color: #3b2a05; box-shadow: 0 6px 14px rgba(245, 196, 81, 0.32); }
     .community-text { min-width: 0; }
     .community-num { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.1; background: linear-gradient(100deg, var(--brand), var(--accent)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
     .community-label { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
     [data-users-count] { display: inline-block; }
     .count-pop { animation: countPop 0.45s cubic-bezier(.22, 1, .36, 1); }
+
+    .admin-sheet { max-width: 460px; }
+    .admin-hero { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .admin-stat { min-width: 0; padding: 11px 12px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+    .admin-stat.hl { background: linear-gradient(135deg, #047857, #10b981); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(4, 120, 87, 0.22); }
+    .admin-stat.info { background: linear-gradient(135deg, #4338ca, #6366f1); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(67, 56, 202, 0.22); }
+    .admin-stat-label { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-stat.hl .admin-stat-label, .admin-stat.info .admin-stat-label { color: rgba(255, 255, 255, 0.78); }
+    .admin-stat-val { margin-top: 2px; font-size: clamp(17px, 4.8vw, 21px); font-weight: 800; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-stat-sub { margin-top: 1px; font-size: 10.5px; color: var(--muted); }
+    .admin-stat.hl .admin-stat-sub, .admin-stat.info .admin-stat-sub { color: rgba(255, 255, 255, 0.72); }
+    .admin-users { max-height: 330px; overflow-y: auto; }
+    .admin-user { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .admin-user:last-child { border-bottom: none; }
+    .admin-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #047857, #10b981); }
+    .admin-user-main { flex: 1; min-width: 0; }
+    .admin-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13.5px; font-weight: 700; }
+    .admin-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .admin-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--line); }
+    .admin-dot.online { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16); }
+    .admin-id { margin-top: 1px; font-size: 10.5px; color: var(--muted); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-meta { margin-top: 2px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-time { flex-shrink: 0; text-align: right; }
+    .admin-time-val { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+    .admin-time-sub { margin-top: 2px; font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .admin-empty { padding: 18px 0 8px; text-align: center; color: var(--muted); font-size: 13px; }
+    .admin-note { margin-top: 10px; text-align: center; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
 
     .profile-head { text-align: center; }
     .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--soft); color: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; border: 2px solid var(--line); }
@@ -596,9 +519,7 @@
     .update-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
     .update-badge { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; padding: 4px 8px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); }
     .update-card.latest .update-badge { background: var(--brand); color: #fff; }
-    body[data-theme="dark"] .update-card.latest .update-badge,
-    body[data-theme="newyear"] .update-card.latest .update-badge,
-    body[data-theme="graphite"] .update-card.latest .update-badge { color: #062a1e; }
+    body[data-theme="dark"] .update-card.latest .update-badge { color: #062a1e; }
     .update-date { font-size: 12px; font-weight: 600; color: var(--muted); }
     .update-items { display: flex; flex-direction: column; }
     .update-item { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed var(--line); }
@@ -621,9 +542,7 @@
     .wn-item-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
     .wn-item-text { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
     #whats-new-ok { margin-top: 0; background: var(--brand); color: #fff; box-shadow: 0 6px 16px rgba(4,120,87,0.28); }
-    body[data-theme="dark"] #whats-new-ok,
-    body[data-theme="newyear"] #whats-new-ok,
-    body[data-theme="graphite"] #whats-new-ok { color: #062a1e; }
+    body[data-theme="dark"] #whats-new-ok { color: #062a1e; }
     .whats-new-overlay.closing { animation: wnFadeOut .2s ease forwards; }
     .whats-new-overlay.closing .whats-new-sheet { animation: wnDown .2s ease forwards; }
     @keyframes wnUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -643,10 +562,6 @@
       0%, 100% { opacity: .45; transform: scale(.9); }
       45% { opacity: 1; transform: scale(1.3); }
     }
-    @keyframes snowScreen {
-      0% { transform: translate3d(0, -6vh, 0); }
-      100% { transform: translate3d(var(--drift, 0px), 108vh, 0); }
-    }
     @keyframes anaDraw {
       from { stroke-dasharray: 0 502.65; }
       to { stroke-dasharray: var(--len) calc(502.65 - var(--len)); }
@@ -661,9 +576,8 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .whats-new-overlay, .whats-new-sheet, .whats-new-overlay.closing, .whats-new-overlay.closing .whats-new-sheet,
-      .brand, .brand-name, .brand-version, .brand-beta::after, .brand-snow i, .garland i, .snowfall i,
+      .brand, .brand-name, .brand-version, .brand-beta::after, .brand-snow i, .garland i,
       .ana-donut .ana-seg, .ana-bar-fill { animation: none; }
-      .snowfall { display: none !important; }
     }
   </style>
 </head>
@@ -1093,13 +1007,8 @@
       <div class="seg" id="theme-seg">
         <button class="seg-btn" data-theme-val="light"><span class="theme-swatch" style="--s1:#ffffff;--s2:#2563eb;--s3:#e5e7eb"></span>Светлая</button>
         <button class="seg-btn" data-theme-val="dark"><span class="theme-swatch" style="--s1:#1e293b;--s2:#60a5fa;--s3:#0f172a"></span>Тёмная</button>
-        <button class="seg-btn" data-theme-val="newyear"><span class="theme-swatch" style="--s1:#141e31;--s2:#f5c451;--s3:#34d399"></span>Новый год</button>
-        <button class="seg-btn" data-theme-val="ocean"><span class="theme-swatch" style="--s1:#dff6fc;--s2:#0e7490;--s3:#67e8f9"></span>Морская</button>
-        <button class="seg-btn" data-theme-val="sunset"><span class="theme-swatch" style="--s1:#ffe7d1;--s2:#ea580c;--s3:#fbbf24"></span>Закат</button>
-        <button class="seg-btn" data-theme-val="forest"><span class="theme-swatch" style="--s1:#e3f3df;--s2:#15803d;--s3:#86efac"></span>Лесная</button>
-        <button class="seg-btn" data-theme-val="lavender"><span class="theme-swatch" style="--s1:#ede9fe;--s2:#7c3aed;--s3:#c4b5fd"></span>Лаванда</button>
-        <button class="seg-btn" data-theme-val="graphite"><span class="theme-swatch" style="--s1:#1b2027;--s2:#22d3ee;--s3:#f5c451"></span>Графит</button>
-        <button class="seg-btn theme-custom" data-theme-val="custom"><span class="theme-swatch" id="custom-swatch" style="--s1:#eef2ff;--s2:#4f46e5;--s3:#ffffff"></span>Своя палитра</button>
+        <button class="seg-btn" data-theme-val="gray"><span class="theme-swatch" style="--s1:#dfe3e8;--s2:#4b5563;--s3:#9ca3af"></span>Серая</button>
+        <button class="seg-btn" data-theme-val="custom"><span class="theme-swatch" id="custom-swatch" style="--s1:#eef2ff;--s2:#4f46e5;--s3:#ffffff"></span>Своя палитра</button>
       </div>
       <div id="custom-theme-box" class="custom-theme-box" style="display:none;">
         <div class="custom-theme-head">
@@ -1141,45 +1050,81 @@
         <button class="sec-btn" id="sync-leave">Отключиться от синхронизации</button>
         <div class="sync-hint">Данные общие для всех аккаунтов, подключённых по этому коду. Изменения появляются в реальном времени.</div>
       </div>
+      <div id="admin-settings" style="display:none;">
+        <div class="field-label">Администрирование</div>
+        <button class="sec-btn" id="open-admin" style="margin-top:0;"><span class="ico-wrap" data-icon="shield"></span>Админка</button>
+      </div>
       <div class="field-label">Данные</div>
       <button class="sec-btn" id="export-btn"><span class="ico-wrap" data-icon="download"></span>Экспорт операций в CSV</button>
       <div id="settings-info" style="font-size:12px; color:var(--muted); margin-top:12px; text-align:center;">MyCash · PWA</div>
     </div>
   </div>
 
+  <div id="admin-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="sheet admin-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="admin-title"><span class="ico-wrap" data-icon="shield" data-icon-size="18"></span>Админка</div>
+        <button class="close-btn" id="admin-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="admin-hero">
+        <div class="admin-stat hl">
+          <div class="admin-stat-label">Пользователей</div>
+          <div class="admin-stat-val" id="admin-users-total">—</div>
+          <div class="admin-stat-sub">зарегистрировано</div>
+        </div>
+        <div class="admin-stat info">
+          <div class="admin-stat-label">Онлайн</div>
+          <div class="admin-stat-val" id="admin-online">—</div>
+          <div class="admin-stat-sub">сейчас в приложении</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-label">Всего времени</div>
+          <div class="admin-stat-val" id="admin-total-time">—</div>
+          <div class="admin-stat-sub">во всех сессиях</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-label">В среднем</div>
+          <div class="admin-stat-val" id="admin-avg-time">—</div>
+          <div class="admin-stat-sub">на пользователя</div>
+        </div>
+      </div>
+      <div class="stash-sec-head"><span>Зарегистрированные</span><span id="admin-count-label"></span></div>
+      <div class="admin-users" id="admin-users-list"></div>
+      <div class="admin-note">Время считается, пока приложение открыто на экране. Данные обновляются автоматически.</div>
+    </div>
+  </div>
+
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.14</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.17</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
-          <span class="wn-ico" data-icon="user" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="palette" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Личный ID</div>
-            <div class="wn-item-text">У каждого аккаунта свой уникальный ID.</div>
+            <div class="wn-item-title">Три темы и своя</div>
+            <div class="wn-item-text">Светлая, Тёмная, Серая и настраиваемая палитра.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="copy" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="brush" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Копирование</div>
-            <div class="wn-item-text">Нажмите на ID в профиле, чтобы скопировать его.</div>
+            <div class="wn-item-title">Своя палитра</div>
+            <div class="wn-item-text">Выберите фон, карточки, акцент и текст под себя.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="users" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="settings" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Навсегда</div>
-            <div class="wn-item-text">ID не меняется и одинаков на всех устройствах.</div>
+            <div class="wn-item-title">Сохраняется</div>
+            <div class="wn-item-text">Цвета применяются сразу и запоминаются на устройстве.</div>
           </div>
         </div>
       </div>
       <button class="main-btn" id="whats-new-ok">Круто, погнали</button>
     </div>
   </div>
-
-  <div class="snowfall" id="snowfall" aria-hidden="true"></div>
 
   <script src="icons.js"></script>
   <script type="module" src="app.js"></script>
