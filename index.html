@@ -575,6 +575,12 @@
     .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--soft); color: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; border: 2px solid var(--line); }
     .profile-name { font-size: 18px; font-weight: 700; }
     .profile-email { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: break-all; }
+    .profile-id { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; transition: border-color .2s, background .2s; }
+    .profile-id:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .profile-id-label { color: var(--muted); font-weight: 600; }
+    .profile-id-value { letter-spacing: .06em; font-weight: 800; color: var(--brand); }
+    .profile-id-copy { display: flex; color: var(--muted); }
+    .profile-id-copy svg { display: block; }
     .profile-menu { padding: 4px 12px; }
     .menu-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 0; background: none; border: none; border-bottom: 1px solid var(--line); color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; }
     .menu-row:last-child { border-bottom: none; }
@@ -904,6 +910,11 @@
       <div class="avatar"><span data-icon="user" data-icon-size="30"></span></div>
       <div class="profile-name" id="profile-name">Без имени</div>
       <div class="profile-email" id="profile-email"></div>
+      <button class="profile-id" id="copy-user-id" type="button" title="Скопировать ID">
+        <span class="profile-id-label">Ваш ID</span>
+        <span class="profile-id-value" id="profile-id">—</span>
+        <span class="profile-id-copy" data-icon="copy" data-icon-size="14"></span>
+      </button>
     </div>
     <div class="card community-card">
       <span class="community-ico" data-icon="users" data-icon-size="22"></span>
@@ -1139,28 +1150,28 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.13</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.14</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
-          <span class="wn-ico" data-icon="contact" data-icon-size="20"></span>
-          <div>
-            <div class="wn-item-title">Имя из телефонной книги</div>
-            <div class="wn-item-text">В форме долга имя можно выбрать из контактов.</div>
-          </div>
-        </div>
-        <div class="wn-item">
-          <span class="wn-ico" data-icon="smartphone" data-icon-size="20"></span>
-          <div>
-            <div class="wn-item-title">На телефоне</div>
-            <div class="wn-item-text">Выбор контакта работает в Chrome на Android.</div>
-          </div>
-        </div>
-        <div class="wn-item">
           <span class="wn-ico" data-icon="user" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Ручной ввод</div>
-            <div class="wn-item-text">Если доступа нет, имя вводится как раньше.</div>
+            <div class="wn-item-title">Личный ID</div>
+            <div class="wn-item-text">У каждого аккаунта свой уникальный ID.</div>
+          </div>
+        </div>
+        <div class="wn-item">
+          <span class="wn-ico" data-icon="copy" data-icon-size="20"></span>
+          <div>
+            <div class="wn-item-title">Копирование</div>
+            <div class="wn-item-text">Нажмите на ID в профиле, чтобы скопировать его.</div>
+          </div>
+        </div>
+        <div class="wn-item">
+          <span class="wn-ico" data-icon="users" data-icon-size="20"></span>
+          <div>
+            <div class="wn-item-title">Навсегда</div>
+            <div class="wn-item-text">ID не меняется и одинаков на всех устройствах.</div>
           </div>
         </div>
       </div>

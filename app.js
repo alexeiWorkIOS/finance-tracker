@@ -54,6 +54,15 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
+    version: "v0.0.14",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "user", title: "Личный ID", text: "У каждого аккаунта свой уникальный ID." },
+      { icon: "copy", title: "Копирование", text: "Нажмите на ID в профиле, чтобы скопировать его." },
+      { icon: "users", title: "Навсегда", text: "ID не меняется и одинаков на всех устройствах." }
+    ]
+  },
+  {
     version: "v0.0.13",
     date: "12 декабря 2026",
     items: [
@@ -1544,11 +1553,28 @@ function syncHeaderName() {
   el.title = currentUser ? currentUser.email : "";
 }
 
+function makeUserId(uid) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < uid.length; i++) {
+    h ^= uid.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  let out = "";
+  for (let i = 0; i < 8; i++) {
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    out += chars[h % chars.length];
+  }
+  return "MC-" + out;
+}
+
 function fillProfileFields() {
   const name = (currentUser && currentUser.displayName) || "";
   document.getElementById("profile-name").textContent = name || "Без имени";
   document.getElementById("profile-email").textContent = currentUser ? currentUser.email : "";
   document.getElementById("profile-name-input").value = name;
+  const idEl = document.getElementById("profile-id");
+  if (idEl) idEl.textContent = currentUser ? makeUserId(currentUser.uid) : "—";
 }
 
 let registeredUsers = null;
@@ -1614,6 +1640,26 @@ document.getElementById("profile-save").onclick = async () => {
 document.getElementById("profile-name-input").addEventListener("keydown", e => {
   if (e.key === "Enter") document.getElementById("profile-save").click();
 });
+
+document.getElementById("copy-user-id").onclick = async () => {
+  if (!currentUser) return;
+  const id = makeUserId(currentUser.uid);
+  try {
+    await navigator.clipboard.writeText(id);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = id;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  const icon = document.querySelector("#copy-user-id .profile-id-copy");
+  if (icon) {
+    icon.innerHTML = svgIcon("check", 14);
+    setTimeout(() => { icon.innerHTML = svgIcon("copy", 14); }, 1500);
+  }
+};
 
 document.getElementById("calendar-btn").onclick = () => {
   document.getElementById("app-view").style.display = "none";
