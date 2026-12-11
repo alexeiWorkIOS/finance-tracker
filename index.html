@@ -230,6 +230,52 @@
     .heatmap-cell.lvl4 { background: #ef4444; }
     .heatmap-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; font-size: 11px; color: var(--muted); }
     .heatmap-legend .heatmap-cell { width: 10px; height: 10px; border-radius: 2px; }
+
+    .ana-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, var(--brand-soft), transparent 78%); border-radius: 12px; color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }
+    .ana-strip:hover { border-color: var(--brand); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(4,120,87,0.14); }
+    .ana-strip:active { transform: scale(0.99); }
+    .ana-strip-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #047857, #10b981); color: #fff; box-shadow: 0 4px 10px rgba(4,120,87,0.3); }
+    body[data-theme="newyear"] .ana-strip-ico { background: linear-gradient(135deg, #f5c451, #fbbf24); color: #3b2a05; box-shadow: 0 4px 12px rgba(245,196,81,0.35); }
+    .ana-strip-ico svg { display: block; }
+    .ana-strip-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .ana-strip-title { font-size: 13.5px; font-weight: 700; }
+    .ana-strip-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ana-strip .chev { color: var(--brand); flex-shrink: 0; display: flex; }
+
+    .ana-chips { display: flex; gap: 7px; margin: -4px 0 14px; overflow-x: auto; scrollbar-width: none; }
+    .ana-chips::-webkit-scrollbar { display: none; }
+    .ana-chip { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+    .ana-chip.sel { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+    body[data-theme="newyear"] .ana-chip.sel { background: rgba(245,196,81,0.16); border-color: #f5c451; color: #f5c451; }
+    .ana-hero { padding-bottom: 14px; }
+    .ana-donut-wrap { position: relative; width: min(232px, 70vw); margin: 0 auto 12px; }
+    .ana-donut { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
+    .ana-donut .ana-ring-bg { fill: none; stroke: var(--chip); stroke-width: 26; }
+    .ana-donut-wrap.is-empty .ana-ring-bg { stroke: var(--line); stroke-dasharray: 5 9; }
+    .ana-donut .ana-seg { fill: none; stroke-width: 26; animation: anaDraw .95s cubic-bezier(.22,1,.36,1) var(--delay,0s) both; }
+    .ana-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; padding: 0 26px; }
+    .ana-donut-label { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .ana-donut-total { font-size: clamp(20px, 6.2vw, 26px); font-weight: 800; letter-spacing: -.5px; margin-top: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ana-donut-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .ana-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .ana-tile { background: var(--soft); border-radius: 12px; padding: 9px 8px; text-align: center; min-width: 0; }
+    .ana-tile-label { font-size: 10.5px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ana-tile-val { font-size: 12.5px; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ana-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .ana-sec-title { font-size: 14px; font-weight: 700; }
+    .ana-sec-hint { font-size: 11.5px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .ana-bars { display: flex; flex-direction: column; gap: 13px; }
+    .ana-bar-row { display: flex; flex-direction: column; gap: 6px; }
+    .ana-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ana-bar-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; font-size: 13px; }
+    .ana-bar-name .cat-ico { width: 26px; height: 26px; border-radius: 8px; }
+    .ana-bar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ana-bar-val { font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .ana-bar-val b { color: var(--muted); font-weight: 600; margin-left: 4px; }
+    .ana-bar-track { height: 7px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+    .ana-bar-fill { width: var(--w, 0%); height: 100%; border-radius: inherit; background: var(--c, var(--brand)); animation: anaGrow .85s cubic-bezier(.22,1,.36,1) var(--delay,0s) both; }
+    .ana-empty { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; padding: 8px 6px 12px; }
+
     .logout-btn, .link-btn { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 0; font-size: 13px; }
     #user-email { padding: 2px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .name-male { color: #2563eb; }
@@ -345,9 +391,18 @@
       0% { transform: translate3d(0, -6vh, 0); }
       100% { transform: translate3d(var(--drift, 0px), 108vh, 0); }
     }
+    @keyframes anaDraw {
+      from { stroke-dasharray: 0 502.65; }
+      to { stroke-dasharray: var(--len) calc(502.65 - var(--len)); }
+    }
+    @keyframes anaGrow {
+      from { width: 0; }
+      to { width: var(--w, 0%); }
+    }
     @media (prefers-reduced-motion: reduce) {
       .whats-new-overlay, .whats-new-sheet, .whats-new-overlay.closing, .whats-new-overlay.closing .whats-new-sheet,
-      .brand, .brand-name, .brand-version, .brand-beta::after, .brand-snow i, .garland i, .snowfall i { animation: none; }
+      .brand, .brand-name, .brand-version, .brand-beta::after, .brand-snow i, .garland i, .snowfall i,
+      .ana-donut .ana-seg, .ana-bar-fill { animation: none; }
       .snowfall { display: none !important; }
     }
   </style>
@@ -427,6 +482,16 @@
         <div>Приход: <span class="inc" id="total-inc">0.00</span></div>
         <div>Расход: <span class="exp" id="total-exp">0.00</span></div>
       </div>
+      <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат">
+        <span class="ana-strip-ico" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" /></svg>
+        </span>
+        <span class="ana-strip-text">
+          <span class="ana-strip-title">Анализ трат</span>
+          <span class="ana-strip-sub">На что уходит больше всего</span>
+        </span>
+        <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
+      </button>
     </div>
     <div class="card">
       <select id="account">
@@ -504,6 +569,57 @@
         <i class="heatmap-cell lvl0"></i><i class="heatmap-cell lvl1"></i><i class="heatmap-cell lvl2"></i><i class="heatmap-cell lvl3"></i><i class="heatmap-cell lvl4"></i>
         <span>Больше</span>
       </div>
+    </div>
+  </div>
+
+  <div id="analytics-view" style="display:none;">
+    <div class="top-bar">
+      <button class="link-btn" id="ana-back"><span class="ico-wrap" data-icon="chevron-left"></span>Назад</button>
+      <span style="font-weight:700; color:var(--text);">Анализ трат</span>
+    </div>
+    <div class="tabs" id="ana-period">
+      <div class="tab" data-ana-period="week">Неделя</div>
+      <div class="tab active" data-ana-period="month">Месяц</div>
+      <div class="tab" data-ana-period="year">Год</div>
+      <div class="tab" data-ana-period="all">Всё</div>
+    </div>
+    <div class="ana-chips" id="ana-accounts">
+      <button class="ana-chip sel" data-ana-acc="all">Все счета</button>
+      <button class="ana-chip" data-ana-acc="card">Карта</button>
+      <button class="ana-chip" data-ana-acc="cash">Наличка</button>
+      <button class="ana-chip" data-ana-acc="savings">Копилка</button>
+    </div>
+    <div class="card ana-hero">
+      <div class="ana-donut-wrap">
+        <svg class="ana-donut" id="ana-donut" viewBox="0 0 200 200" role="img" aria-label="Диаграмма расходов по категориям"></svg>
+        <div class="ana-donut-center">
+          <div class="ana-donut-label">Потрачено</div>
+          <div class="ana-donut-total" id="ana-total">0 ₽</div>
+          <div class="ana-donut-sub" id="ana-count">0 операций</div>
+        </div>
+      </div>
+      <div class="ana-tiles">
+        <div class="ana-tile">
+          <div class="ana-tile-label">Топ категория</div>
+          <div class="ana-tile-val" id="ana-top">—</div>
+        </div>
+        <div class="ana-tile">
+          <div class="ana-tile-label">В среднем в день</div>
+          <div class="ana-tile-val" id="ana-avg">0</div>
+        </div>
+        <div class="ana-tile">
+          <div class="ana-tile-label">Самая большая</div>
+          <div class="ana-tile-val" id="ana-big">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ana-sec-head">
+        <span class="ana-sec-title">На что больше всего</span>
+        <span class="ana-sec-hint" id="ana-hint"></span>
+      </div>
+      <div class="ana-bars" id="ana-bars"></div>
+      <div class="ana-empty" id="ana-empty" style="display:none;">За этот период расходов нет.<br>Добавьте операцию — и здесь появится анализ.</div>
     </div>
   </div>
 
@@ -619,28 +735,28 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.6</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.7</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
-          <span class="wn-ico" data-icon="gift" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="trending-up" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Новогоднее оформление</div>
-            <div class="wn-item-text">Шапка Деда Мороза на букве M и гирлянда под плашкой BETA.</div>
+            <div class="wn-item-title">Анализ трат</div>
+            <div class="wn-item-text">Кнопка с иконкой в блоке счетов открывает разбор расходов.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="lightbulb" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="target" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Новогодняя тема</div>
-            <div class="wn-item-text">Тёмный зимний фон, снегопад и снег на краях карточек — в настройках темы.</div>
+            <div class="wn-item-title">Диаграмма по категориям</div>
+            <div class="wn-item-text">Анимированная диаграмма покажет, на что уходит больше всего.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="package" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="calendar-clock" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">История обновлений</div>
-            <div class="wn-item-text">Все изменения теперь в разделе «Что нового» в профиле.</div>
+            <div class="wn-item-title">Период и счёт</div>
+            <div class="wn-item-text">Смотрите статистику за неделю, месяц, год или всё время — по всем счетам или отдельно.</div>
           </div>
         </div>
       </div>
