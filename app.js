@@ -54,6 +54,15 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
+    version: "v0.0.13",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "contact", title: "Имя из телефонной книги", text: "В форме долга имя можно выбрать из контактов." },
+      { icon: "smartphone", title: "На телефоне", text: "Выбор контакта работает в Chrome на Android." },
+      { icon: "user", title: "Ручной ввод", text: "Если доступа нет, имя вводится как раньше." }
+    ]
+  },
+  {
     version: "v0.0.12",
     date: "12 декабря 2026",
     items: [
@@ -576,6 +585,34 @@ document.getElementById("debts-overlay").onclick = (e) => {
   if (e.target.id === "debts-overlay") closeDebts();
 };
 document.getElementById("debt-add").onclick = addDebt;
+const debtContactBtn = document.getElementById("debt-contact");
+const contactsSupported = !!(navigator.contacts && navigator.contacts.select);
+if (!contactsSupported) {
+  debtContactBtn.classList.add("unsupported");
+  debtContactBtn.title = "Выбор из телефонной книги доступен в Chrome на Android";
+}
+debtContactBtn.onclick = async () => {
+  if (!contactsSupported) {
+    alert("Выбор из телефонной книги доступен в Chrome на Android. Введите имя вручную.");
+    return;
+  }
+  try {
+    const contacts = await navigator.contacts.select(["name", "tel"], { multiple: false });
+    if (!contacts || !contacts.length) return;
+    const selected = contacts[0] || {};
+    const name = (selected.name && selected.name[0]) || (selected.tel && selected.tel[0]) || "";
+    if (!name) return;
+    document.getElementById("debt-person").value = String(name).slice(0, 40);
+    document.getElementById("debt-amount").focus();
+  } catch (e) {
+    if (e && (e.name === "InvalidStateError" || e.name === "AbortError")) return;
+    if (e && e.name === "SecurityError") {
+      alert("Браузер не разрешил доступ к телефонной книге. Введите имя вручную.");
+      return;
+    }
+    console.error("contacts", e);
+  }
+};
 ["debt-person", "debt-amount", "debt-note"].forEach(id => {
   document.getElementById(id).addEventListener("keydown", e => {
     if (e.key === "Enter") addDebt();

@@ -406,6 +406,12 @@
     .debt-form { background: var(--soft); border-radius: 14px; padding: 12px; }
     .debt-form .field-label { margin: 0 0 8px; }
     .debt-form input { margin-top: 9px; }
+    .debt-person-row { display: flex; align-items: stretch; gap: 6px; margin-top: 9px; }
+    .debt-form .debt-person-row input { flex: 1; min-width: 0; margin-top: 0; }
+    .debt-contact-btn { flex-shrink: 0; width: 44px; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--accent); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s, border-color .2s, opacity .2s; }
+    .debt-contact-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .debt-contact-btn svg { display: block; }
+    .debt-contact-btn.unsupported { opacity: .55; }
     .debt-form .seg-btn { padding: 8px 6px; font-size: 12.5px; }
     .debt-form #debt-add { margin-top: 10px; }
     #debt-type .seg-btn.sel[data-debt-type="lent"] { border-color: #059669; background: #d1fae5; color: #047857; }
@@ -983,7 +989,10 @@
           <button class="seg-btn sel" data-debt-type="lent">Мне должны</button>
           <button class="seg-btn" data-debt-type="borrowed">Я должен</button>
         </div>
-        <input type="text" id="debt-person" placeholder="Имя человека" maxlength="40" autocomplete="off">
+        <div class="debt-person-row">
+          <input type="text" id="debt-person" placeholder="Имя человека" maxlength="40" autocomplete="off">
+          <button type="button" class="debt-contact-btn" id="debt-contact" title="Выбрать из телефонной книги" aria-label="Выбрать имя из телефонной книги"><span data-icon="contact" data-icon-size="18"></span></button>
+        </div>
         <input type="number" id="debt-amount" placeholder="Сумма" step="0.01" inputmode="decimal">
         <input type="text" id="debt-note" placeholder="Комментарий (необязательно)" maxlength="80">
         <button class="main-btn" id="debt-add">Добавить долг</button>
@@ -1130,28 +1139,28 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.12</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.13</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
-          <span class="wn-ico" data-icon="scale" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="contact" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Долги</div>
-            <div class="wn-item-text">Новый раздел под «Анализом трат» — всё, кто кому должен.</div>
+            <div class="wn-item-title">Имя из телефонной книги</div>
+            <div class="wn-item-text">В форме долга имя можно выбрать из контактов.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="users" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="smartphone" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Кто кому должен</div>
-            <div class="wn-item-text">«Мне должны» и «Я должен» с общим итогом.</div>
+            <div class="wn-item-title">На телефоне</div>
+            <div class="wn-item-text">Выбор контакта работает в Chrome на Android.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="check" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="user" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Погашение</div>
-            <div class="wn-item-text">Закрывайте долги и смотрите историю.</div>
+            <div class="wn-item-title">Ручной ввод</div>
+            <div class="wn-item-text">Если доступа нет, имя вводится как раньше.</div>
           </div>
         </div>
       </div>
