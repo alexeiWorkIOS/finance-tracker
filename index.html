@@ -495,8 +495,21 @@
     .admin-stat-sub { margin-top: 1px; font-size: 10.5px; color: var(--muted); }
     .admin-stat.hl .admin-stat-sub, .admin-stat.info .admin-stat-sub { color: rgba(255, 255, 255, 0.72); }
     .admin-users { max-height: 330px; overflow-y: auto; }
-    .admin-user { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
-    .admin-user:last-child { border-bottom: none; }
+    .admin-item { border-bottom: 1px dashed var(--line); }
+    .admin-item:last-child { border-bottom: none; }
+    .admin-user { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+    .admin-user:active { opacity: .7; }
+    .admin-user:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .admin-caret { display: flex; flex-shrink: 0; color: var(--muted); transition: transform .2s ease; }
+    .admin-item.open .admin-caret { transform: rotate(90deg); }
+    .admin-balance { display: grid; gap: 8px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+    .admin-balance-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .admin-balance-label { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .admin-balance-total { font-size: 17px; font-weight: 800; letter-spacing: -.3px; white-space: nowrap; }
+    .admin-balance-total.neg { color: var(--red); }
+    .admin-balance-none { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .admin-balance-parts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); }
+    .admin-balance-parts b { color: var(--text); font-weight: 700; }
     .admin-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #047857, #10b981); }
     .admin-user-main { flex: 1; min-width: 0; }
     .admin-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13.5px; font-weight: 700; }
@@ -1143,35 +1156,28 @@
       </div>
       <div class="stash-sec-head"><span>Зарегистрированные</span><span id="admin-count-label"></span></div>
       <div class="admin-users" id="admin-users-list"></div>
-      <div class="admin-note">Время считается, пока приложение открыто на экране. Данные обновляются автоматически.</div>
+      <div class="admin-note">Нажмите на пользователя, чтобы увидеть его общий баланс. Время считается, пока приложение открыто на экране.</div>
     </div>
   </div>
 
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.18</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.19</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list">
         <div class="wn-item">
-          <span class="wn-ico" data-icon="palette" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="shield" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Своя палитра в окне</div>
-            <div class="wn-item-text">Открывается отдельным окном с живым предпросмотром.</div>
+            <div class="wn-item-title">Баланс в админке</div>
+            <div class="wn-item-text">Нажмите на пользователя — откроется его общий баланс.</div>
           </div>
         </div>
         <div class="wn-item">
-          <span class="wn-ico" data-icon="brush" data-icon-size="20"></span>
+          <span class="wn-ico" data-icon="wallet" data-icon-size="20"></span>
           <div>
-            <div class="wn-item-title">Детальная настройка</div>
-            <div class="wn-item-text">10 цветов: основные, элементы и финансы.</div>
-          </div>
-        </div>
-        <div class="wn-item">
-          <span class="wn-ico" data-icon="settings" data-icon-size="20"></span>
-          <div>
-            <div class="wn-item-title">Сохранение</div>
-            <div class="wn-item-text">Палитра запоминается на устройстве.</div>
+            <div class="wn-item-title">Разбивка по счетам</div>
+            <div class="wn-item-text">Видно карту, наличные и копилку отдельно.</div>
           </div>
         </div>
       </div>

@@ -27,6 +27,7 @@ let opsFilter = "all", opsType = "all";
 let anaPeriod = "month", anaAccount = "all";
 let debtDocs = [], debtType = "lent", debtsShowClosed = false;
 let unsubAdmin = null, adminProfiles = [], sessionTimer = null, activeSince = 0;
+let adminOpenUser = null, lastPublishedBalances = "";
 let syncCode = "";
 const getCol = () => syncCode ? collection(db, "spaces", syncCode, "transactions") : collection(db, "users", currentUser.uid, "transactions");
 const getCatCol = () => syncCode ? collection(db, "spaces", syncCode, "categories") : collection(db, "users", currentUser.uid, "categories");
@@ -55,6 +56,14 @@ const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
 
 const UPDATES = [
+  {
+    version: "v0.0.19",
+    date: "12 декабря 2026",
+    items: [
+      { icon: "shield", title: "Баланс в админке", text: "Нажмите на пользователя — откроется его общий баланс." },
+      { icon: "wallet", title: "Разбивка по счетам", text: "Видно карту, наличные и копилку отдельно." }
+    ]
+  },
   {
     version: "v0.0.18",
     date: "12 декабря 2026",
@@ -232,13 +241,13 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&
 
 let currency = localStorage.getItem("currency") || "₽";
 if (currency === "Br") { currency = "BYN"; localStorage.setItem("currency", "BYN"); }
-const fmt = n => n.toFixed(2) + " " + currency;
-const fmtCompact = n => {
+const fmt = (n, cur = currency) => n.toFixed(2) + " " + cur;
+const fmtCompact = (n, cur = currency) => {
   const abs = Math.abs(n);
   const unit = abs >= 1e9 ? [1e9, "млрд"] : abs >= 1e6 ? [1e6, "млн"] : null;
-  if (!unit) return fmt(n);
+  if (!unit) return fmt(n, cur);
   const v = (n / unit[0]).toLocaleString("ru-RU", { maximumFractionDigits: 2 });
-  return v + " " + unit[1] + " " + currency;
+  return v + " " + unit[1] + " " + cur;
 };
 const fmtShort = n => {
   const abs = Math.abs(n);
@@ -939,6 +948,7 @@ function render() {
   renderList();
   if (document.getElementById("analytics-view").style.display !== "none") renderAnalytics();
   if (document.getElementById("calendar-view").style.display !== "none") renderHeatmap();
+  publishBalance();
 }
 
 function renderHeatmap() {
@@ -1734,6 +1744,36 @@ function currentProfileRef() {
   return currentUser ? doc(db, "profiles", currentUser.uid) : null;
 }
 
+function computeBalances() {
+  const sums = { card: 0, cash: 0, savings: 0 };
+  allDocs.forEach(d => {
+    const acc = sums[d.account] !== undefined ? d.account : "card";
+    sums[acc] += (d.type === "income" ? 1 : -1) * (Number(d.amount) || 0);
+  });
+  const round = n => Math.round(n * 100) / 100;
+  const card = round(sums.card), cash = round(sums.cash), savings = round(sums.savings);
+  return { card, cash, savings, total: round(card + cash + savings) };
+}
+
+/* Публикуем баланс в профиль, чтобы админка могла видеть его у любого пользователя */
+function publishBalance(force) {
+  const ref = currentProfileRef();
+  if (!ref) return;
+  const balances = computeBalances();
+  const key = JSON.stringify(balances) + "|" + currency;
+  if (!force && key === lastPublishedBalances) return;
+  lastPublishedBalances = key;
+  updateDoc(ref, {
+    balances,
+    balance: balances.total,
+    balanceScope: syncCode ? "space" : "personal",
+    currency
+  }).catch(e => {
+    console.error("publish balance", e);
+    lastPublishedBalances = "";
+  });
+}
+
 function sendSessionTime(ms) {
   const ref = currentProfileRef();
   if (!ref || ms < 1000) return;
@@ -1854,17 +1894,81 @@ function renderAdmin() {
     const created = u.createdAt
       ? new Date(u.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" })
       : "—";
+    const isOpen = adminOpenUser === u.id;
+
+    const item = document.createElement("div");
+    item.className = "admin-item" + (isOpen ? " open" : "");
+
     const row = document.createElement("div");
     row.className = "admin-user";
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    row.setAttribute("aria-label", name + " — показать баланс");
     row.innerHTML = "<div class='admin-avatar'>" + esc(initials) + "</div>" +
       "<div class='admin-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
       "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i></div>" +
       "<div class='admin-id'>" + esc(u.publicId || "—") + "</div>" +
       "<div class='admin-meta'>Регистрация: " + esc(created) + " · " + esc(presenceText(u.lastSeen)) + "</div></div>" +
       "<div class='admin-time'><div class='admin-time-val'>" + formatDuration(u.totalTime) + "</div>" +
-      "<div class='admin-time-sub'>в приложении</div></div>";
-    list.appendChild(row);
+      "<div class='admin-time-sub'>в приложении</div></div>" +
+      "<span class='admin-caret'>" + svgIcon("chevron-right", 14) + "</span>";
+    item.appendChild(row);
+
+    if (isOpen) {
+      const info = adminBalanceInfo(u);
+      const box = document.createElement("div");
+      box.className = "admin-balance";
+      if (info.total == null) {
+        box.innerHTML = "<div class='admin-balance-top'><span class='admin-balance-label'>Общий баланс</span>" +
+          "<span class='admin-balance-none'>нет данных</span></div>";
+      } else {
+        box.innerHTML = "<div class='admin-balance-top'><span class='admin-balance-label'>Общий баланс</span>" +
+          "<span class='admin-balance-total" + (info.total < 0 ? " neg" : "") + "'>" +
+          esc(fmtCompact(info.total, info.cur)) + "</span></div>" +
+          (info.parts
+            ? "<div class='admin-balance-parts'>" +
+              "<span>Карта <b>" + esc(fmtCompact(info.parts.card, info.cur)) + "</b></span>" +
+              "<span>Наличные <b>" + esc(fmtCompact(info.parts.cash, info.cur)) + "</b></span>" +
+              "<span>Копилка <b>" + esc(fmtCompact(info.parts.savings, info.cur)) + "</b></span>" +
+              "</div>"
+            : "");
+      }
+      item.appendChild(box);
+    }
+
+    const toggle = () => {
+      adminOpenUser = adminOpenUser === u.id ? null : u.id;
+      renderAdmin();
+    };
+    row.addEventListener("click", toggle);
+    row.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+
+    list.appendChild(item);
   });
+}
+
+function adminBalanceInfo(u) {
+  const cur = u.currency || currency;
+  const num = v => Number(v) || 0;
+  const b = u.balances && typeof u.balances === "object" ? u.balances : null;
+  if (b) {
+    const card = num(b.card), cash = num(b.cash), savings = num(b.savings);
+    return {
+      cur,
+      total: b.total != null ? num(b.total) : card + cash + savings,
+      parts: { card, cash, savings }
+    };
+  }
+  if (u.balance != null && Number.isFinite(Number(u.balance))) {
+    return { cur, total: Number(u.balance), parts: null };
+  }
+  return { cur, total: null, parts: null };
 }
 
 function openAdmin() {
@@ -1891,6 +1995,7 @@ function closeAdmin() {
   if (!ov || ov.style.display !== "flex") return;
   ov.style.display = "none";
   document.body.classList.remove("sheet-open");
+  adminOpenUser = null;
   if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
 }
 
@@ -2064,6 +2169,8 @@ onAuthStateChanged(auth, user => {
   stashDocs = [];
   debtDocs = [];
   adminProfiles = [];
+  adminOpenUser = null;
+  lastPublishedBalances = "";
   const stashOv = document.getElementById("stash-overlay");
   if (stashOv) stashOv.style.display = "none";
   const debtsOv = document.getElementById("debts-overlay");
@@ -2095,7 +2202,11 @@ onAuthStateChanged(auth, user => {
       }).catch(() => {});
     }
     subscribeData();
-    registerUserProfile(user).then(ok => { if (ok) startSessionTracking(); });
+    registerUserProfile(user).then(ok => {
+      if (!ok) return;
+      startSessionTracking();
+      publishBalance(true);
+    });
     setTimeout(maybeShowWhatsNew, 500);
   } else {
     syncCode = "";
