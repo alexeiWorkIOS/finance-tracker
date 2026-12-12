@@ -1935,10 +1935,6 @@ function fillProfileFields() {
   document.getElementById("profile-name-input").value = name;
   const idEl = document.getElementById("profile-id");
   if (idEl) idEl.textContent = currentUser ? makeUserId(currentUser.uid) : "—";
-  const headerName = document.getElementById("header-username");
-  if (headerName) {
-    headerName.textContent = name || (currentUser && currentUser.email ? currentUser.email.split("@")[0] : "Профиль");
-  }
 }
 
 let registeredUsers = null;
@@ -2262,9 +2258,9 @@ function syncHideAmountsBtn() {
   const span = hideAmountsBtn.querySelector("[data-icon]");
   if (span) {
     span.dataset.icon = name;
-    span.innerHTML = svgIcon(name, 22);
+    span.innerHTML = svgIcon(name, 20);
   } else {
-    hideAmountsBtn.innerHTML = svgIcon(name, 22);
+    hideAmountsBtn.innerHTML = svgIcon(name, 20);
   }
   hideAmountsBtn.classList.toggle("active", amountsHidden);
   const label = amountsHidden ? "Показать суммы" : "Скрыть суммы";
