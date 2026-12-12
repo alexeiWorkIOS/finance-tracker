@@ -32,6 +32,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /updateVotes/{version}/votes/{userId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == userId &&
+        request.resource.data.value is int &&
+        (request.resource.data.value == 1 || request.resource.data.value == -1);
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+
     match /stats/{docId} {
       allow get: if true;
       allow create: if signedIn() && request.resource.data.count is int && request.resource.data.count == 1;

@@ -57,177 +57,31 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
-    version: "v0.0.18",
-    date: "12 декабря 2026",
-    items: [
-      { icon: "palette", title: "Своя палитра в окне", text: "Открывается отдельным окном с живым предпросмотром." },
-      { icon: "brush", title: "Детальная настройка", text: "10 цветов: основные, элементы и финансы." },
-      { icon: "settings", title: "Сохранение", text: "Палитра запоминается на устройстве." }
-    ]
-  },
-  {
-    version: "v0.0.17",
-    date: "12 декабря 2026",
-    items: [
-      { icon: "palette", title: "Три темы и своя", text: "Светлая, Тёмная, Серая и настраиваемая палитра." },
-      { icon: "brush", title: "Своя палитра", text: "Выберите фон, карточки, акцент и текст под себя." },
-      { icon: "settings", title: "Сохраняется", text: "Цвета применяются сразу и запоминаются на устройстве." }
-    ]
-  },
-  {
-    version: "v0.0.16",
-    date: "12 декабря 2026",
-    items: [
-      { icon: "palette", title: "Три темы", text: "Светлая, Тёмная и Серая — без лишнего." },
-      { icon: "brush", title: "Серая тема", text: "Нейтральное оформление со спокойными цветами." },
-      { icon: "settings", title: "Проще настройки", text: "Выбор темы теперь занимает один ряд." }
-    ]
-  },
-  {
-    version: "v0.0.15",
-    date: "12 декабря 2026",
-    items: [
-      { icon: "shield", title: "Админка", text: "Доступ по ID MC-8FA9UKWD в настройках." },
-      { icon: "users", title: "Пользователи", text: "Счётчики, имена и статус онлайн." },
-      { icon: "clock", title: "Время в приложении", text: "Сколько времени каждый проводит в MyCash." }
-    ]
-  },
-  {
-    version: "v0.0.14",
-    date: "12 декабря 2026",
-    items: [
-      { icon: "user", title: "Личный ID", text: "У каждого аккаунта свой уникальный ID." },
-      { icon: "copy", title: "Копирование", text: "Нажмите на ID в профиле, чтобы скопировать его." },
-      { icon: "users", title: "Навсегда", text: "ID не меняется и одинаков на всех устройствах." }
-    ]
-  },
-  {
-    version: "v0.0.13",
-    date: "12 декабря 2026",
-    items: [
-      { icon: "contact", title: "Имя из телефонной книги", text: "В форме долга имя можно выбрать из контактов." },
-      { icon: "smartphone", title: "На телефоне", text: "Выбор контакта работает в Chrome на Android." },
-      { icon: "user", title: "Ручной ввод", text: "Если доступа нет, имя вводится как раньше." }
-    ]
-  },
-  {
-    version: "v0.0.12",
-    date: "12 декабря 2026",
-    items: [
-      { icon: "scale", title: "Долги", text: "Новый раздел под «Анализом трат»." },
-      { icon: "users", title: "Кто кому должен", text: "«Мне должны» и «Я должен» с общим итогом." },
-      { icon: "check", title: "Погашение", text: "Закрывайте долги и смотрите историю." }
-    ]
-  },
-  {
-    version: "v0.0.11",
-    date: "12 декабря 2026",
-    items: [
-      { icon: "users", title: "Счётчик пользователей", text: "Красивая плашка показывает, сколько людей уже в MyCash." },
-      { icon: "user", title: "Виден на входе и в профиле", text: "Счётчик есть на экране входа и в вашем профиле." },
-      { icon: "trending-up", title: "Растёт вместе с вами", text: "Каждый новый пользователь сразу увеличивает число." }
-    ]
-  },
-  {
     version: "v0.0.10",
     date: "12 декабря 2026",
     items: [
-      { icon: "palette", title: "Своя палитра", text: "Выберите фон, цвет карточек, акцент и текст." },
-      { icon: "brush", title: "Мгновенная настройка", text: "Цвета применяются сразу, без перезагрузки." },
-      { icon: "settings", title: "Сохраняется на устройстве", text: "Ваша палитра останется после закрытия приложения." },
-      { icon: "shield", title: "Баланс в админке", text: "Нажмите на пользователя, чтобы увидеть его общий баланс." },
-      { icon: "wallet", title: "Разбивка по счетам", text: "Карта, наличные и копилка показываются отдельно." },
-      { icon: "smile", title: "Оценки обновлений", text: "Ставьте лайк или дизлайк каждому обновлению." }
-    ]
-  },
-  {
-    version: "v0.0.9",
-    date: "12 декабря 2026",
-    items: [
-      { icon: "palette", title: "Пять новых тем", text: "Морская, Закат, Лесная, Лаванда и Графит." },
-      { icon: "brush", title: "Превью оформления", text: "В настройках у каждой темы есть цветной образец." },
-      { icon: "sun", title: "Мгновенное переключение", text: "Тема применяется сразу и запоминается на устройстве." }
-    ]
-  },
-  {
-    version: "v0.0.8",
-    date: "11 декабря 2026",
-    items: [
-      { icon: "key", title: "Тайник", text: "Закладка в блоке баланса открывает личный сундук с суммой." },
-      { icon: "wallet", title: "Свои категории", text: "В тайнике можно писать собственные категории для операций." },
-      { icon: "receipt", title: "Отдельный учёт", text: "Тайник не входит в общий баланс и виден только вам." }
-    ]
-  },
-  {
-    version: "v0.0.7",
-    date: "11 декабря 2026",
-    items: [
-      { icon: "trending-up", title: "Анализ трат", text: "Кнопка с иконкой в блоке счетов открывает разбор расходов." },
-      { icon: "target", title: "Диаграмма по категориям", text: "Анимированная диаграмма показывает, на что уходит больше всего." },
-      { icon: "calendar-clock", title: "Период и счёт", text: "Неделя, месяц, год или всё время — по всем счетам или отдельно." }
-    ]
-  },
-  {
-    version: "v0.0.6",
-    date: "11 декабря 2026",
-    items: [
-      { icon: "lightbulb", title: "Гирлянда под BETA", text: "Лампочки теперь висят под плашкой BETA." },
-      { icon: "gift", title: "Снег на карточках", text: "В новогодней теме по верхним краям блоков лежит снег." }
-    ]
-  },
-  {
-    version: "v0.0.5",
-    date: "11 декабря 2026",
-    items: [
-      { icon: "gift", title: "Гирлянда и шапка", text: "Над BETA зажглась гирлянда, а буква M целиком наряжена Дедом Морозом." },
-      { icon: "lightbulb", title: "Новогодняя тема", text: "Тёмный зимний фон, снегопад и золотые акценты. Включается в настройках." },
-      { icon: "palette", title: "Снегопад на экране", text: "В новогодней теме по интерфейсу летят снежинки." }
-    ]
-  },
-  {
-    version: "v0.0.4",
-    date: "11 декабря 2026",
-    items: [
-      { icon: "gift", title: "Новогоднее оформление", text: "Буква M в логотипе наряжена Дедом Морозом, вокруг идёт снежок." },
-      { icon: "lightbulb", title: "Праздничное настроение", text: "Красная шапка и снежинки в шапке приложения." }
-    ]
-  },
-  {
-    version: "v0.0.3",
-    date: "11 декабря 2026",
-    items: [
-      { icon: "trending-up", title: "Анимированный логотип", text: "Название MyCash теперь с плавным изумрудным градиентом." },
-      { icon: "lightbulb", title: "Блик на BETA", text: "Плашка BETA мягко подсвечивается бликом." }
-    ]
-  },
-  {
-    version: "v0.0.2",
-    date: "11 декабря 2026",
-    items: [
-      { icon: "key", title: "Синхронизация по коду", text: "Несколько аккаунтов могут вести общие операции и категории." },
-      { icon: "palette", title: "Пол и цвет имени", text: "В настройках можно выбрать пол: имя станет синим или розовым." },
-      { icon: "trending-up", title: "Бренд MyCash", text: "Новая шапка, изумрудный акцент и плашка BETA." },
-      { icon: "lightbulb", title: "Шторка «Что нового»", text: "Главные изменения показываются при первом запуске после обновления." },
-      { icon: "package", title: "Версия в шапке", text: "Рядом с BETA показывается номер текущей версии." }
-    ]
-  },
-  {
-    version: "v0.0.1",
-    date: "10 декабря 2026",
-    items: [
-      { icon: "calendar-days", title: "Тепловая карта трат", text: "Календарь расходов за последние 12 месяцев." },
-      { icon: "credit-card", title: "Карты счетов", text: "Свайпаемые карточки с балансом, приходом и расходом." },
-      { icon: "receipt", title: "Операции", text: "Фильтры по счёту и типу, время операции и комментарии." },
-      { icon: "trending-up", title: "Компактные суммы", text: "Большие суммы сокращаются и не ломают вёрстку." }
-    ]
-  },
-  {
-    version: "v0.0.0",
-    date: "10 декабря 2026",
-    items: [
       { icon: "folder-tree", title: "Категории и подкатегории", text: "Свои иконки, цвета и вложенность." },
+      { icon: "receipt", title: "Операции", text: "Фильтры по счёту и типу, время операции и комментарии." },
+      { icon: "credit-card", title: "Карты счетов", text: "Свайпаемые карточки с балансом, приходом и расходом." },
+      { icon: "trending-up", title: "Компактные суммы", text: "Большие суммы сокращаются и не ломают вёрстку." },
+      { icon: "calendar-days", title: "Тепловая карта трат", text: "Календарь расходов за последние 12 месяцев." },
+      { icon: "target", title: "Анализ трат", text: "Анимированная диаграмма по категориям за неделю, месяц, год или всё время." },
+      { icon: "scale", title: "Долги", text: "«Мне должны» и «Я должен», погашение и история." },
+      { icon: "contact", title: "Имя из телефонной книги", text: "В форме долга имя можно выбрать из контактов или ввести вручную (Chrome на Android)." },
+      { icon: "key", title: "Тайник", text: "Личный сундук с суммой и своими категориями. Не входит в общий баланс." },
+      { icon: "users", title: "Синхронизация по коду", text: "Несколько аккаунтов могут вести общие операции и категории." },
+      { icon: "users", title: "Счётчик пользователей", text: "Плашка показывает, сколько людей уже в MyCash — на входе и в профиле." },
+      { icon: "user", title: "Личный ID", text: "Уникальный идентификатор, который не меняется. Копируется нажатием." },
+      { icon: "palette", title: "Пол и цвет имени", text: "В настройках можно выбрать пол: имя станет синим или розовым." },
       { icon: "settings", title: "Настройки", text: "Тёмная тема, валюта и экспорт операций в CSV." },
-      { icon: "smartphone", title: "PWA", text: "Приложение можно установить на главный экран телефона." }
+      { icon: "smartphone", title: "PWA", text: "Приложение можно установить на главный экран телефона." },
+      { icon: "trending-up", title: "Бренд MyCash", text: "Изумрудный градиент, анимированный логотип, плашка BETA с бликом и версией." },
+      { icon: "palette", title: "Темы", text: "Светлая, тёмная, серая и пять готовых: Морская, Закат, Лесная, Лаванда и Графит — с превью в настройках." },
+      { icon: "brush", title: "Своя палитра", text: "Отдельное окно с живым предпросмотром и 10 цветами: основные, элементы и финансы." },
+      { icon: "settings", title: "Сохранение оформления", text: "Цвета применяются сразу и запоминаются на устройстве." },
+      { icon: "gift", title: "Новогоднее оформление", text: "Гирлянда, снегопад, шапка Деда Мороза и снег на карточках." },
+      { icon: "lightbulb", title: "Шторка «Что нового»", text: "Главные изменения показываются при первом запуске после обновления." },
+      { icon: "smile", title: "Оценки обновлений", text: "Ставьте лайк или дизлайк обновлениям." }
     ]
   }
 ];
@@ -750,6 +604,21 @@ function maybeShowWhatsNew() {
   openWhatsNew();
 }
 
+function renderWhatsNew() {
+  const list = document.getElementById("whats-new-list");
+  if (!list) return;
+  const latest = UPDATES[0];
+  list.innerHTML = "";
+  latest.items.forEach(it => {
+    const row = document.createElement("div");
+    row.className = "wn-item";
+    row.innerHTML = "<span class='wn-ico'>" + svgIcon(it.icon, 20) + "</span>" +
+      "<div><div class='wn-item-title'>" + esc(it.title) + "</div>" +
+      "<div class='wn-item-text'>" + esc(it.text) + "</div></div>";
+    list.appendChild(row);
+  });
+}
+
 document.getElementById("whats-new-ok").onclick = closeWhatsNew;
 document.getElementById("whats-new-overlay").onclick = (e) => {
   if (e.target.id === "whats-new-overlay") closeWhatsNew();
@@ -775,6 +644,7 @@ setCurrency(currency);
 setGender(gender);
 document.getElementById("brand-version").textContent = APP_VERSION;
 document.getElementById("whats-new-ver").textContent = "Beta " + APP_VERSION;
+renderWhatsNew();
 subscribeUsersCount();
 
 document.getElementById("login-btn").onclick = async () => {
@@ -1184,38 +1054,64 @@ function renderUpdates() {
   renderUpdateRatings();
 }
 
-/* Оценки обновлений: лайк/дизлайк сохраняется в профиле пользователя */
-let updateRatings = {}, ratingsTouched = false;
+/* Оценки обновлений: лайк/дизлайк. Голоса хранятся в updateVotes/{версия}/votes/{uid} */
+let voteStats = {}, myVotes = {}, voteUnsubs = {};
 
 const ratingKey = version => String(version).replace(/\./g, "-");
 
 function ratingValue(version) {
-  const val = updateRatings[ratingKey(version)];
+  const val = myVotes[ratingKey(version)];
   return val === 1 || val === -1 ? val : 0;
 }
 
-async function loadUpdateRatings() {
+function subscribeUpdateVotes(version) {
   if (!currentUser) return;
-  try {
-    const snap = await getDoc(doc(db, "profiles", currentUser.uid));
-    if (ratingsTouched) return;
-    const data = snap.exists() ? snap.data() : null;
-    updateRatings = data && data.ratings && typeof data.ratings === "object" ? data.ratings : {};
-  } catch (e) {
-    console.error("update ratings", e);
-  }
+  const key = ratingKey(version);
+  if (voteUnsubs[key]) return;
+  voteUnsubs[key] = onSnapshot(collection(db, "updateVotes", key, "votes"), snap => {
+    let likes = 0, dislikes = 0, mine = 0;
+    snap.forEach(d => {
+      const val = d.data() ? d.data().value : 0;
+      if (val === 1) likes++;
+      else if (val === -1) dislikes++;
+      if (currentUser && d.id === currentUser.uid && (val === 1 || val === -1)) mine = val;
+    });
+    voteStats[key] = { likes, dislikes };
+    myVotes[key] = mine;
+    renderUpdateRatings();
+  }, err => console.error("update votes", err));
+}
+
+function unsubscribeUpdateVotes() {
+  Object.keys(voteUnsubs).forEach(key => {
+    try { voteUnsubs[key](); } catch (_) {}
+  });
+  voteUnsubs = {};
+  voteStats = {};
+  myVotes = {};
   renderUpdateRatings();
 }
 
 function setUpdateRating(version, value) {
   if (!currentUser || (value !== 1 && value !== -1)) return;
   const key = ratingKey(version);
-  const next = ratingValue(version) === value ? 0 : value;
-  ratingsTouched = true;
-  if (next) updateRatings[key] = next; else delete updateRatings[key];
+  const mine = ratingValue(version);
+  const next = mine === value ? 0 : value;
+  const stats = voteStats[key] || { likes: 0, dislikes: 0 };
+  const likes = stats.likes - (mine === 1 ? 1 : 0) + (next === 1 ? 1 : 0);
+  const dislikes = stats.dislikes - (mine === -1 ? 1 : 0) + (next === -1 ? 1 : 0);
+  voteStats[key] = { likes: Math.max(0, likes), dislikes: Math.max(0, dislikes) };
+  myVotes[key] = next;
   renderUpdateRatings();
-  updateDoc(doc(db, "profiles", currentUser.uid), { ratings: updateRatings }).catch(e => {
+  const ref = doc(db, "updateVotes", key, "votes", currentUser.uid);
+  const op = next ? setDoc(ref, { value: next, updatedAt: Date.now() }, { merge: true }) : deleteDoc(ref);
+  op.catch(e => {
     console.error("save rating", e);
+    if (myVotes[key] === next) {
+      myVotes[key] = mine;
+      voteStats[key] = stats;
+      renderUpdateRatings();
+    }
   });
 }
 
@@ -1223,25 +1119,32 @@ function ratingRow(version) {
   const row = document.createElement("div");
   row.className = "rate-row";
   row.dataset.rateVersion = version;
-  row.innerHTML = "<span class='rate-label'>Оцените обновление</span>" +
-    "<div class='rate-actions'>" +
-    "<button type='button' class='rate-btn like' data-rate='1'>Нравится</button>" +
-    "<button type='button' class='rate-btn dislike' data-rate='-1'>Не нравится</button>" +
+  row.innerHTML = "<div class='rate-actions'>" +
+    "<button type='button' class='rate-btn like' data-rate='1' aria-label='Нравится'>" + svgIcon("thumbs-up", 18) + "</button>" +
+    "<span class='rate-count' aria-live='polite'>0</span>" +
+    "<button type='button' class='rate-btn dislike' data-rate='-1' aria-label='Не нравится'>" + svgIcon("thumbs-down", 18) + "</button>" +
     "</div>";
   return row;
 }
 
 function renderUpdateRatings() {
   document.querySelectorAll(".rate-row[data-rate-version]").forEach(row => {
+    const key = ratingKey(row.dataset.rateVersion);
     const val = ratingValue(row.dataset.rateVersion);
+    const stats = voteStats[key] || { likes: 0, dislikes: 0 };
     row.querySelectorAll(".rate-btn").forEach(btn => {
       const on = Number(btn.dataset.rate) === val;
       btn.classList.toggle("active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    const label = row.querySelector(".rate-label");
-    if (label) label.textContent = val === 1 ? "Спасибо за оценку!" :
-      val === -1 ? "Спасибо, учтём!" : "Оцените обновление";
+    const count = row.querySelector(".rate-count");
+    if (count) {
+      const total = stats.likes + stats.dislikes;
+      count.textContent = total.toLocaleString("ru-RU");
+      count.classList.toggle("pos", stats.likes > stats.dislikes);
+      count.classList.toggle("neg", stats.dislikes > stats.likes);
+      count.title = stats.likes + " нравится · " + stats.dislikes + " не нравится";
+    }
   });
 }
 
@@ -2244,8 +2147,7 @@ onAuthStateChanged(auth, user => {
   adminProfiles = [];
   adminOpenUser = null;
   lastPublishedBalances = "";
-  updateRatings = {};
-  ratingsTouched = false;
+  unsubscribeUpdateVotes();
   const stashOv = document.getElementById("stash-overlay");
   if (stashOv) stashOv.style.display = "none";
   const debtsOv = document.getElementById("debts-overlay");
@@ -2277,11 +2179,11 @@ onAuthStateChanged(auth, user => {
       }).catch(() => {});
     }
     subscribeData();
+    UPDATES.forEach(u => subscribeUpdateVotes(u.version));
     registerUserProfile(user).then(ok => {
       if (!ok) return;
       startSessionTracking();
       publishBalance(true);
-      loadUpdateRatings();
     });
     setTimeout(maybeShowWhatsNew, 500);
   } else {

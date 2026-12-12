@@ -557,13 +557,16 @@
     .update-ico { width: 38px; height: 38px; border-radius: 11px; background: var(--brand-soft); color: var(--brand); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .update-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
     .update-text { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
-    .rate-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; padding: 10px 0 8px; border-top: 1px dashed var(--line); }
-    .rate-label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .rate-actions { display: flex; gap: 8px; }
-    .rate-btn { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+    .rate-row { display: flex; align-items: center; justify-content: center; margin-top: 10px; padding: 10px 0 8px; border-top: 1px dashed var(--line); }
+    .rate-actions { display: flex; align-items: center; gap: 12px; }
+    .rate-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--field); color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; -webkit-tap-highlight-color: transparent; }
+    .rate-btn svg { display: block; }
     .rate-btn:active { transform: translateY(1px); }
     .rate-btn.active.like { background: rgba(34, 197, 94, .16); border-color: #22c55e; color: var(--green); }
     .rate-btn.active.dislike { background: rgba(239, 68, 68, .14); border-color: #ef4444; color: var(--red); }
+    .rate-count { min-width: 34px; text-align: center; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .rate-count.pos { color: var(--green); }
+    .rate-count.neg { color: var(--red); }
     .whats-new-sheet .rate-row { margin: 0 0 12px; }
 
     body.sheet-open { overflow: hidden; }
@@ -1171,31 +1174,9 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.18</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.10</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
-      <div class="wn-list">
-        <div class="wn-item">
-          <span class="wn-ico" data-icon="palette" data-icon-size="20"></span>
-          <div>
-            <div class="wn-item-title">Своя палитра в окне</div>
-            <div class="wn-item-text">Открывается отдельным окном с живым предпросмотром.</div>
-          </div>
-        </div>
-        <div class="wn-item">
-          <span class="wn-ico" data-icon="brush" data-icon-size="20"></span>
-          <div>
-            <div class="wn-item-title">Детальная настройка</div>
-            <div class="wn-item-text">10 цветов: основные, элементы и финансы.</div>
-          </div>
-        </div>
-        <div class="wn-item">
-          <span class="wn-ico" data-icon="settings" data-icon-size="20"></span>
-          <div>
-            <div class="wn-item-title">Сохранение</div>
-            <div class="wn-item-text">Палитра запоминается на устройстве.</div>
-          </div>
-        </div>
-      </div>
+      <div class="wn-list" id="whats-new-list"></div>
       <div id="whats-new-rate"></div>
       <button class="main-btn" id="whats-new-ok">Круто, погнали</button>
     </div>
