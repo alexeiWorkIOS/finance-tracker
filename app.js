@@ -2083,6 +2083,8 @@ function isAdminUser() {
 function updateAdminUI() {
   const sec = document.getElementById("admin-settings");
   if (sec) sec.style.display = isAdminUser() ? "block" : "none";
+  const shield = document.getElementById("admin-shield-btn");
+  if (shield) shield.style.display = isAdminUser() ? "flex" : "none";
 }
 
 function userWord(n) {
@@ -2250,6 +2252,9 @@ document.getElementById("profile-btn").onclick = () => {
   fillProfileFields();
   window.scrollTo(0, 0);
 };
+
+const adminShieldBtn = document.getElementById("admin-shield-btn");
+if (adminShieldBtn) adminShieldBtn.onclick = openAdmin;
 
 const hideAmountsBtn = document.getElementById("hide-amounts-btn");
 function syncHideAmountsBtn() {

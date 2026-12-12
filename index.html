@@ -181,6 +181,8 @@
     .header-icon-btn:hover { background: var(--chip); }
     .header-icon-btn:active { transform: scale(0.9); }
     .header-icon-btn.active { color: var(--accent); }
+    .header-icon-btn.admin-shield { color: var(--red); }
+    .header-icon-btn.admin-shield:hover { background: rgba(220, 38, 38, 0.12); }
     .header-icon-btn svg { display: block; }
     .header-icon-btn.has-badge::after { content: ""; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--surface); }
     .brand { position: relative; top: -5px; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; animation: brandIn .55s cubic-bezier(.22,1,.36,1) both; --snow: rgba(5,150,105,0.7); }
@@ -666,6 +668,7 @@
         <span class="brand-name" role="img" aria-label="MyCash"><span class="brand-m">M<svg class="santa-hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M2.6 13.7C3.5 7.3 7.8 3.5 13.4 3.4c2.5-.1 4.7.9 6.2 2.7l-7.1 7.6Z" fill="#dc2626"/><rect x="2.1" y="12.8" width="11.4" height="4.2" rx="2.1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/><circle cx="20.7" cy="5.5" r="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/></svg></span>yCash<span class="brand-beta">BETA</span><span class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>
       </div>
       <div class="top-actions">
+        <button class="header-icon-btn admin-shield" id="admin-shield-btn" aria-label="Админ-панель" title="Админ-панель" style="display:none;"><span data-icon="shield" data-icon-size="16"></span></button>
         <button class="header-icon-btn" id="profile-btn" aria-label="Профиль" title="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
         <button class="header-icon-btn" id="hide-amounts-btn" aria-label="Скрыть суммы" title="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
         <button class="header-icon-btn" id="notify-bell-btn" aria-label="Уведомления" title="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
