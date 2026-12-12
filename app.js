@@ -134,7 +134,10 @@ const UPDATES = [
     items: [
       { icon: "palette", title: "Своя палитра", text: "Выберите фон, цвет карточек, акцент и текст." },
       { icon: "brush", title: "Мгновенная настройка", text: "Цвета применяются сразу, без перезагрузки." },
-      { icon: "settings", title: "Сохраняется на устройстве", text: "Ваша палитра останется после закрытия приложения." }
+      { icon: "settings", title: "Сохраняется на устройстве", text: "Ваша палитра останется после закрытия приложения." },
+      { icon: "shield", title: "Баланс в админке", text: "Нажмите на пользователя, чтобы увидеть его общий баланс." },
+      { icon: "wallet", title: "Разбивка по счетам", text: "Карта, наличные и копилка показываются отдельно." },
+      { icon: "smile", title: "Оценки обновлений", text: "Ставьте лайк или дизлайк каждому обновлению." }
     ]
   },
   {
@@ -1175,9 +1178,87 @@ function renderUpdates() {
       items.appendChild(row);
     });
     card.appendChild(items);
+    card.appendChild(ratingRow(u.version));
     list.appendChild(card);
   });
+  renderUpdateRatings();
 }
+
+/* Оценки обновлений: лайк/дизлайк сохраняется в профиле пользователя */
+let updateRatings = {}, ratingsTouched = false;
+
+const ratingKey = version => String(version).replace(/\./g, "-");
+
+function ratingValue(version) {
+  const val = updateRatings[ratingKey(version)];
+  return val === 1 || val === -1 ? val : 0;
+}
+
+async function loadUpdateRatings() {
+  if (!currentUser) return;
+  try {
+    const snap = await getDoc(doc(db, "profiles", currentUser.uid));
+    if (ratingsTouched) return;
+    const data = snap.exists() ? snap.data() : null;
+    updateRatings = data && data.ratings && typeof data.ratings === "object" ? data.ratings : {};
+  } catch (e) {
+    console.error("update ratings", e);
+  }
+  renderUpdateRatings();
+}
+
+function setUpdateRating(version, value) {
+  if (!currentUser || (value !== 1 && value !== -1)) return;
+  const key = ratingKey(version);
+  const next = ratingValue(version) === value ? 0 : value;
+  ratingsTouched = true;
+  if (next) updateRatings[key] = next; else delete updateRatings[key];
+  renderUpdateRatings();
+  updateDoc(doc(db, "profiles", currentUser.uid), { ratings: updateRatings }).catch(e => {
+    console.error("save rating", e);
+  });
+}
+
+function ratingRow(version) {
+  const row = document.createElement("div");
+  row.className = "rate-row";
+  row.dataset.rateVersion = version;
+  row.innerHTML = "<span class='rate-label'>Оцените обновление</span>" +
+    "<div class='rate-actions'>" +
+    "<button type='button' class='rate-btn like' data-rate='1'>Нравится</button>" +
+    "<button type='button' class='rate-btn dislike' data-rate='-1'>Не нравится</button>" +
+    "</div>";
+  return row;
+}
+
+function renderUpdateRatings() {
+  document.querySelectorAll(".rate-row[data-rate-version]").forEach(row => {
+    const val = ratingValue(row.dataset.rateVersion);
+    row.querySelectorAll(".rate-btn").forEach(btn => {
+      const on = Number(btn.dataset.rate) === val;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const label = row.querySelector(".rate-label");
+    if (label) label.textContent = val === 1 ? "Спасибо за оценку!" :
+      val === -1 ? "Спасибо, учтём!" : "Оцените обновление";
+  });
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".rate-btn[data-rate]");
+  if (!btn) return;
+  const row = btn.closest(".rate-row[data-rate-version]");
+  if (!row) return;
+  setUpdateRating(row.dataset.rateVersion, Number(btn.dataset.rate));
+});
+
+(function initWhatsNewRating() {
+  const box = document.getElementById("whats-new-rate");
+  if (!box) return;
+  box.appendChild(ratingRow(APP_VERSION));
+  renderUpdateRatings();
+})();
 
 function opRow(d, withDelete) {
   const dt = new Date(d.createdAt);
@@ -2163,6 +2244,8 @@ onAuthStateChanged(auth, user => {
   adminProfiles = [];
   adminOpenUser = null;
   lastPublishedBalances = "";
+  updateRatings = {};
+  ratingsTouched = false;
   const stashOv = document.getElementById("stash-overlay");
   if (stashOv) stashOv.style.display = "none";
   const debtsOv = document.getElementById("debts-overlay");
@@ -2198,6 +2281,7 @@ onAuthStateChanged(auth, user => {
       if (!ok) return;
       startSessionTracking();
       publishBalance(true);
+      loadUpdateRatings();
     });
     setTimeout(maybeShowWhatsNew, 500);
   } else {
