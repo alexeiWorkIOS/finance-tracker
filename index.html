@@ -213,8 +213,6 @@
       filter: drop-shadow(0 1px 2px rgba(15,23,42,0.42));
       pointer-events: none;
     }
-    .word-cash { position: relative; display: inline-block; }
-    .word-as { position: relative; display: inline-block; }
     .garland { position: absolute; left: -4px; right: -4px; top: calc(100% - 4px); height: 10px; z-index: 2; pointer-events: none; }
     .garland::before {
       content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 15px;
@@ -234,7 +232,7 @@
     .garland i:nth-child(5) { left: 91%; top: 1px; --c: #f472b6; animation-delay: 1.4s; }
     .brand-beta {
       position: absolute; z-index: 2; overflow: hidden;
-      bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%);
+      top: -2px; left: 100%; margin-left: 0;
       font-size: 6px; font-weight: 800; letter-spacing: 0.4px; line-height: 1.2; padding: 1px 3px; border-radius: 3px;
       background: var(--brand-soft); color: var(--brand); -webkit-text-fill-color: var(--brand);
       white-space: nowrap;
@@ -665,7 +663,7 @@
       <span class="top-spacer" aria-hidden="true"></span>
       <div class="brand">
         <span class="brand-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="brand-name" role="img" aria-label="MyCash"><span class="brand-m">M<svg class="santa-hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M2.6 13.7C3.5 7.3 7.8 3.5 13.4 3.4c2.5-.1 4.7.9 6.2 2.7l-7.1 7.6Z" fill="#dc2626"/><rect x="2.1" y="12.8" width="11.4" height="4.2" rx="2.1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/><circle cx="20.7" cy="5.5" r="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/></svg></span>y<span class="word-cash">C<span class="word-as">as<span class="brand-beta">BETA</span></span>h</span><span class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>
+        <span class="brand-name" role="img" aria-label="MyCash"><span class="brand-m">M<svg class="santa-hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M2.6 13.7C3.5 7.3 7.8 3.5 13.4 3.4c2.5-.1 4.7.9 6.2 2.7l-7.1 7.6Z" fill="#dc2626"/><rect x="2.1" y="12.8" width="11.4" height="4.2" rx="2.1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/><circle cx="20.7" cy="5.5" r="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/></svg></span>yCash<span class="brand-beta">BETA</span><span class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>
       </div>
       <div class="top-actions">
         <button class="header-icon-btn" id="profile-btn" aria-label="Профиль" title="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
