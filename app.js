@@ -1653,12 +1653,11 @@ document.getElementById("settings-close").onclick = () => {
 document.getElementById("settings-overlay").onclick = (e) => {
   if (e.target.id === "settings-overlay") document.getElementById("settings-overlay").style.display = "none";
 };
-document.getElementById("open-faq").onclick = openFaq;
+document.getElementById("menu-faq").onclick = openFaq;
 document.getElementById("faq-close").onclick = closeFaq;
 document.getElementById("faq-overlay").onclick = (e) => {
   if (e.target.id === "faq-overlay") closeFaq();
 };
-document.getElementById("open-admin").onclick = openAdmin;
 document.getElementById("admin-close").onclick = closeAdmin;
 document.getElementById("admin-overlay").onclick = (e) => {
   if (e.target.id === "admin-overlay") closeAdmin();
@@ -2081,8 +2080,6 @@ function isAdminUser() {
 }
 
 function updateAdminUI() {
-  const sec = document.getElementById("admin-settings");
-  if (sec) sec.style.display = isAdminUser() ? "block" : "none";
   const shield = document.getElementById("admin-shield-btn");
   if (shield) shield.style.display = isAdminUser() ? "flex" : "none";
 }
