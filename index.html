@@ -177,9 +177,10 @@
     .date { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .del { background: none; color: var(--muted); border: none; padding: 4px 8px; margin-left: 8px; font-size: 14px; cursor: pointer; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
-    .top-bar-home { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
-    .top-bar-home .top-left { justify-self: start; }
-    .top-bar-home #profile-btn { justify-self: end; }
+    .profile-avatar-btn { width: 38px; height: 38px; padding: 0; border: none; border-radius: 50%; color: #fff; background: linear-gradient(145deg, #34d399, var(--brand)); box-shadow: 0 0 0 3px var(--brand-soft), 0 6px 16px rgba(4,120,87,0.28), inset 0 1px 0 rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; -webkit-tap-highlight-color: transparent; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .profile-avatar-btn:hover { box-shadow: 0 0 0 3px var(--brand-soft), 0 8px 20px rgba(4,120,87,0.34), inset 0 1px 0 rgba(255,255,255,0.35); }
+    .profile-avatar-btn:active { transform: scale(0.94); }
+    .profile-avatar-btn svg { display: block; }
     .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; animation: brandIn .55s cubic-bezier(.22,1,.36,1) both; --snow: rgba(5,150,105,0.7); }
     body[data-theme="dark"] .brand { --snow: rgba(255,255,255,0.9); }
     .brand-name {
@@ -251,7 +252,6 @@
     .brand-snow i:nth-child(6) { left: 82%; width: 2px; height: 2px; animation-delay: .3s; animation-duration: 5.2s; }
     .brand-snow i:nth-child(7) { left: 93%; width: 2.5px; height: 2.5px; animation-delay: 3.2s; animation-duration: 4.4s; }
     .top-actions { display: flex; align-items: center; gap: 14px; }
-    .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
     .cal-caption { font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
     .cal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
@@ -555,6 +555,7 @@
     .menu-row:last-child { border-bottom: none; }
     .menu-row .chev { margin-left: auto; color: var(--muted); }
     .menu-row.danger { color: var(--red); }
+    .profile-version { padding: 20px 0 6px; text-align: center; font-size: 11.5px; font-weight: 600; letter-spacing: 0.2px; color: var(--muted); }
 
     .updates-intro { display: flex; align-items: center; gap: 12px; }
     .updates-intro-ico { width: 44px; height: 44px; border-radius: 13px; background: var(--brand-soft); color: var(--brand); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -652,8 +653,7 @@
   </div>
 
   <div id="app-view" style="display:none;">
-    <div class="top-bar top-bar-home">
-      <div class="top-left"></div>
+    <div class="top-bar">
       <div class="brand">
         <span class="brand-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <span class="brand-name" role="img" aria-label="MyCash"><span class="brand-m">M<svg class="santa-hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M2.6 13.7C3.5 7.3 7.8 3.5 13.4 3.4c2.5-.1 4.7.9 6.2 2.7l-7.1 7.6Z" fill="#dc2626"/><rect x="2.1" y="12.8" width="11.4" height="4.2" rx="2.1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/><circle cx="20.7" cy="5.5" r="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/></svg></span>yCash</span>
@@ -662,7 +662,7 @@
           <span class="brand-beta">BETA</span>
         </span>
       </div>
-      <button class="link-btn" id="profile-btn"><span class="ico-wrap" data-icon="user"></span>Профиль</button>
+      <button class="profile-avatar-btn" id="profile-btn" aria-label="Профиль" title="Профиль"><span data-icon="user" data-icon-size="20"></span></button>
     </div>
     <div class="tabs">
       <div class="tab active" data-tab="all"><span class="ico-wrap" data-icon="layout-dashboard"></span>Общий</div>
@@ -901,6 +901,7 @@
       <button class="menu-row" id="menu-updates"><span data-icon="lightbulb" data-icon-size="18"></span>Что нового<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
       <button class="menu-row danger" id="menu-logout"><span data-icon="log-out" data-icon-size="18"></span>Выйти<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
     </div>
+    <div class="profile-version" id="profile-version"></div>
   </div>
 
   <div id="updates-view" style="display:none;">

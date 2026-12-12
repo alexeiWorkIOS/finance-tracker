@@ -810,6 +810,7 @@ syncCustomInputs();
 setCurrency(currency);
 setGender(gender);
 document.getElementById("whats-new-ver").textContent = "Beta " + APP_VERSION;
+document.getElementById("profile-version").textContent = "Версия " + APP_VERSION;
 renderWhatsNew();
 subscribeUsersCount();
 
