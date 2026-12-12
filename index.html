@@ -100,8 +100,11 @@
     .bal-card .mini-plus svg { display: block; }
     .stats { display: flex; justify-content: space-around; font-size: 14px; margin-top: 8px; }
     .balance-card .stats { gap: 8px; margin-top: 12px; }
-    .balance-card .stats > div { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--soft); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
-    .balance-card .stats > div > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .balance-card .stats .stat-pill { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; }
+    .balance-card .stats .stat-pill .ico-wrap { margin: 0; display: inline-flex; }
+    .balance-card .stats .stat-pill > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .balance-card .stats .inc-pill { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+    .balance-card .stats .exp-pill { background: color-mix(in srgb, var(--red) 13%, transparent); color: var(--red); }
     /* Тайник: закладка на блоке баланса */
     .balance-card > .stash-tab {
       position: absolute; top: 0; right: 16px; z-index: 3;
@@ -801,8 +804,8 @@
         <div class="dots" id="bal-dots"></div>
       </div>
       <div class="stats">
-        <div>Приход: <span class="inc" id="total-inc">0.00</span></div>
-        <div>Расход: <span class="exp" id="total-exp">0.00</span></div>
+        <div class="stat-pill inc-pill"><span class="ico-wrap" data-icon="trending-up" data-icon-size="15"></span>Приход<span id="total-inc">0.00</span></div>
+        <div class="stat-pill exp-pill"><span class="ico-wrap" data-icon="trending-down" data-icon-size="15"></span>Расход<span id="total-exp">0.00</span></div>
       </div>
       <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат">
         <span class="ana-strip-ico" aria-hidden="true">
