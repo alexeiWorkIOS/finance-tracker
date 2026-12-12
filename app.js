@@ -753,7 +753,7 @@ const getPetCol = () => collection(db, "users", currentUser.uid, "pets");
 const getPetEventCol = () => collection(db, "users", currentUser.uid, "petEvents");
 const getPetVisitCol = () => collection(db, "users", currentUser.uid, "petVisits");
 
-let petDocs = [], petEventDocs = [], petVisitDocs = [], selectedPetId = null, editingPetId = null;
+let petDocs = [], petEventDocs = [], petVisitDocs = [], selectedPetId = null, editingPetId = null, petAdding = false;
 let unsubPets = null, unsubPetEvents = null, unsubPetVisits = null;
 let petDraft = { avatar: "🐶", color: "#f59e0b" };
 
@@ -843,7 +843,7 @@ function renderPetCard() {
   const form = document.getElementById("pet-form");
   const sections = document.getElementById("pet-sections");
   if (!card || !form || !sections) return;
-  if (editingPetId) {
+  if (petAdding || editingPetId) {
     card.style.display = "none";
     sections.style.display = "none";
     form.style.display = "block";
@@ -926,6 +926,7 @@ function fillPetForm() {
 
 function startAddPet() {
   editingPetId = null;
+  petAdding = true;
   petDraft = { avatar: "🐶", color: "#f59e0b" };
   renderPets();
   const el = document.getElementById("pet-name");
@@ -934,12 +935,14 @@ function startAddPet() {
 
 function startEditPet(p) {
   editingPetId = p.id;
+  petAdding = false;
   petDraft = { avatar: p.avatar || "🐶", color: p.color || "#f59e0b" };
   renderPets();
 }
 
 function cancelPetForm() {
   editingPetId = null;
+  petAdding = false;
   renderPets();
 }
 
@@ -954,6 +957,7 @@ async function savePet() {
     if (editingPetId) await updateDoc(doc(getPetCol(), editingPetId), data);
     else await addDoc(getPetCol(), { ...data, createdAt: Date.now() });
     editingPetId = null;
+    petAdding = false;
     renderPets();
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 }
@@ -1089,6 +1093,7 @@ function openPets() {
   ov.style.display = "flex";
   document.body.classList.add("sheet-open");
   editingPetId = null;
+  petAdding = false;
   togglePetEventForm(false);
   togglePetVisitForm(false);
   if (!selectedPetId && petDocs.length) selectedPetId = petDocs[0].id;
@@ -1103,6 +1108,7 @@ function closePets() {
   ov.style.display = "none";
   document.body.classList.remove("sheet-open");
   editingPetId = null;
+  petAdding = false;
 }
 
 function subscribePets() {
@@ -2852,6 +2858,8 @@ onAuthStateChanged(auth, user => {
   petEventDocs = [];
   petVisitDocs = [];
   selectedPetId = null;
+  editingPetId = null;
+  petAdding = false;
   adminProfiles = [];
   adminOpenUser = null;
   lastPublishedBalances = "";
