@@ -98,13 +98,13 @@
     .dot.active { width: 20px; border-radius: 3px; background: var(--accent); }
     .bal-card .mini-plus { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .bal-card .mini-plus svg { display: block; }
-    .stats { display: flex; justify-content: space-around; font-size: 14px; margin-top: 8px; }
-    .balance-card .stats { gap: 8px; margin-top: 12px; }
-    .balance-card .stats .stat-pill { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; }
-    .balance-card .stats .stat-pill .ico-wrap { margin: 0; display: inline-flex; }
-    .balance-card .stats .stat-pill > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .balance-card .stats .inc-pill { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
-    .balance-card .stats .exp-pill { background: color-mix(in srgb, var(--red) 13%, transparent); color: var(--red); }
+    .stats { display: flex; justify-content: space-around; gap: 8px; font-size: 14px; margin-top: 8px; }
+    .balance-card .stats { margin-top: 12px; }
+    .stats .stat-pill { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; }
+    .stats .stat-pill .ico-wrap { margin: 0; display: inline-flex; }
+    .stats .stat-pill > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stats .inc-pill { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+    .stats .exp-pill { background: color-mix(in srgb, var(--red) 13%, transparent); color: var(--red); }
     /* Тайник: закладка на блоке баланса */
     .balance-card > .stash-tab {
       position: absolute; top: 0; right: 16px; z-index: 3;
@@ -876,8 +876,8 @@
     </div>
     <div class="card" style="padding: 12px 16px;">
       <div class="stats" style="margin-top:0;">
-        <div>Приход: <span class="inc" id="ops-inc">0.00</span></div>
-        <div>Расход: <span class="exp" id="ops-exp">0.00</span></div>
+        <div class="stat-pill inc-pill"><span class="ico-wrap" data-icon="trending-up" data-icon-size="15"></span>Приход<span id="ops-inc">0.00</span></div>
+        <div class="stat-pill exp-pill"><span class="ico-wrap" data-icon="trending-down" data-icon-size="15"></span>Расход<span id="ops-exp">0.00</span></div>
       </div>
     </div>
     <div class="card">
