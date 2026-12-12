@@ -256,8 +256,11 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&
 
 let currency = localStorage.getItem("currency") || "₽";
 if (currency === "Br") { currency = "BYN"; localStorage.setItem("currency", "BYN"); }
-const fmt = (n, cur = currency) => n.toFixed(2) + " " + cur;
+let amountsHidden = localStorage.getItem("hideAmounts") === "1";
+const HIDE_MASK = "•••";
+const fmt = (n, cur = currency) => amountsHidden ? HIDE_MASK : (n.toFixed(2) + " " + cur);
 const fmtCompact = (n, cur = currency) => {
+  if (amountsHidden) return HIDE_MASK;
   const abs = Math.abs(n);
   const unit = abs >= 1e9 ? [1e9, "млрд"] : abs >= 1e6 ? [1e6, "млн"] : null;
   if (!unit) return fmt(n, cur);
@@ -265,6 +268,7 @@ const fmtCompact = (n, cur = currency) => {
   return v + " " + unit[1] + " " + cur;
 };
 const fmtShort = n => {
+  if (amountsHidden) return HIDE_MASK;
   const abs = Math.abs(n);
   if (abs >= 1e9) return (n / 1e9).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " млрд " + currency;
   if (abs >= 1e6) return (n / 1e6).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " млн " + currency;
@@ -2238,6 +2242,32 @@ document.getElementById("profile-btn").onclick = () => {
   fillProfileFields();
   window.scrollTo(0, 0);
 };
+
+const hideAmountsBtn = document.getElementById("hide-amounts-btn");
+function syncHideAmountsBtn() {
+  if (!hideAmountsBtn) return;
+  const name = amountsHidden ? "eye-off" : "eye";
+  const span = hideAmountsBtn.querySelector("[data-icon]");
+  if (span) {
+    span.dataset.icon = name;
+    span.innerHTML = svgIcon(name, 20);
+  } else {
+    hideAmountsBtn.innerHTML = svgIcon(name, 20);
+  }
+  hideAmountsBtn.classList.toggle("active", amountsHidden);
+  const label = amountsHidden ? "Показать суммы" : "Скрыть суммы";
+  hideAmountsBtn.title = label;
+  hideAmountsBtn.setAttribute("aria-label", label);
+}
+if (hideAmountsBtn) {
+  hideAmountsBtn.onclick = () => {
+    amountsHidden = !amountsHidden;
+    localStorage.setItem("hideAmounts", amountsHidden ? "1" : "0");
+    syncHideAmountsBtn();
+    render();
+  };
+  syncHideAmountsBtn();
+}
 
 document.getElementById("profile-back").onclick = () => {
   document.getElementById("profile-view").style.display = "none";
