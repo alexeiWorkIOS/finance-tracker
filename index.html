@@ -183,11 +183,11 @@
     .header-icon-btn.active { color: var(--accent); }
     .header-icon-btn svg { display: block; }
     .header-icon-btn.has-badge::after { content: ""; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--surface); }
-    .brand { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; animation: brandIn .55s cubic-bezier(.22,1,.36,1) both; --snow: rgba(5,150,105,0.7); }
+    .brand { position: relative; top: -5px; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; animation: brandIn .55s cubic-bezier(.22,1,.36,1) both; --snow: rgba(5,150,105,0.7); }
     body[data-theme="dark"] .brand { --snow: rgba(255,255,255,0.9); }
     .brand-name {
       position: relative; z-index: 1;
-      font-size: 23px; font-weight: 800; letter-spacing: -0.4px;
+      font-size: 27px; font-weight: 800; letter-spacing: -0.4px;
       background: linear-gradient(100deg, #047857 0%, #059669 26%, #34d399 45%, #047857 70%, #059669 100%);
       background-size: 220% 100%;
       -webkit-background-clip: text; background-clip: text;
@@ -207,8 +207,8 @@
     }
     .santa-hat {
       position: absolute; z-index: 2;
-      width: 25px; height: auto;
-      top: -7px; left: -5px;
+      width: 29px; height: auto;
+      top: -8px; left: -6px;
       transform: rotate(-6deg);
       filter: drop-shadow(0 1px 2px rgba(15,23,42,0.42));
       pointer-events: none;
