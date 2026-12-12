@@ -729,6 +729,7 @@ debtContactBtn.onclick = async () => {
       return;
     }
     console.error("contacts", e);
+    alert("Не удалось открыть контакты. Введите имя вручную.");
   }
 };
 ["debt-person", "debt-amount", "debt-note"].forEach(id => {
