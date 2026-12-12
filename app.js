@@ -85,6 +85,171 @@ const UPDATES = [
     ]
   }
 ];
+const FAQ = [
+  {
+    title: "Начало работы",
+    icon: "book-open",
+    items: [
+      {
+        q: "С чего начать?",
+        short: "Добавьте первую операцию — баланс посчитается сам.",
+        text: [
+          "В приложении уже есть счета «Карта», «Наличка» и «Копилка», а также базовые категории. Их можно использовать сразу или настроить под себя.",
+          "Нажмите «+» на главном экране, выберите доход или расход, укажите сумму, счёт и категорию. Операция сразу появится в списке и изменит баланс."
+        ]
+      },
+      {
+        q: "Как установить MyCash на телефон?",
+        short: "Добавьте сайт на главный экран — он будет работать как приложение.",
+        text: [
+          "MyCash — это PWA. После установки он открывается без адресной строки и выглядит как обычное приложение."
+        ],
+        steps: [
+          "Откройте MyCash в Chrome и нажмите меню «⋮» в правом верхнем углу.",
+          "Выберите «Установить приложение» или «Добавить на главный экран».",
+          "На iPhone откройте сайт в Safari, нажмите «Поделиться» и выберите «На экран „Домой“»."
+        ]
+      },
+      {
+        q: "Как сменить тему и валюту?",
+        short: "В профиле → «Настройки».",
+        text: [
+          "В настройках можно выбрать светлую, тёмную, серую или свою палитру, а также валюту: рубль, доллар, евро или белорусский рубль.",
+          "Там же выбирается пол — от него зависит цвет имени в профиле."
+        ]
+      }
+    ]
+  },
+  {
+    title: "Счета и операции",
+    icon: "wallet",
+    items: [
+      {
+        q: "Чем отличаются Карта, Наличка и Копилка?",
+        short: "Это три счёта с отдельными балансами.",
+        text: [
+          "На главном экране карточки счетов можно листать. У каждого счёта свой баланс, а общий баланс складывается из всех трёх.",
+          "Копилка входит в общий баланс. Тайник — нет: это отдельное личное хранилище."
+        ]
+      },
+      {
+        q: "Как удалить операцию?",
+        short: "Через список «Все операции».",
+        text: [
+          "Откройте «Все операции» в профиле или нажмите на последнюю операцию на главном экране.",
+          "Найдите нужную запись и нажмите корзину справа. Баланс пересчитается автоматически."
+        ]
+      },
+      {
+        q: "Что такое Тайник?",
+        short: "Личный сундук, который не входит в общий баланс.",
+        text: [
+          "Тайник открывается кнопкой на карточке баланса. В нём можно хранить сумму и вести отдельные операции со своими категориями.",
+          "Тайник виден только вам и не учитывается в общем балансе, анализе трат и экспорте."
+        ]
+      },
+      {
+        q: "Как работают долги?",
+        short: "Раздел «Долги» показывает, кто кому должен.",
+        text: [
+          "В разделе «Долги» есть две категории: «Мне должны» и «Я должен». Добавьте имя, сумму и при желании комментарий.",
+          "Когда долг возвращён, нажмите галочку — запись закроется и перейдёт в историю. Закрытые долги можно показать кнопкой внизу."
+        ]
+      }
+    ]
+  },
+  {
+    title: "Категории и анализ",
+    icon: "receipt",
+    items: [
+      {
+        q: "Как создать свою категорию?",
+        short: "В профиле → «Категории» → «Добавить категорию».",
+        text: [
+          "У категории можно выбрать название, иконку и цвет. Категории бывают для доходов и расходов.",
+          "Внутри категории можно создать подкатегорию — она будет вложена в родительскую и поможет точнее разбирать траты."
+        ]
+      },
+      {
+        q: "Как посмотреть, куда уходят деньги?",
+        short: "Кнопка анализа в блоке счетов.",
+        text: [
+          "Нажмите кнопку с диаграммой в блоке счетов. Откроется разбор расходов по категориям.",
+          "Период можно переключить на неделю, месяц, год или всё время, а также выбрать все счета или только один."
+        ]
+      },
+      {
+        q: "Что показывает тепловая карта?",
+        short: "Календарь трат за последние 12 месяцев.",
+        text: [
+          "Нажмите иконку календаря в блоке счетов. Каждая клетка — день, а цвет показывает, сколько вы потратили: от спокойного зелёного до красного.",
+          "Карта помогает заметить дни с необычно большими расходами."
+        ]
+      }
+    ]
+  },
+  {
+    title: "Синхронизация",
+    icon: "users",
+    items: [
+      {
+        q: "Как вести общий бюджет с другим человеком?",
+        short: "Создайте код и подключитесь по нему на втором аккаунте.",
+        text: [
+          "В настройках нажмите «Создать код синхронизации». Затем на другом аккаунте введите этот код в поле «Введите код» и нажмите «Подключиться».",
+          "Операции, категории и долги станут общими и будут обновляться в реальном времени. Код можно скопировать кнопкой рядом с ним."
+        ]
+      },
+      {
+        q: "Как отключиться от синхронизации?",
+        short: "В настройках → «Отключиться от синхронизации».",
+        text: [
+          "Аккаунт вернётся к личным данным, а общие записи останутся у остальных участников.",
+          "Чтобы снова подключиться, введите тот же код ещё раз."
+        ]
+      }
+    ]
+  },
+  {
+    title: "Данные и приложение",
+    icon: "download",
+    items: [
+      {
+        q: "Где хранятся данные?",
+        short: "В облаке — они доступны после входа с любого устройства.",
+        text: [
+          "Операции, категории, долги и настройки профиля сохраняются в Firebase и привязываются к вашему аккаунту.",
+          "Чтобы данные появились на новом устройстве, войдите под тем же email и паролем. Для синхронизации нужен интернет."
+        ]
+      },
+      {
+        q: "Как выгрузить операции?",
+        short: "Настройки → «Экспорт операций в CSV».",
+        text: [
+          "Файл CSV откроется в Excel, Google Таблицах или Numbers. В него попадают все операции: дата, тип, счёт, категория, комментарий и сумма.",
+          "Тайник в экспорт не входит — он хранится отдельно."
+        ]
+      },
+      {
+        q: "Что означают лайки и дизлайки в «Что нового»?",
+        short: "Так можно оценить обновление.",
+        text: [
+          "Под каждым обновлением есть кнопки 👍 и 👎, а между ними — общий счётчик.",
+          "Если лайков больше, число зелёное; если больше дизлайков — красное. Повторное нажатие убирает ваш голос."
+        ]
+      },
+      {
+        q: "Что такое личный ID?",
+        short: "Постоянный идентификатор аккаунта в профиле.",
+        text: [
+          "ID показан в профиле. Он не меняется и одинаков на всех устройствах.",
+          "Нажмите на ID, чтобы скопировать его."
+        ]
+      }
+    ]
+  }
+];
+
 const APP_VERSION = UPDATES[0].version;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
@@ -633,6 +798,8 @@ document.addEventListener("keydown", e => {
   if (debtsOv && debtsOv.style.display === "flex") closeDebts();
   const paletteOv = document.getElementById("palette-overlay");
   if (paletteOv && paletteOv.style.display === "flex") closePalette();
+  const faqOv = document.getElementById("faq-overlay");
+  if (faqOv && faqOv.style.display === "flex") closeFaq();
   const adminOv = document.getElementById("admin-overlay");
   if (adminOv && adminOv.style.display === "flex") closeAdmin();
 });
@@ -1054,6 +1221,88 @@ function renderUpdates() {
   renderUpdateRatings();
 }
 
+/* FAQ: короткие карточки, которые раскрываются в текстовые статьи */
+function renderFaq() {
+  const list = document.getElementById("faq-list");
+  if (!list) return;
+  list.innerHTML = "";
+  FAQ.forEach(group => {
+    const sec = document.createElement("section");
+    sec.className = "faq-group";
+    const head = document.createElement("div");
+    head.className = "faq-group-title";
+    head.innerHTML = "<span class='faq-group-ico'>" + svgIcon(group.icon, 14) + "</span><span>" + esc(group.title) + "</span>";
+    sec.appendChild(head);
+
+    group.items.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "faq-card";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "faq-q";
+      btn.setAttribute("aria-expanded", "false");
+      btn.innerHTML = "<span class='faq-qtext'>" +
+        "<span class='faq-title'>" + esc(item.q) + "</span>" +
+        "<span class='faq-short'>" + esc(item.short) + "</span>" +
+        "</span><span class='faq-chev'>" + svgIcon("chevron-right", 16) + "</span>";
+
+      const body = document.createElement("div");
+      body.className = "faq-body";
+      const article = document.createElement("div");
+      article.className = "faq-article";
+      (item.text || []).forEach(p => {
+        const el = document.createElement("p");
+        el.textContent = p;
+        article.appendChild(el);
+      });
+      if (item.steps && item.steps.length) {
+        const ol = document.createElement("ol");
+        item.steps.forEach(s => {
+          const li = document.createElement("li");
+          li.textContent = s;
+          ol.appendChild(li);
+        });
+        article.appendChild(ol);
+      }
+      body.appendChild(article);
+
+      btn.onclick = () => {
+        const willOpen = !card.classList.contains("open");
+        list.querySelectorAll(".faq-card.open").forEach(other => {
+          other.classList.remove("open");
+          const otherBtn = other.querySelector(".faq-q");
+          if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+        });
+        card.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      };
+
+      card.append(btn, body);
+      sec.appendChild(card);
+    });
+    list.appendChild(sec);
+  });
+}
+
+function openFaq() {
+  const ov = document.getElementById("faq-overlay");
+  if (!ov) return;
+  renderFaq();
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  const sheet = ov.querySelector(".faq-sheet");
+  if (sheet) sheet.scrollTop = 0;
+  setTimeout(() => document.getElementById("faq-close").focus(), 80);
+}
+
+function closeFaq() {
+  const ov = document.getElementById("faq-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
+}
+
 /* Оценки обновлений: лайк/дизлайк. Голоса хранятся в updateVotes/{версия}/votes/{uid} */
 let voteStats = {}, myVotes = {}, voteUnsubs = {};
 
@@ -1382,6 +1631,11 @@ document.getElementById("settings-close").onclick = () => {
 };
 document.getElementById("settings-overlay").onclick = (e) => {
   if (e.target.id === "settings-overlay") document.getElementById("settings-overlay").style.display = "none";
+};
+document.getElementById("open-faq").onclick = openFaq;
+document.getElementById("faq-close").onclick = closeFaq;
+document.getElementById("faq-overlay").onclick = (e) => {
+  if (e.target.id === "faq-overlay") closeFaq();
 };
 document.getElementById("open-admin").onclick = openAdmin;
 document.getElementById("admin-close").onclick = closeAdmin;

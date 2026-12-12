@@ -457,6 +457,28 @@
     .sync-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 12px; padding: 10px 12px; }
     .sync-code { font-size: 22px; font-weight: 800; letter-spacing: 3px; color: var(--accent); }
     .sync-hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    .faq-sheet { max-width: 460px; }
+    .faq-head-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+    .faq-sub { font-size: 12px; color: var(--muted); line-height: 1.45; margin: -4px 0 14px; }
+    .faq-group { margin-top: 16px; }
+    .faq-group:first-child { margin-top: 0; }
+    .faq-group-title { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); margin: 0 2px 7px; }
+    .faq-group-ico { display: inline-flex; }
+    .faq-card { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
+    .faq-q { width: 100%; margin: 0; padding: 11px 12px; border: none; background: none; color: var(--text); font: inherit; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .faq-qtext { flex: 1; min-width: 0; }
+    .faq-title { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+    .faq-short { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .faq-chev { color: var(--muted); display: flex; flex-shrink: 0; transition: transform 0.18s ease; }
+    .faq-card.open .faq-chev { transform: rotate(90deg); }
+    .faq-body { display: none; padding: 0 12px 12px; }
+    .faq-card.open .faq-body { display: block; }
+    .faq-article { border-top: 1px dashed var(--line); padding-top: 10px; font-size: 12.5px; line-height: 1.55; }
+    .faq-article p { margin: 0 0 8px; }
+    .faq-article p:last-child { margin-bottom: 0; }
+    .faq-article ol { margin: 0; padding-left: 20px; }
+    .faq-article li { margin-bottom: 5px; }
+    .faq-article li:last-child { margin-bottom: 0; }
     #sync-code-input { text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
 
     .ico { display: inline-block; vertical-align: -3px; }
@@ -1082,9 +1104,22 @@
         <div class="field-label">Администрирование</div>
         <button class="sec-btn" id="open-admin" style="margin-top:0;"><span class="ico-wrap" data-icon="shield"></span>Админка</button>
       </div>
+      <div class="field-label">Помощь</div>
+      <button class="sec-btn" id="open-faq"><span class="ico-wrap" data-icon="book-open"></span>FAQ</button>
       <div class="field-label">Данные</div>
       <button class="sec-btn" id="export-btn"><span class="ico-wrap" data-icon="download"></span>Экспорт операций в CSV</button>
       <div id="settings-info" style="font-size:12px; color:var(--muted); margin-top:12px; text-align:center;">MyCash · PWA</div>
+    </div>
+  </div>
+
+  <div id="faq-overlay" class="overlay" style="display:none;">
+    <div class="sheet faq-sheet" role="dialog" aria-modal="true" aria-labelledby="faq-head-title">
+      <div class="sheet-head">
+        <div class="faq-head-title" id="faq-head-title"><span class="ico-wrap" data-icon="book-open" data-icon-size="18"></span>FAQ</div>
+        <button class="close-btn" id="faq-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="faq-sub">Короткие ответы и пошаговые инструкции по MyCash.</div>
+      <div id="faq-list"></div>
     </div>
   </div>
 
