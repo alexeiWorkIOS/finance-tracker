@@ -1383,6 +1383,11 @@ function render() {
     document.getElementById("total-exp").textContent = fmtCompact(exp);
     subBals.style.display = showSub ? "block" : "none";
     mainPlus.style.display = showSub ? "none" : "flex";
+    const bc = document.getElementById("balance-card");
+    if (bc) {
+      if (currentTab === "all") bc.removeAttribute("data-acc");
+      else bc.setAttribute("data-acc", currentTab);
+    }
   };
 
   if (currentTab === "all") setUI("Общий баланс", cBal + mBal + sBal, totals.card.inc + totals.cash.inc + totals.savings.inc, totals.card.exp + totals.cash.exp + totals.savings.exp, true);

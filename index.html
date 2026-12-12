@@ -65,6 +65,18 @@
     .balance-card::before { width: 220px; height: 220px; top: -120px; right: -80px; background: radial-gradient(circle, rgba(37,99,235,0.22), transparent 68%); }
     .balance-card::after { width: 200px; height: 200px; bottom: -130px; left: -70px; background: radial-gradient(circle, rgba(34,197,94,0.18), transparent 68%); }
     .balance-card > * { position: relative; z-index: 1; }
+    .balance-card[data-acc="card"] { background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 48%, #6366f1 100%); }
+    .balance-card[data-acc="cash"] { background: linear-gradient(135deg, #064e3b 0%, #047857 48%, #10b981 100%); }
+    .balance-card[data-acc="savings"] { background: linear-gradient(135deg, #831843 0%, #9d174d 48%, #ec4899 100%); }
+    .balance-card[data-acc]::before { background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 68%); }
+    .balance-card[data-acc]::after { background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 68%); }
+    .balance-card[data-acc] .bal-title { color: rgba(255,255,255,0.85); }
+    .balance-card[data-acc] .balance { color: #fff; }
+    .balance-card[data-acc] .plus-btn { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.4); color: #fff; box-shadow: none; }
+    .balance-card[data-acc] .ana-strip, .balance-card[data-acc] .debt-strip, .balance-card[data-acc] .pet-strip { color: #fff; border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.12); }
+    .balance-card[data-acc] .ana-strip-sub, .balance-card[data-acc] .debt-strip-sub, .balance-card[data-acc] .pet-strip-sub { color: rgba(255,255,255,0.82); }
+    .balance-card[data-acc] .ana-strip .chev, .balance-card[data-acc] .debt-strip .chev, .balance-card[data-acc] .pet-strip .chev { color: rgba(255,255,255,0.85); }
+    .balance-card[data-acc] .debt-strip-sum { color: #fff; }
     .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 5px 0 9px; }
     .bal-title { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
     .balance { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: -0.4px; }
@@ -758,7 +770,7 @@
       <div class="tab" data-tab="cash"><span class="ico-wrap" data-icon="banknote"></span>Наличка</div>
       <div class="tab" data-tab="savings"><span class="ico-wrap" data-icon="piggy-bank"></span>Копилка</div>
     </div>
-    <div class="card balance-card">
+    <div class="card balance-card" id="balance-card">
       <button class="stash-tab" id="stash-btn" aria-label="Открыть тайник" title="Тайник">
         <span class="stash-tab-ico" data-icon="key" data-icon-size="13"></span>Тайник
       </button>
