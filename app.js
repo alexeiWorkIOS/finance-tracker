@@ -58,6 +58,7 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 const UPDATES = [
   {
     version: "v0.0.10",
+    name: "MyCash",
     date: "12 декабря 2026",
     items: [
       { icon: "folder-tree", title: "Категории и подкатегории", text: "Свои иконки, цвета и вложенность." },
@@ -773,6 +774,8 @@ function renderWhatsNew() {
   const list = document.getElementById("whats-new-list");
   if (!list) return;
   const latest = UPDATES[0];
+  const sub = document.querySelector(".whats-new-sheet .wn-sub");
+  if (sub) sub.textContent = latest.name ? latest.name + " — коротко о главном." : "Коротко о главном в этом обновлении.";
   list.innerHTML = "";
   latest.items.forEach(it => {
     const row = document.createElement("div");
@@ -810,7 +813,7 @@ syncCustomInputs();
 setCurrency(currency);
 setGender(gender);
 document.getElementById("whats-new-ver").textContent = "Beta " + APP_VERSION;
-document.getElementById("profile-version").textContent = "Версия " + APP_VERSION;
+document.getElementById("profile-version").textContent = (UPDATES[0].name ? UPDATES[0].name + " · " : "") + "Версия " + APP_VERSION;
 renderWhatsNew();
 subscribeUsersCount();
 
@@ -1205,6 +1208,12 @@ function renderUpdates() {
     head.className = "update-head";
     head.innerHTML = "<span class='update-badge'>" + esc(u.version) + "</span><span class='update-date'>" + esc(u.date) + "</span>";
     card.appendChild(head);
+    if (u.name) {
+      const nameEl = document.createElement("div");
+      nameEl.className = "update-name";
+      nameEl.textContent = u.name;
+      card.appendChild(nameEl);
+    }
     const items = document.createElement("div");
     items.className = "update-items";
     u.items.forEach(it => {
