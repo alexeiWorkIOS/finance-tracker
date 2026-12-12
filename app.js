@@ -806,7 +806,9 @@ const balDots = document.getElementById("bal-dots");
 
 function balStep() {
   const card = balTrack.querySelector(".bal-card");
-  return card ? card.offsetWidth + 10 : balTrack.clientWidth;
+  if (!card) return balTrack.clientWidth;
+  const gap = parseFloat(getComputedStyle(balTrack).columnGap) || 0;
+  return card.offsetWidth + gap;
 }
 
 function updateBalNav() {

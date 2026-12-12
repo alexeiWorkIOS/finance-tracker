@@ -53,7 +53,9 @@
     body[data-theme="custom"] #whats-new-ok { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18); }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0 auto; padding: 16px; background: var(--bg); color: var(--text); max-width: 500px; }
-    .card { background: var(--surface); padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px; }
+    .card { background: var(--surface); padding: 16px; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 10px 26px -12px rgba(15,23,42,0.16); margin-bottom: 16px; }
+    body[data-theme="dark"] .card { box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 12px 30px -14px rgba(0,0,0,0.65); }
+    body[data-theme="custom"].custom-dark .card { box-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 12px 30px -14px rgba(0,0,0,0.65); }
     .tabs { display: flex; background: var(--chip); padding: 4px; border-radius: 12px; margin-bottom: 16px; }
     .tab { flex: 1; text-align: center; padding: 10px 2px; border-radius: 9px; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--muted); }
     .tab.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -69,9 +71,9 @@
     .plus-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--green); color: #fff; border: none; font-size: 22px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(22,163,74,0.35); }
     .sub-bals { margin: 6px 0 2px; }
     .bal-carousel { display: flex; align-items: center; gap: 8px; }
-    .bal-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; flex: 1; padding: 3px; scrollbar-width: none; }
+    .bal-track { display: flex; gap: 32px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; flex: 1; padding: 10px 16px 22px; margin: -10px -16px -22px; scroll-padding-left: 16px; scrollbar-width: none; }
     .bal-track::-webkit-scrollbar { display: none; }
-    .bal-card { position: relative; overflow: hidden; flex: 0 0 100%; scroll-snap-align: start; border: none; border-radius: 16px; padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; min-height: 82px; box-shadow: 0 8px 20px rgba(15,23,42,0.18); }
+    .bal-card { position: relative; overflow: hidden; flex: 0 0 100%; scroll-snap-align: start; border: none; border-radius: 16px; padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; min-height: 82px; box-shadow: 0 1px 3px rgba(15,23,42,0.10), 0 6px 16px rgba(15,23,42,0.18); }
     .bal-card::after { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.13); top: -52px; right: -32px; pointer-events: none; }
     .bal-card > * { position: relative; z-index: 1; }
     .bal-card[data-acc="card"] { background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%); }
