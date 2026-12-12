@@ -760,6 +760,7 @@ function closeWhatsNew() {
   const ov = document.getElementById("whats-new-overlay");
   if (!ov || ov.style.display !== "flex") return;
   localStorage.setItem("whatsNewSeen", WHATS_NEW_VERSION);
+  updateBellBadge();
   ov.classList.add("closing");
   setTimeout(() => {
     ov.style.display = "none";
@@ -1621,7 +1622,10 @@ document.getElementById("menu-settings").onclick = () => {
   document.getElementById("settings-overlay").style.display = "flex";
 };
 
-function openUpdates() {
+let updatesReturn = "profile";
+
+function openUpdates(returnTo) {
+  updatesReturn = returnTo || "profile";
   ["app-view", "profile-view", "ops-view", "calendar-view"].forEach(id => {
     document.getElementById(id).style.display = "none";
   });
@@ -1633,11 +1637,15 @@ function openUpdates() {
 
 function closeUpdates() {
   document.getElementById("updates-view").style.display = "none";
-  document.getElementById("profile-view").style.display = "block";
+  if (updatesReturn === "app") {
+    document.getElementById("app-view").style.display = "block";
+  } else {
+    document.getElementById("profile-view").style.display = "block";
+  }
   window.scrollTo(0, 0);
 }
 
-document.getElementById("menu-updates").onclick = openUpdates;
+document.getElementById("menu-updates").onclick = () => openUpdates("profile");
 document.getElementById("updates-back").onclick = closeUpdates;
 document.getElementById("settings-close").onclick = () => {
   document.getElementById("settings-overlay").style.display = "none";
@@ -1927,6 +1935,10 @@ function fillProfileFields() {
   document.getElementById("profile-name-input").value = name;
   const idEl = document.getElementById("profile-id");
   if (idEl) idEl.textContent = currentUser ? makeUserId(currentUser.uid) : "—";
+  const headerName = document.getElementById("header-username");
+  if (headerName) {
+    headerName.textContent = name || (currentUser && currentUser.email ? currentUser.email.split("@")[0] : "Профиль");
+  }
 }
 
 let registeredUsers = null;
@@ -2267,6 +2279,20 @@ if (hideAmountsBtn) {
     render();
   };
   syncHideAmountsBtn();
+}
+
+function updateBellBadge() {
+  const bell = document.getElementById("notify-bell-btn");
+  if (bell) bell.classList.toggle("has-badge", localStorage.getItem("whatsNewSeen") !== WHATS_NEW_VERSION);
+}
+const notifyBellBtn = document.getElementById("notify-bell-btn");
+if (notifyBellBtn) {
+  notifyBellBtn.onclick = () => {
+    localStorage.setItem("whatsNewSeen", WHATS_NEW_VERSION);
+    updateBellBadge();
+    openUpdates("app");
+  };
+  updateBellBadge();
 }
 
 document.getElementById("profile-back").onclick = () => {
