@@ -60,10 +60,10 @@
     .tab { flex: 1; text-align: center; padding: 10px 2px; border-radius: 9px; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--muted); }
     .tab.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .type-tabs { margin-top: -8px; margin-bottom: 12px; }
-    .balance-card { position: relative; overflow: hidden; }
+    .balance-card { position: relative; overflow: hidden; background: radial-gradient(820px 400px at 0% -10%, rgba(59,130,246,0.10), transparent 60%), radial-gradient(720px 380px at 100% 110%, rgba(16,185,129,0.12), transparent 60%), var(--surface); }
     .balance-card::before, .balance-card::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
-    .balance-card::before { width: 220px; height: 220px; top: -120px; right: -80px; background: radial-gradient(circle, rgba(37,99,235,0.18), transparent 68%); }
-    .balance-card::after { width: 200px; height: 200px; bottom: -130px; left: -70px; background: radial-gradient(circle, rgba(34,197,94,0.14), transparent 68%); }
+    .balance-card::before { width: 220px; height: 220px; top: -120px; right: -80px; background: radial-gradient(circle, rgba(37,99,235,0.22), transparent 68%); }
+    .balance-card::after { width: 200px; height: 200px; bottom: -130px; left: -70px; background: radial-gradient(circle, rgba(34,197,94,0.18), transparent 68%); }
     .balance-card > * { position: relative; z-index: 1; }
     .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 5px 0 9px; }
     .bal-title { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -75,11 +75,12 @@
     .bal-track::-webkit-scrollbar { display: none; }
     .bal-card { position: relative; overflow: hidden; flex: 0 0 100%; scroll-snap-align: start; border: none; border-radius: 16px; padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; min-height: 82px; box-shadow: 0 1px 3px rgba(15,23,42,0.10), 0 6px 16px rgba(15,23,42,0.18); }
     .bal-card::after { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.13); top: -52px; right: -32px; pointer-events: none; }
+    .bal-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 40%, rgba(255,255,255,0) 58%); pointer-events: none; }
     .bal-card > * { position: relative; z-index: 1; }
     .bal-card .bal-art { position: absolute; z-index: 0; right: 8px; bottom: 0; width: 74px; height: auto; opacity: 0.9; pointer-events: none; }
-    .bal-card[data-acc="card"] { background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%); }
-    .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #047857 0%, #10b981 100%); }
-    .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #9d174d 0%, #ec4899 100%); }
+    .bal-card[data-acc="card"] { background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 48%, #6366f1 100%); }
+    .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #064e3b 0%, #047857 48%, #10b981 100%); }
+    .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #831843 0%, #9d174d 48%, #ec4899 100%); }
     .bal-card-name { font-size: 12.5px; color: rgba(255,255,255,0.85); font-weight: 700; letter-spacing: 0.2px; display: flex; align-items: center; gap: 7px; }
     .bal-card-name .ico-wrap { background: rgba(255,255,255,0.2); border-radius: 8px; padding: 5px; margin: 0; }
     .bal-card-name .ico-wrap svg { display: block; }
