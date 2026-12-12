@@ -449,7 +449,7 @@ function setCurrency(c) {
 let gender = localStorage.getItem("gender") || "";
 
 function applyNameColor() {
-  ["user-email", "profile-name"].forEach(id => {
+  ["profile-name"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.toggle("name-male", gender === "male");
@@ -809,7 +809,6 @@ updateCustomSwatch();
 syncCustomInputs();
 setCurrency(currency);
 setGender(gender);
-document.getElementById("brand-version").textContent = APP_VERSION;
 document.getElementById("whats-new-ver").textContent = "Beta " + APP_VERSION;
 renderWhatsNew();
 subscribeUsersCount();
@@ -1892,12 +1891,6 @@ function subscribeData() {
   }, err => { document.getElementById("list").innerHTML = "<div style='color:#dc2626;'>Ошибка: " + err.message + "</div>"; });
 }
 
-function syncHeaderName() {
-  const el = document.getElementById("user-email");
-  el.textContent = currentUser ? (currentUser.displayName || currentUser.email) : "";
-  el.title = currentUser ? currentUser.email : "";
-}
-
 function makeUserId(uid) {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let h = 2166136261 >>> 0;
@@ -2247,7 +2240,6 @@ document.getElementById("profile-save").onclick = async () => {
   try {
     await updateProfile(currentUser, { displayName: name || null });
     updateDoc(doc(db, "profiles", currentUser.uid), { name: name || "Без имени" }).catch(() => {});
-    syncHeaderName();
     fillProfileFields();
   } catch (e) { alert("Ошибка сохранения имени: " + e.message); }
 };
@@ -2274,15 +2266,6 @@ document.getElementById("copy-user-id").onclick = async () => {
     icon.innerHTML = svgIcon("check", 14);
     setTimeout(() => { icon.innerHTML = svgIcon("copy", 14); }, 1500);
   }
-};
-
-document.getElementById("calendar-btn").onclick = () => {
-  document.getElementById("app-view").style.display = "none";
-  document.getElementById("profile-view").style.display = "none";
-  document.getElementById("ops-view").style.display = "none";
-  document.getElementById("calendar-view").style.display = "block";
-  renderHeatmap();
-  window.scrollTo(0, 0);
 };
 
 document.getElementById("cal-back").onclick = () => {
@@ -2415,7 +2398,6 @@ onAuthStateChanged(auth, user => {
   if (user) {
     document.getElementById("auth-view").style.display = "none";
     document.getElementById("app-view").style.display = "block";
-    syncHeaderName();
     fillProfileFields();
     document.getElementById("cat-overlay").style.display = "none";
 
