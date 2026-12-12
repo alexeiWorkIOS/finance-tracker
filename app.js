@@ -2250,9 +2250,9 @@ function syncHideAmountsBtn() {
   const span = hideAmountsBtn.querySelector("[data-icon]");
   if (span) {
     span.dataset.icon = name;
-    span.innerHTML = svgIcon(name, 20);
+    span.innerHTML = svgIcon(name, 22);
   } else {
-    hideAmountsBtn.innerHTML = svgIcon(name, 20);
+    hideAmountsBtn.innerHTML = svgIcon(name, 22);
   }
   hideAmountsBtn.classList.toggle("active", amountsHidden);
   const label = amountsHidden ? "Показать суммы" : "Скрыть суммы";
