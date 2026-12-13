@@ -628,6 +628,13 @@
     .ph-top { display: flex; align-items: center; gap: 12px; }
     .avatar { position: relative; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(145deg, #34d399, #047857); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 0 4px var(--brand-soft), 0 8px 18px rgba(4,120,87,0.3); }
     .avatar svg { display: block; }
+    .avatar-btn { padding: 0; border: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+    .avatar-btn:active { transform: scale(.95); }
+    .avatar-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+    .avatar-img { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: block; }
+    .avatar-img svg { display: block; width: 100%; height: 100%; }
+    .avatar-edit { position: absolute; right: -2px; bottom: -2px; width: 21px; height: 21px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--brand); color: #fff; box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
+    .avatar-edit svg { display: block; }
     .ph-info { min-width: 0; flex: 1; }
     .profile-name { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .profile-email { font-size: 12px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -653,6 +660,19 @@
     .menu-row .chev { margin-left: auto; color: var(--muted); }
     .menu-row.danger { color: var(--red); }
     .profile-version { padding: 20px 0 6px; text-align: center; font-size: 11.5px; font-weight: 600; letter-spacing: 0.2px; color: var(--muted); }
+
+    /* Профиль: выбор аватара */
+    .profile-edit-sheet { max-width: 420px; }
+    .avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 2px; }
+    .avatar-opt { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: none; background: none; color: var(--muted); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .avatar-opt-img { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--line); transition: box-shadow .2s ease, transform .15s ease; }
+    .avatar-opt-img svg { display: block; width: 100%; height: 100%; }
+    .avatar-opt-label { font-size: 10px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; }
+    .avatar-opt.sel .avatar-opt-img { box-shadow: 0 0 0 3px var(--brand), 0 0 0 6px var(--brand-soft); }
+    .avatar-opt.sel .avatar-opt-label { color: var(--brand); }
+    .avatar-opt:active .avatar-opt-img { transform: scale(.94); }
+    .avatar-opt:focus-visible { outline: none; }
+    .avatar-opt:focus-visible .avatar-opt-img { box-shadow: 0 0 0 3px var(--brand), 0 0 0 6px var(--brand-soft); }
 
     /* Профиль: компактная статистика */
     .ph-stats { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 11px; }
@@ -1137,7 +1157,10 @@
     </div>
     <div class="card profile-head">
       <div class="ph-top">
-        <div class="avatar"><span data-icon="user" data-icon-size="26"></span></div>
+        <button class="avatar avatar-btn" id="profile-avatar" type="button" aria-label="Изменить аватар" title="Изменить аватар">
+          <span class="avatar-img" id="profile-avatar-img"></span>
+          <span class="avatar-edit" aria-hidden="true"><span data-icon="pencil" data-icon-size="11"></span></span>
+        </button>
         <div class="ph-info">
           <div class="profile-name" id="profile-name">Без имени</div>
           <div class="profile-email" id="profile-email"></div>
@@ -1220,11 +1243,6 @@
         <div class="community-label">зарегистрированных пользователей</div>
       </div>
     </div>
-    <div class="card">
-      <div class="field-label" style="margin-top:0;">Имя профиля</div>
-      <input type="text" id="profile-name-input" placeholder="Ваше имя" maxlength="50" style="margin-top:0;">
-      <button class="main-btn" id="profile-save">Сохранить имя</button>
-    </div>
     <div class="card profile-menu">
       <button class="menu-row" id="menu-cats"><span class="menu-ico ico-cat"><span data-icon="folder-tree" data-icon-size="18"></span></span>Категории<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
       <button class="menu-row" id="menu-settings"><span class="menu-ico ico-settings"><span data-icon="settings" data-icon-size="18"></span></span>Настройки<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
@@ -1233,6 +1251,20 @@
       <button class="menu-row danger" id="menu-logout"><span class="menu-ico ico-logout"><span data-icon="log-out" data-icon-size="18"></span></span>Выйти<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
     </div>
     <div class="profile-version" id="profile-version"></div>
+  </div>
+
+  <div id="profile-edit-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
+    <div class="sheet profile-edit-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="profile-edit-title"><span class="ico-wrap" data-icon="pencil" data-icon-size="18"></span>Изменить профиль</div>
+        <button class="close-btn" id="profile-edit-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="field-label" style="margin-top:0;">Имя профиля</div>
+      <input type="text" id="profile-name-input" placeholder="Ваше имя" maxlength="50" style="margin-top:0;">
+      <div class="field-label">Аватар</div>
+      <div class="avatar-grid" id="avatar-grid" role="radiogroup" aria-label="Выбор аватара"></div>
+      <button class="main-btn" id="profile-save">Сохранить</button>
+    </div>
   </div>
 
   <div id="updates-view" style="display:none;">
@@ -1638,6 +1670,6 @@
   </div>
 
   <script src="icons.js?v=20261213"></script>
-  <script type="module" src="app.js?v=20261213"></script>
+  <script type="module" src="app.js?v=20261214"></script>
 </body>
 </html>
