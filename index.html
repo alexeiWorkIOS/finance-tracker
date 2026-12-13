@@ -773,6 +773,143 @@
     .goal-line-name { font-size: 13.5px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .goal-line .chev { color: var(--muted); flex-shrink: 0; display: flex; }
 
+    /* Недвижимость */
+    .property-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(16, 185, 129, 0.13), transparent 78%); border-radius: 12px; color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }
+    .property-strip:hover { border-color: #059669; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.14); }
+    .property-strip:active { transform: scale(0.99); }
+    .property-strip-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #065f46, #10b981); color: #fff; box-shadow: 0 4px 10px rgba(6, 95, 70, 0.28); }
+    .property-strip-ico svg { display: block; }
+    .property-strip-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .property-strip-title { font-size: 13.5px; font-weight: 700; }
+    .property-strip-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .property-strip .chev { color: #059669; flex-shrink: 0; display: flex; }
+    .property-strip.warn { border-color: rgba(245, 158, 11, 0.55); background: linear-gradient(120deg, rgba(245, 158, 11, 0.18), transparent 78%); }
+    .property-strip.warn .property-strip-ico { background: linear-gradient(135deg, #b45309, #f59e0b); box-shadow: 0 4px 10px rgba(180, 83, 9, 0.28); }
+    .property-strip.warn .chev { color: #d97706; }
+
+    .property-sheet { max-width: 460px; }
+    .property-switcher { display: flex; gap: 6px; overflow-x: auto; padding: 1px 1px 10px; scrollbar-width: none; }
+    .property-switcher::-webkit-scrollbar { display: none; }
+    .prop-chip { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+    .prop-chip svg { display: block; }
+    .prop-chip.sel { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+    .prop-chip-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--green); }
+    .prop-chip-dot.warn { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16); }
+    .prop-chip-dot.empty { background: var(--muted); opacity: 0.45; box-shadow: none; }
+    .prop-chip-frac { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .prop-chip.sel .prop-chip-frac { color: var(--brand); }
+    .prop-chip.add { padding: 7px 10px; color: var(--brand); background: transparent; border-style: dashed; }
+    .prop-chip:active { transform: scale(0.97); }
+
+    .prop-hero { position: relative; overflow: hidden; border-radius: 16px; padding: 14px; color: #fff; margin-bottom: 8px; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18); }
+    .prop-hero::after { content: ""; position: absolute; width: 150px; height: 150px; border-radius: 50%; background: rgba(255, 255, 255, 0.13); top: -76px; right: -46px; pointer-events: none; }
+    .prop-hero > * { position: relative; z-index: 1; }
+    .prop-kind-apartment { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #38bdf8 100%); }
+    .prop-kind-dacha { background: linear-gradient(135deg, #14532d 0%, #059669 55%, #34d399 100%); }
+    .prop-kind-rent { background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 55%, #c084fc 100%); }
+    .prop-kind-other { background: linear-gradient(135deg, #334155 0%, #64748b 55%, #94a3b8 100%); }
+    .prop-hero-top { display: flex; align-items: flex-start; gap: 10px; }
+    .prop-hero-ico { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.18); }
+    .prop-hero-ico svg { display: block; }
+    .prop-hero-info { flex: 1; min-width: 0; }
+    .prop-hero-name { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prop-hero-addr { font-size: 11.5px; color: rgba(255, 255, 255, 0.78); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prop-hero-actions { display: flex; gap: 3px; flex-shrink: 0; }
+    .prop-hero-act { width: 29px; height: 29px; padding: 0; border: none; border-radius: 8px; background: rgba(255, 255, 255, 0.16); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .prop-hero-act svg { display: block; }
+    .prop-hero-act:active { transform: scale(0.94); }
+    .prop-hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+    .prop-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.17); font-size: 10.5px; font-weight: 700; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+    .prop-traffic { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.17); font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+    .prop-traffic i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22); }
+    .prop-traffic.warn { background: rgba(250, 204, 21, 0.24); color: #fef3c7; }
+    .prop-traffic.warn i { background: #facc15; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.22); }
+    .prop-traffic.empty i { background: rgba(255, 255, 255, 0.65); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14); }
+
+    .prop-month { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 1px 7px; }
+    .prop-month-btn { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .prop-month-btn svg { display: block; }
+    .prop-month-btn:disabled { opacity: 0.35; cursor: default; }
+    .prop-month-label { font-size: 14px; font-weight: 800; text-align: center; }
+    .prop-month-sub { font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 1px; }
+
+    .prop-progress { padding: 12px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); margin-bottom: 9px; }
+    .prop-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; }
+    .prop-progress-head b { color: var(--brand); font-size: 13px; }
+    .prop-progress-bar { height: 9px; border-radius: 999px; background: var(--chip); overflow: hidden; margin-top: 9px; }
+    .prop-progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #047857, #10b981); width: 0%; transition: width .55s cubic-bezier(.22, 1, .36, 1); }
+    .prop-progress-sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 11px; color: var(--muted); }
+    .prop-progress-sub b { color: var(--text); font-weight: 800; }
+
+    .prop-alert { display: flex; align-items: flex-start; gap: 9px; padding: 10px 11px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.42); margin-bottom: 9px; font-size: 11.5px; line-height: 1.42; color: var(--text); }
+    .prop-alert-ico { color: #d97706; flex-shrink: 0; display: flex; margin-top: 1px; }
+    .prop-alert-ico svg { display: block; }
+    .prop-alert b { color: #b45309; }
+    body[data-theme="dark"] .prop-alert b { color: #fbbf24; }
+
+    .prop-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 3px 0 6px; }
+    .prop-sec-title { font-size: 12.5px; font-weight: 700; }
+    .prop-add-small { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--brand); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .prop-add-small svg { display: block; }
+    .prop-add-small:active { transform: scale(0.97); }
+    .prop-bills { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .prop-bills-empty { padding: 14px 8px; text-align: center; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }
+    .prop-bill { display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+    .prop-bill.paid { background: linear-gradient(120deg, rgba(16, 185, 129, 0.09), transparent 80%); }
+    .prop-bill.warn { border-color: rgba(245, 158, 11, 0.55); background: linear-gradient(120deg, rgba(245, 158, 11, 0.14), transparent 80%); box-shadow: inset 3px 0 0 #f59e0b; }
+    .prop-bill-ico { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); }
+    .prop-bill.warn .prop-bill-ico { background: rgba(245, 158, 11, 0.17); color: #d97706; }
+    .prop-bill-ico svg { display: block; }
+    .prop-bill-main { flex: 1; min-width: 0; }
+    .prop-bill-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .prop-bill-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .prop-bill-amount { font-size: 12.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .prop-bill-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; font-size: 10.5px; color: var(--muted); }
+    .prop-bill-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+    .prop-bill-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+    .prop-bill-status.paid { color: var(--green); }
+    .prop-bill-status.paid i { background: var(--green); }
+    .prop-bill-status.due { color: #d97706; }
+    .prop-bill-status.due i { background: #f59e0b; }
+    .prop-bill-warn { display: flex; align-items: flex-start; gap: 4px; margin-top: 5px; font-size: 10.5px; line-height: 1.35; color: #b45309; font-weight: 600; }
+    body[data-theme="dark"] .prop-bill-warn { color: #fbbf24; }
+    .prop-bill-warn svg { flex-shrink: 0; margin-top: 1px; }
+    .prop-bill-actions { display: flex; gap: 1px; flex-shrink: 0; margin-left: 1px; }
+    .prop-act { width: 26px; height: 26px; padding: 0; border: none; border-radius: 7px; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .prop-act:hover { background: var(--chip); color: var(--text); }
+    .prop-act.paid { color: var(--green); }
+    .prop-act.pay:hover { color: var(--green); background: rgba(22, 163, 74, 0.1); }
+    .prop-act svg { display: block; }
+
+    .prop-history { padding: 10px 11px 7px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); margin-top: 2px; }
+    .prop-history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
+    .prop-history-sum { font-size: 10px; font-weight: 600; }
+    .prop-history-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 5px; height: 68px; padding-top: 3px; }
+    .prop-hist { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; flex: 1; min-width: 0; height: 100%; padding: 0; border: none; background: none; cursor: pointer; }
+    .prop-hist-track { position: relative; width: 100%; max-width: 22px; height: 50px; border-radius: 6px 6px 3px 3px; background: var(--chip); overflow: hidden; }
+    .prop-hist-total { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px 6px 3px 3px; background: rgba(148, 163, 184, 0.32); transition: height .4s ease; }
+    .prop-hist-paid { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #10b981, #047857); transition: height .4s ease; }
+    .prop-hist-label { font-size: 9.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .prop-hist.active .prop-hist-label { color: var(--brand); }
+    .prop-hist.active .prop-hist-track { box-shadow: 0 0 0 2px var(--brand-soft); }
+    .prop-hist:active .prop-hist-track { transform: scale(0.95); }
+
+    .prop-form, .prop-bill-form { background: var(--soft); border-radius: 14px; padding: 12px; margin-top: 8px; }
+    .prop-form .field-label { margin: 0 0 2px; }
+    .prop-form input, .prop-form select, .prop-bill-form input, .prop-bill-form select { margin-top: 8px; }
+    .prop-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .prop-form-grid input, .prop-form-grid select { width: 100%; min-width: 0; }
+    .prop-form-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .prop-form-actions .main-btn, .prop-form-actions .sec-btn { margin-top: 0; flex: 1; }
+    .prop-check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
+    .prop-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--brand); }
+    .prop-unit-hint { font-size: 10.5px; color: var(--muted); margin-top: 5px; }
+    .prop-empty { text-align: center; padding: 16px 8px 6px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .prop-empty-ico { width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; background: var(--brand-soft); color: var(--brand); }
+    .prop-empty-ico svg { display: block; }
+    .prop-add-btn { margin-top: 8px; }
+
+
     /* Напоминания (push-уведомления) */
     .notif-box { background: var(--soft); border-radius: 14px; padding: 2px 12px; }
     .notif-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px dashed var(--line); }
@@ -1016,6 +1153,14 @@
         <span class="goal-strip-text">
           <span class="goal-strip-title">Цели</span>
           <span class="goal-strip-sub" id="goals-strip-sub">Цели и накопления</span>
+        </span>
+        <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
+      </button>
+      <button class="property-strip" id="open-property" aria-label="Открыть недвижимость">
+        <span class="property-strip-ico" aria-hidden="true" data-icon="house" data-icon-size="18"></span>
+        <span class="property-strip-text">
+          <span class="property-strip-title">Недвижимость</span>
+          <span class="property-strip-sub" id="property-strip-sub">Квартиры, дачи и счета</span>
         </span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
@@ -1428,6 +1573,54 @@
     </div>
   </div>
 
+  <div id="property-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="property-title">
+    <div class="sheet property-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="property-title"><span class="ico-wrap" data-icon="house" data-icon-size="18"></span>Недвижимость</div>
+        <button class="close-btn" id="property-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="property-switcher" id="property-switcher"></div>
+      <div id="property-dashboard"></div>
+      <div class="prop-empty" id="property-empty" style="display:none;">
+        <div class="prop-empty-ico"><span data-icon="house" data-icon-size="26"></span></div>
+        Пока нет объектов.<br>Добавьте квартиру, дачу или съёмное жильё — и ведите счета в одном месте.
+      </div>
+      <div class="prop-form" id="property-form" style="display:none;">
+        <div class="field-label" id="property-form-title" style="margin-top:0;">Новый объект</div>
+        <input type="text" id="property-name" placeholder="Название (например, Моя квартира)" maxlength="50">
+        <input type="text" id="property-address" placeholder="Адрес" maxlength="120">
+        <div class="prop-form-grid">
+          <input type="text" id="property-account" placeholder="Лицевой счёт" maxlength="40" autocomplete="off">
+          <select id="property-kind">
+            <option value="apartment">Квартира</option>
+            <option value="dacha">Дача</option>
+            <option value="rent">Съёмное жильё</option>
+            <option value="other">Другое</option>
+          </select>
+        </div>
+        <div class="prop-form-actions">
+          <button class="main-btn" id="property-save">Сохранить</button>
+          <button class="sec-btn" id="property-cancel">Отмена</button>
+        </div>
+      </div>
+      <div class="prop-bill-form" id="property-bill-form" style="display:none;">
+        <div class="field-label" id="property-bill-form-title" style="margin-top:0;">Новый счёт</div>
+        <select id="property-bill-category"></select>
+        <div class="prop-form-grid">
+          <input type="number" id="property-bill-amount" placeholder="Сумма" step="0.01" inputmode="decimal">
+          <input type="number" id="property-bill-usage" placeholder="Показание" step="0.01" inputmode="decimal">
+        </div>
+        <div class="prop-unit-hint" id="property-bill-unit"></div>
+        <label class="prop-check"><input type="checkbox" id="property-bill-paid"> Уже оплачен</label>
+        <div class="prop-form-actions">
+          <button class="main-btn" id="property-bill-save">Сохранить счёт</button>
+          <button class="sec-btn" id="property-bill-cancel">Отмена</button>
+        </div>
+      </div>
+      <button class="sec-btn prop-add-btn" id="property-add-btn">+ Добавить объект</button>
+    </div>
+  </div>
+
   <div id="stash-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="stash-title">
     <div class="sheet stash-sheet">
       <div class="sheet-head">
@@ -1669,7 +1862,7 @@
     </div>
   </div>
 
-  <script src="icons.js?v=20261213"></script>
-  <script type="module" src="app.js?v=20261214"></script>
+  <script src="icons.js?v=20261214b"></script>
+  <script type="module" src="app.js?v=20261214b"></script>
 </body>
 </html>

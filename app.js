@@ -34,6 +34,8 @@ const getCol = () => syncCode ? collection(db, "spaces", syncCode, "transactions
 const getCatCol = () => syncCode ? collection(db, "spaces", syncCode, "categories") : collection(db, "users", currentUser.uid, "categories");
 const getDebtCol = () => syncCode ? collection(db, "spaces", syncCode, "debts") : collection(db, "users", currentUser.uid, "debts");
 const getGoalCol = () => syncCode ? collection(db, "spaces", syncCode, "goals") : collection(db, "users", currentUser.uid, "goals");
+const getPropertyCol = () => syncCode ? collection(db, "spaces", syncCode, "properties") : collection(db, "users", currentUser.uid, "properties");
+const getPropertyBillCol = () => syncCode ? collection(db, "spaces", syncCode, "propertyBills") : collection(db, "users", currentUser.uid, "propertyBills");
 const syncStorageKey = uid => "syncSpace:" + uid;
 
 const DEFAULT_CATS = [
@@ -58,6 +60,17 @@ const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
 
 const UPDATES = [
+  {
+    version: "v0.0.12",
+    name: "MyCash",
+    date: "14 декабря 2026",
+    items: [
+      { icon: "house", title: "Недвижимость", text: "Несколько объектов — квартира, дача, съёмное жильё — с отдельными счетами и историей." },
+      { icon: "wallet", title: "Оплата месяца", text: "Шкала прогресса показывает, сколько счетов закрыто и на какую сумму." },
+      { icon: "zap", title: "Светофор аномалий", text: "Рост счёта на 18% и больше подсвечивается с подсказкой: вырос расход или тариф." },
+      { icon: "user", title: "Аватар профиля", text: "Четыре аватара на выбор — карандаш рядом с фото открывает редактирование имени." }
+    ]
+  },
   {
     version: "v0.0.11",
     name: "MyCash",
@@ -251,6 +264,28 @@ const FAQ = [
         text: [
           "В карточке питомца два списка. «События» — это обработки от блох и клещей, прививки и другие плановые процедуры с датой: приложение показывает, сколько дней осталось.",
           "«Визиты к ветеринару» — журнал посещений, куда можно прикрепить фото и PDF результатов."
+        ]
+      }
+    ]
+  },
+  {
+    title: "Недвижимость",
+    icon: "house",
+    items: [
+      {
+        q: "Как добавить квартиру или дачу?",
+        short: "Главный экран → «Недвижимость» → «+ Добавить объект».",
+        text: [
+          "Укажите название, адрес, лицевой счёт и тип объекта — квартира, дача, съёмное жильё или другое. Объектов может быть несколько: переключайтесь между ними кнопками сверху.",
+          "Для каждого объекта ведите счета за месяц: вода, электричество, отопление, квартплата, интернет и другие. Отмечайте оплату галочкой — шкала прогресса покажет, сколько счетов закрыто и на какую сумму."
+        ]
+      },
+      {
+        q: "Почему счёт подсвечен жёлтым?",
+        short: "Светофор аномалий заметил рост на 18% и больше.",
+        text: [
+          "Сумма счёта сравнивается с прошлым месяцем и с тем же месяцем год назад. Если она выросла на 18% и больше, карточка и счёт подсвечиваются жёлтым.",
+          "В подсказке видно, что именно произошло: вырос расход (например, воды или электричества) или сумма изменилась при том же расходе — вероятно, повысился тариф."
         ]
       }
     ]
@@ -1562,6 +1597,604 @@ document.getElementById("goals-closed-toggle").onclick = () => {
   renderGoals();
 };
 
+/* ===== Недвижимость ===== */
+const PROPERTY_KINDS = {
+  apartment: { label: "Квартира", icon: "house" },
+  dacha: { label: "Дача", icon: "house" },
+  rent: { label: "Съёмное жильё", icon: "key" },
+  other: { label: "Другое", icon: "house" }
+};
+const PROPERTY_MONTHS = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+const PROPERTY_MONTHS_FULL = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+const UTILITY_CATS = [
+  { id: "water", label: "Вода", icon: "droplet", unit: "м³", color: "#3b82f6" },
+  { id: "electricity", label: "Электричество", icon: "zap", unit: "кВт·ч", color: "#f59e0b" },
+  { id: "heating", label: "Отопление", icon: "flame", unit: "Гкал", color: "#ef4444" },
+  { id: "gas", label: "Газ", icon: "flame", unit: "м³", color: "#f97316" },
+  { id: "maintenance", label: "Квартплата", icon: "house", unit: "", color: "#8b5cf6" },
+  { id: "internet", label: "Интернет", icon: "wifi", unit: "", color: "#0ea5e9" },
+  { id: "other", label: "Другое", icon: "receipt", unit: "", color: "#64748b" }
+];
+const PROPERTY_ANOMALY_THRESHOLD = 0.18;
+
+let propertyDocs = [], propertyBillDocs = [], selectedPropertyId = null;
+let unsubProperties = null, unsubPropertyBills = null;
+let propertyMonth = propMonthKey(new Date());
+let propertyAdding = false, editingPropertyId = null;
+let propertyBillFormOpen = false, editingBillId = null;
+
+function propMonthKey(d) {
+  const dt = d || new Date();
+  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0");
+}
+
+function propShiftMonth(key, delta) {
+  const parts = String(key || propMonthKey(new Date())).split("-").map(Number);
+  const d = new Date(parts[0], (parts[1] || 1) - 1 + delta, 1);
+  return propMonthKey(d);
+}
+
+function propMonthLabel(key) {
+  const parts = String(key || propMonthKey(new Date())).split("-").map(Number);
+  return PROPERTY_MONTHS_FULL[(parts[1] || 1) - 1] + " " + parts[0];
+}
+
+function propMonthShort(key) {
+  const parts = String(key || propMonthKey(new Date())).split("-").map(Number);
+  return PROPERTY_MONTHS[(parts[1] || 1) - 1];
+}
+
+function propShortDate(ts) {
+  if (!ts) return "";
+  try { return new Date(ts).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }); } catch (e) { return ""; }
+}
+
+function propNum(n) {
+  return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("ru-RU");
+}
+
+function propCategory(id) {
+  return UTILITY_CATS.find(c => c.id === id) || UTILITY_CATS[UTILITY_CATS.length - 1];
+}
+
+function propProperty(id) {
+  return propertyDocs.find(p => p.id === id);
+}
+
+function propPropertyWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "объект";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "объекта";
+  return "объектов";
+}
+
+function propBillWord(n) {
+  const d = n % 10, h = n % 100;
+  return d === 1 && h !== 11 ? "счёта" : "счетов";
+}
+
+function propBills(propertyId, month) {
+  return propertyBillDocs.filter(b => b.propertyId === propertyId && b.month === month);
+}
+
+function propBillAnomaly(bill) {
+  const amount = Number(bill.amount) || 0;
+  if (amount <= 0) return null;
+  const cat = propCategory(bill.category);
+  const prevKey = propShiftMonth(bill.month, -1);
+  const yearKey = propShiftMonth(bill.month, -12);
+  let best = null;
+  propertyBillDocs.forEach(base => {
+    if (base.id === bill.id || base.propertyId !== bill.propertyId || base.category !== bill.category) return;
+    if (base.month !== prevKey && base.month !== yearKey) return;
+    const baseAmount = Number(base.amount) || 0;
+    if (baseAmount <= 0) return;
+    const growth = amount / baseAmount - 1;
+    if (growth < PROPERTY_ANOMALY_THRESHOLD) return;
+    if (best && growth <= best.growth) return;
+    const curUse = Number(bill.usage) || 0;
+    const baseUse = Number(base.usage) || 0;
+    const unit = bill.unit || base.unit || cat.unit || "";
+    let why;
+    if (unit && curUse > 0 && baseUse > 0) {
+      const usageGrowth = curUse / baseUse - 1;
+      const usageText = propNum(baseUse) + " → " + propNum(curUse) + " " + unit;
+      if (usageGrowth <= 0.03) {
+        why = "расход не вырос (" + usageText + ") — вероятно, вырос тариф.";
+      } else if (growth - usageGrowth >= 0.08) {
+        why = "выросли и расход (" + usageText + "), и тариф.";
+      } else {
+        why = "вырос расход: " + usageText + ". Проверьте показания.";
+      }
+    } else {
+      why = "проверьте тариф и показания счётчика.";
+    }
+    best = {
+      growth,
+      pct: Math.round(growth * 100),
+      baseLabel: base.month === prevKey ? "к прошлому месяцу" : "к тому же месяцу год назад",
+      why
+    };
+  });
+  return best;
+}
+
+function propMonthStats(propertyId, month) {
+  const bills = propBills(propertyId, month);
+  let total = 0, paidTotal = 0;
+  let paidCount = 0;
+  const anomalies = [];
+  bills.forEach(b => {
+    const amount = Number(b.amount) || 0;
+    total += amount;
+    if (b.paid) { paidCount++; paidTotal += amount; }
+    const anomaly = propBillAnomaly(b);
+    if (anomaly) anomalies.push({ bill: b, ...anomaly });
+  });
+  return {
+    bills, total, paidTotal, paidCount, anomalies,
+    count: bills.length,
+    pct: bills.length ? Math.round(paidCount / bills.length * 100) : 0
+  };
+}
+
+function renderPropertyStrip() {
+  const sub = document.getElementById("property-strip-sub");
+  const strip = document.getElementById("open-property");
+  if (!sub || !strip) return;
+  strip.classList.remove("warn");
+  if (!propertyDocs.length) {
+    sub.textContent = "Квартиры, дачи и счета";
+    return;
+  }
+  const nowKey = propMonthKey(new Date());
+  const withAnomalies = [];
+  let paid = 0, count = 0;
+  propertyDocs.forEach(p => {
+    const stats = propMonthStats(p.id, nowKey);
+    if (stats.anomalies.length) withAnomalies.push(p);
+    paid += stats.paidCount;
+    count += stats.count;
+  });
+  if (withAnomalies.length) {
+    strip.classList.add("warn");
+    sub.textContent = withAnomalies.length === 1
+      ? (withAnomalies[0].name || "Объект") + " · есть отклонения в счетах"
+      : withAnomalies.length + " " + propPropertyWord(withAnomalies.length) + " с отклонениями";
+  } else if (count) {
+    const p = propProperty(selectedPropertyId) || propertyDocs[0];
+    sub.textContent = propertyDocs.length > 1
+      ? "оплачено " + paid + " из " + count + " " + propBillWord(count)
+      : (p.name || "Объект") + " · оплачено " + paid + " из " + count;
+  } else {
+    sub.textContent = propertyDocs.length + " " + propPropertyWord(propertyDocs.length);
+  }
+}
+
+function renderPropertySwitcher() {
+  const el = document.getElementById("property-switcher");
+  if (!el) return;
+  if (!propertyDocs.length) {
+    el.innerHTML = "";
+    el.style.display = "none";
+    return;
+  }
+  el.style.display = "flex";
+  const nowKey = propMonthKey(new Date());
+  el.innerHTML = propertyDocs.map(p => {
+    const stats = propMonthStats(p.id, nowKey);
+    const dot = stats.anomalies.length ? " warn" : stats.count ? "" : " empty";
+    const frac = stats.count ? '<span class="prop-chip-frac">' + stats.paidCount + "/" + stats.count + '</span>' : "";
+    const title = (p.name || "Объект") + " · " + propMonthLabel(nowKey) + (stats.count ? ": оплачено " + stats.paidCount + " из " + stats.count : ": счетов нет");
+    return '<button class="prop-chip' + (p.id === selectedPropertyId ? " sel" : "") + '" type="button" data-prop-id="' + p.id + '" title="' + esc(title) + '">' +
+      svgIcon(PROPERTY_KINDS[p.kind] ? PROPERTY_KINDS[p.kind].icon : "house", 14) +
+      '<span>' + esc(p.name || "Объект") + '</span>' + frac +
+      '<i class="prop-chip-dot' + dot + '" aria-hidden="true"></i></button>';
+  }).join("") +
+    '<button class="prop-chip add" type="button" data-prop-add aria-label="Добавить объект">' + svgIcon("plus", 14) + '</button>';
+  el.querySelectorAll("[data-prop-id]").forEach(btn => {
+    btn.onclick = () => {
+      selectedPropertyId = btn.dataset.propId;
+      propertyAdding = false;
+      editingPropertyId = null;
+      propertyBillFormOpen = false;
+      editingBillId = null;
+      renderProperties();
+    };
+  });
+  const add = el.querySelector("[data-prop-add]");
+  if (add) add.onclick = startAddProperty;
+}
+
+function renderProperties() {
+  renderPropertyStrip();
+  renderPropertySwitcher();
+  const form = document.getElementById("property-form");
+  if (form) form.style.display = (propertyAdding || editingPropertyId) ? "block" : "none";
+  renderPropertyDashboard();
+}
+
+function propBillRow(bill, anomaly) {
+  const cat = propCategory(bill.category);
+  const status = bill.paid
+    ? '<span class="prop-bill-status paid"><i></i>Оплачен' + (bill.paidAt ? " · " + propShortDate(bill.paidAt) : "") + '</span>'
+    : '<span class="prop-bill-status due"><i></i>Не оплачен</span>';
+  const usage = Number(bill.usage) > 0
+    ? '<span>· ' + propNum(bill.usage) + " " + esc(bill.unit || cat.unit || "") + '</span>'
+    : "";
+  return '<div class="prop-bill' + (bill.paid ? " paid" : "") + (anomaly ? " warn" : "") + '" data-bill-id="' + bill.id + '">' +
+    '<span class="prop-bill-ico" style="background:' + tintHex(cat.color, 0.15) + ';color:' + cat.color + '">' + svgIcon(cat.icon, 15) + '</span>' +
+    '<div class="prop-bill-main">' +
+      '<div class="prop-bill-top"><span class="prop-bill-name">' + esc(cat.label) + '</span>' +
+        '<span class="prop-bill-amount">' + fmtShort(Number(bill.amount) || 0) + '</span></div>' +
+      '<div class="prop-bill-meta">' + status + usage + '</div>' +
+      (anomaly
+        ? '<div class="prop-bill-warn">' + svgIcon("zap", 12) + '<span>+' + anomaly.pct + '% ' + anomaly.baseLabel + ': ' + esc(anomaly.why) + '</span></div>'
+        : "") +
+    '</div>' +
+    '<div class="prop-bill-actions">' +
+      '<button class="prop-act' + (bill.paid ? " paid" : " pay") + '" type="button" data-bill-paid title="' + (bill.paid ? "Отметить неоплаченным" : "Отметить оплаченным") + '" aria-label="' + (bill.paid ? "Отметить неоплаченным" : "Отметить оплаченным") + '">' + svgIcon("check", 14) + '</button>' +
+      '<button class="prop-act" type="button" data-bill-edit title="Изменить счёт" aria-label="Изменить счёт">' + svgIcon("pencil", 13) + '</button>' +
+      '<button class="prop-act" type="button" data-bill-del title="Удалить счёт" aria-label="Удалить счёт">' + svgIcon("trash-2", 13) + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderPropertyDashboard() {
+  const dash = document.getElementById("property-dashboard");
+  const empty = document.getElementById("property-empty");
+  const addBtn = document.getElementById("property-add-btn");
+  const billForm = document.getElementById("property-bill-form");
+  if (!dash || !empty || !addBtn || !billForm) return;
+
+  if (propertyAdding || editingPropertyId) {
+    dash.style.display = "none";
+    dash.innerHTML = "";
+    empty.style.display = "none";
+    addBtn.style.display = "none";
+    billForm.style.display = "none";
+    return;
+  }
+
+  const p = propProperty(selectedPropertyId);
+  if (!p) {
+    dash.style.display = "none";
+    dash.innerHTML = "";
+    empty.style.display = "block";
+    addBtn.style.display = "block";
+    billForm.style.display = "none";
+    return;
+  }
+
+  const stats = propMonthStats(p.id, propertyMonth);
+  const anomalyMap = new Map(stats.anomalies.map(a => [a.bill.id, a]));
+  const kind = PROPERTY_KINDS[p.kind] ? p.kind : "other";
+  const anomalyCats = Array.from(new Set(stats.anomalies.map(a => propCategory(a.bill.category).label)));
+  const currentMonth = propMonthKey(new Date());
+  const canNext = propertyMonth < currentMonth;
+  const traffic = stats.anomalies.length
+    ? '<span class="prop-traffic warn"><i></i>Отклонения: ' + stats.anomalies.length + '</span>'
+    : stats.count
+      ? '<span class="prop-traffic"><i></i>В норме</span>'
+      : '<span class="prop-traffic empty"><i></i>Нет счетов</span>';
+
+  const mes = propMonthLabel(propertyMonth).toLowerCase();
+  const billsHtml = stats.bills.length
+    ? stats.bills.map(b => propBillRow(b, anomalyMap.get(b.id))).join("")
+    : '<div class="prop-bills-empty">Счетов за этот месяц пока нет. Добавьте первый — вода, свет, квартплата…</div>';
+
+  const histMonths = [];
+  for (let i = 5; i >= 0; i--) histMonths.push(propShiftMonth(propertyMonth, -i));
+  const histStats = histMonths.map(k => ({ key: k, ...propMonthStats(p.id, k) }));
+  const histMax = Math.max(1, ...histStats.map(s => s.total));
+  const histSum = histStats.reduce((sum, s) => sum + s.total, 0);
+  const bars = histStats.map(s => {
+    const height = s.total ? Math.max(5, Math.round(s.total / histMax * 100)) : 0;
+    const paidPct = s.total ? Math.round(s.paidTotal / s.total * 100) : 0;
+    return '<button class="prop-hist' + (s.key === propertyMonth ? " active" : "") + '" type="button" data-hist-month="' + s.key + '" title="' + propMonthLabel(s.key) + ' — ' + fmtShort(s.total) + '" aria-label="' + propMonthLabel(s.key) + ', оплачено ' + fmtShort(s.paidTotal) + ' из ' + fmtShort(s.total) + '">' +
+      '<span class="prop-hist-track"><span class="prop-hist-total" style="height:' + height + '%"><span class="prop-hist-paid" style="height:' + paidPct + '%"></span></span></span>' +
+      '<span class="prop-hist-label">' + propMonthShort(s.key) + '</span>' +
+    '</button>';
+  }).join("");
+
+  dash.style.display = "block";
+  empty.style.display = "none";
+  addBtn.style.display = "block";
+  billForm.style.display = propertyBillFormOpen ? "block" : "none";
+
+  dash.innerHTML =
+    '<div class="prop-hero prop-kind-' + kind + '">' +
+      '<div class="prop-hero-top">' +
+        '<span class="prop-hero-ico">' + svgIcon(PROPERTY_KINDS[kind].icon, 20) + '</span>' +
+        '<div class="prop-hero-info">' +
+          '<div class="prop-hero-name">' + esc(p.name || "Объект") + '</div>' +
+          '<div class="prop-hero-addr">' + esc(p.address || "Адрес не указан") + '</div>' +
+        '</div>' +
+        '<div class="prop-hero-actions">' +
+          '<button class="prop-hero-act" type="button" data-prop-edit title="Изменить объект" aria-label="Изменить объект">' + svgIcon("pencil", 14) + '</button>' +
+          '<button class="prop-hero-act" type="button" data-prop-del title="Удалить объект" aria-label="Удалить объект">' + svgIcon("trash-2", 14) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="prop-hero-meta">' +
+        '<span class="prop-pill">' + svgIcon(PROPERTY_KINDS[kind].icon, 12) + esc(PROPERTY_KINDS[kind].label) + '</span>' +
+        (p.account ? '<span class="prop-pill">ЛС ' + esc(p.account) + '</span>' : "") +
+        traffic +
+      '</div>' +
+    '</div>' +
+    '<div class="prop-month">' +
+      '<button class="prop-month-btn" type="button" data-month-prev aria-label="Предыдущий месяц">' + svgIcon("chevron-left", 16) + '</button>' +
+      '<div><div class="prop-month-label">' + propMonthLabel(propertyMonth) + '</div><div class="prop-month-sub">' + (propertyMonth === currentMonth ? "текущий месяц" : "история платежей") + '</div></div>' +
+      '<button class="prop-month-btn" type="button" data-month-next aria-label="Следующий месяц"' + (canNext ? "" : " disabled") + '>' + svgIcon("chevron-right", 16) + '</button>' +
+    '</div>' +
+    (stats.count
+      ? '<div class="prop-progress">' +
+          '<div class="prop-progress-head"><span>Оплачено ' + stats.paidCount + ' из ' + stats.count + ' ' + propBillWord(stats.count) + '</span><b>' + stats.pct + '%</b></div>' +
+          '<div class="prop-progress-bar"><div class="prop-progress-fill" style="width:' + stats.pct + '%"></div></div>' +
+          '<div class="prop-progress-sub"><span>на сумму <b>' + fmtShort(stats.paidTotal) + '</b></span><span>из ' + fmtShort(stats.total) + '</span></div>' +
+        '</div>'
+      : "") +
+    (stats.anomalies.length
+      ? '<div class="prop-alert"><span class="prop-alert-ico">' + svgIcon("zap", 16) + '</span><div><b>Светофор аномалий.</b> ' + esc(anomalyCats.map((name, i) => i ? name.toLowerCase() : name).join(", ")) + ' — рост на ' + Math.round(PROPERTY_ANOMALY_THRESHOLD * 100) + '% и больше к прошлому месяцу или к тому же месяцу год назад. Проверьте показания и тарифы.</div></div>'
+      : "") +
+    '<div class="prop-sec-head"><span class="prop-sec-title">Счета за ' + mes + '</span>' +
+      '<button class="prop-add-small" type="button" data-bill-add>' + svgIcon("plus", 13) + 'Счёт</button></div>' +
+    '<div class="prop-bills">' + billsHtml + '</div>' +
+    '<div class="prop-history">' +
+      '<div class="prop-history-head"><span>История за 6 месяцев</span><span class="prop-history-sum">начислено ' + fmtShort(histSum) + '</span></div>' +
+      '<div class="prop-history-bars">' + bars + '</div>' +
+    '</div>';
+
+  const editBtn = dash.querySelector("[data-prop-edit]");
+  if (editBtn) editBtn.onclick = () => startEditProperty(p);
+  const delBtn = dash.querySelector("[data-prop-del]");
+  if (delBtn) delBtn.onclick = () => removeProperty(p);
+  const prev = dash.querySelector("[data-month-prev]");
+  if (prev) prev.onclick = () => { propertyMonth = propShiftMonth(propertyMonth, -1); closePropertyBillForm(); renderProperties(); };
+  const next = dash.querySelector("[data-month-next]");
+  if (next) next.onclick = () => { propertyMonth = propShiftMonth(propertyMonth, 1); closePropertyBillForm(); renderProperties(); };
+  dash.querySelectorAll("[data-hist-month]").forEach(btn => {
+    btn.onclick = () => { propertyMonth = btn.dataset.histMonth; closePropertyBillForm(); renderProperties(); };
+  });
+  const billAdd = dash.querySelector("[data-bill-add]");
+  if (billAdd) billAdd.onclick = () => openPropertyBillForm(null);
+  stats.bills.forEach(bill => {
+    const row = dash.querySelector('[data-bill-id="' + bill.id + '"]');
+    if (!row) return;
+    const paidBtn = row.querySelector("[data-bill-paid]");
+    const editBillBtn = row.querySelector("[data-bill-edit]");
+    const delBillBtn = row.querySelector("[data-bill-del]");
+    if (paidBtn) paidBtn.onclick = () => togglePropertyBillPaid(bill);
+    if (editBillBtn) editBillBtn.onclick = () => openPropertyBillForm(bill);
+    if (delBillBtn) delBillBtn.onclick = () => removePropertyBill(bill);
+  });
+}
+
+function startAddProperty() {
+  propertyAdding = true;
+  editingPropertyId = null;
+  propertyBillFormOpen = false;
+  editingBillId = null;
+  document.getElementById("property-form-title").textContent = "Новый объект";
+  document.getElementById("property-name").value = "";
+  document.getElementById("property-address").value = "";
+  document.getElementById("property-account").value = "";
+  document.getElementById("property-kind").value = "apartment";
+  renderProperties();
+  document.getElementById("property-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  setTimeout(() => document.getElementById("property-name").focus(), 50);
+}
+
+function startEditProperty(p) {
+  propertyAdding = false;
+  editingPropertyId = p.id;
+  propertyBillFormOpen = false;
+  editingBillId = null;
+  document.getElementById("property-form-title").textContent = "Изменить объект";
+  document.getElementById("property-name").value = p.name || "";
+  document.getElementById("property-address").value = p.address || "";
+  document.getElementById("property-account").value = p.account || "";
+  document.getElementById("property-kind").value = p.kind || "apartment";
+  renderProperties();
+  document.getElementById("property-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function cancelPropertyForm() {
+  propertyAdding = false;
+  editingPropertyId = null;
+  renderProperties();
+}
+
+async function saveProperty() {
+  if (!currentUser) return;
+  const name = document.getElementById("property-name").value.trim().slice(0, 50);
+  if (!name) return alert("Введите название объекта");
+  const data = {
+    name,
+    address: document.getElementById("property-address").value.trim().slice(0, 120),
+    account: document.getElementById("property-account").value.trim().slice(0, 40),
+    kind: document.getElementById("property-kind").value
+  };
+  try {
+    if (editingPropertyId) {
+      await updateDoc(doc(getPropertyCol(), editingPropertyId), data);
+    } else {
+      const ref = await addDoc(getPropertyCol(), { ...data, createdAt: Date.now() });
+      selectedPropertyId = ref.id;
+    }
+    propertyAdding = false;
+    editingPropertyId = null;
+    renderProperties();
+  } catch (e) { alert("Ошибка сохранения объекта: " + e.message); }
+}
+
+async function removeProperty(p) {
+  if (!confirm("Удалить объект «" + (p.name || "Объект") + "» вместе со всеми счетами?")) return;
+  try {
+    await Promise.all(propertyBillDocs.filter(b => b.propertyId === p.id).map(b => deleteDoc(doc(getPropertyBillCol(), b.id))));
+    await deleteDoc(doc(getPropertyCol(), p.id));
+    if (selectedPropertyId === p.id) selectedPropertyId = null;
+    propertyBillFormOpen = false;
+    editingBillId = null;
+    renderProperties();
+  } catch (e) { alert("Ошибка удаления объекта: " + e.message); }
+}
+
+function updatePropertyBillUnit() {
+  const cat = propCategory(document.getElementById("property-bill-category").value);
+  const usage = document.getElementById("property-bill-usage");
+  const hint = document.getElementById("property-bill-unit");
+  if (usage) {
+    usage.disabled = !cat.unit;
+    usage.value = cat.unit ? usage.value : "";
+    usage.placeholder = cat.unit ? "Показание, " + cat.unit : "Не требуется";
+  }
+  if (hint) hint.textContent = cat.unit
+    ? "Показание в " + cat.unit + " — поможет отличить рост расхода от повышения тарифа."
+    : "Для этой категории показание не нужно.";
+}
+
+function openPropertyBillForm(bill) {
+  const p = propProperty(selectedPropertyId);
+  if (!p) return;
+  propertyBillFormOpen = true;
+  editingBillId = bill ? bill.id : null;
+  if (bill && bill.month) propertyMonth = bill.month;
+  renderProperties();
+  document.getElementById("property-bill-form-title").textContent = bill ? "Изменить счёт" : "Новый счёт за " + propMonthLabel(propertyMonth).toLowerCase();
+  document.getElementById("property-bill-category").value = bill ? bill.category : "water";
+  document.getElementById("property-bill-amount").value = bill ? (Number(bill.amount) || "") : "";
+  document.getElementById("property-bill-usage").value = bill && Number(bill.usage) > 0 ? bill.usage : "";
+  document.getElementById("property-bill-paid").checked = !!(bill && bill.paid);
+  updatePropertyBillUnit();
+  document.getElementById("property-bill-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  setTimeout(() => document.getElementById("property-bill-amount").focus(), 50);
+}
+
+function closePropertyBillForm() {
+  propertyBillFormOpen = false;
+  editingBillId = null;
+  const form = document.getElementById("property-bill-form");
+  if (form) form.style.display = "none";
+}
+
+async function savePropertyBill() {
+  if (!currentUser) return;
+  const p = propProperty(selectedPropertyId);
+  if (!p) return alert("Сначала выберите объект");
+  const catId = document.getElementById("property-bill-category").value;
+  const cat = propCategory(catId);
+  const amount = parseFloat(document.getElementById("property-bill-amount").value);
+  if (!amount || amount <= 0) return alert("Введите сумму счёта");
+  let usage = parseFloat(document.getElementById("property-bill-usage").value);
+  if (!isFinite(usage) || usage < 0) usage = null;
+  const paid = document.getElementById("property-bill-paid").checked;
+  const editing = editingBillId ? propertyBillDocs.find(b => b.id === editingBillId) : null;
+  const data = {
+    propertyId: p.id,
+    month: editing ? (editing.month || propertyMonth) : propertyMonth,
+    category: catId,
+    name: cat.label,
+    amount,
+    usage: usage == null ? null : usage,
+    unit: cat.unit || "",
+    paid,
+    paidAt: paid ? (editing && editing.paid ? (editing.paidAt || Date.now()) : Date.now()) : null
+  };
+  try {
+    if (editing) await updateDoc(doc(getPropertyBillCol(), editing.id), data);
+    else await addDoc(getPropertyBillCol(), { ...data, createdAt: Date.now() });
+    closePropertyBillForm();
+    renderPropertyDashboard();
+  } catch (e) { alert("Ошибка сохранения счёта: " + e.message); }
+}
+
+async function togglePropertyBillPaid(bill) {
+  try {
+    await updateDoc(doc(getPropertyBillCol(), bill.id), {
+      paid: !bill.paid,
+      paidAt: bill.paid ? null : Date.now()
+    });
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+async function removePropertyBill(bill) {
+  if (!confirm("Удалить счёт «" + propCategory(bill.category).label + "» за " + propMonthLabel(bill.month).toLowerCase() + "?")) return;
+  try { await deleteDoc(doc(getPropertyBillCol(), bill.id)); } catch (e) { alert("Ошибка удаления: " + e.message); }
+}
+
+function openProperty() {
+  if (!currentUser) return;
+  const ov = document.getElementById("property-overlay");
+  if (!ov || ov.style.display === "flex") return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  propertyMonth = propMonthKey(new Date());
+  propertyAdding = false;
+  editingPropertyId = null;
+  propertyBillFormOpen = false;
+  editingBillId = null;
+  if (!selectedPropertyId && propertyDocs.length) selectedPropertyId = propertyDocs[0].id;
+  renderProperties();
+  const sheet = ov.querySelector(".property-sheet");
+  if (sheet) sheet.scrollTop = 0;
+}
+
+function closeProperty() {
+  const ov = document.getElementById("property-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
+  propertyAdding = false;
+  editingPropertyId = null;
+  propertyBillFormOpen = false;
+  editingBillId = null;
+}
+
+function subscribeProperties() {
+  if (unsubProperties) { unsubProperties(); unsubProperties = null; }
+  if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
+  propertyDocs = [];
+  propertyBillDocs = [];
+  selectedPropertyId = null;
+  renderProperties();
+  if (!currentUser) return;
+  unsubProperties = onSnapshot(query(getPropertyCol(), orderBy("createdAt", "asc")), snap => {
+    propertyDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!selectedPropertyId || !propProperty(selectedPropertyId)) {
+      selectedPropertyId = propertyDocs.length ? propertyDocs[0].id : null;
+      propertyBillFormOpen = false;
+      editingBillId = null;
+    }
+    renderProperties();
+  }, err => console.error("properties", err));
+  unsubPropertyBills = onSnapshot(query(getPropertyBillCol(), orderBy("createdAt", "desc")), snap => {
+    propertyBillDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderProperties();
+  }, err => console.error("propertyBills", err));
+}
+
+document.getElementById("open-property").onclick = openProperty;
+document.getElementById("property-close").onclick = closeProperty;
+document.getElementById("property-overlay").onclick = (e) => {
+  if (e.target.id === "property-overlay") closeProperty();
+};
+document.getElementById("property-add-btn").onclick = startAddProperty;
+document.getElementById("property-save").onclick = saveProperty;
+document.getElementById("property-cancel").onclick = cancelPropertyForm;
+document.getElementById("property-bill-save").onclick = savePropertyBill;
+document.getElementById("property-bill-cancel").onclick = closePropertyBillForm;
+document.getElementById("property-name").addEventListener("keydown", e => { if (e.key === "Enter") saveProperty(); });
+document.getElementById("property-bill-amount").addEventListener("keydown", e => { if (e.key === "Enter") savePropertyBill(); });
+document.getElementById("property-bill-usage").addEventListener("keydown", e => { if (e.key === "Enter") savePropertyBill(); });
+document.getElementById("property-bill-category").onchange = updatePropertyBillUnit;
+
+(function initPropertyBillCategories() {
+  const sel = document.getElementById("property-bill-category");
+  if (!sel) return;
+  sel.innerHTML = UTILITY_CATS.map(c => '<option value="' + c.id + '">' + c.label + (c.unit ? " (" + c.unit + ")" : "") + '</option>').join("");
+  updatePropertyBillUnit();
+})();
+
 const WHATS_NEW_VERSION = APP_VERSION;
 
 function openWhatsNew() {
@@ -1623,6 +2256,8 @@ document.addEventListener("keydown", e => {
   if (debtsOv && debtsOv.style.display === "flex") closeDebts();
   const goalsOv = document.getElementById("goals-overlay");
   if (goalsOv && goalsOv.style.display === "flex") closeGoals();
+  const propertyOv = document.getElementById("property-overlay");
+  if (propertyOv && propertyOv.style.display === "flex") closeProperty();
   const petsOv = document.getElementById("pets-overlay");
   if (petsOv && petsOv.style.display === "flex") closePets();
   const paletteOv = document.getElementById("palette-overlay");
@@ -2855,9 +3490,15 @@ function subscribeData() {
   if (unsub) { unsub(); unsub = null; }
   if (unsubCats) { unsubCats(); unsubCats = null; }
   if (unsubDebts) { unsubDebts(); unsubDebts = null; }
+  if (unsubProperties) { unsubProperties(); unsubProperties = null; }
+  if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
   if (!currentUser) {
     debtDocs = [];
+    propertyDocs = [];
+    propertyBillDocs = [];
+    selectedPropertyId = null;
     renderDebts();
+    renderProperties();
     return;
   }
   allDocs = [];
@@ -2868,6 +3509,7 @@ function subscribeData() {
   subscribeDebts();
   subscribePets();
   subscribeGoals();
+  subscribeProperties();
 
   unsubCats = onSnapshot(query(getCatCol(), orderBy("createdAt", "asc")), snap => {
     categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -3510,9 +4152,18 @@ onAuthStateChanged(auth, user => {
   if (unsubPetVisits) { unsubPetVisits(); unsubPetVisits = null; }
   if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
   if (unsubGoals) { unsubGoals(); unsubGoals = null; }
+  if (unsubProperties) { unsubProperties(); unsubProperties = null; }
+  if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
   stashDocs = [];
   debtDocs = [];
   goalDocs = [];
+  propertyDocs = [];
+  propertyBillDocs = [];
+  selectedPropertyId = null;
+  propertyAdding = false;
+  editingPropertyId = null;
+  propertyBillFormOpen = false;
+  editingBillId = null;
   petDocs = [];
   petEventDocs = [];
   petVisitDocs = [];
@@ -3529,6 +4180,8 @@ onAuthStateChanged(auth, user => {
   if (debtsOv) debtsOv.style.display = "none";
   const goalsOv = document.getElementById("goals-overlay");
   if (goalsOv) goalsOv.style.display = "none";
+  const propertyOv = document.getElementById("property-overlay");
+  if (propertyOv) propertyOv.style.display = "none";
   const petsOv = document.getElementById("pets-overlay");
   if (petsOv) petsOv.style.display = "none";
   const adminOv = document.getElementById("admin-overlay");
