@@ -1506,6 +1506,150 @@ document.addEventListener("keydown", e => {
   if (adminOv && adminOv.style.display === "flex") closeAdmin();
 });
 
+/* ===== Пуш-уведомления (ежедневное напоминание) ===== */
+// Вставь сюда публичный VAPID-ключ:
+// Firebase Console → проект moneytrack-001 → Настройки → Cloud Messaging → Web Push certificates → Generate key pair.
+const VAPID_KEY = "";
+
+let messaging = null, msgGetToken = null, msgDeleteToken = null, messagingSupported = false, fcmReg = null;
+let notifPrefs = { enabled: false, time: "20:00" };
+
+const getNotifRef = () => currentUser ? doc(db, "notificationSubscriptions", currentUser.uid) : null;
+
+async function initMessaging() {
+  if (!("serviceWorker" in navigator) || !("Notification" in window)) return;
+  try {
+    const mod = await import(sdkPath + "/firebase-messaging.js");
+    if (!(mod.isSupported && await mod.isSupported())) return;
+    messagingSupported = true;
+    messaging = mod.getMessaging(app);
+    msgGetToken = mod.getToken;
+    msgDeleteToken = mod.deleteToken;
+    mod.onMessage(messaging, payload => {
+      const n = payload.notification || {};
+      if (!n.title && !n.body) return;
+      if (Notification.permission !== "granted") return;
+      navigator.serviceWorker.getRegistration("firebase-messaging-sw.js")
+        .then(reg => {
+          if (reg) reg.showNotification(n.title || "MyCash", { body: n.body || "", icon: "icon-192.png", badge: "icon-192.png" });
+          else new Notification(n.title || "MyCash", { body: n.body || "", icon: "icon-192.png" });
+        })
+        .catch(() => {});
+    });
+  } catch (e) {
+    console.error("messaging init", e);
+  }
+}
+
+async function ensureToken() {
+  if (!messagingSupported || !msgGetToken || !VAPID_KEY) return null;
+  try {
+    if (!fcmReg) fcmReg = await navigator.serviceWorker.register("firebase-messaging-sw.js");
+    return await msgGetToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: fcmReg });
+  } catch (e) {
+    console.error("getToken", e);
+    return null;
+  }
+}
+
+async function enableNotifications() {
+  if (!currentUser) return false;
+  let perm = Notification.permission;
+  if (perm === "default") {
+    try { perm = await Notification.requestPermission(); } catch (_) { perm = "denied"; }
+  }
+  if (perm !== "granted") {
+    renderNotificationUI(perm);
+    return false;
+  }
+  const token = await ensureToken();
+  if (!token) {
+    renderNotificationUI(perm);
+    return false;
+  }
+  const time = document.getElementById("remind-time").value || "20:00";
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  try {
+    await setDoc(getNotifRef(), { token, enabled: true, time, tz, updatedAt: Date.now() });
+    notifPrefs = { enabled: true, time };
+    renderNotificationUI(perm);
+    return true;
+  } catch (e) {
+    alert("Ошибка сохранения: " + e.message);
+    renderNotificationUI(perm);
+    return false;
+  }
+}
+
+async function disableNotifications() {
+  if (!currentUser) return;
+  try { await updateDoc(getNotifRef(), { enabled: false, updatedAt: Date.now() }); } catch (_) {}
+  notifPrefs.enabled = false;
+  renderNotificationUI(Notification.permission);
+}
+
+async function saveRemindTime() {
+  const time = document.getElementById("remind-time").value || "20:00";
+  notifPrefs.time = time;
+  if (notifPrefs.enabled && currentUser) {
+    try { await updateDoc(getNotifRef(), { time, updatedAt: Date.now() }); } catch (_) {}
+  }
+}
+
+function renderNotificationUI(perm) {
+  const toggle = document.getElementById("remind-toggle");
+  const timeRow = document.getElementById("remind-time-row");
+  const timeInput = document.getElementById("remind-time");
+  const status = document.getElementById("notif-status");
+  if (!toggle) return;
+
+  const p = perm || Notification.permission;
+  const unsupported = !("serviceWorker" in navigator) || !("Notification" in window);
+
+  if (timeInput && !timeInput.value) timeInput.value = notifPrefs.time || "20:00";
+
+  let msg = "";
+  if (unsupported) {
+    msg = "В этом браузере push-уведомления недоступны.";
+  } else if (p === "denied") {
+    msg = "Уведомления заблокированы. Разрешите их в настройках браузера для этого сайта.";
+  } else if (!VAPID_KEY) {
+    msg = "Push не настроен: добавьте VAPID-ключ в app.js (см. комментарий к VAPID_KEY).";
+  } else if (notifPrefs.enabled) {
+    msg = "Включено — напомним каждый день в " + (notifPrefs.time || "20:00") + ".";
+  } else {
+    msg = "Включите, чтобы получать ежедневное напоминание о записи расходов.";
+  }
+
+  toggle.checked = !!notifPrefs.enabled && p === "granted" && !!VAPID_KEY;
+  if (timeRow) timeRow.style.display = toggle.checked ? "flex" : "none";
+  if (status) status.textContent = msg;
+}
+
+async function loadNotificationSettings() {
+  notifPrefs = { enabled: false, time: "20:00" };
+  if (!currentUser) { renderNotificationUI(Notification.permission); return; }
+  try {
+    const snap = await getDoc(getNotifRef());
+    if (snap.exists()) {
+      const d = snap.data() || {};
+      notifPrefs = { enabled: !!d.enabled, time: d.time || "20:00" };
+    }
+  } catch (e) { console.error("load notif", e); }
+  renderNotificationUI(Notification.permission);
+}
+
+document.getElementById("remind-toggle").onchange = async () => {
+  const toggle = document.getElementById("remind-toggle");
+  if (toggle.checked) {
+    const ok = await enableNotifications();
+    if (!ok) toggle.checked = false;
+  } else {
+    await disableNotifications();
+  }
+};
+document.getElementById("remind-time").onchange = saveRemindTime;
+
 applyTheme(localStorage.getItem("theme") || "light");
 updateCustomSwatch();
 syncCustomInputs();
@@ -1515,6 +1659,7 @@ document.getElementById("whats-new-ver").textContent = "Beta " + APP_VERSION;
 document.getElementById("profile-version").textContent = (UPDATES[0].name ? UPDATES[0].name + " · " : "") + "Версия " + APP_VERSION;
 renderWhatsNew();
 subscribeUsersCount();
+initMessaging();
 
 document.getElementById("login-btn").onclick = async () => {
   try {
@@ -2314,6 +2459,7 @@ document.querySelectorAll("#cat-type-tabs .tab").forEach(tab => {
 document.getElementById("menu-settings").onclick = () => {
   updateSyncUI();
   updateAdminUI();
+  loadNotificationSettings();
   document.getElementById("settings-overlay").style.display = "flex";
 };
 
@@ -2687,15 +2833,12 @@ function renderProfileStats() {
 
   setText("pulse-level", ops ? level.name : "Старт");
   setText("pulse-streak", streak + " " + daysWord(streak));
-  setText("pulse-streak-sub", streak ? "серия учёта" : (ops ? "пока нет серии" : "добавьте запись"));
 
   if (totalExp <= 0) {
     setText("pulse-cushion", ops ? "∞" : "—");
-    setText("pulse-cushion-sub", "трат ещё не было");
   } else {
     const cushion = Math.max(0, total / (totalExp / months));
     setText("pulse-cushion", cushion.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + " мес.");
-    setText("pulse-cushion-sub", "хватит на расходы");
   }
 
   const fill = document.getElementById("pulse-bar-fill");
@@ -2708,7 +2851,7 @@ function renderProfileStats() {
     setText("pulse-note", "До уровня «" + next.name + "» — ещё " + left + " " + daysWord(left) + " регулярного учёта.");
   }
 
-  setText("num-months", months ? months + " мес." : "0");
+  setText("num-months", months ? months.toLocaleString("ru-RU") : "0");
   setText("num-ops", ops.toLocaleString("ru-RU"));
   setText("num-biggest", ops ? fmtShort(biggest) : "—");
   if (earliest) {

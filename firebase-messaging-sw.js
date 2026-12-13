@@ -1,0 +1,25 @@
+/* Service worker для push-уведомлений (Firebase Cloud Messaging). */
+importScripts("https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js");
+
+firebase.initializeApp({
+  apiKey: "AIzaSyDhi4TZC8VWF1hkBDXo-hZlunt1uqgtA0U",
+  authDomain: "moneytrack-001.firebaseapp.com",
+  projectId: "moneytrack-001",
+  storageBucket: "moneytrack-001.firebasestorage.app",
+  messagingSenderId: "778536625147",
+  appId: "1:778536625147:web:b63d88be02d8e81b15e15e"
+});
+
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage((payload) => {
+  const n = payload.notification || {};
+  const title = n.title || "MyCash";
+  const options = {
+    body: n.body || "",
+    icon: "icon-192.png",
+    badge: "icon-192.png"
+  };
+  self.registration.showNotification(title, options);
+});

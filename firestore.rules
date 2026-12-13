@@ -40,6 +40,10 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid == userId;
     }
 
+    match /notificationSubscriptions/{userId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
     match /stats/{docId} {
       allow get: if true;
       allow create: if signedIn() && request.resource.data.count is int && request.resource.data.count == 1;

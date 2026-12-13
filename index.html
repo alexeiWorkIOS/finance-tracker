@@ -671,6 +671,31 @@
     .pulse-bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #047857, #10b981); width: 0%; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
     .pulse-note { font-size: 11px; color: var(--muted); line-height: 1.4; }
 
+    /* Профиль: «В цифрах» — отдельные плашки */
+    .ph-nums { display: flex; flex-direction: column; gap: 6px; }
+    .ph-nums-head { display: flex; align-items: center; gap: 8px; }
+    .num-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .num-tile { --tile-tint: rgba(16, 185, 129, 0.12); --tile-color: #059669; position: relative; overflow: hidden; display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 9px; border: 1px solid var(--line); background: linear-gradient(150deg, var(--tile-tint), transparent 68%), var(--soft); }
+    .num-tile::after { content: ""; position: absolute; right: -20px; top: -22px; width: 48px; height: 48px; border-radius: 50%; background: var(--tile-tint); pointer-events: none; }
+    .num-tile > * { position: relative; z-index: 1; }
+    .num-tile-ico { width: 19px; height: 19px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--tile-tint); color: var(--tile-color); }
+    .num-tile-ico svg { display: block; }
+    .num-tile-body { min-width: 0; display: flex; flex-direction: column; gap: 0; }
+    .num-tile-value { font-size: 12px; font-weight: 800; letter-spacing: -0.1px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .num-tile-suffix { font-size: 9px; font-weight: 700; letter-spacing: 0; color: var(--muted); }
+    .num-tile-label { font-size: 8.5px; font-weight: 600; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .num-tile.t-blue { --tile-tint: rgba(37, 99, 235, 0.12); --tile-color: #2563eb; }
+    .num-tile.t-amber { --tile-tint: rgba(245, 158, 11, 0.16); --tile-color: #d97706; }
+    .num-tile.t-violet { --tile-tint: rgba(139, 92, 246, 0.14); --tile-color: #7c3aed; }
+    body[data-theme="dark"] .num-tile { --tile-tint: rgba(52, 211, 153, 0.14); --tile-color: #34d399; }
+    body[data-theme="dark"] .num-tile.t-blue { --tile-tint: rgba(96, 165, 250, 0.15); --tile-color: #60a5fa; }
+    body[data-theme="dark"] .num-tile.t-amber { --tile-tint: rgba(251, 191, 36, 0.16); --tile-color: #fbbf24; }
+    body[data-theme="dark"] .num-tile.t-violet { --tile-tint: rgba(167, 139, 250, 0.16); --tile-color: #a78bfa; }
+    body[data-theme="custom"].custom-dark .num-tile { --tile-tint: rgba(52, 211, 153, 0.14); --tile-color: #34d399; }
+    body[data-theme="custom"].custom-dark .num-tile.t-blue { --tile-tint: rgba(96, 165, 250, 0.15); --tile-color: #60a5fa; }
+    body[data-theme="custom"].custom-dark .num-tile.t-amber { --tile-tint: rgba(251, 191, 36, 0.16); --tile-color: #fbbf24; }
+    body[data-theme="custom"].custom-dark .num-tile.t-violet { --tile-tint: rgba(167, 139, 250, 0.16); --tile-color: #a78bfa; }
+
     /* Цели */
     .goal-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(14, 165, 233, 0.13), transparent 78%); border-radius: 12px; color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }
     .goal-strip:hover { border-color: #0284c7; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.14); }
@@ -727,6 +752,23 @@
     .goal-line-label { font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
     .goal-line-name { font-size: 13.5px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .goal-line .chev { color: var(--muted); flex-shrink: 0; display: flex; }
+
+    /* Напоминания (push-уведомления) */
+    .notif-box { background: var(--soft); border-radius: 14px; padding: 2px 12px; }
+    .notif-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px dashed var(--line); }
+    .notif-row:last-child { border-bottom: none; }
+    .notif-row-text { min-width: 0; }
+    .notif-row-title { font-size: 13.5px; font-weight: 700; }
+    .notif-row-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .notif-row input[type="time"] { width: auto; margin-top: 0; padding: 8px 10px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--text); }
+    .notif-status { padding: 0 0 11px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+    .switch { position: relative; display: inline-flex; width: 46px; height: 26px; flex-shrink: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .switch .track { position: absolute; inset: 0; background: var(--chip); border-radius: 999px; transition: background .2s; }
+    .switch .track::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+    .switch input:checked + .track { background: var(--brand); }
+    .switch input:checked + .track::before { transform: translateX(20px); }
+    body[data-theme="dark"] .switch .track::before { background: #e2e8f0; }
 
     .updates-intro { display: flex; align-items: center; gap: 12px; }
     .updates-intro-ico { width: 44px; height: 44px; border-radius: 13px; background: var(--brand-soft); color: var(--brand); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -1125,18 +1167,39 @@
           <div class="pulse-bar"><div class="pulse-bar-fill" id="pulse-bar-fill"></div></div>
           <div class="pulse-note" id="pulse-note"></div>
         </div>
-        <div class="ph-row">
-          <span class="ph-row-ico" data-icon="target" data-icon-size="16"></span>
-          <div class="ph-row-text">
-            <div class="ph-row-head"><span class="ph-row-title">В цифрах</span></div>
-            <div class="ph-row-line">
-              <span class="ph-num" id="num-months">0</span><span>бюджет</span>
-              <span class="ph-sep">·</span>
-              <span class="ph-num" id="num-ops">0</span><span>записей</span>
-              <span class="ph-sep">·</span>
-              <span>макс.</span><span class="ph-num" id="num-biggest">—</span>
-              <span class="ph-sep">·</span>
-              <span>с</span><span class="ph-num" id="num-since">—</span>
+        <div class="ph-nums">
+          <div class="ph-nums-head">
+            <span class="ph-row-ico" data-icon="target" data-icon-size="16"></span>
+            <span class="ph-row-title">В цифрах</span>
+          </div>
+          <div class="num-grid">
+            <div class="num-tile t-green">
+              <span class="num-tile-ico" data-icon="calendar-days" data-icon-size="12"></span>
+              <div class="num-tile-body">
+                <div class="num-tile-value"><span id="num-months">0</span><span class="num-tile-suffix"> мес.</span></div>
+                <div class="num-tile-label">с бюджетом</div>
+              </div>
+            </div>
+            <div class="num-tile t-blue">
+              <span class="num-tile-ico" data-icon="receipt" data-icon-size="12"></span>
+              <div class="num-tile-body">
+                <div class="num-tile-value" id="num-ops">0</div>
+                <div class="num-tile-label">записей</div>
+              </div>
+            </div>
+            <div class="num-tile t-amber">
+              <span class="num-tile-ico" data-icon="trending-up" data-icon-size="12"></span>
+              <div class="num-tile-body">
+                <div class="num-tile-value" id="num-biggest">—</div>
+                <div class="num-tile-label">макс. операция</div>
+              </div>
+            </div>
+            <div class="num-tile t-violet">
+              <span class="num-tile-ico" data-icon="calendar-clock" data-icon-size="12"></span>
+              <div class="num-tile-body">
+                <div class="num-tile-value" id="num-since">—</div>
+                <div class="num-tile-label">первая запись</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1427,6 +1490,26 @@
         <button class="seg-btn" data-cur="$">$ Доллар</button>
         <button class="seg-btn" data-cur="€">€ Евро</button>
         <button class="seg-btn" data-cur="BYN">BYN Белорусский рубль</button>
+      </div>
+      <div class="field-label">Напоминания</div>
+      <div class="notif-box">
+        <div class="notif-row">
+          <div class="notif-row-text">
+            <div class="notif-row-title">Ежедневное напоминание</div>
+            <div class="notif-row-sub">Напомним записать расходы</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="remind-toggle">
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="notif-row" id="remind-time-row" style="display:none;">
+          <div class="notif-row-text">
+            <div class="notif-row-title">Время напоминания</div>
+          </div>
+          <input type="time" id="remind-time" value="20:00">
+        </div>
+        <div class="notif-status" id="notif-status"></div>
       </div>
       <div class="field-label">Синхронизация</div>
       <div id="sync-private">
