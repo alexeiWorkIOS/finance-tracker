@@ -729,7 +729,7 @@
     }
     /* Новогодняя тема */
     .xmas-snow { display: none; }
-    body[data-theme="xmas"] .xmas-snow { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+    body.xmas .xmas-snow { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
     .xmas-snow i { position: absolute; top: -14px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,0.7); opacity: 0; animation: xmasSnow linear infinite; }
     body[data-theme="dark"] .xmas-snow i { background: #e2e8f0; box-shadow: 0 0 6px rgba(226,232,240,0.5); }
     @keyframes xmasSnow {
@@ -739,7 +739,7 @@
       100% { transform: translate3d(60px, 100vh, 0); opacity: 0; }
     }
     .card-garland { display: none; }
-    body[data-theme="xmas"] .card-garland { display: block; position: absolute; top: 0; left: 0; right: 0; height: 20px; z-index: 2; pointer-events: none; }
+    body.xmas .card-garland { display: block; position: absolute; top: 0; left: 0; right: 0; height: 20px; z-index: 2; pointer-events: none; }
     .card-garland::before { content: ""; position: absolute; left: 6px; right: 6px; top: 4px; height: 15px; border-bottom: 2px solid rgba(120,140,160,0.35); border-radius: 50%; }
     body[data-theme="dark"] .card-garland::before { border-bottom-color: rgba(226,232,240,0.3); }
     .card-garland i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px 1px var(--c); animation: xmasTwinkle 2.4s ease-in-out infinite; }
@@ -752,7 +752,7 @@
     .card-garland i:nth-child(7) { left: 78%; top: 13px; --c: #34d399; animation-delay: 1.8s; }
     .card-garland i:nth-child(8) { left: 90%; top: 9px; --c: #f87171; animation-delay: 2.1s; }
     .avatar-hat { display: none; }
-    body[data-theme="xmas"] .avatar-hat { display: block; position: absolute; width: 46px; height: auto; top: -20px; left: 50%; transform: translateX(-50%) rotate(-8deg); filter: drop-shadow(0 2px 3px rgba(15,23,42,0.35)); pointer-events: none; }
+    body.xmas .avatar-hat { display: block; position: absolute; width: 46px; height: auto; top: -20px; left: 50%; transform: translateX(-50%) rotate(-8deg); filter: drop-shadow(0 2px 3px rgba(15,23,42,0.35)); pointer-events: none; }
     @media (prefers-reduced-motion: reduce) {
       .whats-new-overlay, .whats-new-sheet, .whats-new-overlay.closing, .whats-new-overlay.closing .whats-new-sheet,
       .brand, .brand-name, .brand-beta::after, .brand-snow i, .garland i, .xmas-snow i, .card-garland i,
@@ -1256,6 +1256,7 @@
         <button class="seg-btn" data-theme-val="gray"><span class="theme-swatch" style="--s1:#dfe3e8;--s2:#4b5563;--s3:#9ca3af"></span>Серая</button>
         <button class="seg-btn" data-theme-val="custom"><span class="theme-swatch" id="custom-swatch" style="--s1:#eef2ff;--s2:#4f46e5;--s3:#ffffff"></span>Своя палитра</button>
         <button class="seg-btn" data-theme-val="xmas"><span class="theme-swatch" style="--s1:#ffffff;--s2:#047857;--s3:#dc2626"></span>Новогодняя</button>
+        <button class="seg-btn" data-theme-val="xmas-dark"><span class="theme-swatch" style="--s1:#0f172a;--s2:#34d399;--s3:#dc2626"></span>Новогодняя тёмная</button>
       </div>
       <div class="field-label">Пол</div>
       <div class="seg" id="gender-seg">

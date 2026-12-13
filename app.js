@@ -275,7 +275,7 @@ const fmtShort = n => {
   return Math.round(n).toLocaleString("ru-RU") + " " + currency;
 };
 
-const THEMES = ["light", "dark", "gray", "custom", "xmas"];
+const THEMES = ["light", "dark", "gray", "custom", "xmas", "xmas-dark"];
 const CUSTOM_DEFAULTS = {
   bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937",
   field: "#ffffff", line: "#d6dcee", muted: "#6c7380", btn: "#4f46e5",
@@ -412,7 +412,9 @@ function applyCustomTheme() {
 
 function applyTheme(t) {
   if (!THEMES.includes(t)) t = "light";
-  document.body.dataset.theme = t;
+  const base = t === "xmas-dark" ? "dark" : (t === "xmas" ? "light" : t);
+  document.body.dataset.theme = base;
+  document.body.classList.toggle("xmas", t === "xmas" || t === "xmas-dark");
   localStorage.setItem("theme", t);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (t === "custom") {
@@ -421,7 +423,7 @@ function applyTheme(t) {
     syncCustomInputs();
   } else {
     document.body.classList.remove("custom-dark");
-    const colors = { dark: "#0f172a", gray: "#dfe3e8", xmas: "#047857" };
+    const colors = { dark: "#0f172a", gray: "#dfe3e8", xmas: "#047857", "xmas-dark": "#0f172a" };
     if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
   }
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
