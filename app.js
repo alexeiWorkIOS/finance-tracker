@@ -275,7 +275,7 @@ const fmtShort = n => {
   return Math.round(n).toLocaleString("ru-RU") + " " + currency;
 };
 
-const THEMES = ["light", "dark", "gray", "custom"];
+const THEMES = ["light", "dark", "gray", "custom", "xmas"];
 const CUSTOM_DEFAULTS = {
   bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937",
   field: "#ffffff", line: "#d6dcee", muted: "#6c7380", btn: "#4f46e5",
@@ -421,7 +421,7 @@ function applyTheme(t) {
     syncCustomInputs();
   } else {
     document.body.classList.remove("custom-dark");
-    const colors = { dark: "#0f172a", gray: "#dfe3e8" };
+    const colors = { dark: "#0f172a", gray: "#dfe3e8", xmas: "#047857" };
     if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
   }
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
@@ -2931,3 +2931,22 @@ onAuthStateChanged(auth, user => {
 });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+// Новогодний снег
+(function initXmasSnow() {
+  const box = document.getElementById("xmas-snow");
+  if (!box) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const count = 30;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement("i");
+    const size = 3 + Math.random() * 5;
+    s.style.width = s.style.height = size + "px";
+    s.style.left = (Math.random() * 100).toFixed(2) + "%";
+    s.style.animationDelay = (Math.random() * 14).toFixed(2) + "s";
+    s.style.animationDuration = (7 + Math.random() * 9).toFixed(2) + "s";
+    frag.appendChild(s);
+  }
+  box.appendChild(frag);
+})();

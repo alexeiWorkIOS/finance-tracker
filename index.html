@@ -110,13 +110,10 @@
     .dot.active { width: 20px; border-radius: 3px; background: var(--accent); }
     .bal-card .mini-plus { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .bal-card .mini-plus svg { display: block; }
-    .stats { display: flex; justify-content: space-around; gap: 8px; font-size: 14px; margin-top: 8px; }
-    .balance-card .stats { margin-top: 12px; }
-    .stats .stat-pill { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; }
-    .stats .stat-pill .ico-wrap { margin: 0; display: inline-flex; }
-    .stats .stat-pill > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .stats .inc-pill { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
-    .stats .exp-pill { background: color-mix(in srgb, var(--red) 13%, transparent); color: var(--red); }
+    .stats { display: flex; justify-content: space-around; font-size: 14px; margin-top: 8px; }
+    .balance-card .stats { gap: 8px; margin-top: 12px; }
+    .balance-card .stats > div { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--soft); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .balance-card .stats > div > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     /* Тайник: закладка на блоке баланса */
     .balance-card > .stash-tab {
       position: absolute; top: 0; right: 16px; z-index: 3;
@@ -626,7 +623,7 @@
     .admin-note { margin-top: 10px; text-align: center; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
 
     .profile-head { text-align: center; }
-    .avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(145deg, #34d399, #047857); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 0 0 4px var(--brand-soft), 0 10px 22px rgba(4,120,87,0.3); }
+    .avatar { position: relative; width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(145deg, #34d399, #047857); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 0 0 4px var(--brand-soft), 0 10px 22px rgba(4,120,87,0.3); }
     .avatar svg { display: block; }
     .profile-name { font-size: 18px; font-weight: 700; }
     .profile-email { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: break-all; }
@@ -730,14 +727,41 @@
       0% { opacity: 0; transform: translateY(3px) scale(0.9); }
       100% { opacity: 1; transform: none; }
     }
+    /* Новогодняя тема */
+    .xmas-snow { display: none; }
+    body[data-theme="xmas"] .xmas-snow { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+    .xmas-snow i { position: absolute; top: -14px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,0.7); opacity: 0; animation: xmasSnow linear infinite; }
+    body[data-theme="dark"] .xmas-snow i { background: #e2e8f0; box-shadow: 0 0 6px rgba(226,232,240,0.5); }
+    @keyframes xmasSnow {
+      0% { transform: translate3d(0, -14px, 0); opacity: 0; }
+      8% { opacity: .9; }
+      85% { opacity: .6; }
+      100% { transform: translate3d(60px, 100vh, 0); opacity: 0; }
+    }
+    .card-garland { display: none; }
+    body[data-theme="xmas"] .card-garland { display: block; position: absolute; top: 0; left: 0; right: 0; height: 20px; z-index: 2; pointer-events: none; }
+    .card-garland::before { content: ""; position: absolute; left: 6px; right: 6px; top: 4px; height: 15px; border-bottom: 2px solid rgba(120,140,160,0.35); border-radius: 50%; }
+    body[data-theme="dark"] .card-garland::before { border-bottom-color: rgba(226,232,240,0.3); }
+    .card-garland i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px 1px var(--c); animation: xmasTwinkle 2.4s ease-in-out infinite; }
+    .card-garland i:nth-child(1) { left: 6%; top: 9px; --c: #f87171; }
+    .card-garland i:nth-child(2) { left: 18%; top: 13px; --c: #fbbf24; animation-delay: .3s; }
+    .card-garland i:nth-child(3) { left: 30%; top: 15px; --c: #34d399; animation-delay: .6s; }
+    .card-garland i:nth-child(4) { left: 42%; top: 14px; --c: #60a5fa; animation-delay: .9s; }
+    .card-garland i:nth-child(5) { left: 54%; top: 14px; --c: #f472b6; animation-delay: 1.2s; }
+    .card-garland i:nth-child(6) { left: 66%; top: 15px; --c: #fbbf24; animation-delay: 1.5s; }
+    .card-garland i:nth-child(7) { left: 78%; top: 13px; --c: #34d399; animation-delay: 1.8s; }
+    .card-garland i:nth-child(8) { left: 90%; top: 9px; --c: #f87171; animation-delay: 2.1s; }
+    .avatar-hat { display: none; }
+    body[data-theme="xmas"] .avatar-hat { display: block; position: absolute; width: 46px; height: auto; top: -20px; left: 50%; transform: translateX(-50%) rotate(-8deg); filter: drop-shadow(0 2px 3px rgba(15,23,42,0.35)); pointer-events: none; }
     @media (prefers-reduced-motion: reduce) {
       .whats-new-overlay, .whats-new-sheet, .whats-new-overlay.closing, .whats-new-overlay.closing .whats-new-sheet,
-      .brand, .brand-name, .brand-beta::after, .brand-snow i, .garland i,
+      .brand, .brand-name, .brand-beta::after, .brand-snow i, .garland i, .xmas-snow i, .card-garland i,
       .ana-donut .ana-seg, .ana-bar-fill { animation: none; }
     }
   </style>
 </head>
 <body>
+  <div class="xmas-snow" id="xmas-snow" aria-hidden="true"></div>
   <div id="auth-view" class="card" style="display:none; margin-top:40px;">
     <h3 style="margin:0 0 8px; text-align:center;">Вход в MyCash</h3>
     <input type="email" id="email" placeholder="Электронная почта">
@@ -771,6 +795,7 @@
       <div class="tab" data-tab="savings"><span class="ico-wrap" data-icon="piggy-bank"></span>Копилка</div>
     </div>
     <div class="card balance-card" id="balance-card">
+      <div class="card-garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <button class="stash-tab" id="stash-btn" aria-label="Открыть тайник" title="Тайник">
         <span class="stash-tab-ico" data-icon="key" data-icon-size="13"></span>Тайник
       </button>
@@ -817,8 +842,8 @@
         <div class="dots" id="bal-dots"></div>
       </div>
       <div class="stats">
-        <div class="stat-pill inc-pill"><span class="ico-wrap" data-icon="trending-up" data-icon-size="15"></span>Приход<span id="total-inc">0.00</span></div>
-        <div class="stat-pill exp-pill"><span class="ico-wrap" data-icon="trending-down" data-icon-size="15"></span>Расход<span id="total-exp">0.00</span></div>
+        <div>Приход: <span class="inc" id="total-inc">0.00</span></div>
+        <div>Расход: <span class="exp" id="total-exp">0.00</span></div>
       </div>
       </div>
       <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат">
@@ -890,8 +915,8 @@
     </div>
     <div class="card" style="padding: 12px 16px;">
       <div class="stats" style="margin-top:0;">
-        <div class="stat-pill inc-pill"><span class="ico-wrap" data-icon="trending-up" data-icon-size="15"></span>Приход<span id="ops-inc">0.00</span></div>
-        <div class="stat-pill exp-pill"><span class="ico-wrap" data-icon="trending-down" data-icon-size="15"></span>Расход<span id="ops-exp">0.00</span></div>
+        <div>Приход: <span class="inc" id="ops-inc">0.00</span></div>
+        <div>Расход: <span class="exp" id="ops-exp">0.00</span></div>
       </div>
     </div>
     <div class="card">
@@ -987,7 +1012,7 @@
       <span style="font-weight:700; color:var(--text);">Профиль</span>
     </div>
     <div class="card profile-head">
-      <div class="avatar"><span data-icon="user" data-icon-size="32"></span></div>
+      <div class="avatar"><svg class="avatar-hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M2.6 13.7C3.5 7.3 7.8 3.5 13.4 3.4c2.5-.1 4.7.9 6.2 2.7l-7.1 7.6Z" fill="#dc2626"/><rect x="2.1" y="12.8" width="11.4" height="4.2" rx="2.1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/><circle cx="20.7" cy="5.5" r="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/></svg><span data-icon="user" data-icon-size="32"></span></div>
       <div class="profile-name" id="profile-name">Без имени</div>
       <div class="profile-email" id="profile-email"></div>
       <button class="profile-id" id="copy-user-id" type="button" title="Скопировать ID">
@@ -1230,6 +1255,7 @@
         <button class="seg-btn" data-theme-val="dark"><span class="theme-swatch" style="--s1:#1e293b;--s2:#60a5fa;--s3:#0f172a"></span>Тёмная</button>
         <button class="seg-btn" data-theme-val="gray"><span class="theme-swatch" style="--s1:#dfe3e8;--s2:#4b5563;--s3:#9ca3af"></span>Серая</button>
         <button class="seg-btn" data-theme-val="custom"><span class="theme-swatch" id="custom-swatch" style="--s1:#eef2ff;--s2:#4f46e5;--s3:#ffffff"></span>Своя палитра</button>
+        <button class="seg-btn" data-theme-val="xmas"><span class="theme-swatch" style="--s1:#ffffff;--s2:#047857;--s3:#dc2626"></span>Новогодняя</button>
       </div>
       <div class="field-label">Пол</div>
       <div class="seg" id="gender-seg">
