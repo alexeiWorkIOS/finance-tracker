@@ -624,15 +624,16 @@
     .admin-empty { padding: 18px 0 8px; text-align: center; color: var(--muted); font-size: 13px; }
     .admin-note { margin-top: 10px; text-align: center; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
 
-    .profile-head { text-align: center; }
-    .avatar { position: relative; width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(145deg, #34d399, #047857); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 0 0 4px var(--brand-soft), 0 10px 22px rgba(4,120,87,0.3); }
+    .profile-head { padding: 14px 16px; }
+    .ph-top { display: flex; align-items: center; gap: 12px; }
+    .avatar { position: relative; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(145deg, #34d399, #047857); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 0 4px var(--brand-soft), 0 8px 18px rgba(4,120,87,0.3); }
     .avatar svg { display: block; }
-    .profile-name { font-size: 18px; font-weight: 700; }
-    .profile-email { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: break-all; }
-    .profile-id { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; transition: border-color .2s, background .2s; }
+    .ph-info { min-width: 0; flex: 1; }
+    .profile-name { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-email { font-size: 12px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-id { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; transition: border-color .2s, background .2s; flex-shrink: 0; }
     .profile-id:hover { border-color: var(--brand); background: var(--brand-soft); }
-    .profile-id-label { color: var(--muted); font-weight: 600; }
-    .profile-id-value { letter-spacing: .06em; font-weight: 800; color: var(--brand); }
+    .profile-id-value { letter-spacing: .05em; font-weight: 800; color: var(--brand); }
     .profile-id-copy { display: flex; color: var(--muted); }
     .profile-id-copy svg { display: block; }
     .profile-menu { padding: 4px 12px; }
@@ -652,6 +653,80 @@
     .menu-row .chev { margin-left: auto; color: var(--muted); }
     .menu-row.danger { color: var(--red); }
     .profile-version { padding: 20px 0 6px; text-align: center; font-size: 11.5px; font-weight: 600; letter-spacing: 0.2px; color: var(--muted); }
+
+    /* Профиль: компактная статистика */
+    .ph-stats { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 11px; }
+    .ph-group { display: flex; flex-direction: column; gap: 6px; }
+    .ph-row { display: flex; align-items: flex-start; gap: 10px; }
+    .ph-row-ico { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--brand-soft); color: var(--brand); }
+    .ph-row-ico svg { display: block; }
+    .ph-row-text { min-width: 0; flex: 1; }
+    .ph-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ph-row-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .ph-row-line { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 2px; }
+    .ph-row-line .ph-num { color: var(--text); font-weight: 800; }
+    .ph-sep { color: var(--line); }
+    .pulse-level { flex-shrink: 0; display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: 11px; font-weight: 800; }
+    .pulse-bar { height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+    .pulse-bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #047857, #10b981); width: 0%; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+    .pulse-note { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+    /* Цели */
+    .goal-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(14, 165, 233, 0.13), transparent 78%); border-radius: 12px; color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }
+    .goal-strip:hover { border-color: #0284c7; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.14); }
+    .goal-strip:active { transform: scale(0.99); }
+    .goal-strip-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0369a1, #0ea5e9); color: #fff; box-shadow: 0 4px 10px rgba(3, 105, 161, 0.28); }
+    .goal-strip-ico svg { display: block; }
+    .goal-strip-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .goal-strip-title { font-size: 13.5px; font-weight: 700; }
+    .goal-strip-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .goal-strip .chev { color: #0284c7; flex-shrink: 0; display: flex; }
+
+    .goals-sheet { max-width: 440px; }
+    .goals-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .goal-stat { position: relative; overflow: hidden; border-radius: 14px; padding: 11px 12px; }
+    .goal-stat::after { content: ""; position: absolute; right: -30px; top: -34px; width: 80px; height: 80px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); pointer-events: none; }
+    .goal-stat > * { position: relative; z-index: 1; }
+    .goal-stat.saved { background: linear-gradient(135deg, #0369a1, #0ea5e9); color: #fff; }
+    .goal-stat.active { background: linear-gradient(135deg, #047857, #10b981); color: #fff; }
+    .goal-stat-label { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.78); }
+    .goal-stat-val { margin-top: 2px; font-size: clamp(16px, 4.6vw, 20px); font-weight: 800; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .goal-form { background: var(--soft); border-radius: 14px; padding: 12px; margin-bottom: 4px; }
+    .goal-form .field-label { margin: 0 0 8px; }
+    .goal-form input { margin-top: 9px; }
+    .goal-form #goal-add { margin-top: 10px; }
+    .goals-list { display: flex; flex-direction: column; max-height: 300px; overflow-y: auto; }
+    .goal-row { padding: 12px 0; border-bottom: 1px dashed var(--line); }
+    .goal-row:last-child { border-bottom: none; }
+    .goal-row.closed { opacity: 0.62; }
+    .goal-row.closed .goal-name { text-decoration: line-through; }
+    .goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .goal-name { font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .goal-pct { font-size: 12px; font-weight: 800; flex-shrink: 0; color: var(--brand); }
+    .goal-row.closed .goal-pct { color: var(--muted); }
+    .goal-bar { height: 7px; border-radius: 999px; background: var(--soft); overflow: hidden; margin-top: 8px; }
+    .goal-bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0369a1, #0ea5e9); width: var(--w, 0%); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+    .goal-row.closed .goal-bar-fill { background: var(--muted); }
+    .goal-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+    .goal-saved { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .goal-actions { display: flex; gap: 2px; flex-shrink: 0; }
+    .goal-act { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: none; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+    .goal-act:hover { background: var(--chip); color: var(--text); }
+    .goal-act.done { color: var(--green); }
+    .goal-act svg { display: block; }
+    .goal-topup { display: flex; gap: 6px; margin-top: 10px; }
+    .goal-topup input { flex: 1; min-width: 0; margin-top: 0; padding: 9px 10px; font-size: 14px; }
+    .goal-topup .main-btn { width: auto; margin-top: 0; padding: 9px 14px; font-size: 13px; }
+    .goals-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0 6px; }
+
+    .goal-line { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 0; padding: 10px 12px; border: 1px solid var(--line); background: linear-gradient(120deg, var(--brand-soft), transparent 82%); border-radius: 12px; color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, border-color .2s ease; }
+    .goal-line:hover { border-color: var(--brand); transform: translateY(-1px); }
+    .goal-line-ico { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0369a1, #0ea5e9); color: #fff; }
+    .goal-line-ico svg { display: block; }
+    .goal-line-text { min-width: 0; flex: 1; }
+    .goal-line-label { font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+    .goal-line-name { font-size: 13.5px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .goal-line .chev { color: var(--muted); flex-shrink: 0; display: flex; }
 
     .updates-intro { display: flex; align-items: center; gap: 12px; }
     .updates-intro-ico { width: 44px; height: 44px; border-radius: 13px; background: var(--brand-soft); color: var(--brand); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -874,6 +949,14 @@
         </span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
+      <button class="goal-strip" id="open-goals" aria-label="Открыть цели">
+        <span class="goal-strip-ico" aria-hidden="true" data-icon="target" data-icon-size="18"></span>
+        <span class="goal-strip-text">
+          <span class="goal-strip-title">Цели</span>
+          <span class="goal-strip-sub" id="goals-strip-sub">Цели и накопления</span>
+        </span>
+        <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
+      </button>
     </div>
     <div class="card">
       <select id="account">
@@ -1011,14 +1094,61 @@
       <span style="font-weight:700; color:var(--text);">Профиль</span>
     </div>
     <div class="card profile-head">
-      <div class="avatar"><span data-icon="user" data-icon-size="32"></span></div>
-      <div class="profile-name" id="profile-name">Без имени</div>
-      <div class="profile-email" id="profile-email"></div>
-      <button class="profile-id" id="copy-user-id" type="button" title="Скопировать ID">
-        <span class="profile-id-label">Ваш ID</span>
-        <span class="profile-id-value" id="profile-id">—</span>
-        <span class="profile-id-copy" data-icon="copy" data-icon-size="14"></span>
-      </button>
+      <div class="ph-top">
+        <div class="avatar"><span data-icon="user" data-icon-size="26"></span></div>
+        <div class="ph-info">
+          <div class="profile-name" id="profile-name">Без имени</div>
+          <div class="profile-email" id="profile-email"></div>
+        </div>
+        <button class="profile-id" id="copy-user-id" type="button" title="Скопировать ID">
+          <span class="profile-id-value" id="profile-id">—</span>
+          <span class="profile-id-copy" data-icon="copy" data-icon-size="13"></span>
+        </button>
+      </div>
+      <div class="ph-stats">
+        <div class="ph-group">
+          <div class="ph-row">
+            <span class="ph-row-ico" data-icon="heart-pulse" data-icon-size="16"></span>
+            <div class="ph-row-text">
+              <div class="ph-row-head">
+                <span class="ph-row-title">Финансовый пульс</span>
+                <span class="pulse-level" id="pulse-level">Старт</span>
+              </div>
+              <div class="ph-row-line">
+                <span class="ph-num" id="pulse-streak">0 дней</span>
+                <span class="ph-sep">·</span>
+                <span>подушка</span>
+                <span class="ph-num" id="pulse-cushion">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="pulse-bar"><div class="pulse-bar-fill" id="pulse-bar-fill"></div></div>
+          <div class="pulse-note" id="pulse-note"></div>
+        </div>
+        <div class="ph-row">
+          <span class="ph-row-ico" data-icon="target" data-icon-size="16"></span>
+          <div class="ph-row-text">
+            <div class="ph-row-head"><span class="ph-row-title">В цифрах</span></div>
+            <div class="ph-row-line">
+              <span class="ph-num" id="num-months">0</span><span>бюджет</span>
+              <span class="ph-sep">·</span>
+              <span class="ph-num" id="num-ops">0</span><span>записей</span>
+              <span class="ph-sep">·</span>
+              <span>макс.</span><span class="ph-num" id="num-biggest">—</span>
+              <span class="ph-sep">·</span>
+              <span>с</span><span class="ph-num" id="num-since">—</span>
+            </div>
+          </div>
+        </div>
+        <button class="goal-line" id="goal-line" style="display:none;" aria-label="Открыть цели">
+          <span class="goal-line-ico" id="goal-line-ico" data-icon="target" data-icon-size="15"></span>
+          <span class="goal-line-text">
+            <span class="goal-line-label" id="goal-line-label">Цель в работе</span>
+            <span class="goal-line-name" id="goal-line-name">—</span>
+          </span>
+          <span class="chev" data-icon="chevron-right" data-icon-size="16"></span>
+        </button>
+      </div>
     </div>
     <div class="card community-card">
       <span class="community-ico" data-icon="users" data-icon-size="22"></span>
@@ -1171,6 +1301,35 @@
         </div>
         <button class="debts-closed-toggle" id="pet-visit-show">Добавить визит</button>
       </div>
+    </div>
+  </div>
+
+  <div id="goals-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="goals-title">
+    <div class="sheet goals-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="goals-title"><span class="ico-wrap" data-icon="target" data-icon-size="18"></span>Цели</div>
+        <button class="close-btn" id="goals-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="goals-hero">
+        <div class="goal-stat saved">
+          <div class="goal-stat-label">Всего накоплено</div>
+          <div class="goal-stat-val" id="goals-saved">0 ₽</div>
+        </div>
+        <div class="goal-stat active">
+          <div class="goal-stat-label">Активных целей</div>
+          <div class="goal-stat-val" id="goals-active">0</div>
+        </div>
+      </div>
+      <div class="goal-form">
+        <div class="field-label">Новая цель</div>
+        <input type="text" id="goal-name" placeholder="Название (например, Подушка безопасности)" maxlength="60">
+        <input type="number" id="goal-target" placeholder="Целевая сумма" step="0.01" inputmode="decimal">
+        <button class="main-btn" id="goal-add">Добавить цель</button>
+      </div>
+      <div class="stash-sec-head"><span>Активные</span><span id="goals-count"></span></div>
+      <div class="goals-list" id="goals-list"></div>
+      <button class="debts-closed-toggle" id="goals-closed-toggle" style="display:none;">Показать выполненные</button>
+      <div class="goals-list" id="goals-closed-list" style="display:none;"></div>
     </div>
   </div>
 
@@ -1387,7 +1546,7 @@
   <div id="whats-new-overlay" class="whats-new-overlay" role="dialog" aria-modal="true" aria-labelledby="whats-new-title">
     <div class="whats-new-sheet">
       <div class="wn-grabber"></div>
-      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.10</span> — Что нового</div>
+      <div class="wn-title" id="whats-new-title"><span class="wn-brand">MyCash</span> <span class="wn-ver" id="whats-new-ver">Beta v0.0.11</span> — Что нового</div>
       <div class="wn-sub">Коротко о главном в этом обновлении.</div>
       <div class="wn-list" id="whats-new-list"></div>
       <div id="whats-new-rate"></div>

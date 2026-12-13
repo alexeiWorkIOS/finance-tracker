@@ -26,12 +26,14 @@ let catType = "expense", selectedIcon = "shopping-cart", selectedColor = "#22c55
 let opsFilter = "all", opsType = "all";
 let anaPeriod = "month", anaAccount = "all";
 let debtDocs = [], debtType = "lent", debtsShowClosed = false;
+let goalDocs = [], unsubGoals = null, goalsShowClosed = false, goalTopupId = null;
 let unsubAdmin = null, adminProfiles = [], sessionTimer = null, activeSince = 0;
 let adminOpenUser = null, lastPublishedBalances = "";
 let syncCode = "";
 const getCol = () => syncCode ? collection(db, "spaces", syncCode, "transactions") : collection(db, "users", currentUser.uid, "transactions");
 const getCatCol = () => syncCode ? collection(db, "spaces", syncCode, "categories") : collection(db, "users", currentUser.uid, "categories");
 const getDebtCol = () => syncCode ? collection(db, "spaces", syncCode, "debts") : collection(db, "users", currentUser.uid, "debts");
+const getGoalCol = () => syncCode ? collection(db, "spaces", syncCode, "goals") : collection(db, "users", currentUser.uid, "goals");
 const syncStorageKey = uid => "syncSpace:" + uid;
 
 const DEFAULT_CATS = [
@@ -56,6 +58,24 @@ const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
 
 const UPDATES = [
+  {
+    version: "v0.0.11",
+    name: "MyCash",
+    date: "13 декабря 2026",
+    items: [
+      { icon: "paw-print", title: "Питомцы", text: "Паспорт питомца, события (обработки, прививки) и журнал визитов к ветеринару с фото и PDF." },
+      { icon: "heart-pulse", title: "Финансовый пульс", text: "Уровень дисциплины, серия дней без пропусков и подушка на случай трат." },
+      { icon: "target", title: "Цели и накопления", text: "Цели с прогрессом, пополнением и отметкой о выполнении." },
+      { icon: "eye", title: "Скрытие сумм", text: "Глаз в шапке прячет все суммы на экране — вместо цифр «•••»." },
+      { icon: "bell", title: "Уведомления", text: "Колокольчик в шапке показывает новые обновления и открывает «Что нового»." },
+      { icon: "book-open", title: "Помощь (FAQ)", text: "Ответы на частые вопросы — теперь в профиле." },
+      { icon: "credit-card", title: "Иллюстрации счетов", text: "На карточках появились банковская карта, купюры и копилка." },
+      { icon: "palette", title: "Цветной баланс", text: "Карточка баланса подсвечивается цветом выбранного счёта, с лёгким глянцем." },
+      { icon: "trending-up", title: "Пилюли приход/расход", text: "Суммы дохода и расхода в цветных пилюлях со стрелками тренда." },
+      { icon: "layout-dashboard", title: "Обновлённая шапка", text: "Имя пользователя, плоские иконки без кружков, аккуратный логотип и бейдж BETA." },
+      { icon: "user", title: "Красивый профиль", text: "Градиентный аватар и цветные плитки меню." }
+    ]
+  },
   {
     version: "v0.0.10",
     name: "MyCash",
@@ -156,6 +176,22 @@ const FAQ = [
           "В разделе «Долги» есть две категории: «Мне должны» и «Я должен». Добавьте имя, сумму и при желании комментарий.",
           "Когда долг возвращён, нажмите галочку — запись закроется и перейдёт в историю. Закрытые долги можно показать кнопкой внизу."
         ]
+      },
+      {
+        q: "Как скрыть суммы на экране?",
+        short: "Иконка глаза в шапке.",
+        text: [
+          "Нажмите иконку глаза в верхней части экрана — все суммы заменятся на «•••», чтобы скрыть финансы от посторонних.",
+          "Повторное нажатие возвращает цифры. Настройка запоминается на устройстве."
+        ]
+      },
+      {
+        q: "Как копить на цель?",
+        short: "Профиль → «Цели» → «Добавить цель».",
+        text: [
+          "Создайте цель с названием и суммой. Приложение покажет прогресс: сколько накоплено и сколько осталось до цели.",
+          "Кнопка «+» на цели пополняет её на нужную сумму, галочка отмечает цель выполненной, а выполненные цели можно показать отдельно."
+        ]
       }
     ]
   },
@@ -185,6 +221,36 @@ const FAQ = [
         text: [
           "Нажмите иконку календаря в блоке счетов. Каждая клетка — день, а цвет показывает, сколько вы потратили: от спокойного зелёного до красного.",
           "Карта помогает заметить дни с необычно большими расходами."
+        ]
+      },
+      {
+        q: "Что такое «Финансовый пульс»?",
+        short: "Оценка регулярности учёта и подушка на траты.",
+        text: [
+          "В профиле карточка «Финансовый пульс» показывает, насколько регулярно вы ведёте учёт: серию дней без пропусков и уровень от «Разгон» до «Автопилот».",
+          "Там же считается «подушка» — на сколько месяцев текущего баланса хватит при среднем уровне расходов."
+        ]
+      }
+    ]
+  },
+  {
+    title: "Питомцы",
+    icon: "paw-print",
+    items: [
+      {
+        q: "Как добавить питомца?",
+        short: "Профиль → «Питомцы» → «+».",
+        text: [
+          "Откройте раздел «Питомцы» в профиле и нажмите кнопку «+». Выберите эмодзи-аватар и цвет, укажите кличку, возраст, вес и номер чипа.",
+          "Питомцев можно добавить несколько — переключайтесь между ними кнопками-аватарами сверху."
+        ]
+      },
+      {
+        q: "Что такое события и визиты к ветеринару?",
+        short: "Напоминания об обработках и история здоровья.",
+        text: [
+          "В карточке питомца два списка. «События» — это обработки от блох и клещей, прививки и другие плановые процедуры с датой: приложение показывает, сколько дней осталось.",
+          "«Визиты к ветеринару» — журнал посещений, куда можно прикрепить фото и PDF результатов."
         ]
       }
     ]
@@ -1149,6 +1215,226 @@ document.getElementById("pet-visit-add").onclick = addPetVisit;
 document.getElementById("pet-visit-cancel").onclick = () => togglePetVisitForm(false);
 document.getElementById("pet-visit-show").onclick = () => togglePetVisitForm(true);
 
+/* ===== Цели ===== */
+function goalWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "цель";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "цели";
+  return "целей";
+}
+
+function goalPct(g) {
+  const target = Number(g.target) || 0;
+  const saved = Math.max(0, Number(g.saved) || 0);
+  return target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
+}
+
+function renderGoalSpotlight() {
+  const line = document.getElementById("goal-line");
+  if (!line) return;
+  const completed = goalDocs.filter(g => g.completed).sort((a, b) => (Number(b.completedAt) || 0) - (Number(a.completedAt) || 0))[0];
+  const active = goalDocs.filter(g => !g.completed).sort((a, b) => goalPct(b) - goalPct(a))[0];
+  const label = document.getElementById("goal-line-label");
+  const name = document.getElementById("goal-line-name");
+  const ico = document.getElementById("goal-line-ico");
+
+  if (completed) {
+    if (label) label.textContent = "Главная закрытая цель";
+    if (name) name.textContent = completed.name || "Цель";
+    if (ico) ico.innerHTML = svgIcon("check", 16);
+    line.style.display = "flex";
+  } else if (active) {
+    if (label) label.textContent = "Цель в работе";
+    if (name) name.textContent = (active.name || "Цель") + " · " + goalPct(active) + "%";
+    if (ico) ico.innerHTML = svgIcon("target", 16);
+    line.style.display = "flex";
+  } else {
+    line.style.display = "none";
+  }
+}
+
+function renderGoals() {
+  const active = goalDocs.filter(g => !g.completed);
+  const closed = goalDocs.filter(g => g.completed);
+  const totalSaved = active.reduce((s, g) => s + (Number(g.saved) || 0), 0);
+
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+  const stripSub = document.getElementById("goals-strip-sub");
+  if (stripSub) {
+    if (!goalDocs.length) stripSub.textContent = "Цели и накопления";
+    else if (active.length) {
+      const top = active.slice().sort((a, b) => goalPct(b) - goalPct(a))[0];
+      stripSub.textContent = active.length + " " + goalWord(active.length) + (top ? " · " + (top.name || "Цель") + " " + goalPct(top) + "%" : "");
+    } else {
+      stripSub.textContent = "Все цели выполнены 🎉";
+    }
+  }
+
+  renderGoalSpotlight();
+
+  const list = document.getElementById("goals-list");
+  if (!list) return;
+  setText("goals-saved", fmtShort(totalSaved));
+  setText("goals-active", String(active.length));
+  setText("goals-count", goalDocs.length ? goalDocs.length + " " + goalWord(goalDocs.length) : "");
+
+  list.innerHTML = "";
+  if (!goalDocs.length) {
+    list.innerHTML = "<div class='goals-empty'>Целей пока нет.<br>Добавьте первую — например, «Подушка на 3 месяца».</div>";
+  } else if (!active.length) {
+    list.innerHTML = "<div class='goals-empty'>Активных целей нет.<br>Все цели выполнены — отличная работа!</div>";
+  } else {
+    active.forEach(g => list.appendChild(goalRow(g)));
+  }
+
+  const closedList = document.getElementById("goals-closed-list");
+  const toggle = document.getElementById("goals-closed-toggle");
+  if (closedList && toggle) {
+    closedList.innerHTML = "";
+    closedList.style.display = goalsShowClosed ? "flex" : "none";
+    toggle.style.display = closed.length ? "flex" : "none";
+    toggle.textContent = (goalsShowClosed ? "Скрыть выполненные" : "Показать выполненные") + " (" + closed.length + ")";
+    if (goalsShowClosed) closed.forEach(g => closedList.appendChild(goalRow(g)));
+  }
+}
+
+function goalRow(g) {
+  const completed = !!g.completed;
+  const target = Number(g.target) || 0;
+  const saved = Math.max(0, Number(g.saved) || 0);
+  const pct = goalPct(g);
+  const row = document.createElement("div");
+  row.className = "goal-row" + (completed ? " closed" : "");
+  row.innerHTML = "<div class='goal-top'><div class='goal-name'>" + esc(g.name || "Цель") + "</div>" +
+    "<span class='goal-pct'>" + (completed ? "✓ " : "") + pct + "%</span></div>" +
+    "<div class='goal-bar'><div class='goal-bar-fill' style='--w:" + pct + "%'></div></div>" +
+    "<div class='goal-meta'><span class='goal-saved'>" + (completed ? "выполнено · " : "накоплено ") + fmtShort(saved) + " из " + fmtShort(target) + "</span>" +
+    "<span class='goal-actions'>" +
+    (completed ? "" :
+      "<button class='goal-act add' title='Пополнить' aria-label='Пополнить цель'>" + svgIcon("plus", 16) + "</button>" +
+      "<button class='goal-act done' title='Отметить выполненной' aria-label='Отметить выполненной'>" + svgIcon("check", 16) + "</button>") +
+    "<button class='goal-act' title='Удалить' aria-label='Удалить цель'>" + svgIcon("trash-2", 15) + "</button>" +
+    "</span></div>";
+
+  if (completed) {
+    row.querySelector(".goal-act").onclick = () => removeGoal(g);
+  } else {
+    row.querySelector(".goal-act.add").onclick = () => toggleGoalTopup(g);
+    row.querySelector(".goal-act.done").onclick = () => completeGoal(g);
+    row.querySelector(".goal-act:last-child").onclick = () => removeGoal(g);
+    if (goalTopupId === g.id) {
+      const wrap = document.createElement("div");
+      wrap.className = "goal-topup";
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.inputMode = "decimal";
+      inp.step = "0.01";
+      inp.placeholder = "Сумма пополнения";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "main-btn";
+      btn.textContent = "Добавить";
+      const apply = () => topUpGoal(g, inp.value);
+      btn.onclick = apply;
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") apply(); });
+      wrap.appendChild(inp);
+      wrap.appendChild(btn);
+      row.appendChild(wrap);
+      setTimeout(() => inp.focus(), 0);
+    }
+  }
+  return row;
+}
+
+function toggleGoalTopup(g) {
+  goalTopupId = goalTopupId === g.id ? null : g.id;
+  renderGoals();
+}
+
+async function topUpGoal(g, raw) {
+  const amount = parseFloat(raw);
+  if (!amount || amount <= 0) return alert("Введите сумму");
+  try {
+    await updateDoc(doc(getGoalCol(), g.id), { saved: (Number(g.saved) || 0) + amount });
+    goalTopupId = null;
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+async function completeGoal(g) {
+  if (!confirm("Отметить цель «" + (g.name || "") + "» выполненной?")) return;
+  try {
+    await updateDoc(doc(getGoalCol(), g.id), { completed: true, completedAt: Date.now() });
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+async function removeGoal(g) {
+  if (!confirm("Удалить цель «" + (g.name || "") + "»?")) return;
+  try { await deleteDoc(doc(getGoalCol(), g.id)); } catch (e) { alert("Ошибка удаления: " + e.message); }
+}
+
+async function addGoal() {
+  if (!currentUser) return;
+  const name = document.getElementById("goal-name").value.trim().slice(0, 60);
+  const target = parseFloat(document.getElementById("goal-target").value);
+  if (!name) return alert("Введите название цели");
+  if (!target || target <= 0) return alert("Введите целевую сумму");
+  try {
+    await addDoc(getGoalCol(), { name, target, saved: 0, completed: false, completedAt: null, createdAt: Date.now() });
+    document.getElementById("goal-name").value = "";
+    document.getElementById("goal-target").value = "";
+    document.getElementById("goal-name").focus();
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+function openGoals() {
+  if (!currentUser) return;
+  const ov = document.getElementById("goals-overlay");
+  if (!ov || ov.style.display === "flex") return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  goalTopupId = null;
+  renderGoals();
+  const sheet = ov.querySelector(".goals-sheet");
+  if (sheet) sheet.scrollTop = 0;
+}
+
+function closeGoals() {
+  const ov = document.getElementById("goals-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
+  goalTopupId = null;
+}
+
+function subscribeGoals() {
+  if (unsubGoals) { unsubGoals(); unsubGoals = null; }
+  goalDocs = [];
+  renderGoals();
+  if (!currentUser) return;
+  unsubGoals = onSnapshot(query(getGoalCol(), orderBy("createdAt", "asc")), snap => {
+    goalDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderGoals();
+  }, err => console.error("goals", err));
+}
+
+document.getElementById("open-goals").onclick = openGoals;
+document.getElementById("goal-line").onclick = openGoals;
+document.getElementById("goals-close").onclick = closeGoals;
+document.getElementById("goals-overlay").onclick = (e) => {
+  if (e.target.id === "goals-overlay") closeGoals();
+};
+document.getElementById("goal-add").onclick = addGoal;
+["goal-name", "goal-target"].forEach(id => {
+  document.getElementById(id).addEventListener("keydown", e => {
+    if (e.key === "Enter") addGoal();
+  });
+});
+document.getElementById("goals-closed-toggle").onclick = () => {
+  goalsShowClosed = !goalsShowClosed;
+  renderGoals();
+};
+
 const WHATS_NEW_VERSION = APP_VERSION;
 
 function openWhatsNew() {
@@ -1208,6 +1494,8 @@ document.addEventListener("keydown", e => {
   if (stashOv && stashOv.style.display === "flex") closeStash();
   const debtsOv = document.getElementById("debts-overlay");
   if (debtsOv && debtsOv.style.display === "flex") closeDebts();
+  const goalsOv = document.getElementById("goals-overlay");
+  if (goalsOv && goalsOv.style.display === "flex") closeGoals();
   const petsOv = document.getElementById("pets-overlay");
   if (petsOv && petsOv.style.display === "flex") closePets();
   const paletteOv = document.getElementById("palette-overlay");
@@ -1392,6 +1680,7 @@ function render() {
 
   renderRecent();
   renderList();
+  renderProfileStats();
   if (document.getElementById("analytics-view").style.display !== "none") renderAnalytics();
   if (document.getElementById("calendar-view").style.display !== "none") renderHeatmap();
   publishBalance();
@@ -2305,6 +2594,7 @@ function subscribeData() {
   render();
   subscribeDebts();
   subscribePets();
+  subscribeGoals();
 
   unsubCats = onSnapshot(query(getCatCol(), orderBy("createdAt", "asc")), snap => {
     categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2341,6 +2631,93 @@ function fillProfileFields() {
   document.getElementById("profile-name-input").value = name;
   const idEl = document.getElementById("profile-id");
   if (idEl) idEl.textContent = currentUser ? makeUserId(currentUser.uid) : "—";
+}
+
+/* Компактные карточки в профиле: «Финансовый пульс» и «В цифрах» */
+const PULSE_LEVELS = [
+  { min: 0, name: "Разгон" },
+  { min: 3, name: "В ритме" },
+  { min: 7, name: "Дисциплина" },
+  { min: 14, name: "Система" },
+  { min: 30, name: "Автопилот" }
+];
+
+function renderProfileStats() {
+  const DAY = 86400000;
+  const daySet = new Set();
+  const monthSet = new Set();
+  let totalInc = 0, totalExp = 0, earliest = null, biggest = 0;
+  allDocs.forEach(d => {
+    const amt = Number(d.amount) || 0;
+    if (d.type === "income") totalInc += amt; else totalExp += amt;
+    if (amt > biggest) biggest = amt;
+    const ts = d.createdAt ? new Date(d.createdAt).getTime() : null;
+    if (ts) {
+      const dt = new Date(ts);
+      daySet.add(dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate());
+      monthSet.add(dt.getFullYear() + "-" + (dt.getMonth() + 1));
+      if (!earliest || ts < earliest) earliest = ts;
+    }
+  });
+
+  const total = totalInc - totalExp;
+  const months = monthSet.size;
+  const ops = allDocs.length;
+
+  // Серия «дней без пропусков»
+  const hasDay = ts => {
+    const dt = new Date(ts);
+    return daySet.has(dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate());
+  };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let cursor = today.getTime();
+  if (!hasDay(cursor)) cursor -= DAY; // сегодня ещё можно успеть
+  let streak = 0;
+  while (hasDay(cursor)) { streak++; cursor -= DAY; }
+
+  // Уровень дисциплины
+  let lvlIdx = 0;
+  for (let i = 0; i < PULSE_LEVELS.length; i++) if (streak >= PULSE_LEVELS[i].min) lvlIdx = i;
+  const level = PULSE_LEVELS[lvlIdx];
+  const next = PULSE_LEVELS[lvlIdx + 1];
+  const pct = next ? Math.min(1, (streak - level.min) / (next.min - level.min)) : 1;
+
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+  setText("pulse-level", ops ? level.name : "Старт");
+  setText("pulse-streak", streak + " " + daysWord(streak));
+  setText("pulse-streak-sub", streak ? "серия учёта" : (ops ? "пока нет серии" : "добавьте запись"));
+
+  if (totalExp <= 0) {
+    setText("pulse-cushion", ops ? "∞" : "—");
+    setText("pulse-cushion-sub", "трат ещё не было");
+  } else {
+    const cushion = Math.max(0, total / (totalExp / months));
+    setText("pulse-cushion", cushion.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + " мес.");
+    setText("pulse-cushion-sub", "хватит на расходы");
+  }
+
+  const fill = document.getElementById("pulse-bar-fill");
+  if (fill) fill.style.width = Math.round((ops ? pct : 0) * 100) + "%";
+
+  if (!ops) setText("pulse-note", "Добавьте первую операцию — и пульс запустится.");
+  else if (!next) setText("pulse-note", "Месяц без пропусков — финансы на автопилоте. Так держать!");
+  else {
+    const left = next.min - streak;
+    setText("pulse-note", "До уровня «" + next.name + "» — ещё " + left + " " + daysWord(left) + " регулярного учёта.");
+  }
+
+  setText("num-months", months ? months + " мес." : "0");
+  setText("num-ops", ops.toLocaleString("ru-RU"));
+  setText("num-biggest", ops ? fmtShort(biggest) : "—");
+  if (earliest) {
+    const d = new Date(earliest);
+    const sameYear = d.getFullYear() === new Date().getFullYear();
+    setText("num-since", d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) + (sameYear ? "" : " " + String(d.getFullYear()).slice(2)));
+  } else {
+    setText("num-since", "—");
+  }
 }
 
 let registeredUsers = null;
@@ -2853,8 +3230,10 @@ onAuthStateChanged(auth, user => {
   if (unsubPetEvents) { unsubPetEvents(); unsubPetEvents = null; }
   if (unsubPetVisits) { unsubPetVisits(); unsubPetVisits = null; }
   if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
+  if (unsubGoals) { unsubGoals(); unsubGoals = null; }
   stashDocs = [];
   debtDocs = [];
+  goalDocs = [];
   petDocs = [];
   petEventDocs = [];
   petVisitDocs = [];
@@ -2869,6 +3248,8 @@ onAuthStateChanged(auth, user => {
   if (stashOv) stashOv.style.display = "none";
   const debtsOv = document.getElementById("debts-overlay");
   if (debtsOv) debtsOv.style.display = "none";
+  const goalsOv = document.getElementById("goals-overlay");
+  if (goalsOv) goalsOv.style.display = "none";
   const petsOv = document.getElementById("pets-overlay");
   if (petsOv) petsOv.style.display = "none";
   const adminOv = document.getElementById("admin-overlay");

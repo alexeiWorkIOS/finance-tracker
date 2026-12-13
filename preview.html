@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MyCash — макет плашек Приход/Расход</title>
+<style>
+  :root {
+    --bg: #f3f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280;
+    --line: #e5e7eb; --chip: #e5e7eb; --soft: #f9fafb;
+    --accent: #2563eb; --brand: #047857; --brand-soft: #d1fae5;
+    --green: #16a34a; --red: #dc2626;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 16px; background: var(--bg); color: var(--text); max-width: 500px; }
+
+  .tabs { display: flex; background: var(--chip); padding: 4px; border-radius: 12px; margin-bottom: 16px; }
+  .tab { flex: 1; text-align: center; padding: 10px 2px; border-radius: 9px; font-weight: 600; font-size: 13px; color: var(--muted); }
+  .tab.active { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+  .card { background: var(--surface); padding: 16px; border-radius: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 10px 26px -12px rgba(15,23,42,0.16); margin-bottom: 16px; }
+  .section-label { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 20px 0 8px; }
+
+  .balance-card { position: relative; overflow: hidden; background: radial-gradient(820px 400px at 0% -10%, rgba(59,130,246,0.10), transparent 60%), radial-gradient(720px 380px at 100% 110%, rgba(16,185,129,0.12), transparent 60%), var(--surface); }
+  .balance-card::before, .balance-card::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+  .balance-card::before { width: 220px; height: 220px; top: -120px; right: -80px; background: radial-gradient(circle, rgba(37,99,235,0.22), transparent 68%); }
+  .balance-card::after { width: 200px; height: 200px; bottom: -130px; left: -70px; background: radial-gradient(circle, rgba(34,197,94,0.18), transparent 68%); }
+  .balance-card > * { position: relative; z-index: 1; }
+  .balance-head { position: relative; }
+
+  /* Своя карточка счёта в каждой вкладке */
+  .balance-card[data-acc] .bal-title { display: none; }
+  .balance-card[data-acc] .bal-row { display: none; }
+  .balance-card[data-acc] .bal-carousel > .nav-arrow { display: none; }
+  .balance-card[data-acc] .dots { display: none; }
+  .balance-card[data-acc] .bal-track { padding: 0; margin: 0; overflow: visible; gap: 0; }
+  .balance-card[data-acc] .bal-card { display: none; }
+  .balance-card[data-acc="card"] .bal-card[data-acc="card"],
+  .balance-card[data-acc="cash"] .bal-card[data-acc="cash"],
+  .balance-card[data-acc="savings"] .bal-card[data-acc="savings"] { display: flex; }
+
+  .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 5px 0 9px; }
+  .bal-title { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .balance { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: -0.4px; }
+  .sub-bals { margin: 6px 0 2px; }
+  .bal-carousel { display: flex; align-items: center; gap: 8px; }
+  .bal-track { display: flex; gap: 32px; overflow-x: auto; scroll-snap-type: x mandatory; flex: 1; padding: 10px 16px 22px; margin: -10px -16px -22px; scroll-padding-left: 16px; scrollbar-width: none; }
+  .bal-track::-webkit-scrollbar { display: none; }
+  .bal-card { position: relative; overflow: hidden; flex: 0 0 100%; scroll-snap-align: start; border: none; border-radius: 16px; padding: 15px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; min-height: 82px; box-shadow: 0 1px 3px rgba(15,23,42,0.10), 0 6px 16px rgba(15,23,42,0.18); }
+  .bal-card::after { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.13); top: -52px; right: -32px; pointer-events: none; }
+  .bal-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 40%, rgba(255,255,255,0) 58%); pointer-events: none; }
+  .bal-card > * { position: relative; z-index: 1; }
+  .bal-card .bal-art { position: absolute; z-index: 0; right: 8px; bottom: 0; width: 74px; height: auto; opacity: 0.9; pointer-events: none; }
+  .bal-card[data-acc="card"] { background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 48%, #6366f1 100%); }
+  .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #064e3b 0%, #047857 48%, #10b981 100%); }
+  .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #831843 0%, #9d174d 48%, #ec4899 100%); }
+  .bal-card-name { font-size: 12.5px; color: rgba(255,255,255,0.85); font-weight: 700; letter-spacing: 0.2px; display: flex; align-items: center; gap: 7px; }
+  .bal-card-name .ico-wrap { background: rgba(255,255,255,0.2); border-radius: 8px; padding: 5px; margin: 0; }
+  .bal-card-name .ico-wrap svg { display: block; }
+  .bal-card-sum { font-size: 23px; font-weight: 800; letter-spacing: -0.3px; margin-top: 4px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .bal-card > div:first-child { min-width: 0; }
+  .bal-flow { display: flex; gap: 12px; margin-top: 6px; font-size: 11.5px; font-weight: 600; }
+  .bal-flow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bal-flow span:first-child { color: #bbf7d0; }
+  .bal-flow span:last-child { color: #fecaca; }
+  .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 3px 10px rgba(15,23,42,0.10); }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  .dot.active { width: 20px; border-radius: 3px; background: var(--accent); }
+  .bal-card .mini-plus { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .bal-card .mini-plus svg { display: block; }
+
+  .stats { display: flex; justify-content: space-around; font-size: 14px; margin-top: 8px; }
+  .balance-card .stats { gap: 8px; margin-top: 12px; }
+  .balance-card .stats .stat-pill { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; }
+  .balance-card .stats .stat-pill .ico-wrap { margin: 0; display: inline-flex; }
+  .balance-card .stats .stat-pill > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .balance-card .stats .inc-pill { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+  .balance-card .stats .exp-pill { background: color-mix(in srgb, var(--red) 13%, transparent); color: var(--red); }
+
+  .ico-wrap { display: inline-flex; vertical-align: -3px; margin-right: 4px; }
+  .ico-wrap svg { display: block; }
+</style>
+</head>
+<body>
+  <div class="tabs">
+    <div class="tab active">Общий</div>
+    <div class="tab">Карта</div>
+    <div class="tab">Наличка</div>
+    <div class="tab">Копилка</div>
+  </div>
+
+  <!-- Общий -->
+  <div class="card balance-card">
+    <div class="balance-head">
+      <div id="bal-title" class="bal-title"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg></span>Общий баланс</div>
+      <div class="bal-row"><div class="balance">12 345,67 ₽</div></div>
+      <div class="sub-bals">
+        <div class="bal-carousel">
+          <button class="nav-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+          <div class="bal-track">
+            <div class="bal-card" data-acc="card">
+              <svg class="bal-art" viewBox="0 0 80 54" aria-hidden="true" style="transform: rotate(-9deg);"><rect x="5" y="7" width="64" height="40" rx="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.92)" stroke-width="2.5"/><rect x="11" y="16" width="19" height="13" rx="3" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"/><line x1="36" y1="17" x2="60" y2="17" stroke="rgba(255,255,255,0.88)" stroke-width="2.6" stroke-linecap="round"/><line x1="6" y1="39" x2="68" y2="39" stroke="rgba(255,255,255,0.88)" stroke-width="3.2"/></svg>
+              <div>
+                <div class="bal-card-name"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></span>Карта</div>
+                <div class="bal-card-sum">8 240,00 ₽</div>
+                <div class="bal-flow"><span>+1 200,00</span><span>−340,00</span></div>
+              </div>
+              <button class="mini-plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+            </div>
+            <div class="bal-card" data-acc="cash">
+              <svg class="bal-art" viewBox="0 0 80 54" aria-hidden="true"><rect x="16" y="16" width="50" height="30" rx="4" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.92)" stroke-width="2.4" transform="rotate(-7 41 31)"/><rect x="9" y="9" width="50" height="30" rx="4" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.92)" stroke-width="2.4"/><circle cx="34" cy="24" r="7" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.2"/><rect x="11" y="35" width="46" height="3.6" rx="1.8" fill="rgba(255,255,255,0.9)"/></svg>
+              <div>
+                <div class="bal-card-name"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>Наличка</div>
+                <div class="bal-card-sum">1 400,00 ₽</div>
+                <div class="bal-flow"><span>+300,00</span><span>−120,00</span></div>
+              </div>
+              <button class="mini-plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+            </div>
+            <div class="bal-card" data-acc="savings">
+              <svg class="bal-art" viewBox="0 0 80 54" aria-hidden="true"><ellipse cx="40" cy="34" rx="24" ry="17" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.92)" stroke-width="2.4"/><rect x="18" y="48" width="7" height="6" rx="2" fill="rgba(255,255,255,0.92)"/><rect x="48" y="48" width="7" height="6" rx="2" fill="rgba(255,255,255,0.92)"/><path d="M30 18 l5 7 l-8 2 z" fill="rgba(255,255,255,0.92)"/><ellipse cx="63" cy="33" rx="7" ry="6" fill="rgba(255,255,255,0.32)" stroke="rgba(255,255,255,0.92)" stroke-width="2.2"/><circle cx="37" cy="25" r="2.2" fill="rgba(255,255,255,0.96)"/><rect x="43" y="15" width="13" height="2.6" rx="1.3" fill="rgba(255,255,255,0.92)"/><path d="M16 29 c-4 0 -6 3 -4 6 c1.4 2 3.2 2 4.4 1" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2.4" stroke-linecap="round"/></svg>
+              <div>
+                <div class="bal-card-name"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg></span>Копилка</div>
+                <div class="bal-card-sum">2 705,67 ₽</div>
+                <div class="bal-flow"><span>+0,00</span><span>−400,00</span></div>
+              </div>
+              <button class="mini-plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+            </div>
+          </div>
+          <button class="nav-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div class="dots"><i class="dot active"></i><i class="dot"></i><i class="dot"></i></div>
+      </div>
+      <div class="stats">
+        <div class="stat-pill inc-pill"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>Приход<span>+1 500,00 ₽</span></div>
+        <div class="stat-pill exp-pill"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span>Расход<span>−860,00 ₽</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Карта -->
+  <div class="section-label">Карта</div>
+  <div class="card balance-card" data-acc="card">
+    <div class="balance-head">
+      <div class="bal-title"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></span>Баланс карты</div>
+      <div class="bal-row"><div class="balance">8 240,00 ₽</div></div>
+      <div class="sub-bals"><div class="bal-carousel"><div class="bal-track">
+        <div class="bal-card" data-acc="card">
+          <svg class="bal-art" viewBox="0 0 80 54" aria-hidden="true" style="transform: rotate(-9deg);"><rect x="5" y="7" width="64" height="40" rx="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.92)" stroke-width="2.5"/><rect x="11" y="16" width="19" height="13" rx="3" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"/><line x1="36" y1="17" x2="60" y2="17" stroke="rgba(255,255,255,0.88)" stroke-width="2.6" stroke-linecap="round"/><line x1="6" y1="39" x2="68" y2="39" stroke="rgba(255,255,255,0.88)" stroke-width="3.2"/></svg>
+          <div>
+            <div class="bal-card-name"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></span>Карта</div>
+            <div class="bal-card-sum">8 240,00 ₽</div>
+            <div class="bal-flow"><span>+1 200,00</span><span>−340,00</span></div>
+          </div>
+          <button class="mini-plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+        </div>
+      </div></div></div>
+      <div class="stats">
+        <div class="stat-pill inc-pill"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>Приход<span>+1 200,00 ₽</span></div>
+        <div class="stat-pill exp-pill"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span>Расход<span>−340,00 ₽</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Наличка -->
+  <div class="section-label">Наличка</div>
+  <div class="card balance-card" data-acc="cash">
+    <div class="balance-head">
+      <div class="bal-title"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>Баланс наличных</div>
+      <div class="bal-row"><div class="balance">1 400,00 ₽</div></div>
+      <div class="sub-bals"><div class="bal-carousel"><div class="bal-track">
+        <div class="bal-card" data-acc="cash">
+          <svg class="bal-art" viewBox="0 0 80 54" aria-hidden="true"><rect x="16" y="16" width="50" height="30" rx="4" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.92)" stroke-width="2.4" transform="rotate(-7 41 31)"/><rect x="9" y="9" width="50" height="30" rx="4" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.92)" stroke-width="2.4"/><circle cx="34" cy="24" r="7" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.2"/><rect x="11" y="35" width="46" height="3.6" rx="1.8" fill="rgba(255,255,255,0.9)"/></svg>
+          <div>
+            <div class="bal-card-name"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>Наличка</div>
+            <div class="bal-card-sum">1 400,00 ₽</div>
+            <div class="bal-flow"><span>+300,00</span><span>−120,00</span></div>
+          </div>
+          <button class="mini-plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+        </div>
+      </div></div></div>
+      <div class="stats">
+        <div class="stat-pill inc-pill"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>Приход<span>+300,00 ₽</span></div>
+        <div class="stat-pill exp-pill"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span>Расход<span>−120,00 ₽</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Копилка -->
+  <div class="section-label">Копилка</div>
+  <div class="card balance-card" data-acc="savings">
+    <div class="balance-head">
+      <div class="bal-title"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg></span>Баланс копилки</div>
+      <div class="bal-row"><div class="balance">2 705,67 ₽</div></div>
+      <div class="sub-bals"><div class="bal-carousel"><div class="bal-track">
+        <div class="bal-card" data-acc="savings">
+          <svg class="bal-art" viewBox="0 0 80 54" aria-hidden="true"><ellipse cx="40" cy="34" rx="24" ry="17" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.92)" stroke-width="2.4"/><rect x="18" y="48" width="7" height="6" rx="2" fill="rgba(255,255,255,0.92)"/><rect x="48" y="48" width="7" height="6" rx="2" fill="rgba(255,255,255,0.92)"/><path d="M30 18 l5 7 l-8 2 z" fill="rgba(255,255,255,0.92)"/><ellipse cx="63" cy="33" rx="7" ry="6" fill="rgba(255,255,255,0.32)" stroke="rgba(255,255,255,0.92)" stroke-width="2.2"/><circle cx="37" cy="25" r="2.2" fill="rgba(255,255,255,0.96)"/><rect x="43" y="15" width="13" height="2.6" rx="1.3" fill="rgba(255,255,255,0.92)"/><path d="M16 29 c-4 0 -6 3 -4 6 c1.4 2 3.2 2 4.4 1" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <div>
+            <div class="bal-card-name"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg></span>Копилка</div>
+            <div class="bal-card-sum">2 705,67 ₽</div>
+            <div class="bal-flow"><span>+0,00</span><span>−400,00</span></div>
+          </div>
+          <button class="mini-plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+        </div>
+      </div></div></div>
+      <div class="stats">
+        <div class="stat-pill inc-pill"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>Приход<span>+0,00 ₽</span></div>
+        <div class="stat-pill exp-pill"><span class="ico-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></span>Расход<span>−400,00 ₽</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
