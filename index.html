@@ -66,17 +66,16 @@
     .balance-card::after { width: 200px; height: 200px; bottom: -130px; left: -70px; background: radial-gradient(circle, rgba(34,197,94,0.18), transparent 68%); }
     .balance-card > * { position: relative; z-index: 1; }
     .balance-head { position: relative; }
-    .balance-card[data-acc] .balance-head { border-radius: 14px; padding: 14px; margin: -6px -6px 6px; overflow: hidden; }
-    .balance-card[data-acc="card"] .balance-head { background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 48%, #6366f1 100%); }
-    .balance-card[data-acc="cash"] .balance-head { background: linear-gradient(135deg, #064e3b 0%, #047857 48%, #10b981 100%); }
-    .balance-card[data-acc="savings"] .balance-head { background: linear-gradient(135deg, #831843 0%, #9d174d 48%, #ec4899 100%); }
-    .balance-card[data-acc] .balance-head::before, .balance-card[data-acc] .balance-head::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
-    .balance-card[data-acc] .balance-head::before { width: 180px; height: 180px; top: -90px; right: -60px; background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 68%); }
-    .balance-card[data-acc] .balance-head::after { width: 160px; height: 160px; bottom: -110px; left: -50px; background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 68%); }
-    .balance-card[data-acc] .balance-head > * { position: relative; z-index: 1; }
-    .balance-card[data-acc] .bal-title { color: rgba(255,255,255,0.85); }
-    .balance-card[data-acc] .balance { color: #fff; }
-    .balance-card[data-acc] .plus-btn { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.4); color: #fff; box-shadow: none; }
+    /* Своя карточка счёта в каждой вкладке */
+    .balance-card[data-acc] .bal-title { display: none; }
+    .balance-card[data-acc] .bal-row { display: none; }
+    .balance-card[data-acc] .bal-carousel > .nav-arrow { display: none; }
+    .balance-card[data-acc] #bal-dots { display: none; }
+    .balance-card[data-acc] .bal-track { padding: 0; margin: 0; overflow: visible; gap: 0; }
+    .balance-card[data-acc] .bal-card { display: none; }
+    .balance-card[data-acc="card"] .bal-card[data-acc="card"],
+    .balance-card[data-acc="cash"] .bal-card[data-acc="cash"],
+    .balance-card[data-acc="savings"] .bal-card[data-acc="savings"] { display: flex; }
     .bal-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 5px 0 9px; }
     .bal-title { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
     .balance { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: -0.4px; }
@@ -761,7 +760,6 @@
   </style>
 </head>
 <body>
-  <div class="xmas-snow" id="xmas-snow" aria-hidden="true"></div>
   <div id="auth-view" class="card" style="display:none; margin-top:40px;">
     <h3 style="margin:0 0 8px; text-align:center;">Вход в MyCash</h3>
     <input type="email" id="email" placeholder="Электронная почта">
@@ -795,7 +793,6 @@
       <div class="tab" data-tab="savings"><span class="ico-wrap" data-icon="piggy-bank"></span>Копилка</div>
     </div>
     <div class="card balance-card" id="balance-card">
-      <div class="card-garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <button class="stash-tab" id="stash-btn" aria-label="Открыть тайник" title="Тайник">
         <span class="stash-tab-ico" data-icon="key" data-icon-size="13"></span>Тайник
       </button>
@@ -803,7 +800,6 @@
       <div id="bal-title" class="bal-title"><span class="ico-wrap" id="bal-icon" data-icon="landmark" data-icon-size="15"></span><span id="bal-title-text">Общий баланс</span></div>
       <div class="bal-row">
         <div class="balance" id="main-balance">0.00</div>
-        <button class="plus-btn" id="main-plus" style="display:none;">+</button>
       </div>
       <div class="sub-bals" id="sub-bals">
         <div class="bal-carousel">
@@ -1012,7 +1008,7 @@
       <span style="font-weight:700; color:var(--text);">Профиль</span>
     </div>
     <div class="card profile-head">
-      <div class="avatar"><svg class="avatar-hat" viewBox="0 0 24 20" aria-hidden="true"><path d="M2.6 13.7C3.5 7.3 7.8 3.5 13.4 3.4c2.5-.1 4.7.9 6.2 2.7l-7.1 7.6Z" fill="#dc2626"/><rect x="2.1" y="12.8" width="11.4" height="4.2" rx="2.1" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/><circle cx="20.7" cy="5.5" r="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/></svg><span data-icon="user" data-icon-size="32"></span></div>
+      <div class="avatar"><span data-icon="user" data-icon-size="32"></span></div>
       <div class="profile-name" id="profile-name">Без имени</div>
       <div class="profile-email" id="profile-email"></div>
       <button class="profile-id" id="copy-user-id" type="button" title="Скопировать ID">

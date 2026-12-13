@@ -275,7 +275,7 @@ const fmtShort = n => {
   return Math.round(n).toLocaleString("ru-RU") + " " + currency;
 };
 
-const THEMES = ["light", "dark", "gray", "custom", "xmas", "xmas-dark"];
+const THEMES = ["light", "dark", "gray", "custom"];
 const CUSTOM_DEFAULTS = {
   bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937",
   field: "#ffffff", line: "#d6dcee", muted: "#6c7380", btn: "#4f46e5",
@@ -412,9 +412,7 @@ function applyCustomTheme() {
 
 function applyTheme(t) {
   if (!THEMES.includes(t)) t = "light";
-  const base = t === "xmas-dark" ? "dark" : (t === "xmas" ? "light" : t);
-  document.body.dataset.theme = base;
-  document.body.classList.toggle("xmas", t === "xmas" || t === "xmas-dark");
+  document.body.dataset.theme = t;
   localStorage.setItem("theme", t);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (t === "custom") {
@@ -423,7 +421,7 @@ function applyTheme(t) {
     syncCustomInputs();
   } else {
     document.body.classList.remove("custom-dark");
-    const colors = { dark: "#0f172a", gray: "#dfe3e8", xmas: "#047857", "xmas-dark": "#0f172a" };
+    const colors = { dark: "#0f172a", gray: "#dfe3e8" };
     if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
   }
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
@@ -1256,8 +1254,6 @@ function quickTopUp(acc) {
 document.getElementById("plus-card").onclick = () => quickTopUp("card");
 document.getElementById("plus-cash").onclick = () => quickTopUp("cash");
 document.getElementById("plus-savings").onclick = () => quickTopUp("savings");
-document.getElementById("main-plus").onclick = () => { if (currentTab !== "all") quickTopUp(currentTab); };
-
 const balTrack = document.getElementById("bal-track");
 const balDots = document.getElementById("bal-dots");
 
@@ -1375,16 +1371,13 @@ function render() {
     document.getElementById(acc + "-exp").textContent = (totals[acc].exp > 0 ? "−" : "") + fmtCompact(totals[acc].exp);
   });
 
-  const subBals = document.getElementById("sub-bals"), mainPlus = document.getElementById("main-plus");
-  const setUI = (title, bal, inc, exp, showSub) => {
+  const setUI = (title, bal, inc, exp) => {
     const balIcon = { all: "landmark", card: "credit-card", cash: "banknote", savings: "piggy-bank" }[currentTab] || "landmark";
     document.getElementById("bal-icon").innerHTML = svgIcon(balIcon, 15);
     document.getElementById("bal-title-text").textContent = title;
     document.getElementById("main-balance").textContent = fmtCompact(bal);
     document.getElementById("total-inc").textContent = fmtCompact(inc);
     document.getElementById("total-exp").textContent = fmtCompact(exp);
-    subBals.style.display = showSub ? "block" : "none";
-    mainPlus.style.display = showSub ? "none" : "flex";
     const bc = document.getElementById("balance-card");
     if (bc) {
       if (currentTab === "all") bc.removeAttribute("data-acc");
@@ -1392,10 +1385,10 @@ function render() {
     }
   };
 
-  if (currentTab === "all") setUI("Общий баланс", cBal + mBal + sBal, totals.card.inc + totals.cash.inc + totals.savings.inc, totals.card.exp + totals.cash.exp + totals.savings.exp, true);
-  else if (currentTab === "card") setUI("Баланс карты", cBal, totals.card.inc, totals.card.exp, false);
-  else if (currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp, false);
-  else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp, false);
+  if (currentTab === "all") setUI("Общий баланс", cBal + mBal + sBal, totals.card.inc + totals.cash.inc + totals.savings.inc, totals.card.exp + totals.cash.exp + totals.savings.exp);
+  else if (currentTab === "card") setUI("Баланс карты", cBal, totals.card.inc, totals.card.exp);
+  else if (currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp);
+  else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp);
 
   renderRecent();
   renderList();
@@ -2933,22 +2926,3 @@ onAuthStateChanged(auth, user => {
 });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-
-// Новогодний снег
-(function initXmasSnow() {
-  const box = document.getElementById("xmas-snow");
-  if (!box) return;
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const count = 30;
-  const frag = document.createDocumentFragment();
-  for (let i = 0; i < count; i++) {
-    const s = document.createElement("i");
-    const size = 3 + Math.random() * 5;
-    s.style.width = s.style.height = size + "px";
-    s.style.left = (Math.random() * 100).toFixed(2) + "%";
-    s.style.animationDelay = (Math.random() * 14).toFixed(2) + "s";
-    s.style.animationDuration = (7 + Math.random() * 9).toFixed(2) + "s";
-    frag.appendChild(s);
-  }
-  box.appendChild(frag);
-})();
