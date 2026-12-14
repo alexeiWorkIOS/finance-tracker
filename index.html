@@ -942,6 +942,46 @@
     .meter-actions { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 3px 0 0; flex-shrink: 0; }
     .meter-actions .prop-act { width: 25px; height: 25px; }
     .meter-photo-mini { width: 26px; height: 26px; border-radius: 7px; object-fit: cover; display: block; border: 1px solid var(--line); }
+    .meter-eco { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px; background: rgba(22, 163, 74, 0.12); color: #15803d; font-size: 9.5px; font-weight: 800; white-space: nowrap; }
+    .meter-eco svg { display: block; flex-shrink: 0; }
+    body[data-theme="dark"] .meter-eco, body.custom-dark .meter-eco { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+
+    .prop-analytics { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .prop-chart, .prop-yoy { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 11px 12px 8px; }
+    .prop-chart-head, .prop-yoy-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .prop-chart-title, .prop-yoy-title { font-size: 12px; font-weight: 800; }
+    .prop-chart-sub, .prop-yoy-period { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prop-chart-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0 2px; }
+    .prop-chart-tab { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--muted); font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .prop-chart-tab.sel { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+    .prop-chart-svg { display: block; width: 100%; height: auto; margin-top: 2px; }
+    .prop-chart-svg text { font-size: 8px; font-weight: 600; fill: var(--muted); }
+    .prop-chart-svg .chart-max { font-size: 8.5px; font-weight: 800; }
+    .prop-chart-svg .chart-base { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+    .prop-chart-svg .chart-line-res { fill: none; stroke: var(--chart-res, #3b82f6); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .prop-chart-svg .chart-line-money { fill: none; stroke: #8b5cf6; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .prop-chart-svg .chart-dot-res { fill: var(--chart-res, #3b82f6); stroke: var(--surface); stroke-width: 1.2; }
+    .prop-chart-svg .chart-dot-money { fill: #8b5cf6; stroke: var(--surface); stroke-width: 1.2; }
+    .prop-chart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; font-size: 10px; color: var(--muted); font-weight: 600; }
+    .prop-chart-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .prop-chart-legend i { width: 14px; height: 3px; border-radius: 2px; background: currentColor; display: inline-block; }
+    .prop-chart-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+    .prop-chart-note b { color: var(--text); }
+    .prop-yoy-row { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line); }
+    .prop-yoy-row:first-of-type { border-top: none; padding-top: 4px; }
+    .prop-yoy-ico { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .prop-yoy-ico svg { display: block; }
+    .prop-yoy-main { flex: 1; min-width: 0; }
+    .prop-yoy-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .prop-yoy-name { font-size: 11.5px; font-weight: 700; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prop-yoy-delta { font-size: 10px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+    .prop-yoy-delta.down { color: var(--green); }
+    .prop-yoy-delta.up { color: var(--red); }
+    .prop-yoy-delta.flat { color: var(--muted); }
+    .prop-yoy-sub { font-size: 10px; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+    .prop-yoy-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 11px; font-weight: 700; }
+    .prop-yoy-total span:last-child { color: var(--muted); font-weight: 600; }
+    .prop-yoy-empty { padding: 8px 0 2px; font-size: 11px; color: var(--muted); text-align: center; }
 
     .meter-overlay, .reading-overlay, .photo-overlay { z-index: 56; }
     .meter-sheet, .reading-sheet { max-width: 440px; }
@@ -2024,7 +2064,7 @@
     </div>
   </div>
 
-  <script src="icons.js?v=20261214d"></script>
-  <script type="module" src="app.js?v=20261214d"></script>
+  <script src="icons.js?v=20261214f"></script>
+  <script type="module" src="app.js?v=20261214f"></script>
 </body>
 </html>

@@ -62,6 +62,16 @@ const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7"
 
 const UPDATES = [
   {
+    version: "v0.0.14",
+    name: "MyCash",
+    date: "14 декабря 2026",
+    items: [
+      { icon: "chart-line", title: "Ресурсы и деньги", text: "Две линии на одном графике: видно, счёт вырос из-за расхода или из-за тарифа." },
+      { icon: "trending-down", title: "Год к году", text: "Сравнение выбранного месяца с тем же месяцем год назад — честная оценка отопительного сезона." },
+      { icon: "leaf", title: "Эко-бейдж", text: "Если вода или свет снижаются три месяца подряд, карточка покажет экономию по тарифам." }
+    ]
+  },
+  {
     version: "v0.0.13",
     name: "MyCash",
     date: "14 декабря 2026",
@@ -298,6 +308,15 @@ const FAQ = [
           "Добавьте счётчик в блоке «Счётчики» и укажите тариф. Затем нажмите «Внести показания»: форма покажет предыдущее показание, посчитает расход и сумму к оплате по тарифу ещё до того, как придёт официальная жировка.",
           "Когда квитанция придёт, впишите сумму из неё — она заменит расчёт по тарифу. Кнопка фонарика пригодится у тёмного щитка, а фото счётчика сохранится на случай споров с расчётным центром.",
           "Фиксированные платежи — интернет, домофон, капремонт, вывоз мусора — ведутся в отдельном блоке без кубов и киловатт."
+        ]
+      },
+      {
+        q: "Как читать график «Ресурсы и деньги»?",
+        short: "Цветная линия — расход, фиолетовая — сумма.",
+        text: [
+          "В блоке «Аналитика» выберите счётчик кнопками сверху. Цветная линия показывает расход в кубах или киловаттах, фиолетовая — сумму за те же месяцы.",
+          "Под графиком — вывод: если сумма растёт быстрее расхода, вероятно вырос тариф, а если быстрее растёт расход — проверьте показания.",
+          "Ниже карточка «Год к году»: выбранный месяц сравнивается с тем же месяцем год назад. Так отопительный сезон видно без искажений летними месяцами. Эко-бейдж появляется, когда вода или электричество снижаются три месяца подряд; экономия считается по тарифам этих месяцев."
         ]
       },
       {
@@ -1652,6 +1671,7 @@ let meterConfigOpen = false, editingMeterId = null;
 let meterFormOpen = false, meterFormMeterId = null, editingMeterBillId = null;
 let meterStream = null, meterTorchOn = false, meterPhotoData = "";
 let propertyBillFormScope = "fixed";
+let propertyChartMeterId = null;
 
 function propMonthKey(d) {
   const dt = d || new Date();
@@ -1756,6 +1776,65 @@ function propMeterBaseline(meter, month, excludeBillId) {
   });
   if (best) return { reading: Number(best.reading) || 0, month: best.month, bill: best };
   return { reading: Number(meter.startReading) || 0, month: null, bill: null };
+}
+
+function propMonthShortYear(key) {
+  const parts = String(key || propMonthKey(new Date())).split("-").map(Number);
+  return PROPERTY_MONTHS[(parts[1] || 1) - 1] + " " + (parts[0] || "");
+}
+
+function propMeterMonthBill(meter, month) {
+  if (!meter) return null;
+  const own = propertyBillDocs.find(b => b.meterId === meter.id && b.month === month);
+  if (own) return own;
+  const siblings = propertyMeterDocs.filter(m => m.propertyId === meter.propertyId && m.category === meter.category);
+  if (siblings.length > 1) {
+    const withoutOwn = siblings.filter(m => !propertyBillDocs.some(b => b.meterId === m.id && b.month === month));
+    if (withoutOwn.length !== 1 || withoutOwn[0].id !== meter.id) return null;
+  }
+  return propertyBillDocs.find(b =>
+    !b.meterId && b.propertyId === meter.propertyId && b.category === meter.category && b.month === month
+  ) || null;
+}
+
+function propMeterSeries(meter, endMonth, count) {
+  const total = Math.max(2, Number(count) || 6);
+  const out = [];
+  for (let i = total - 1; i >= 0; i--) {
+    const month = propShiftMonth(endMonth, -i);
+    const bill = propMeterMonthBill(meter, month);
+    let usage = null;
+    if (bill && bill.usage != null && isFinite(Number(bill.usage))) usage = Number(bill.usage);
+    const amount = bill ? (Number(bill.amount) || 0) : null;
+    const tariff = bill && Number(bill.tariff) > 0 ? Number(bill.tariff) : (Number(meter.tariff) || 0);
+    out.push({ month, bill, usage, amount, tariff });
+  }
+  return out;
+}
+
+function propEcoStatus(meter, month) {
+  if (!meter || (meter.category !== "water" && meter.category !== "electricity")) return null;
+  const months = [propShiftMonth(month, -2), propShiftMonth(month, -1), month];
+  const series = months.map(m => {
+    const bill = propMeterMonthBill(meter, m);
+    if (!bill || bill.usage == null) return null;
+    const usage = Number(bill.usage);
+    if (!isFinite(usage)) return null;
+    const tariff = Number(bill.tariff) > 0 ? Number(bill.tariff) : (Number(meter.tariff) || 0);
+    return { month: m, bill, usage, tariff };
+  });
+  if (series.some(x => !x)) return null;
+  const a = series[0], b = series[1], c = series[2];
+  if (!(a.usage > 0 && b.usage < a.usage && c.usage < b.usage)) return null;
+  const pct = Math.max(1, Math.round((1 - c.usage / a.usage) * 100));
+  const known = b.tariff > 0 && c.tariff > 0;
+  const saved = known ? (a.usage - b.usage) * b.tariff + (a.usage - c.usage) * c.tariff : 0;
+  return {
+    pct, saved, known, months,
+    unit: propMeterUnit(meter),
+    from: a.usage,
+    to: c.usage
+  };
 }
 
 function propPropertyWord(n) {
@@ -1899,6 +1978,7 @@ function renderPropertySwitcher() {
       editingPropertyId = null;
       propertyBillFormOpen = false;
       editingBillId = null;
+      propertyChartMeterId = null;
       renderProperties();
     };
   });
@@ -1979,6 +2059,15 @@ function propMeterCard(meter, month, anomalyMap) {
   const usagePill = bill
     ? '<span class="meter-usage-pill' + (estimated ? " est" : "") + (anomaly ? " warn" : "") + '">+' + propNum(usage) + " " + esc(unit) + '</span>'
     : "";
+  const eco = propEcoStatus(meter, month);
+  const ecoTip = eco
+    ? "Расход снижается 3 месяца подряд: " + propNum(eco.from) + " → " + propNum(eco.to) + " " + eco.unit +
+      (eco.known ? ". Экономия " + propMoney(eco.saved) + " по тарифам этих месяцев." : ".")
+    : "";
+  const ecoBadge = eco
+    ? '<span class="meter-eco" title="' + esc(ecoTip) + '">' + svgIcon("leaf", 10) + "−" + eco.pct + "%" +
+      (eco.known ? " · " + propMoney(eco.saved) : "") + '</span>'
+    : "";
   const cta = '<span class="meter-cta">' + (bill ? "Изменить показание" : "Внести показания") + " " + svgIcon("chevron-right", 11) + "</span>";
   const warn = anomaly
     ? '<span class="prop-bill-warn">' + svgIcon("zap", 12) + '<span>+' + anomaly.pct + '% ' + anomaly.baseLabel + ": " + esc(anomaly.why) + '</span></span>'
@@ -1997,13 +2086,160 @@ function propMeterCard(meter, month, anomalyMap) {
       '<span class="meter-info">' +
         '<span class="meter-top"><span class="meter-name">' + esc(propMeterName(meter)) + '</span>' + amountHtml + '</span>' +
         '<span class="meter-meta">' + esc(metaParts.join(" · ")) + '</span>' +
-        '<span class="meter-reading-line"><span class="meter-reading">' + readingLabel + ' <small>' + esc(unit) + '</small></span>' + usagePill + '</span>' +
+        '<span class="meter-reading-line"><span class="meter-reading">' + readingLabel + ' <small>' + esc(unit) + '</small></span>' + usagePill + ecoBadge + '</span>' +
         warn + cta +
       '</span>' +
     '</button>' +
     '<div class="meter-actions">' + photo + paidBtn +
       '<button class="prop-act" type="button" data-meter-edit title="Настроить счётчик" aria-label="Настроить счётчик">' + svgIcon("pencil", 13) + '</button>' +
     '</div>' +
+  '</div>';
+}
+
+function propChartMeter(meters) {
+  if (!meters.length) return null;
+  const current = propertyChartMeterId ? meters.find(m => m.id === propertyChartMeterId) : null;
+  return current ||
+    meters.find(m => m.category === "water") ||
+    meters.find(m => m.category === "electricity") ||
+    meters[0];
+}
+
+function propChartInsight(series) {
+  const withUsage = series.filter(s => s.usage != null && s.usage > 0);
+  if (withUsage.length < 2) return "";
+  const first = withUsage[0], last = withUsage[withUsage.length - 1];
+  const du = last.usage / first.usage - 1;
+  const parts = ["<b>Расход " + (du >= 0 ? "+" : "−") + Math.abs(Math.round(du * 100)) + "%</b>"];
+  if (amountsHidden) {
+    return parts.join("") + " за период." + (du < 0 ? " Хорошая динамика." : "");
+  }
+  const withAmount = series.filter(s => s.amount != null && s.amount > 0);
+  if (withAmount.length < 2) return parts.join("") + " за период.";
+  const firstA = withAmount[0], lastA = withAmount[withAmount.length - 1];
+  const da = lastA.amount / firstA.amount - 1;
+  parts.push("<b>сумма " + (da >= 0 ? "+" : "−") + Math.abs(Math.round(da * 100)) + "%</b>");
+  let tail;
+  if (da - du >= 0.05) tail = " за период — вероятно, тариф вырос.";
+  else if (du - da >= 0.05) tail = " за период — вероятно, тариф снизился.";
+  else tail = " за период — расход и сумма меняются синхронно.";
+  return parts.join(" · ") + tail;
+}
+
+function propResourceChartHtml(meter, month, meters) {
+  if (!meter) return "";
+  const cat = propCategory(meter.category);
+  const unit = propMeterUnit(meter);
+  const series = propMeterSeries(meter, month, 6);
+  const usagePoints = series.filter(s => s.usage != null);
+  const amountPoints = series.filter(s => s.amount != null);
+  const hasData = usagePoints.length > 0 || amountPoints.length > 0;
+  const tabs = meters.length > 1
+    ? '<div class="prop-chart-tabs">' + meters.map(m =>
+        '<button class="prop-chart-tab' + (m.id === meter.id ? " sel" : "") + '" type="button" data-chart-meter="' + m.id + '">' + esc(propMeterName(m)) + '</button>'
+      ).join("") + '</div>'
+    : "";
+  let body = "";
+  if (!hasData) {
+    body = '<div class="prop-yoy-empty">Пока нет данных для графика. Внесите показания за 2–3 месяца.</div>';
+  } else {
+    const W = 320, H = 152, padX = 10, topY = 18, baseY = 126;
+    const xAt = i => padX + i * ((W - padX * 2) / Math.max(1, series.length - 1));
+    const maxU = Math.max(1, ...usagePoints.map(s => s.usage));
+    const maxA = Math.max(1, ...amountPoints.map(s => s.amount));
+    const yU = v => baseY - (v / maxU) * (baseY - topY);
+    const yA = v => baseY - (v / maxA) * (baseY - topY);
+    const uPts = [];
+    const aPts = [];
+    series.forEach((s, i) => {
+      if (s.usage != null) uPts.push({ x: xAt(i), y: yU(s.usage), s });
+      if (!amountsHidden && s.amount != null) aPts.push({ x: xAt(i), y: yA(s.amount), s });
+    });
+    let lines = "";
+    if (uPts.length > 1) lines += '<polyline class="chart-line-res" points="' + uPts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ") + '" />';
+    if (aPts.length > 1) lines += '<polyline class="chart-line-money" points="' + aPts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ") + '" />';
+    const dots = uPts.map(p => '<circle class="chart-dot-res" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.7"><title>' + esc(propMonthShortYear(p.s.month) + ": " + propNum(p.s.usage) + " " + unit) + '</title></circle>').join("") +
+      aPts.map(p => '<circle class="chart-dot-money" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.7"><title>' + esc(propMonthShortYear(p.s.month) + ": " + propMoney(p.s.amount)) + '</title></circle>').join("");
+    const labels = series.map((s, i) =>
+      '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(propMonthShort(s.month)) + '</text>'
+    ).join("");
+    const maxLabels =
+      '<text x="' + padX + '" y="11" style="fill:' + cat.color + '">' + esc(propNum(maxU) + " " + unit) + '</text>' +
+      (amountsHidden ? "" : '<text x="' + (W - padX) + '" y="11" text-anchor="end" style="fill:#8b5cf6">' + esc(fmtShort(maxA)) + '</text>');
+    body = '<svg class="prop-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" style="--chart-res:' + cat.color + '" role="img" aria-label="' + esc(propMeterName(meter) + ": расход и сумма за 6 месяцев") + '">' +
+      '<line class="chart-base" x1="' + padX + '" y1="' + baseY + '" x2="' + (W - padX) + '" y2="' + baseY + '" />' +
+      lines + dots + labels + maxLabels +
+    '</svg>';
+  }
+  const legend = '<div class="prop-chart-legend">' +
+    '<span style="color:' + cat.color + '"><i></i>Расход, ' + esc(unit) + '</span>' +
+    (amountsHidden ? '<span>Суммы скрыты</span>' : '<span style="color:#8b5cf6"><i></i>Сумма, ' + esc(currency) + '</span>') +
+  '</div>';
+  const insight = hasData ? propChartInsight(series) : "";
+  return '<div class="prop-chart">' +
+    '<div class="prop-chart-head"><span class="prop-chart-title">Ресурсы и деньги</span><span class="prop-chart-sub">' + esc(propMeterName(meter)) + ' · 6 мес.</span></div>' +
+    tabs + body + legend +
+    (insight ? '<div class="prop-chart-note">' + insight + '</div>' : "") +
+  '</div>';
+}
+
+function propYoyHtml(meters, month) {
+  const prevMonth = propShiftMonth(month, -12);
+  const rows = [];
+  let totalNow = 0, totalPrev = 0, anyTotal = false;
+  meters.forEach(meter => {
+    const now = propMeterMonthBill(meter, month);
+    const prev = propMeterMonthBill(meter, prevMonth);
+    if (!now && !prev) return;
+    const cat = propCategory(meter.category);
+    const unit = propMeterUnit(meter);
+    const nowUsage = now && now.usage != null && isFinite(Number(now.usage)) ? Number(now.usage) : null;
+    const prevUsage = prev && prev.usage != null && isFinite(Number(prev.usage)) ? Number(prev.usage) : null;
+    const nowAmount = now ? (Number(now.amount) || 0) : null;
+    const prevAmount = prev ? (Number(prev.amount) || 0) : null;
+    if (nowAmount != null) { totalNow += nowAmount; anyTotal = true; }
+    if (prevAmount != null) { totalPrev += prevAmount; anyTotal = true; }
+    let delta = "";
+    if (nowUsage != null && prevUsage != null && prevUsage > 0) {
+      const d = Math.round((nowUsage / prevUsage - 1) * 100);
+      const cls = d < -1 ? "down" : d > 1 ? "up" : "flat";
+      delta = '<span class="prop-yoy-delta ' + cls + '">' + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d) + '%</span>';
+    }
+    const usageText = nowUsage == null && prevUsage == null
+      ? "нет показаний"
+      : "расход " + (nowUsage == null ? "—" : propNum(nowUsage)) + " vs " + (prevUsage == null ? "—" : propNum(prevUsage)) + " " + esc(unit);
+    const moneyText = nowAmount == null && prevAmount == null
+      ? ""
+      : " · " + (nowAmount == null ? "—" : propMoney(nowAmount)) + " vs " + (prevAmount == null ? "—" : propMoney(prevAmount));
+    rows.push('<div class="prop-yoy-row">' +
+      '<span class="prop-yoy-ico" style="background:' + tintHex(cat.color, 0.15) + ';color:' + cat.color + '">' + svgIcon(cat.icon, 14) + '</span>' +
+      '<div class="prop-yoy-main">' +
+        '<div class="prop-yoy-top"><span class="prop-yoy-name">' + esc(propMeterName(meter)) + '</span>' + delta + '</div>' +
+        '<div class="prop-yoy-sub">' + usageText + moneyText + '</div>' +
+      '</div>' +
+    '</div>');
+  });
+  let totalRow = "";
+  if (anyTotal) {
+    let deltaText = "";
+    if (totalPrev > 0) {
+      const d = Math.round((totalNow / totalPrev - 1) * 100);
+      deltaText = " · " + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d) + "%";
+    }
+    totalRow = '<div class="prop-yoy-total"><span>Итого по счётчикам</span><span>' + propMoney(totalNow) + " vs " + propMoney(totalPrev) + deltaText + '</span></div>';
+  }
+  return '<div class="prop-yoy">' +
+    '<div class="prop-yoy-head"><span class="prop-yoy-title">Год к году</span><span class="prop-yoy-period">' + esc(propMonthShortYear(month) + " vs " + propMonthShortYear(prevMonth)) + '</span></div>' +
+    (rows.length ? rows.join("") : '<div class="prop-yoy-empty">Нет данных за ' + esc(propMonthShortYear(month)) + " и " + esc(propMonthShortYear(prevMonth)) + '.</div>') +
+    totalRow +
+  '</div>';
+}
+
+function propAnalyticsHtml(meters, month) {
+  if (!meters.length) return "";
+  return '<div class="prop-analytics">' +
+    propResourceChartHtml(propChartMeter(meters), month, meters) +
+    propYoyHtml(meters, month) +
   '</div>';
 }
 
@@ -2130,7 +2366,11 @@ function renderPropertyDashboard() {
     '<div class="prop-history">' +
       '<div class="prop-history-head"><span>История за 6 месяцев</span><span class="prop-history-sum">начислено ' + fmtShort(histSum) + '</span></div>' +
       '<div class="prop-history-bars">' + bars + '</div>' +
-    '</div>';
+    '</div>' +
+    (meters.length
+      ? '<div class="prop-sec-head"><span class="prop-sec-title-wrap"><span class="prop-sec-title">Аналитика</span></span></div>' +
+        propAnalyticsHtml(meters, propertyMonth)
+      : "");
 
   const editBtn = dash.querySelector("[data-prop-edit]");
   if (editBtn) editBtn.onclick = () => startEditProperty(p);
@@ -2142,6 +2382,9 @@ function renderPropertyDashboard() {
   if (next) next.onclick = () => { propertyMonth = propShiftMonth(propertyMonth, 1); closePropertyBillForm(); renderProperties(); };
   dash.querySelectorAll("[data-hist-month]").forEach(btn => {
     btn.onclick = () => { propertyMonth = btn.dataset.histMonth; closePropertyBillForm(); renderProperties(); };
+  });
+  dash.querySelectorAll("[data-chart-meter]").forEach(btn => {
+    btn.onclick = () => { propertyChartMeterId = btn.dataset.chartMeter; renderProperties(); };
   });
   const meterAdd = dash.querySelector("[data-meter-add]");
   if (meterAdd) meterAdd.onclick = startAddMeter;
@@ -2790,6 +3033,7 @@ function subscribeProperties() {
   propertyBillDocs = [];
   propertyMeterDocs = [];
   selectedPropertyId = null;
+  propertyChartMeterId = null;
   renderProperties();
   if (!currentUser) return;
   unsubProperties = onSnapshot(query(getPropertyCol(), orderBy("createdAt", "asc")), snap => {
@@ -4186,6 +4430,7 @@ function subscribeData() {
     propertyBillDocs = [];
     propertyMeterDocs = [];
     selectedPropertyId = null;
+    propertyChartMeterId = null;
     closeMeterReading();
     closeMeterConfig();
     closePhoto();
@@ -4858,6 +5103,7 @@ onAuthStateChanged(auth, user => {
   editingPropertyId = null;
   propertyBillFormOpen = false;
   editingBillId = null;
+  propertyChartMeterId = null;
   stopMeterTorch();
   meterConfigOpen = false;
   editingMeterId = null;
