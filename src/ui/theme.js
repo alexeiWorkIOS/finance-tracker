@@ -5,7 +5,7 @@ import { state } from "../state/store.js";
 import { renderAvatar } from "./avatar.js";
 import { render } from "./home.js";
 
-export const THEMES = ["light", "dark", "gray", "custom"];
+export const THEMES = ["light", "dark", "gray", "custom", "ny-light", "ny-dark"];
 
 export const CUSTOM_DEFAULTS = {
   bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937",
@@ -155,7 +155,7 @@ export function applyTheme(t) {
     syncCustomInputs();
   } else {
     document.body.classList.remove("custom-dark");
-    const colors = { dark: "#0f172a", gray: "#dfe3e8" };
+    const colors = { dark: "#0f172a", gray: "#dfe3e8", "ny-light": "#f3f8ff", "ny-dark": "#0b1220" };
     if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
   }
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));

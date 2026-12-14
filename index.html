@@ -9,9 +9,15 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261214s">
+  <link rel="stylesheet" href="./styles/app.css?v=20261214t">
 </head>
 <body>
+  <div class="ny-deco" aria-hidden="true">
+    <div class="ny-garland"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ny-snow"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ny-tree"><b></b><i class="t1"></i><i class="t2"></i><i class="t3"></i></div>
+    <div class="ny-gifts"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  </div>
   <div id="auth-view" class="card" style="display:none; margin-top:40px;">
     <h3 style="margin:0 0 8px; text-align:center;">Вход в MyCash</h3>
     <input type="email" id="email" placeholder="Электронная почта">
@@ -780,8 +786,8 @@
             <button class="seg-btn" data-theme-val="dark"><span class="theme-swatch" style="--s1:#1e293b;--s2:#60a5fa;--s3:#0f172a"></span>Тёмная</button>
             <button class="seg-btn" data-theme-val="gray"><span class="theme-swatch" style="--s1:#dfe3e8;--s2:#4b5563;--s3:#9ca3af"></span>Серая</button>
             <button class="seg-btn" data-theme-val="custom"><span class="theme-swatch" id="custom-swatch" style="--s1:#eef2ff;--s2:#4f46e5;--s3:#ffffff"></span>Своя</button>
-            <button class="seg-btn" data-theme-val="xmas"><span class="theme-swatch" style="--s1:#ffffff;--s2:#047857;--s3:#dc2626"></span>Новогодняя</button>
-            <button class="seg-btn" data-theme-val="xmas-dark"><span class="theme-swatch" style="--s1:#0f172a;--s2:#34d399;--s3:#dc2626"></span>Новогод. т.</button>
+            <button class="seg-btn" data-theme-val="ny-light"><span class="theme-swatch" style="--s1:#ffffff;--s2:#dc2626;--s3:#0f766e"></span>Новогодняя</button>
+            <button class="seg-btn" data-theme-val="ny-dark"><span class="theme-swatch" style="--s1:#16213a;--s2:#34d399;--s3:#dc2626"></span>Новогодняя т.</button>
           </div>
         </div>
       </details>
@@ -1094,6 +1100,6 @@
   </div>
 
   <script src="icons/icons.js?v=20261214q"></script>
-  <script type="module" src="./src/main.js?v=20261214s"></script>
+  <script type="module" src="./src/main.js?v=20261214t"></script>
 </body>
 </html>
