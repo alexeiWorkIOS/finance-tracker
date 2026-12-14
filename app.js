@@ -4805,9 +4805,17 @@ async function copyToSpace(code, srcCats, srcDocs, merge) {
   await commitWrites(txOps);
 }
 
+function persistSyncCode(code) {
+  if (!currentUser) return;
+  updateDoc(doc(db, "profiles", currentUser.uid), { syncCode: code || "" }).catch(err => {
+    console.error("sync profile code", err);
+  });
+}
+
 function activateSyncSpace(code) {
   syncCode = code;
   if (currentUser) localStorage.setItem(syncStorageKey(currentUser.uid), code);
+  persistSyncCode(code);
   subscribeData();
   updateSyncUI();
 }
@@ -4815,6 +4823,7 @@ function activateSyncSpace(code) {
 function deactivateSyncSpace() {
   syncCode = "";
   if (currentUser) localStorage.removeItem(syncStorageKey(currentUser.uid));
+  persistSyncCode("");
   subscribeData();
   updateSyncUI();
 }
@@ -5125,6 +5134,7 @@ async function registerUserProfile(user) {
       tx.set(profRef, { publicId, name, createdAt: now, lastSeen: now, totalTime: 0 });
       tx.set(statRef, { count: current + 1, updatedAt: now }, { merge: true });
     });
+    if (syncCode) persistSyncCode(syncCode);
     return true;
   } catch (e) {
     console.error("register profile", e);
@@ -5257,6 +5267,14 @@ function presenceText(lastSeen) {
   return new Date(lastSeen).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
 }
 
+function adminPeerAccounts(u) {
+  const code = String(u.syncCode || "").trim().toUpperCase();
+  if (!code) return [];
+  return adminProfiles.filter(p =>
+    p.id !== u.id && String(p.syncCode || "").trim().toUpperCase() === code
+  );
+}
+
 function renderAdmin() {
   const users = adminProfiles.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   const now = Date.now();
@@ -5287,21 +5305,39 @@ function renderAdmin() {
       ? new Date(u.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" })
       : "—";
     const isOpen = adminOpenUser === u.id;
+    const peers = adminPeerAccounts(u);
+    const isSynced = peers.length > 0;
+    const peerNames = peers.map(p => p.name || "Без имени");
+    const peerTitle = peers.map(p => (p.name || "Без имени") + (p.publicId ? " · " + p.publicId : "")).join(", ");
+    const peerLabel = peers.map(p => (p.name || "Без имени") + (p.publicId ? " (" + p.publicId + ")" : "")).join(", ");
+    const peerInitials = (peerNames[0] || "?").trim().split(/\s+/).slice(0, 2)
+      .map(p => p[0]).join("").toUpperCase() || "?";
+    const syncPair = isSynced
+      ? "<div class='admin-sync-pair' role='img' title='Синхронизация с " + esc(peerTitle) +
+        "' aria-label='Синхронизация с " + esc(peerTitle) + "'>" +
+        "<span class='admin-sync-peer' aria-hidden='true'>" + esc(peerInitials) +
+        (peers.length > 1 ? "<i>+" + (peers.length - 1) + "</i>" : "") + "</span>" +
+        "<span class='admin-sync-wire' aria-hidden='true'></span></div>"
+      : "";
 
     const item = document.createElement("div");
-    item.className = "admin-item" + (isOpen ? " open" : "");
+    item.className = "admin-item" + (isOpen ? " open" : "") + (isSynced ? " synced" : "");
 
     const row = document.createElement("div");
-    row.className = "admin-user";
+    row.className = "admin-user" + (isSynced ? " synced" : "");
     row.tabIndex = 0;
     row.setAttribute("role", "button");
     row.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    row.setAttribute("aria-label", name + " — показать баланс");
-    row.innerHTML = "<div class='admin-avatar'>" + esc(initials) + "</div>" +
+    row.setAttribute("aria-label", name + (isSynced ? " — синхронизация с " + peerLabel : "") + " — показать баланс");
+    row.innerHTML = syncPair + "<div class='admin-avatar'>" + esc(initials) + "</div>" +
       "<div class='admin-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
       "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i></div>" +
       "<div class='admin-id'>" + esc(u.publicId || "—") + "</div>" +
-      "<div class='admin-meta'>Регистрация: " + esc(created) + " · " + esc(presenceText(u.lastSeen)) + "</div></div>" +
+      "<div class='admin-meta'>Регистрация: " + esc(created) + " · " + esc(presenceText(u.lastSeen)) + "</div>" +
+      (isSynced
+        ? "<div class='admin-sync-with' title='" + esc(peerTitle) + "'>Синхронизация с <b>" +
+          esc(peerLabel) + "</b></div>"
+        : "") + "</div>" +
       "<div class='admin-time'><div class='admin-time-val'>" + formatDuration(u.totalTime) + "</div>" +
       "<div class='admin-time-sub'>в приложении</div></div>" +
       "<span class='admin-caret'>" + svgIcon("chevron-right", 14) + "</span>";
