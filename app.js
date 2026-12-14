@@ -5432,15 +5432,6 @@ function renderAdmin() {
     const peerNames = peers.map(p => p.name || "Без имени");
     const peerTitle = peers.map(p => (p.name || "Без имени") + (p.publicId ? " · " + p.publicId : "")).join(", ");
     const peerLabel = peers.map(p => (p.name || "Без имени") + (p.publicId ? " (" + p.publicId + ")" : "")).join(", ");
-    const peerInitials = (peerNames[0] || "?").trim().split(/\s+/).slice(0, 2)
-      .map(p => p[0]).join("").toUpperCase() || "?";
-    const syncPair = isSynced
-      ? "<div class='admin-sync-pair' role='img' title='Синхронизация с " + esc(peerTitle) +
-        "' aria-label='Синхронизация с " + esc(peerTitle) + "'>" +
-        "<span class='admin-sync-peer' aria-hidden='true'>" + esc(peerInitials) +
-        (peers.length > 1 ? "<i>+" + (peers.length - 1) + "</i>" : "") + "</span>" +
-        "<span class='admin-sync-wire' aria-hidden='true'></span></div>"
-      : "";
 
     const item = document.createElement("div");
     item.className = "admin-item" + (isOpen ? " open" : "") + (isSynced ? " synced" : "");
@@ -5451,7 +5442,7 @@ function renderAdmin() {
     row.setAttribute("role", "button");
     row.setAttribute("aria-expanded", isOpen ? "true" : "false");
     row.setAttribute("aria-label", name + (isSynced ? " — синхронизация с " + peerLabel : "") + " — показать баланс");
-    row.innerHTML = syncPair + "<div class='admin-avatar'>" + esc(initials) + "</div>" +
+    row.innerHTML = "<div class='admin-avatar'>" + esc(initials) + "</div>" +
       "<div class='admin-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
       "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i></div>" +
       "<div class='admin-id'>" + esc(u.publicId || "—") + "</div>" +
