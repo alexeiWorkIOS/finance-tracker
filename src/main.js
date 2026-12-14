@@ -20,6 +20,7 @@ import { maybeShowWhatsNew } from "./ui/whatsNew.js";
 import "./ui/faq.js";
 import "./ui/overlays.js";
 import "./ui/stash.js";
+import "./ui/deleteAccount.js";
 import "./ui/syncSettings.js";
 import "./utils/csv.js";
 import "./ui/settings.js";
@@ -105,6 +106,8 @@ onAuthStateChanged(auth, user => {
   if (paletteOv) paletteOv.style.display = "none";
   const suggestionsOv = document.getElementById("suggestions-overlay");
   if (suggestionsOv) suggestionsOv.style.display = "none";
+  const deleteOv = document.getElementById("delete-overlay");
+  if (deleteOv) deleteOv.style.display = "none";
   document.body.classList.remove("sheet-open");
   updateAdminUI();
   if (user) {

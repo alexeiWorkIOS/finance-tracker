@@ -612,6 +612,25 @@
     .set-export:active { transform: translateY(1px); }
     .set-export .ico-wrap { margin-right: 0; color: var(--muted); }
     .settings-sheet #settings-info { margin-top: 10px; text-align: center; color: var(--muted); font-size: 11px; }
+
+    /* Удаление аккаунта */
+    .set-group-danger { border-color: rgba(220, 38, 38, .3); }
+    .set-group-danger .set-group-ico { color: var(--red); }
+    .set-group-danger[open] .set-group-ico { background: rgba(220, 38, 38, .12); color: var(--red); }
+    .danger-note { font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+    button.danger-btn, .settings-sheet button.sec-btn.danger-btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: 10px; background: var(--red); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button.danger-btn { padding: 12px; margin-top: 14px; font-size: 14px; }
+    button.danger-btn:active { transform: translateY(1px); }
+    button.danger-btn:disabled { opacity: .6; }
+    button.danger-btn .ico-wrap { margin-right: 0; }
+    .del-sheet { max-width: 420px; }
+    .del-warn { padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: rgba(220, 38, 38, .09); color: var(--text); font-size: 12.5px; line-height: 1.45; }
+    .del-warn.soft { background: var(--soft); color: var(--muted); font-size: 11.5px; }
+    .del-body .field-label { margin-top: 10px; }
+    .del-body input { margin-top: 6px; }
+    .del-status { min-height: 16px; margin-top: 8px; font-size: 12px; line-height: 1.4; }
+    .del-status.err { color: var(--red); }
+    .del-status.ok { color: var(--green); }
     .faq-sheet { max-width: 460px; }
     .faq-head-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
     .faq-sub { font-size: 12px; color: var(--muted); line-height: 1.45; margin: -4px 0 14px; }

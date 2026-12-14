@@ -29,7 +29,7 @@ service cloud.firestore {
           !("publicId" in resource.data) ||
           request.resource.data.publicId == resource.data.publicId
         );
-      allow delete: if false;
+      allow delete: if signedIn() && request.auth.uid == userId;
     }
 
     match /suggestions/{suggestionId} {
