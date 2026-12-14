@@ -15,11 +15,26 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
   const n = payload.notification || {};
+  const d = payload.data || {};
   const title = n.title || "MyCash";
   const options = {
     body: n.body || "",
     icon: "icon-192.png",
-    badge: "icon-192.png"
+    badge: "icon-192.png",
+    tag: d.tag || "mycash-reminder",
+    data: { url: d.url || "/" }
   };
   self.registration.showNotification(title, options);
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) return client.focus();
+      }
+      return self.clients.openWindow("/");
+    })
+  );
 });

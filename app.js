@@ -37,6 +37,7 @@ const getGoalCol = () => syncCode ? collection(db, "spaces", syncCode, "goals") 
 const getPropertyCol = () => syncCode ? collection(db, "spaces", syncCode, "properties") : collection(db, "users", currentUser.uid, "properties");
 const getPropertyBillCol = () => syncCode ? collection(db, "spaces", syncCode, "propertyBills") : collection(db, "users", currentUser.uid, "propertyBills");
 const getPropertyMeterCol = () => syncCode ? collection(db, "spaces", syncCode, "propertyMeters") : collection(db, "users", currentUser.uid, "propertyMeters");
+const getPropertyRequisiteCol = () => syncCode ? collection(db, "spaces", syncCode, "propertyRequisites") : collection(db, "users", currentUser.uid, "propertyRequisites");
 const syncStorageKey = uid => "syncSpace:" + uid;
 
 const DEFAULT_CATS = [
@@ -61,6 +62,15 @@ const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
 
 const UPDATES = [
+  {
+    version: "v0.0.15",
+    name: "MyCash",
+    date: "14 декабря 2026",
+    items: [
+      { icon: "copy", title: "Реквизиты и ЕРИП", text: "Лицевые счета, номера ЕРИП и путь в дереве ЕРИП по каждой услуге — с кнопкой «Скопировать»." },
+      { icon: "bell", title: "Напоминания по этапам", text: "Два отдельных уведомления: подать показания счётчиков и оплатить коммуналку до 25-го." }
+    ]
+  },
   {
     version: "v0.0.14",
     name: "MyCash",
@@ -317,6 +327,22 @@ const FAQ = [
           "В блоке «Аналитика» выберите счётчик кнопками сверху. Цветная линия показывает расход в кубах или киловаттах, фиолетовая — сумму за те же месяцы.",
           "Под графиком — вывод: если сумма растёт быстрее расхода, вероятно вырос тариф, а если быстрее растёт расход — проверьте показания.",
           "Ниже карточка «Год к году»: выбранный месяц сравнивается с тем же месяцем год назад. Так отопительный сезон видно без искажений летними месяцами. Эко-бейдж появляется, когда вода или электричество снижаются три месяца подряд; экономия считается по тарифам этих месяцев."
+        ]
+      },
+      {
+        q: "Где хранить лицевые счета и номера ЕРИП?",
+        short: "В блоке «Реквизиты и ЕРИП» внутри объекта.",
+        text: [
+          "Добавьте услугу, укажите лицевой счёт, номер ЕРИП и путь в дереве ЕРИП — например, «ЕРИП → Минск → Водоканал → Лицевой счёт». Реквизиты сохранятся для каждого объекта отдельно.",
+          "Кнопка «Скопировать лицевой счёт» рядом с услугой перенесёт номер в буфер обмена, чтобы не искать его в старых квитанциях. Номер ЕРИП тоже можно скопировать одним нажатием."
+        ]
+      },
+      {
+        q: "Как включить напоминания о показаниях и оплате?",
+        short: "Настройки → «Коммунальные напоминания».",
+        text: [
+          "Включите два отдельных напоминания и выберите дни. Первое приходит с 15 по 20 число: «Пора подать показания счётчиков». Второе — с 20 по 25 число: «Оплатить коммуналку без пени».",
+          "Время настраивается для каждого напоминания отдельно. Если счета уже оплачены или показания внесены, приложение не будет напоминать зря."
         ]
       },
       {
@@ -1662,11 +1688,12 @@ const FIXED_CATS = [
 const UTILITY_CATS = [...METER_CATS, ...FIXED_CATS];
 const PROPERTY_ANOMALY_THRESHOLD = 0.18;
 
-let propertyDocs = [], propertyBillDocs = [], propertyMeterDocs = [], selectedPropertyId = null;
-let unsubProperties = null, unsubPropertyBills = null, unsubPropertyMeters = null;
+let propertyDocs = [], propertyBillDocs = [], propertyMeterDocs = [], propertyRequisiteDocs = [], selectedPropertyId = null;
+let unsubProperties = null, unsubPropertyBills = null, unsubPropertyMeters = null, unsubPropertyRequisites = null;
 let propertyMonth = propMonthKey(new Date());
 let propertyAdding = false, editingPropertyId = null;
 let propertyBillFormOpen = false, editingBillId = null;
+let propertyRequisiteFormOpen = false, editingRequisiteId = null;
 let meterConfigOpen = false, editingMeterId = null;
 let meterFormOpen = false, meterFormMeterId = null, editingMeterBillId = null;
 let meterStream = null, meterTorchOn = false, meterPhotoData = "";
@@ -1747,6 +1774,14 @@ function propMeters(propertyId) {
 
 function propMeter(id) {
   return propertyMeterDocs.find(m => m.id === id);
+}
+
+function propRequisites(propertyId) {
+  return propertyRequisiteDocs.filter(r => r.propertyId === propertyId);
+}
+
+function propRequisite(id) {
+  return propertyRequisiteDocs.find(r => r.id === id);
 }
 
 function propMeterBill(meter, month) {
@@ -1978,6 +2013,8 @@ function renderPropertySwitcher() {
       editingPropertyId = null;
       propertyBillFormOpen = false;
       editingBillId = null;
+      propertyRequisiteFormOpen = false;
+      editingRequisiteId = null;
       propertyChartMeterId = null;
       renderProperties();
     };
@@ -2028,6 +2065,45 @@ function propBillRow(bill, anomaly, opts) {
         : "") +
       '<button class="prop-act" type="button" data-bill-del title="Удалить" aria-label="Удалить">' + svgIcon("trash-2", 13) + '</button>' +
     '</div>' +
+  '</div>';
+}
+
+function propRequisiteCard(req) {
+  const cat = propCategory(req.category);
+  const account = String(req.account || "").trim();
+  const erip = String(req.erip || "").trim();
+  const path = String(req.path || "").trim();
+  const provider = String(req.provider || "").trim();
+  const accountRow = account
+    ? '<div class="req-line">' +
+        '<div class="req-line-main"><span class="req-label">Лицевой счёт</span><span class="req-value">' + esc(account) + '</span></div>' +
+        '<button class="req-copy" type="button" data-req-copy="account" data-req-id="' + req.id + '" title="Скопировать лицевой счёт" aria-label="Скопировать лицевой счёт">' +
+          svgIcon("copy", 12) + '<span>Скопировать</span></button>' +
+      '</div>'
+    : "";
+  const eripRow = erip
+    ? '<div class="req-line">' +
+        '<div class="req-line-main"><span class="req-label">Номер ЕРИП</span><span class="req-value">' + esc(erip) + '</span></div>' +
+        '<button class="req-copy icon" type="button" data-req-copy="erip" data-req-id="' + req.id + '" title="Скопировать номер ЕРИП" aria-label="Скопировать номер ЕРИП">' +
+          svgIcon("copy", 12) + '</button>' +
+      '</div>'
+    : "";
+  const pathRow = path
+    ? '<div class="req-path"><span class="req-path-ico">' + svgIcon("folder-tree", 12) + '</span><span><b>Путь в ЕРИП:</b> ' + esc(path) + '</span></div>'
+    : "";
+  return '<div class="req-card" data-req-id="' + req.id + '">' +
+    '<div class="req-card-head">' +
+      '<span class="req-card-ico" style="background:' + tintHex(cat.color, 0.15) + ';color:' + cat.color + '">' + svgIcon(cat.icon, 15) + '</span>' +
+      '<div class="req-card-info">' +
+        '<div class="req-card-name">' + esc(cat.label) + '</div>' +
+        (provider ? '<div class="req-card-provider">' + esc(provider) + '</div>' : "") +
+      '</div>' +
+      '<div class="req-card-actions">' +
+        '<button class="prop-act" type="button" data-req-edit title="Изменить реквизиты" aria-label="Изменить реквизиты">' + svgIcon("pencil", 13) + '</button>' +
+        '<button class="prop-act" type="button" data-req-del title="Удалить реквизиты" aria-label="Удалить реквизиты">' + svgIcon("trash-2", 13) + '</button>' +
+      '</div>' +
+    '</div>' +
+    (accountRow || eripRow || pathRow ? '<div class="req-lines">' + accountRow + eripRow + pathRow + '</div>' : "") +
   '</div>';
 }
 
@@ -2248,6 +2324,7 @@ function renderPropertyDashboard() {
   const empty = document.getElementById("property-empty");
   const addBtn = document.getElementById("property-add-btn");
   const billForm = document.getElementById("property-bill-form");
+  const reqForm = document.getElementById("property-requisite-form");
   if (!dash || !empty || !addBtn || !billForm) return;
 
   if (propertyAdding || editingPropertyId) {
@@ -2256,6 +2333,7 @@ function renderPropertyDashboard() {
     empty.style.display = "none";
     addBtn.style.display = "none";
     billForm.style.display = "none";
+    if (reqForm) reqForm.style.display = "none";
     return;
   }
 
@@ -2266,6 +2344,7 @@ function renderPropertyDashboard() {
     empty.style.display = "block";
     addBtn.style.display = "block";
     billForm.style.display = "none";
+    if (reqForm) reqForm.style.display = "none";
     return;
   }
 
@@ -2296,6 +2375,10 @@ function renderPropertyDashboard() {
   const fixedHtml = fixedBills.length
     ? fixedBills.map(b => propBillRow(b, anomalyMap.get(b.id))).join("")
     : '<div class="prop-bills-empty">Фиксированных платежей за ' + mes + ' пока нет. Добавьте интернет, домофон, капремонт…</div>';
+  const requisites = propRequisites(p.id);
+  const reqHtml = requisites.length
+    ? requisites.map(propRequisiteCard).join("")
+    : '<div class="prop-sec-empty">Пока нет реквизитов. Добавьте услугу — лицевой счёт, номер ЕРИП и путь в дереве будут под рукой.</div>';
 
   const histMonths = [];
   for (let i = 5; i >= 0; i--) histMonths.push(propShiftMonth(propertyMonth, -i));
@@ -2315,6 +2398,7 @@ function renderPropertyDashboard() {
   empty.style.display = "none";
   addBtn.style.display = "block";
   billForm.style.display = propertyBillFormOpen ? "block" : "none";
+  if (reqForm) reqForm.style.display = propertyRequisiteFormOpen ? "block" : "none";
 
   dash.innerHTML =
     '<div class="prop-hero prop-kind-' + kind + '">' +
@@ -2363,6 +2447,12 @@ function renderPropertyDashboard() {
       '</span>' +
       '<button class="prop-add-small" type="button" data-bill-add>' + svgIcon("plus", 13) + 'Платёж</button></div>' +
     '<div class="prop-bills">' + fixedHtml + '</div>' +
+    '<div class="prop-sec-head"><span class="prop-sec-title-wrap">' +
+      '<span class="prop-sec-title">Реквизиты и ЕРИП</span>' +
+      (requisites.length ? '<span class="prop-sec-sum">' + requisites.length + '</span>' : "") +
+      '</span>' +
+      '<button class="prop-add-small" type="button" data-req-add>' + svgIcon("plus", 13) + 'Услуга</button></div>' +
+    '<div class="req-list">' + reqHtml + '</div>' +
     '<div class="prop-history">' +
       '<div class="prop-history-head"><span>История за 6 месяцев</span><span class="prop-history-sum">начислено ' + fmtShort(histSum) + '</span></div>' +
       '<div class="prop-history-bars">' + bars + '</div>' +
@@ -2390,6 +2480,8 @@ function renderPropertyDashboard() {
   if (meterAdd) meterAdd.onclick = startAddMeter;
   const billAdd = dash.querySelector("[data-bill-add]");
   if (billAdd) billAdd.onclick = () => openPropertyBillForm(null);
+  const reqAdd = dash.querySelector("[data-req-add]");
+  if (reqAdd) reqAdd.onclick = startAddRequisite;
   meters.forEach(meter => {
     const card = dash.querySelector('[data-meter-id="' + meter.id + '"]');
     if (!card) return;
@@ -2415,6 +2507,56 @@ function renderPropertyDashboard() {
     if (delBillBtn) delBillBtn.onclick = () => removePropertyBill(bill);
     if (photoBtn) photoBtn.onclick = () => { if (bill.photo) openPhoto(bill.photo); };
   });
+  requisites.forEach(req => {
+    const card = dash.querySelector('[data-req-id="' + req.id + '"]');
+    if (!card) return;
+    const editBtn = card.querySelector("[data-req-edit]");
+    const delBtn = card.querySelector("[data-req-del]");
+    if (editBtn) editBtn.onclick = () => startEditRequisite(req);
+    if (delBtn) delBtn.onclick = () => removePropertyRequisite(req);
+  });
+  dash.querySelectorAll("[data-req-copy]").forEach(btn => {
+    btn.onclick = async () => {
+      const req = propRequisite(btn.dataset.reqId);
+      if (!req) return;
+      const value = btn.dataset.reqCopy === "account" ? req.account : req.erip;
+      const text = String(value || "").trim();
+      if (!text) return;
+      const ok = await copyTextToClipboard(text);
+      if (!ok) {
+        alert("Не удалось скопировать. Выделите номер вручную.");
+        return;
+      }
+      const original = btn.innerHTML;
+      btn.classList.add("copied");
+      btn.innerHTML = svgIcon("check", 12) + (btn.dataset.reqCopy === "account" ? "<span>Скопировано</span>" : "");
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.innerHTML = original;
+      }, 1400);
+    };
+  });
+}
+
+async function copyTextToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 function startAddProperty() {
@@ -2422,6 +2564,8 @@ function startAddProperty() {
   editingPropertyId = null;
   propertyBillFormOpen = false;
   editingBillId = null;
+  propertyRequisiteFormOpen = false;
+  editingRequisiteId = null;
   document.getElementById("property-form-title").textContent = "Новый объект";
   document.getElementById("property-name").value = "";
   document.getElementById("property-address").value = "";
@@ -2437,6 +2581,8 @@ function startEditProperty(p) {
   editingPropertyId = p.id;
   propertyBillFormOpen = false;
   editingBillId = null;
+  propertyRequisiteFormOpen = false;
+  editingRequisiteId = null;
   document.getElementById("property-form-title").textContent = "Изменить объект";
   document.getElementById("property-name").value = p.name || "";
   document.getElementById("property-address").value = p.address || "";
@@ -2476,16 +2622,19 @@ async function saveProperty() {
 }
 
 async function removeProperty(p) {
-  if (!confirm("Удалить объект «" + (p.name || "Объект") + "» вместе со всеми счетами и счётчиками?")) return;
+  if (!confirm("Удалить объект «" + (p.name || "Объект") + "» вместе со всеми счетами, счётчиками и реквизитами?")) return;
   try {
     closeMeterReading();
     closeMeterConfig();
     await Promise.all(propertyBillDocs.filter(b => b.propertyId === p.id).map(b => deleteDoc(doc(getPropertyBillCol(), b.id))));
     await Promise.all(propertyMeterDocs.filter(m => m.propertyId === p.id).map(m => deleteDoc(doc(getPropertyMeterCol(), m.id))));
+    await Promise.all(propertyRequisiteDocs.filter(r => r.propertyId === p.id).map(r => deleteDoc(doc(getPropertyRequisiteCol(), r.id))));
     await deleteDoc(doc(getPropertyCol(), p.id));
     if (selectedPropertyId === p.id) selectedPropertyId = null;
     propertyBillFormOpen = false;
     editingBillId = null;
+    propertyRequisiteFormOpen = false;
+    editingRequisiteId = null;
     renderProperties();
   } catch (e) { alert("Ошибка удаления объекта: " + e.message); }
 }
@@ -2507,6 +2656,7 @@ function updatePropertyBillUnit() {
 function openPropertyBillForm(bill) {
   const p = propProperty(selectedPropertyId);
   if (!p) return;
+  closePropertyRequisiteForm();
   propertyBillFormOpen = true;
   editingBillId = bill ? bill.id : null;
   propertyBillFormScope = bill ? propBillKind(bill) : "fixed";
@@ -2584,6 +2734,89 @@ async function togglePropertyBillPaid(bill) {
 async function removePropertyBill(bill) {
   if (!confirm("Удалить счёт «" + propCategory(bill.category).label + "» за " + propMonthLabel(bill.month).toLowerCase() + "?")) return;
   try { await deleteDoc(doc(getPropertyBillCol(), bill.id)); } catch (e) { alert("Ошибка удаления: " + e.message); }
+}
+
+/* ===== Реквизиты и ЕРИП ===== */
+function fillRequisiteCategoryOptions() {
+  const sel = document.getElementById("property-requisite-category");
+  if (!sel || sel.options.length) return;
+  sel.innerHTML = UTILITY_CATS.map(c => '<option value="' + c.id + '">' + esc(c.label) + (c.unit ? " (" + esc(c.unit) + ")" : "") + '</option>').join("");
+}
+
+function startAddRequisite() {
+  if (!propProperty(selectedPropertyId)) return;
+  closePropertyBillForm();
+  propertyRequisiteFormOpen = true;
+  editingRequisiteId = null;
+  fillRequisiteCategoryOptions();
+  document.getElementById("property-requisite-form-title").textContent = "Новый реквизит";
+  document.getElementById("property-requisite-category").value = "water";
+  document.getElementById("property-requisite-provider").value = "";
+  document.getElementById("property-requisite-account").value = "";
+  document.getElementById("property-requisite-erip").value = "";
+  document.getElementById("property-requisite-path").value = "";
+  renderProperties();
+  document.getElementById("property-requisite-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  setTimeout(() => document.getElementById("property-requisite-account").focus(), 50);
+}
+
+function startEditRequisite(req) {
+  if (!req) return;
+  closePropertyBillForm();
+  propertyRequisiteFormOpen = true;
+  editingRequisiteId = req.id;
+  fillRequisiteCategoryOptions();
+  document.getElementById("property-requisite-form-title").textContent = "Изменить реквизиты";
+  document.getElementById("property-requisite-category").value = req.category || "water";
+  document.getElementById("property-requisite-provider").value = req.provider || "";
+  document.getElementById("property-requisite-account").value = req.account || "";
+  document.getElementById("property-requisite-erip").value = req.erip || "";
+  document.getElementById("property-requisite-path").value = req.path || "";
+  renderProperties();
+  document.getElementById("property-requisite-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  setTimeout(() => document.getElementById("property-requisite-account").focus(), 50);
+}
+
+function closePropertyRequisiteForm() {
+  propertyRequisiteFormOpen = false;
+  editingRequisiteId = null;
+  const form = document.getElementById("property-requisite-form");
+  if (form) form.style.display = "none";
+}
+
+async function savePropertyRequisite() {
+  if (!currentUser) return;
+  const p = propProperty(selectedPropertyId);
+  if (!p) return alert("Сначала выберите объект");
+  const category = document.getElementById("property-requisite-category").value;
+  const provider = document.getElementById("property-requisite-provider").value.trim().slice(0, 60);
+  const account = document.getElementById("property-requisite-account").value.trim().slice(0, 40);
+  const erip = document.getElementById("property-requisite-erip").value.trim().slice(0, 40);
+  const path = document.getElementById("property-requisite-path").value.trim().slice(0, 200);
+  if (!account && !erip && !path) {
+    return alert("Заполните лицевой счёт или номер ЕРИП");
+  }
+  const data = { propertyId: p.id, category, provider, account, erip, path, updatedAt: Date.now() };
+  try {
+    if (editingRequisiteId) {
+      await updateDoc(doc(getPropertyRequisiteCol(), editingRequisiteId), data);
+    } else {
+      await addDoc(getPropertyRequisiteCol(), { ...data, createdAt: Date.now() });
+    }
+    closePropertyRequisiteForm();
+    renderPropertyDashboard();
+  } catch (e) { alert("Ошибка сохранения реквизитов: " + e.message); }
+}
+
+async function removePropertyRequisite(req) {
+  if (!req) return;
+  const label = propCategory(req.category).label;
+  if (!confirm("Удалить реквизиты услуги «" + label + "»?")) return;
+  try {
+    await deleteDoc(doc(getPropertyRequisiteCol(), req.id));
+    if (editingRequisiteId === req.id) closePropertyRequisiteForm();
+    renderPropertyDashboard();
+  } catch (e) { alert("Ошибка удаления реквизитов: " + e.message); }
 }
 
 /* ===== Счётчики и показания ===== */
@@ -3005,6 +3238,8 @@ function openProperty() {
   editingPropertyId = null;
   propertyBillFormOpen = false;
   editingBillId = null;
+  propertyRequisiteFormOpen = false;
+  editingRequisiteId = null;
   if (!selectedPropertyId && propertyDocs.length) selectedPropertyId = propertyDocs[0].id;
   renderProperties();
   const sheet = ov.querySelector(".property-sheet");
@@ -3023,17 +3258,23 @@ function closeProperty() {
   editingPropertyId = null;
   propertyBillFormOpen = false;
   editingBillId = null;
+  propertyRequisiteFormOpen = false;
+  editingRequisiteId = null;
 }
 
 function subscribeProperties() {
   if (unsubProperties) { unsubProperties(); unsubProperties = null; }
   if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
   if (unsubPropertyMeters) { unsubPropertyMeters(); unsubPropertyMeters = null; }
+  if (unsubPropertyRequisites) { unsubPropertyRequisites(); unsubPropertyRequisites = null; }
   propertyDocs = [];
   propertyBillDocs = [];
   propertyMeterDocs = [];
+  propertyRequisiteDocs = [];
   selectedPropertyId = null;
   propertyChartMeterId = null;
+  propertyRequisiteFormOpen = false;
+  editingRequisiteId = null;
   renderProperties();
   if (!currentUser) return;
   unsubProperties = onSnapshot(query(getPropertyCol(), orderBy("createdAt", "asc")), snap => {
@@ -3042,6 +3283,8 @@ function subscribeProperties() {
       selectedPropertyId = propertyDocs.length ? propertyDocs[0].id : null;
       propertyBillFormOpen = false;
       editingBillId = null;
+      propertyRequisiteFormOpen = false;
+      editingRequisiteId = null;
     }
     renderProperties();
   }, err => console.error("properties", err));
@@ -3053,6 +3296,10 @@ function subscribeProperties() {
     propertyMeterDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderProperties();
   }, err => console.error("propertyMeters", err));
+  unsubPropertyRequisites = onSnapshot(query(getPropertyRequisiteCol(), orderBy("createdAt", "asc")), snap => {
+    propertyRequisiteDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderProperties();
+  }, err => console.error("propertyRequisites", err));
 }
 
 document.getElementById("open-property").onclick = openProperty;
@@ -3065,6 +3312,8 @@ document.getElementById("property-save").onclick = saveProperty;
 document.getElementById("property-cancel").onclick = cancelPropertyForm;
 document.getElementById("property-bill-save").onclick = savePropertyBill;
 document.getElementById("property-bill-cancel").onclick = closePropertyBillForm;
+document.getElementById("property-requisite-save").onclick = savePropertyRequisite;
+document.getElementById("property-requisite-cancel").onclick = closePropertyRequisiteForm;
 document.getElementById("property-name").addEventListener("keydown", e => { if (e.key === "Enter") saveProperty(); });
 document.getElementById("property-bill-amount").addEventListener("keydown", e => { if (e.key === "Enter") savePropertyBill(); });
 document.getElementById("property-bill-usage").addEventListener("keydown", e => { if (e.key === "Enter") savePropertyBill(); });
@@ -3205,7 +3454,12 @@ document.addEventListener("keydown", e => {
 const VAPID_KEY = "";
 
 let messaging = null, msgGetToken = null, msgDeleteToken = null, messagingSupported = false, fcmReg = null;
-let notifPrefs = { enabled: false, time: "20:00" };
+const NOTIF_DEFAULTS = () => ({
+  enabled: false, daily: false, time: "20:00",
+  meterEnabled: false, meterDay: 20, meterTime: "10:00",
+  paymentEnabled: false, paymentDay: 25, paymentTime: "10:00"
+});
+let notifPrefs = NOTIF_DEFAULTS();
 
 const getNotifRef = () => currentUser ? doc(db, "notificationSubscriptions", currentUser.uid) : null;
 
@@ -3245,12 +3499,33 @@ async function ensureToken() {
   }
 }
 
-async function enableNotifications() {
-  if (!currentUser) return false;
+async function requestNotificationPermission() {
+  if (!("Notification" in window)) return "denied";
   let perm = Notification.permission;
   if (perm === "default") {
     try { perm = await Notification.requestPermission(); } catch (_) { perm = "denied"; }
   }
+  return perm;
+}
+
+function anyUtilityReminderOn() {
+  return !!(notifPrefs.meterEnabled || notifPrefs.paymentEnabled);
+}
+
+async function saveNotifPatch(patch, opts) {
+  if (!currentUser) return false;
+  try {
+    await setDoc(getNotifRef(), { ...patch, updatedAt: Date.now() }, { merge: true });
+    return true;
+  } catch (e) {
+    if (!opts || !opts.silent) alert("Ошибка сохранения: " + e.message);
+    return false;
+  }
+}
+
+async function enableNotifications() {
+  if (!currentUser) return false;
+  const perm = await requestNotificationPermission();
   if (perm !== "granted") {
     renderNotificationUI(perm);
     return false;
@@ -3262,31 +3537,34 @@ async function enableNotifications() {
   }
   const time = document.getElementById("remind-time").value || "20:00";
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  try {
-    await setDoc(getNotifRef(), { token, enabled: true, time, tz, updatedAt: Date.now() });
-    notifPrefs = { enabled: true, time };
-    renderNotificationUI(perm);
-    return true;
-  } catch (e) {
-    alert("Ошибка сохранения: " + e.message);
+  const ok = await saveNotifPatch({ token, enabled: true, daily: true, time, tz });
+  if (!ok) {
     renderNotificationUI(perm);
     return false;
   }
+  notifPrefs.enabled = true;
+  notifPrefs.daily = true;
+  notifPrefs.time = time;
+  renderNotificationUI(perm);
+  return true;
 }
 
 async function disableNotifications() {
   if (!currentUser) return;
-  try { await updateDoc(getNotifRef(), { enabled: false, updatedAt: Date.now() }); } catch (_) {}
-  notifPrefs.enabled = false;
-  renderNotificationUI(Notification.permission);
+  notifPrefs.daily = false;
+  const patch = { daily: false };
+  if (!anyUtilityReminderOn()) {
+    patch.enabled = false;
+    notifPrefs.enabled = false;
+  }
+  await saveNotifPatch(patch, { silent: true });
+  renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
 }
 
 async function saveRemindTime() {
   const time = document.getElementById("remind-time").value || "20:00";
   notifPrefs.time = time;
-  if (notifPrefs.enabled && currentUser) {
-    try { await updateDoc(getNotifRef(), { time, updatedAt: Date.now() }); } catch (_) {}
-  }
+  if (notifPrefs.daily && currentUser) await saveNotifPatch({ time }, { silent: true });
 }
 
 function renderNotificationUI(perm) {
@@ -3296,7 +3574,7 @@ function renderNotificationUI(perm) {
   const status = document.getElementById("notif-status");
   if (!toggle) return;
 
-  const p = perm || Notification.permission;
+  const p = perm || (("Notification" in window) ? Notification.permission : "denied");
   const unsupported = !("serviceWorker" in navigator) || !("Notification" in window);
 
   if (timeInput && !timeInput.value) timeInput.value = notifPrefs.time || "20:00";
@@ -3308,28 +3586,241 @@ function renderNotificationUI(perm) {
     msg = "Уведомления заблокированы. Разрешите их в настройках браузера для этого сайта.";
   } else if (!VAPID_KEY) {
     msg = "Push не настроен: добавьте VAPID-ключ в app.js (см. комментарий к VAPID_KEY).";
-  } else if (notifPrefs.enabled) {
+  } else if (notifPrefs.daily) {
     msg = "Включено — напомним каждый день в " + (notifPrefs.time || "20:00") + ".";
   } else {
     msg = "Включите, чтобы получать ежедневное напоминание о записи расходов.";
   }
 
-  toggle.checked = !!notifPrefs.enabled && p === "granted" && !!VAPID_KEY;
+  toggle.checked = !!notifPrefs.daily && p === "granted" && !!VAPID_KEY;
   if (timeRow) timeRow.style.display = toggle.checked ? "flex" : "none";
+  if (status) status.textContent = msg;
+  renderUtilityNotifUI(p);
+}
+
+function notifDay(value, fallback, min, max) {
+  const n = Math.round(Number(value));
+  if (!isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function fillUtilityDayOptions(el, min, max) {
+  if (!el || el.options.length) return;
+  let html = "";
+  for (let day = min; day <= max; day++) html += '<option value="' + day + '">' + day + ' число</option>';
+  el.innerHTML = html;
+}
+
+function utilityNotifTime(value) {
+  return /^\d{2}:\d{2}$/.test(String(value || "")) ? String(value) : "10:00";
+}
+
+function renderUtilityNotifUI(perm) {
+  const meterToggle = document.getElementById("utility-meter-toggle");
+  const paymentToggle = document.getElementById("utility-payment-toggle");
+  const meterRow = document.getElementById("utility-meter-settings");
+  const paymentRow = document.getElementById("utility-payment-settings");
+  const status = document.getElementById("utility-notif-status");
+  if (!meterToggle || !paymentToggle) return;
+
+  const p = perm || (("Notification" in window) ? Notification.permission : "denied");
+  const unsupported = !("serviceWorker" in navigator) || !("Notification" in window);
+  const meterOn = !!notifPrefs.meterEnabled && p === "granted";
+  const paymentOn = !!notifPrefs.paymentEnabled && p === "granted";
+
+  const meterDay = document.getElementById("utility-meter-day");
+  const meterTime = document.getElementById("utility-meter-time");
+  const paymentDay = document.getElementById("utility-payment-day");
+  const paymentTime = document.getElementById("utility-payment-time");
+  fillUtilityDayOptions(meterDay, 15, 20);
+  fillUtilityDayOptions(paymentDay, 20, 25);
+
+  notifPrefs.meterDay = notifDay(notifPrefs.meterDay, 20, 15, 20);
+  notifPrefs.paymentDay = notifDay(notifPrefs.paymentDay, 25, 20, 25);
+  notifPrefs.meterTime = utilityNotifTime(notifPrefs.meterTime);
+  notifPrefs.paymentTime = utilityNotifTime(notifPrefs.paymentTime);
+
+  if (meterDay) meterDay.value = String(notifPrefs.meterDay);
+  if (meterTime) meterTime.value = notifPrefs.meterTime;
+  if (paymentDay) paymentDay.value = String(notifPrefs.paymentDay);
+  if (paymentTime) paymentTime.value = notifPrefs.paymentTime;
+
+  meterToggle.checked = meterOn;
+  paymentToggle.checked = paymentOn;
+  if (meterRow) meterRow.style.display = meterOn ? "flex" : "none";
+  if (paymentRow) paymentRow.style.display = paymentOn ? "flex" : "none";
+
+  let msg = "";
+  if (unsupported) {
+    msg = "В этом браузере уведомления недоступны.";
+  } else if (p === "denied") {
+    msg = "Уведомления заблокированы. Разрешите их в настройках браузера.";
+  } else if (!meterOn && !paymentOn) {
+    msg = "Включите напоминания — сообщим, когда пора подать показания и оплатить счета.";
+  } else {
+    const parts = [];
+    if (meterOn) parts.push("показания — " + notifPrefs.meterDay + "-го в " + notifPrefs.meterTime);
+    if (paymentOn) parts.push("оплата — " + notifPrefs.paymentDay + "-го в " + notifPrefs.paymentTime);
+    msg = "Включено: " + parts.join("; ") + ".";
+    if (!VAPID_KEY) msg += " Пока приложение открыто; для push добавьте VAPID-ключ.";
+  }
   if (status) status.textContent = msg;
 }
 
 async function loadNotificationSettings() {
-  notifPrefs = { enabled: false, time: "20:00" };
-  if (!currentUser) { renderNotificationUI(Notification.permission); return; }
+  notifPrefs = NOTIF_DEFAULTS();
+  if (!currentUser) { renderNotificationUI(("Notification" in window) ? Notification.permission : "denied"); return; }
   try {
     const snap = await getDoc(getNotifRef());
     if (snap.exists()) {
       const d = snap.data() || {};
-      notifPrefs = { enabled: !!d.enabled, time: d.time || "20:00" };
+      notifPrefs = {
+        enabled: !!d.enabled,
+        daily: d.daily !== undefined ? !!d.daily : !!d.enabled,
+        time: d.time || "20:00",
+        meterEnabled: !!d.meterEnabled,
+        meterDay: notifDay(d.meterDay, 20, 15, 20),
+        meterTime: utilityNotifTime(d.meterTime),
+        paymentEnabled: !!d.paymentEnabled,
+        paymentDay: notifDay(d.paymentDay, 25, 20, 25),
+        paymentTime: utilityNotifTime(d.paymentTime)
+      };
     }
   } catch (e) { console.error("load notif", e); }
-  renderNotificationUI(Notification.permission);
+  renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
+  checkUtilityReminders();
+}
+
+async function enableUtilityReminder(kind) {
+  if (!currentUser) return false;
+  const perm = await requestNotificationPermission();
+  if (perm !== "granted") {
+    renderNotificationUI(perm);
+    return false;
+  }
+  const token = await ensureToken();
+  const dayEl = document.getElementById("utility-" + kind + "-day");
+  const timeEl = document.getElementById("utility-" + kind + "-time");
+  const fallbackDay = kind === "meter" ? 20 : 25;
+  const minDay = kind === "meter" ? 15 : 20;
+  const maxDay = kind === "meter" ? 20 : 25;
+  const day = notifDay(dayEl && dayEl.value, fallbackDay, minDay, maxDay);
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const patch = { enabled: true, tz };
+  patch[kind + "Enabled"] = true;
+  patch[kind + "Day"] = day;
+  patch[kind + "Time"] = time;
+  if (token) patch.token = token;
+  const ok = await saveNotifPatch(patch);
+  if (!ok) {
+    renderNotificationUI(perm);
+    return false;
+  }
+  notifPrefs.enabled = true;
+  notifPrefs[kind + "Enabled"] = true;
+  notifPrefs[kind + "Day"] = day;
+  notifPrefs[kind + "Time"] = time;
+  renderNotificationUI(perm);
+  return true;
+}
+
+async function disableUtilityReminder(kind) {
+  notifPrefs[kind + "Enabled"] = false;
+  const patch = {};
+  patch[kind + "Enabled"] = false;
+  if (!notifPrefs.daily && !anyUtilityReminderOn()) {
+    patch.enabled = false;
+    notifPrefs.enabled = false;
+  }
+  await saveNotifPatch(patch, { silent: true });
+  renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+async function saveUtilitySetting(kind) {
+  const dayEl = document.getElementById("utility-" + kind + "-day");
+  const timeEl = document.getElementById("utility-" + kind + "-time");
+  const fallbackDay = kind === "meter" ? 20 : 25;
+  const minDay = kind === "meter" ? 15 : 20;
+  const maxDay = kind === "meter" ? 20 : 25;
+  const day = notifDay(dayEl && dayEl.value, fallbackDay, minDay, maxDay);
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  notifPrefs[kind + "Day"] = day;
+  notifPrefs[kind + "Time"] = time;
+  if (currentUser && notifPrefs[kind + "Enabled"]) {
+    const patch = {};
+    patch[kind + "Day"] = day;
+    patch[kind + "Time"] = time;
+    await saveNotifPatch(patch, { silent: true });
+  }
+  renderUtilityNotifUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+function utilityReminderStillUseful(kind) {
+  if (!propertyDocs.length) return false;
+  const month = propMonthKey(new Date());
+  if (kind === "meter") {
+    if (!propertyMeterDocs.length) return false;
+    return propertyMeterDocs.some(m => !propMeterBill(m, month));
+  }
+  const bills = [];
+  propertyDocs.forEach(p => bills.push(...propBills(p.id, month)));
+  if (!bills.length) return true;
+  return bills.some(b => !b.paid);
+}
+
+async function showLocalNotification(title, body, tag) {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
+  const options = {
+    body,
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    tag: tag || "mycash-reminder",
+    renotify: true,
+    data: { url: "/" }
+  };
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) {
+      await reg.showNotification(title, options);
+      return true;
+    }
+  } catch (_) {}
+  try { new Notification(title, options); return true; } catch (_) { return false; }
+}
+
+async function checkUtilityReminders() {
+  if (!currentUser || !("Notification" in window) || Notification.permission !== "granted") return;
+  if (VAPID_KEY) return;
+  const now = new Date();
+  const monthKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  const reminders = [
+    { kind: "meter", lastDay: 20, title: "Пора подать показания счётчиков", body: "Внесите показания в приложение, чтобы их учли в квитанции." },
+    { kind: "payment", lastDay: 25, title: "Оплатить коммуналку без пени", body: "Проверьте неоплаченные счета за этот месяц — так не будет пени." }
+  ];
+  for (const reminder of reminders) {
+    if (!notifPrefs[reminder.kind + "Enabled"]) continue;
+    const day = Number(notifPrefs[reminder.kind + "Day"]);
+    if (now.getDate() < day || now.getDate() > reminder.lastDay) continue;
+    if (now.getDate() === day) {
+      const [hours, minutes] = utilityNotifTime(notifPrefs[reminder.kind + "Time"]).split(":").map(Number);
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
+      if (now < target) continue;
+    }
+    if (!utilityReminderStillUseful(reminder.kind)) continue;
+    const seenKey = "utilityReminder:" + currentUser.uid + ":" + reminder.kind + ":" + monthKey;
+    if (localStorage.getItem(seenKey) === "1") continue;
+    const shown = await showLocalNotification(reminder.title, reminder.body, "mycash-" + reminder.kind);
+    if (shown) localStorage.setItem(seenKey, "1");
+  }
+}
+
+function startUtilityReminderTimer() {
+  checkUtilityReminders();
+  setInterval(checkUtilityReminders, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkUtilityReminders();
+  });
 }
 
 document.getElementById("remind-toggle").onchange = async () => {
@@ -3343,6 +3834,24 @@ document.getElementById("remind-toggle").onchange = async () => {
 };
 document.getElementById("remind-time").onchange = saveRemindTime;
 
+["meter", "payment"].forEach(kind => {
+  const toggle = document.getElementById("utility-" + kind + "-toggle");
+  const day = document.getElementById("utility-" + kind + "-day");
+  const time = document.getElementById("utility-" + kind + "-time");
+  if (toggle) {
+    toggle.onchange = async () => {
+      if (toggle.checked) {
+        const ok = await enableUtilityReminder(kind);
+        if (!ok) toggle.checked = false;
+      } else {
+        await disableUtilityReminder(kind);
+      }
+    };
+  }
+  if (day) day.onchange = () => saveUtilitySetting(kind);
+  if (time) time.onchange = () => saveUtilitySetting(kind);
+});
+
 applyTheme(localStorage.getItem("theme") || "light");
 updateCustomSwatch();
 syncCustomInputs();
@@ -3353,6 +3862,7 @@ document.getElementById("profile-version").textContent = (UPDATES[0].name ? UPDA
 renderWhatsNew();
 subscribeUsersCount();
 initMessaging();
+startUtilityReminderTimer();
 
 document.getElementById("login-btn").onclick = async () => {
   try {
@@ -4424,13 +4934,17 @@ function subscribeData() {
   if (unsubProperties) { unsubProperties(); unsubProperties = null; }
   if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
   if (unsubPropertyMeters) { unsubPropertyMeters(); unsubPropertyMeters = null; }
+  if (unsubPropertyRequisites) { unsubPropertyRequisites(); unsubPropertyRequisites = null; }
   if (!currentUser) {
     debtDocs = [];
     propertyDocs = [];
     propertyBillDocs = [];
     propertyMeterDocs = [];
+    propertyRequisiteDocs = [];
     selectedPropertyId = null;
     propertyChartMeterId = null;
+    propertyRequisiteFormOpen = false;
+    editingRequisiteId = null;
     closeMeterReading();
     closeMeterConfig();
     closePhoto();
@@ -5092,17 +5606,21 @@ onAuthStateChanged(auth, user => {
   if (unsubProperties) { unsubProperties(); unsubProperties = null; }
   if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
   if (unsubPropertyMeters) { unsubPropertyMeters(); unsubPropertyMeters = null; }
+  if (unsubPropertyRequisites) { unsubPropertyRequisites(); unsubPropertyRequisites = null; }
   stashDocs = [];
   debtDocs = [];
   goalDocs = [];
   propertyDocs = [];
   propertyBillDocs = [];
   propertyMeterDocs = [];
+  propertyRequisiteDocs = [];
   selectedPropertyId = null;
   propertyAdding = false;
   editingPropertyId = null;
   propertyBillFormOpen = false;
   editingBillId = null;
+  propertyRequisiteFormOpen = false;
+  editingRequisiteId = null;
   propertyChartMeterId = null;
   stopMeterTorch();
   meterConfigOpen = false;
@@ -5165,6 +5683,7 @@ onAuthStateChanged(auth, user => {
       }).catch(() => {});
     }
     subscribeData();
+    loadNotificationSettings();
     UPDATES.forEach(u => subscribeUpdateVotes(u.version));
     registerUserProfile(user).then(ok => {
       if (!ok) return;
@@ -5175,6 +5694,7 @@ onAuthStateChanged(auth, user => {
   } else {
     syncCode = "";
     avatarId = "";
+    notifPrefs = NOTIF_DEFAULTS();
     document.getElementById("auth-view").style.display = "block";
     document.getElementById("app-view").style.display = "none";
     document.getElementById("profile-view").style.display = "none";

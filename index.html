@@ -894,9 +894,11 @@
     .prop-hist.active .prop-hist-track { box-shadow: 0 0 0 2px var(--brand-soft); }
     .prop-hist:active .prop-hist-track { transform: scale(0.95); }
 
-    .prop-form, .prop-bill-form { background: var(--soft); border-radius: 14px; padding: 12px; margin-top: 8px; }
-    .prop-form .field-label { margin: 0 0 2px; }
-    .prop-form input, .prop-form select, .prop-bill-form input, .prop-bill-form select { margin-top: 8px; }
+    .prop-form, .prop-bill-form, .prop-requisite-form { background: var(--soft); border-radius: 14px; padding: 12px; margin-top: 8px; }
+    .prop-form .field-label, .prop-requisite-form .field-label { margin: 0 0 2px; }
+    .prop-form input, .prop-form select, .prop-bill-form input, .prop-bill-form select,
+    .prop-requisite-form input, .prop-requisite-form select, .prop-requisite-form textarea { margin-top: 8px; }
+    .prop-requisite-form textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 16px; background: var(--field); color: var(--text); resize: vertical; min-height: 58px; font-family: inherit; line-height: 1.4; }
     .prop-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .prop-form-grid input, .prop-form-grid select { width: 100%; min-width: 0; }
     .prop-form-actions { display: flex; gap: 8px; margin-top: 10px; }
@@ -912,6 +914,31 @@
     .prop-sec-title-wrap { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
     .prop-sec-sum { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .prop-sec-empty { padding: 11px 10px; text-align: center; font-size: 11.5px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; margin-bottom: 8px; }
+
+    .req-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .req-card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 10px; }
+    .req-card-head { display: flex; align-items: flex-start; gap: 9px; }
+    .req-card-ico { width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .req-card-ico svg { display: block; }
+    .req-card-info { flex: 1; min-width: 0; }
+    .req-card-name { font-size: 12.5px; font-weight: 700; }
+    .req-card-provider { font-size: 10.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .req-card-actions { display: flex; gap: 1px; flex-shrink: 0; }
+    .req-lines { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+    .req-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 9px; background: var(--soft); }
+    .req-line-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .req-label { font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .req-value { font-size: 12px; font-weight: 700; letter-spacing: .02em; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .req-copy { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--field); color: var(--brand); font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+    .req-copy.icon { width: 28px; justify-content: center; padding: 5px 0; }
+    .req-copy svg { display: block; }
+    .req-copy:active { transform: scale(0.97); }
+    .req-copy.copied { color: var(--green); border-color: rgba(22, 163, 74, 0.4); background: rgba(22, 163, 74, 0.1); }
+    .req-path { display: flex; align-items: flex-start; gap: 6px; padding: 7px 9px; border-radius: 9px; background: rgba(14, 165, 233, 0.09); border: 1px dashed rgba(14, 165, 233, 0.35); font-size: 10.5px; line-height: 1.45; color: var(--text); }
+    .req-path-ico { color: #0ea5e9; flex-shrink: 0; display: flex; margin-top: 1px; }
+    .req-path-ico svg { display: block; }
+    .req-path b { font-weight: 800; }
+    body[data-theme="dark"] .req-path, body.custom-dark .req-path { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.32); }
 
     .meter-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 11px; }
     .meter-card { display: flex; align-items: stretch; gap: 2px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; transition: border-color .2s ease, background .2s ease; }
@@ -1044,6 +1071,10 @@
     .notif-row-title { font-size: 13.5px; font-weight: 700; }
     .notif-row-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
     .notif-row input[type="time"] { width: auto; margin-top: 0; padding: 8px 10px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--text); }
+    .notif-row select { width: auto; margin-top: 0; padding: 8px 10px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--text); }
+    .notif-inline { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-shrink: 0; }
+    .notif-inline select { min-width: 66px; }
+    .notif-subrow { padding-left: 2px; }
     .notif-status { padding: 0 0 11px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
     .switch { position: relative; display: inline-flex; width: 46px; height: 26px; flex-shrink: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
@@ -1743,6 +1774,19 @@
           <button class="sec-btn" id="property-bill-cancel">Отмена</button>
         </div>
       </div>
+      <div class="prop-requisite-form" id="property-requisite-form" style="display:none;">
+        <div class="field-label" id="property-requisite-form-title" style="margin-top:0;">Новый реквизит</div>
+        <select id="property-requisite-category" aria-label="Услуга"></select>
+        <input type="text" id="property-requisite-provider" placeholder="Поставщик или расчётный центр" maxlength="60" autocomplete="off">
+        <input type="text" id="property-requisite-account" placeholder="Лицевой счёт" maxlength="40" autocomplete="off" inputmode="numeric">
+        <input type="text" id="property-requisite-erip" placeholder="Номер ЕРИП или код платежа" maxlength="40" autocomplete="off" inputmode="numeric">
+        <textarea id="property-requisite-path" placeholder="Путь в дереве ЕРИП: например, Минск → Водоканал → Лицевой счёт" maxlength="200" rows="2"></textarea>
+        <div class="prop-unit-hint">Номер и путь сохранятся для этого объекта. Кнопка «Скопировать лицевой счёт» появится рядом с услугой.</div>
+        <div class="prop-form-actions">
+          <button class="main-btn" id="property-requisite-save">Сохранить</button>
+          <button class="sec-btn" id="property-requisite-cancel">Отмена</button>
+        </div>
+      </div>
       <button class="sec-btn prop-add-btn" id="property-add-btn">+ Добавить объект</button>
     </div>
   </div>
@@ -1938,6 +1982,50 @@
         </div>
         <div class="notif-status" id="notif-status"></div>
       </div>
+      <div class="field-label">Коммунальные напоминания</div>
+      <div class="notif-box">
+        <div class="notif-row">
+          <div class="notif-row-text">
+            <div class="notif-row-title">Показания счётчиков</div>
+            <div class="notif-row-sub">Пора подать показания — 15–20 число</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="utility-meter-toggle">
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="notif-row notif-subrow" id="utility-meter-settings" style="display:none;">
+          <div class="notif-row-text">
+            <div class="notif-row-title">День и время</div>
+            <div class="notif-row-sub">Отдельное уведомление</div>
+          </div>
+          <div class="notif-inline">
+            <select id="utility-meter-day" aria-label="День напоминания о показаниях"></select>
+            <input type="time" id="utility-meter-time" value="10:00" aria-label="Время напоминания о показаниях">
+          </div>
+        </div>
+        <div class="notif-row">
+          <div class="notif-row-text">
+            <div class="notif-row-title">Оплата коммуналки</div>
+            <div class="notif-row-sub">Оплатить без пени — до 25 числа</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="utility-payment-toggle">
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="notif-row notif-subrow" id="utility-payment-settings" style="display:none;">
+          <div class="notif-row-text">
+            <div class="notif-row-title">День и время</div>
+            <div class="notif-row-sub">Отдельное уведомление</div>
+          </div>
+          <div class="notif-inline">
+            <select id="utility-payment-day" aria-label="День напоминания об оплате"></select>
+            <input type="time" id="utility-payment-time" value="10:00" aria-label="Время напоминания об оплате">
+          </div>
+        </div>
+        <div class="notif-status" id="utility-notif-status"></div>
+      </div>
       <div class="field-label">Синхронизация</div>
       <div id="sync-private">
         <button class="sec-btn" id="sync-create" style="margin-top:0;">Создать код синхронизации</button>
@@ -2065,6 +2153,6 @@
   </div>
 
   <script src="icons.js?v=20261214f"></script>
-  <script type="module" src="app.js?v=20261214f"></script>
+  <script type="module" src="app.js?v=20261214g"></script>
 </body>
 </html>
