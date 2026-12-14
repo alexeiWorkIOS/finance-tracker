@@ -1,0 +1,352 @@
+/**
+ * MyCash: ui/notifications.
+ */
+import { getDoc, setDoc } from "../config/firebase.js";
+import { NOTIF_DEFAULTS, VAPID_KEY, ensureToken, getNotifRef, requestNotificationPermission } from "../services/push.js";
+import { state } from "../state/store.js";
+import { propBills, propMeterBill, propMonthKey } from "../utils/propertyData.js";
+
+export function anyUtilityReminderOn() {
+  return !!(state.notifPrefs.meterEnabled || state.notifPrefs.paymentEnabled);
+}
+
+export async function saveNotifPatch(patch, opts) {
+  if (!state.currentUser) return false;
+  try {
+    await setDoc(getNotifRef(), { ...patch, updatedAt: Date.now() }, { merge: true });
+    return true;
+  } catch (e) {
+    if (!opts || !opts.silent) alert("Ошибка сохранения: " + e.message);
+    return false;
+  }
+}
+
+export async function enableNotifications() {
+  if (!state.currentUser) return false;
+  const perm = await requestNotificationPermission();
+  if (perm !== "granted") {
+    renderNotificationUI(perm);
+    return false;
+  }
+  const token = await ensureToken();
+  if (!token) {
+    renderNotificationUI(perm);
+    return false;
+  }
+  const time = document.getElementById("remind-time").value || "20:00";
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const ok = await saveNotifPatch({ token, enabled: true, daily: true, time, tz });
+  if (!ok) {
+    renderNotificationUI(perm);
+    return false;
+  }
+  state.notifPrefs.enabled = true;
+  state.notifPrefs.daily = true;
+  state.notifPrefs.time = time;
+  renderNotificationUI(perm);
+  return true;
+}
+
+export async function disableNotifications() {
+  if (!state.currentUser) return;
+  state.notifPrefs.daily = false;
+  const patch = { daily: false };
+  if (!anyUtilityReminderOn()) {
+    patch.enabled = false;
+    state.notifPrefs.enabled = false;
+  }
+  await saveNotifPatch(patch, { silent: true });
+  renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+export async function saveRemindTime() {
+  const time = document.getElementById("remind-time").value || "20:00";
+  state.notifPrefs.time = time;
+  if (state.notifPrefs.daily && state.currentUser) await saveNotifPatch({ time }, { silent: true });
+}
+
+export function renderNotificationUI(perm) {
+  const toggle = document.getElementById("remind-toggle");
+  const timeRow = document.getElementById("remind-time-row");
+  const timeInput = document.getElementById("remind-time");
+  const status = document.getElementById("notif-status");
+  if (!toggle) return;
+
+  const p = perm || (("Notification" in window) ? Notification.permission : "denied");
+  const unsupported = !("serviceWorker" in navigator) || !("Notification" in window);
+
+  if (timeInput && !timeInput.value) timeInput.value = state.notifPrefs.time || "20:00";
+
+  let msg = "";
+  if (unsupported) {
+    msg = "В этом браузере push-уведомления недоступны.";
+  } else if (p === "denied") {
+    msg = "Уведомления заблокированы. Разрешите их в настройках браузера для этого сайта.";
+  } else if (!VAPID_KEY) {
+    msg = "Push не настроен: добавьте VAPID-ключ в app.js (см. комментарий к VAPID_KEY).";
+  } else if (state.notifPrefs.daily) {
+    msg = "Включено — напомним каждый день в " + (state.notifPrefs.time || "20:00") + ".";
+  } else {
+    msg = "Включите, чтобы получать ежедневное напоминание о записи расходов.";
+  }
+
+  toggle.checked = !!state.notifPrefs.daily && p === "granted" && !!VAPID_KEY;
+  if (timeRow) timeRow.style.display = toggle.checked ? "flex" : "none";
+  if (status) status.textContent = msg;
+  renderUtilityNotifUI(p);
+}
+
+export function notifDay(value, fallback, min, max) {
+  const n = Math.round(Number(value));
+  if (!isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+export function fillUtilityDayOptions(el, min, max) {
+  if (!el || el.options.length) return;
+  let html = "";
+  for (let day = min; day <= max; day++) html += '<option value="' + day + '">' + day + ' число</option>';
+  el.innerHTML = html;
+}
+
+export function utilityNotifTime(value) {
+  return /^\d{2}:\d{2}$/.test(String(value || "")) ? String(value) : "10:00";
+}
+
+export function renderUtilityNotifUI(perm) {
+  const meterToggle = document.getElementById("utility-meter-toggle");
+  const paymentToggle = document.getElementById("utility-payment-toggle");
+  const meterRow = document.getElementById("utility-meter-settings");
+  const paymentRow = document.getElementById("utility-payment-settings");
+  const status = document.getElementById("utility-notif-status");
+  if (!meterToggle || !paymentToggle) return;
+
+  const p = perm || (("Notification" in window) ? Notification.permission : "denied");
+  const unsupported = !("serviceWorker" in navigator) || !("Notification" in window);
+  const meterOn = !!state.notifPrefs.meterEnabled && p === "granted";
+  const paymentOn = !!state.notifPrefs.paymentEnabled && p === "granted";
+
+  const meterDay = document.getElementById("utility-meter-day");
+  const meterTime = document.getElementById("utility-meter-time");
+  const paymentDay = document.getElementById("utility-payment-day");
+  const paymentTime = document.getElementById("utility-payment-time");
+  fillUtilityDayOptions(meterDay, 15, 20);
+  fillUtilityDayOptions(paymentDay, 20, 25);
+
+  state.notifPrefs.meterDay = notifDay(state.notifPrefs.meterDay, 20, 15, 20);
+  state.notifPrefs.paymentDay = notifDay(state.notifPrefs.paymentDay, 25, 20, 25);
+  state.notifPrefs.meterTime = utilityNotifTime(state.notifPrefs.meterTime);
+  state.notifPrefs.paymentTime = utilityNotifTime(state.notifPrefs.paymentTime);
+
+  if (meterDay) meterDay.value = String(state.notifPrefs.meterDay);
+  if (meterTime) meterTime.value = state.notifPrefs.meterTime;
+  if (paymentDay) paymentDay.value = String(state.notifPrefs.paymentDay);
+  if (paymentTime) paymentTime.value = state.notifPrefs.paymentTime;
+
+  meterToggle.checked = meterOn;
+  paymentToggle.checked = paymentOn;
+  if (meterRow) meterRow.style.display = meterOn ? "flex" : "none";
+  if (paymentRow) paymentRow.style.display = paymentOn ? "flex" : "none";
+
+  let msg = "";
+  if (unsupported) {
+    msg = "В этом браузере уведомления недоступны.";
+  } else if (p === "denied") {
+    msg = "Уведомления заблокированы. Разрешите их в настройках браузера.";
+  } else if (!meterOn && !paymentOn) {
+    msg = "Включите напоминания — сообщим, когда пора подать показания и оплатить счета.";
+  } else {
+    const parts = [];
+    if (meterOn) parts.push("показания — " + state.notifPrefs.meterDay + "-го в " + state.notifPrefs.meterTime);
+    if (paymentOn) parts.push("оплата — " + state.notifPrefs.paymentDay + "-го в " + state.notifPrefs.paymentTime);
+    msg = "Включено: " + parts.join("; ") + ".";
+    if (!VAPID_KEY) msg += " Пока приложение открыто; для push добавьте VAPID-ключ.";
+  }
+  if (status) status.textContent = msg;
+}
+
+export async function loadNotificationSettings() {
+  state.notifPrefs = NOTIF_DEFAULTS();
+  if (!state.currentUser) { renderNotificationUI(("Notification" in window) ? Notification.permission : "denied"); return; }
+  try {
+    const snap = await getDoc(getNotifRef());
+    if (snap.exists()) {
+      const d = snap.data() || {};
+      state.notifPrefs = {
+        enabled: !!d.enabled,
+        daily: d.daily !== undefined ? !!d.daily : !!d.enabled,
+        time: d.time || "20:00",
+        meterEnabled: !!d.meterEnabled,
+        meterDay: notifDay(d.meterDay, 20, 15, 20),
+        meterTime: utilityNotifTime(d.meterTime),
+        paymentEnabled: !!d.paymentEnabled,
+        paymentDay: notifDay(d.paymentDay, 25, 20, 25),
+        paymentTime: utilityNotifTime(d.paymentTime)
+      };
+    }
+  } catch (e) { console.error("load notif", e); }
+  renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
+  checkUtilityReminders();
+}
+
+export async function enableUtilityReminder(kind) {
+  if (!state.currentUser) return false;
+  const perm = await requestNotificationPermission();
+  if (perm !== "granted") {
+    renderNotificationUI(perm);
+    return false;
+  }
+  const token = await ensureToken();
+  const dayEl = document.getElementById("utility-" + kind + "-day");
+  const timeEl = document.getElementById("utility-" + kind + "-time");
+  const fallbackDay = kind === "meter" ? 20 : 25;
+  const minDay = kind === "meter" ? 15 : 20;
+  const maxDay = kind === "meter" ? 20 : 25;
+  const day = notifDay(dayEl && dayEl.value, fallbackDay, minDay, maxDay);
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const patch = { enabled: true, tz };
+  patch[kind + "Enabled"] = true;
+  patch[kind + "Day"] = day;
+  patch[kind + "Time"] = time;
+  if (token) patch.token = token;
+  const ok = await saveNotifPatch(patch);
+  if (!ok) {
+    renderNotificationUI(perm);
+    return false;
+  }
+  state.notifPrefs.enabled = true;
+  state.notifPrefs[kind + "Enabled"] = true;
+  state.notifPrefs[kind + "Day"] = day;
+  state.notifPrefs[kind + "Time"] = time;
+  renderNotificationUI(perm);
+  return true;
+}
+
+export async function disableUtilityReminder(kind) {
+  state.notifPrefs[kind + "Enabled"] = false;
+  const patch = {};
+  patch[kind + "Enabled"] = false;
+  if (!state.notifPrefs.daily && !anyUtilityReminderOn()) {
+    patch.enabled = false;
+    state.notifPrefs.enabled = false;
+  }
+  await saveNotifPatch(patch, { silent: true });
+  renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+export async function saveUtilitySetting(kind) {
+  const dayEl = document.getElementById("utility-" + kind + "-day");
+  const timeEl = document.getElementById("utility-" + kind + "-time");
+  const fallbackDay = kind === "meter" ? 20 : 25;
+  const minDay = kind === "meter" ? 15 : 20;
+  const maxDay = kind === "meter" ? 20 : 25;
+  const day = notifDay(dayEl && dayEl.value, fallbackDay, minDay, maxDay);
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  state.notifPrefs[kind + "Day"] = day;
+  state.notifPrefs[kind + "Time"] = time;
+  if (state.currentUser && state.notifPrefs[kind + "Enabled"]) {
+    const patch = {};
+    patch[kind + "Day"] = day;
+    patch[kind + "Time"] = time;
+    await saveNotifPatch(patch, { silent: true });
+  }
+  renderUtilityNotifUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+export function utilityReminderStillUseful(kind) {
+  if (!state.propertyDocs.length) return false;
+  const month = propMonthKey(new Date());
+  if (kind === "meter") {
+    if (!state.propertyMeterDocs.length) return false;
+    return state.propertyMeterDocs.some(m => !propMeterBill(m, month));
+  }
+  const bills = [];
+  state.propertyDocs.forEach(p => bills.push(...propBills(p.id, month)));
+  if (!bills.length) return true;
+  return bills.some(b => !b.paid);
+}
+
+export async function showLocalNotification(title, body, tag) {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
+  const options = {
+    body,
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    tag: tag || "mycash-reminder",
+    renotify: true,
+    data: { url: "/" }
+  };
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) {
+      await reg.showNotification(title, options);
+      return true;
+    }
+  } catch (_) {}
+  try { new Notification(title, options); return true; } catch (_) { return false; }
+}
+
+export async function checkUtilityReminders() {
+  if (!state.currentUser || !("Notification" in window) || Notification.permission !== "granted") return;
+  if (VAPID_KEY) return;
+  const now = new Date();
+  const monthKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  const reminders = [
+    { kind: "meter", lastDay: 20, title: "Пора подать показания счётчиков", body: "Внесите показания в приложение, чтобы их учли в квитанции." },
+    { kind: "payment", lastDay: 25, title: "Оплатить коммуналку без пени", body: "Проверьте неоплаченные счета за этот месяц — так не будет пени." }
+  ];
+  for (const reminder of reminders) {
+    if (!state.notifPrefs[reminder.kind + "Enabled"]) continue;
+    const day = Number(state.notifPrefs[reminder.kind + "Day"]);
+    if (now.getDate() < day || now.getDate() > reminder.lastDay) continue;
+    if (now.getDate() === day) {
+      const [hours, minutes] = utilityNotifTime(state.notifPrefs[reminder.kind + "Time"]).split(":").map(Number);
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
+      if (now < target) continue;
+    }
+    if (!utilityReminderStillUseful(reminder.kind)) continue;
+    const seenKey = "utilityReminder:" + state.currentUser.uid + ":" + reminder.kind + ":" + monthKey;
+    if (localStorage.getItem(seenKey) === "1") continue;
+    const shown = await showLocalNotification(reminder.title, reminder.body, "mycash-" + reminder.kind);
+    if (shown) localStorage.setItem(seenKey, "1");
+  }
+}
+
+export function startUtilityReminderTimer() {
+  checkUtilityReminders();
+  setInterval(checkUtilityReminders, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkUtilityReminders();
+  });
+}
+
+document.getElementById("remind-toggle").onchange = async () => {
+  const toggle = document.getElementById("remind-toggle");
+  if (toggle.checked) {
+    const ok = await enableNotifications();
+    if (!ok) toggle.checked = false;
+  } else {
+    await disableNotifications();
+  }
+};
+
+document.getElementById("remind-time").onchange = saveRemindTime;
+
+["meter", "payment"].forEach(kind => {
+  const toggle = document.getElementById("utility-" + kind + "-toggle");
+  const day = document.getElementById("utility-" + kind + "-day");
+  const time = document.getElementById("utility-" + kind + "-time");
+  if (toggle) {
+    toggle.onchange = async () => {
+      if (toggle.checked) {
+        const ok = await enableUtilityReminder(kind);
+        if (!ok) toggle.checked = false;
+      } else {
+        await disableUtilityReminder(kind);
+      }
+    };
+  }
+  if (day) day.onchange = () => saveUtilitySetting(kind);
+  if (time) time.onchange = () => saveUtilitySetting(kind);
+});

@@ -1,0 +1,121 @@
+/**
+ * MyCash: ui/profileScreen.
+ */
+import { WHATS_NEW_VERSION } from "../config/content.js";
+import { db, doc, updateDoc, updateProfile } from "../config/firebase.js";
+import { fillProfileFields, makeUserId } from "../services/data.js";
+import { state } from "../state/store.js";
+import { openAdmin } from "./admin.js";
+import { closeProfileEdit, currentAvatarId, openProfileEdit, saveAvatar } from "./avatar.js";
+import { render } from "./home.js";
+import { openUpdates } from "./updatesView.js";
+import { svgIcon } from "../utils/icons.js";
+
+document.getElementById("profile-btn").onclick = () => {
+  document.getElementById("app-view").style.display = "none";
+  document.getElementById("profile-view").style.display = "block";
+  fillProfileFields();
+  window.scrollTo(0, 0);
+};
+
+export const adminShieldBtn = document.getElementById("admin-shield-btn");
+
+if (adminShieldBtn) adminShieldBtn.onclick = openAdmin;
+
+export const hideAmountsBtn = document.getElementById("hide-amounts-btn");
+
+export function syncHideAmountsBtn() {
+  if (!hideAmountsBtn) return;
+  const name = state.amountsHidden ? "eye-off" : "eye";
+  const span = hideAmountsBtn.querySelector("[data-icon]");
+  if (span) {
+    span.dataset.icon = name;
+    span.innerHTML = svgIcon(name, 16);
+  } else {
+    hideAmountsBtn.innerHTML = svgIcon(name, 16);
+  }
+  hideAmountsBtn.classList.toggle("active", state.amountsHidden);
+  const label = state.amountsHidden ? "Показать суммы" : "Скрыть суммы";
+  hideAmountsBtn.title = label;
+  hideAmountsBtn.setAttribute("aria-label", label);
+}
+
+if (hideAmountsBtn) {
+  hideAmountsBtn.onclick = () => {
+    state.amountsHidden = !state.amountsHidden;
+    localStorage.setItem("hideAmounts", state.amountsHidden ? "1" : "0");
+    syncHideAmountsBtn();
+    render();
+  };
+  syncHideAmountsBtn();
+}
+
+export function updateBellBadge() {
+  const bell = document.getElementById("notify-bell-btn");
+  if (bell) bell.classList.toggle("has-badge", localStorage.getItem("whatsNewSeen") !== WHATS_NEW_VERSION);
+}
+
+export const notifyBellBtn = document.getElementById("notify-bell-btn");
+
+if (notifyBellBtn) {
+  notifyBellBtn.onclick = () => {
+    localStorage.setItem("whatsNewSeen", WHATS_NEW_VERSION);
+    updateBellBadge();
+    openUpdates("app");
+  };
+  updateBellBadge();
+}
+
+document.getElementById("profile-back").onclick = () => {
+  document.getElementById("profile-view").style.display = "none";
+  document.getElementById("app-view").style.display = "block";
+};
+
+document.getElementById("profile-avatar").onclick = openProfileEdit;
+
+document.getElementById("profile-edit-close").onclick = closeProfileEdit;
+
+document.getElementById("profile-edit-overlay").onclick = (e) => {
+  if (e.target.id === "profile-edit-overlay") closeProfileEdit();
+};
+
+document.getElementById("profile-save").onclick = async () => {
+  if (!state.currentUser) return;
+  const name = document.getElementById("profile-name-input").value.trim().slice(0, 50);
+  if (state.chosenAvatar) saveAvatar(state.chosenAvatar);
+  try {
+    await updateProfile(state.currentUser, { displayName: name || null });
+    updateDoc(doc(db, "profiles", state.currentUser.uid), { name: name || "Без имени", avatar: currentAvatarId() }).catch(() => {});
+    fillProfileFields();
+    closeProfileEdit();
+  } catch (e) { alert("Ошибка сохранения имени: " + e.message); }
+};
+
+document.getElementById("profile-name-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("profile-save").click();
+});
+
+document.getElementById("copy-user-id").onclick = async () => {
+  if (!state.currentUser) return;
+  const id = makeUserId(state.currentUser.uid);
+  try {
+    await navigator.clipboard.writeText(id);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = id;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  const icon = document.querySelector("#copy-user-id .profile-id-copy");
+  if (icon) {
+    icon.innerHTML = svgIcon("check", 14);
+    setTimeout(() => { icon.innerHTML = svgIcon("copy", 14); }, 1500);
+  }
+};
+
+document.getElementById("cal-back").onclick = () => {
+  document.getElementById("calendar-view").style.display = "none";
+  document.getElementById("app-view").style.display = "block";
+};

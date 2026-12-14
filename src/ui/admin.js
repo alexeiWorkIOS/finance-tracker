@@ -1,0 +1,239 @@
+/**
+ * MyCash: ui/admin.
+ */
+import { ADMIN_PUBLIC_ID } from "../config/appEnv.js";
+import { collection, db, doc, getDoc, onSnapshot, orderBy, query } from "../config/firebase.js";
+import { makeUserId } from "../services/data.js";
+import { state } from "../state/store.js";
+import { updateSuggestionBadges } from "./suggestions.js";
+import { esc, fmtCompact } from "../utils/format.js";
+import { svgIcon } from "../utils/icons.js";
+
+export function isAdminUser() {
+  return !!state.currentUser && makeUserId(state.currentUser.uid) === ADMIN_PUBLIC_ID;
+}
+
+export function updateAdminUI() {
+  const shield = document.getElementById("admin-shield-btn");
+  if (shield) shield.style.display = isAdminUser() ? "flex" : "none";
+  updateSuggestionBadges();
+}
+
+export function userWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "пользователь";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "пользователя";
+  return "пользователей";
+}
+
+export function formatDuration(ms) {
+  const totalMin = Math.floor((Number(ms) || 0) / 60000);
+  if (totalMin < 1) return "0 мин";
+  const h = Math.floor(totalMin / 60), m = totalMin % 60;
+  if (h && m) return h + " ч " + m + " мин";
+  if (h) return h + " ч";
+  return m + " мин";
+}
+
+export function presenceText(lastSeen) {
+  if (!lastSeen) return "не заходил";
+  const diff = Date.now() - lastSeen;
+  if (diff < 90000) return "онлайн";
+  if (diff < 3600000) return Math.max(1, Math.round(diff / 60000)) + " мин назад";
+  if (diff < 86400000) return Math.round(diff / 3600000) + " ч назад";
+  return new Date(lastSeen).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+}
+
+export function loadAdminSpaces(users) {
+  const codes = [...new Set(users
+    .map(u => String(u.syncCode || "").trim().toUpperCase())
+    .filter(c => /^[A-Z0-9]{6}$/.test(c)))];
+  const missing = codes.filter(code => !(code in state.adminSpaces));
+  if (!missing.length) return;
+  missing.forEach(code => { state.adminSpaces[code] = null; });
+  Promise.all(missing.map(async code => {
+    try {
+      const snap = await getDoc(doc(db, "spaces", code));
+      state.adminSpaces[code] = snap.exists() ? { id: code, ...snap.data() } : false;
+    } catch (e) {
+      console.warn("admin space", code, e);
+      state.adminSpaces[code] = false;
+    }
+  })).then(() => renderAdmin());
+}
+
+export function adminPeerAccounts(u) {
+  const map = new Map();
+  const addProfile = id => {
+    if (!id || id === u.id || map.has(id)) return;
+    const profile = state.adminProfiles.find(p => p.id === id);
+    map.set(id, profile || { id, name: "Аккаунт " + String(id).slice(0, 6), publicId: "" });
+  };
+  const code = String(u.syncCode || "").trim().toUpperCase();
+  if (code) {
+    state.adminProfiles.forEach(p => {
+      if (String(p.syncCode || "").trim().toUpperCase() === code) addProfile(p.id);
+    });
+  }
+  Object.values(state.adminSpaces).forEach(space => {
+    if (!space || !Array.isArray(space.members)) return;
+    if (space.members.length < 2 || !space.members.includes(u.id)) return;
+    space.members.forEach(addProfile);
+  });
+  return [...map.values()];
+}
+
+export function renderAdmin() {
+  const users = state.adminProfiles.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const now = Date.now();
+  const online = users.filter(u => u.lastSeen && now - u.lastSeen < 90000).length;
+  const totalTime = users.reduce((s, u) => s + (Number(u.totalTime) || 0), 0);
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  set("admin-users-total", users.length.toLocaleString("ru-RU"));
+  set("admin-online", online.toLocaleString("ru-RU"));
+  set("admin-total-time", formatDuration(totalTime));
+  set("admin-avg-time", users.length ? formatDuration(totalTime / users.length) : "—");
+  set("admin-count-label", users.length ? users.length + " " + userWord(users.length) : "");
+
+  const list = document.getElementById("admin-users-list");
+  if (!list) return;
+  if (!users.length) {
+    list.innerHTML = "<div class='admin-empty'>Пользователей пока нет.</div>";
+    return;
+  }
+  list.innerHTML = "";
+  users.forEach(u => {
+    const name = u.name || "Без имени";
+    const initials = name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
+    const isOnline = u.lastSeen && now - u.lastSeen < 90000;
+    const created = u.createdAt
+      ? new Date(u.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" })
+      : "—";
+    const isOpen = state.adminOpenUser === u.id;
+    const peers = adminPeerAccounts(u);
+    const isSynced = peers.length > 0;
+    const peerNames = peers.map(p => p.name || "Без имени");
+    const peerTitle = peers.map(p => (p.name || "Без имени") + (p.publicId ? " · " + p.publicId : "")).join(", ");
+    const peerLabel = peers.map(p => (p.name || "Без имени") + (p.publicId ? " (" + p.publicId + ")" : "")).join(", ");
+
+    const item = document.createElement("div");
+    item.className = "admin-item" + (isOpen ? " open" : "") + (isSynced ? " synced" : "");
+
+    const row = document.createElement("div");
+    row.className = "admin-user" + (isSynced ? " synced" : "");
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    row.setAttribute("aria-label", name + (isSynced ? " — синхронизация с " + peerLabel : "") + " — показать баланс");
+    row.innerHTML = "<div class='admin-avatar'>" + esc(initials) + "</div>" +
+      "<div class='admin-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
+      "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i></div>" +
+      "<div class='admin-id'>" + esc(u.publicId || "—") + "</div>" +
+      "<div class='admin-meta'>Регистрация: " + esc(created) + " · " + esc(presenceText(u.lastSeen)) + "</div>" +
+      (isSynced
+        ? "<div class='admin-sync-with' title='" + esc(peerTitle) + "'>Синхронизация с <b>" +
+          esc(peerLabel) + "</b></div>"
+        : "") + "</div>" +
+      "<div class='admin-time'><div class='admin-time-val'>" + formatDuration(u.totalTime) + "</div>" +
+      "<div class='admin-time-sub'>в приложении</div></div>" +
+      "<span class='admin-caret'>" + svgIcon("chevron-right", 14) + "</span>";
+    item.appendChild(row);
+
+    if (isOpen) {
+      const info = adminBalanceInfo(u);
+      const box = document.createElement("div");
+      box.className = "admin-balance";
+      if (info.total == null) {
+        box.innerHTML = "<div class='admin-balance-top'><span class='admin-balance-label'>Общий баланс</span>" +
+          "<span class='admin-balance-none'>нет данных</span></div>";
+      } else {
+        box.innerHTML = "<div class='admin-balance-top'><span class='admin-balance-label'>Общий баланс</span>" +
+          "<span class='admin-balance-total" + (info.total < 0 ? " neg" : "") + "'>" +
+          esc(fmtCompact(info.total, info.cur)) + "</span></div>" +
+          (info.parts
+            ? "<div class='admin-balance-parts'>" +
+              "<span>Карта <b>" + esc(fmtCompact(info.parts.card, info.cur)) + "</b></span>" +
+              "<span>Наличные <b>" + esc(fmtCompact(info.parts.cash, info.cur)) + "</b></span>" +
+              "<span>Копилка <b>" + esc(fmtCompact(info.parts.savings, info.cur)) + "</b></span>" +
+              "</div>"
+            : "");
+      }
+      item.appendChild(box);
+    }
+
+    const toggle = () => {
+      state.adminOpenUser = state.adminOpenUser === u.id ? null : u.id;
+      renderAdmin();
+    };
+    row.addEventListener("click", toggle);
+    row.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+
+    list.appendChild(item);
+  });
+}
+
+export function adminBalanceInfo(u) {
+  const cur = u.currency || state.currency;
+  const num = v => Number(v) || 0;
+  const b = u.balances && typeof u.balances === "object" ? u.balances : null;
+  if (b) {
+    const card = num(b.card), cash = num(b.cash), savings = num(b.savings);
+    return {
+      cur,
+      total: b.total != null ? num(b.total) : card + cash + savings,
+      parts: { card, cash, savings }
+    };
+  }
+  if (u.balance != null && Number.isFinite(Number(u.balance))) {
+    return { cur, total: Number(u.balance), parts: null };
+  }
+  return { cur, total: null, parts: null };
+}
+
+export function openAdmin() {
+  if (!isAdminUser()) return;
+  document.getElementById("settings-overlay").style.display = "none";
+  const ov = document.getElementById("admin-overlay");
+  if (!ov || ov.style.display === "flex") return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  renderAdmin();
+  if (state.unsubAdmin) { state.unsubAdmin(); state.unsubAdmin = null; }
+  state.unsubAdmin = onSnapshot(query(collection(db, "profiles"), orderBy("createdAt", "desc")), snap => {
+    state.adminProfiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    loadAdminSpaces(state.adminProfiles);
+    renderAdmin();
+  }, err => {
+    console.error("admin profiles", err);
+    const list = document.getElementById("admin-users-list");
+    if (list) list.innerHTML = "<div class='admin-empty'>Не удалось загрузить пользователей.<br>Проверьте правила Firestore.</div>";
+  });
+  if (state.unsubAdminSpaces) { state.unsubAdminSpaces(); state.unsubAdminSpaces = null; }
+  state.unsubAdminSpaces = onSnapshot(collection(db, "spaces"), snap => {
+    const map = {};
+    snap.docs.forEach(d => { map[d.id] = { id: d.id, ...d.data() }; });
+    state.adminSpaces = map;
+    renderAdmin();
+  }, err => {
+    console.warn("admin spaces list is unavailable", err);
+  });
+}
+
+export function closeAdmin() {
+  const ov = document.getElementById("admin-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
+  state.adminOpenUser = null;
+  if (state.unsubAdmin) { state.unsubAdmin(); state.unsubAdmin = null; }
+  if (state.unsubAdminSpaces) { state.unsubAdminSpaces(); state.unsubAdminSpaces = null; }
+  state.adminSpaces = {};
+}

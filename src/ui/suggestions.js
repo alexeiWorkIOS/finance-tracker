@@ -1,0 +1,469 @@
+/**
+ * MyCash: ui/suggestions.
+ */
+import { addDoc, collection, db, doc, getDoc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
+import { state } from "../state/store.js";
+import { isAdminUser } from "./admin.js";
+import { showLocalNotification } from "./notifications.js";
+import { esc } from "../utils/format.js";
+import { svgIcon } from "../utils/icons.js";
+
+export const SUGGESTION_MAX = 1200;
+
+export const SUGGESTION_ADMIN_NAME = "Администратор MyCash";
+
+export function sgSeenKey(kind) {
+  return "mycashSuggestionSeen:" + kind + ":" + (state.currentUser ? state.currentUser.uid : "anon");
+}
+
+export function sgSeenAt(kind) {
+  const value = Number(localStorage.getItem(sgSeenKey(kind)));
+  return Number.isFinite(value) ? value : 0;
+}
+
+export function sgMarkSeen() {
+  if (!state.currentUser) return;
+  const now = String(Date.now());
+  localStorage.setItem(sgSeenKey("answer"), now);
+  if (isAdminUser()) localStorage.setItem(sgSeenKey("admin"), now);
+}
+
+export function sgIsOpen() {
+  const ov = document.getElementById("suggestions-overlay");
+  return !!ov && ov.style.display === "flex";
+}
+
+export function sgPending() {
+  return state.suggestionDocs.filter(s => s.status !== "answered");
+}
+
+export function sgUnreadAnswers() {
+  if (!state.currentUser) return 0;
+  const seen = sgSeenAt("answer");
+  return state.suggestionDocs.filter(s =>
+    s.authorUid === state.currentUser.uid &&
+    s.status === "answered" &&
+    Number(s.answeredAt) > seen
+  ).length;
+}
+
+export function sgInitials(name) {
+  return String(name || "").trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
+}
+
+export function sgTruncate(value, max) {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  return text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text;
+}
+
+export function sgSuggestionWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "предложение";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "предложения";
+  return "предложений";
+}
+
+export function sgDate(ts) {
+  const value = Number(ts);
+  if (!value) return "";
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return "";
+  const now = new Date();
+  const time = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === now.toDateString()) return "сегодня, " + time;
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (d.toDateString() === yesterday.toDateString()) return "вчера, " + time;
+  const opts = { day: "numeric", month: "short" };
+  if (d.getFullYear() !== now.getFullYear()) opts.year = "numeric";
+  return d.toLocaleDateString("ru-RU", opts) + ", " + time;
+}
+
+export async function sgUserName() {
+  let name = String(state.currentUser && state.currentUser.displayName || "").trim();
+  if (!name && state.currentUser) {
+    try {
+      const snap = await getDoc(doc(db, "profiles", state.currentUser.uid));
+      if (snap.exists()) name = String(snap.data().name || "").trim();
+    } catch (_) {}
+  }
+  return (name || "Пользователь").slice(0, 60);
+}
+
+export function renderAdminSuggestionCard() {
+  const card = document.getElementById("admin-sug-card");
+  if (!card) return;
+  if (!isAdminUser()) {
+    card.style.display = "none";
+    return;
+  }
+  const pending = sgPending();
+  card.style.display = "flex";
+  const ico = document.getElementById("admin-sug-ico");
+  if (ico && !ico.innerHTML) ico.innerHTML = svgIcon("sparkles", 18);
+  const count = document.getElementById("admin-sug-count");
+  if (count) {
+    count.textContent = String(pending.length);
+    count.style.display = pending.length ? "inline-flex" : "none";
+  }
+  const sub = document.getElementById("admin-sug-sub");
+  if (sub) {
+    sub.textContent = pending.length
+      ? "Без ответа: " + pending.length + " · последнее: " + (pending[0].authorName || "Пользователь")
+      : "Все предложения и ответы администрации";
+  }
+}
+
+export function updateSuggestionBadges() {
+  const admin = isAdminUser();
+  const pending = admin ? sgPending().length : 0;
+  const unread = sgUnreadAnswers();
+  const count = admin ? pending : unread;
+
+  const menuBadge = document.getElementById("menu-suggestions-badge");
+  if (menuBadge) {
+    menuBadge.textContent = count > 99 ? "99+" : String(count);
+    menuBadge.style.display = count ? "inline-flex" : "none";
+  }
+
+  const shield = document.getElementById("admin-shield-btn");
+  if (shield) {
+    const show = admin && pending > 0;
+    shield.classList.toggle("has-count", show);
+    if (show) {
+      shield.dataset.count = pending > 9 ? "9+" : String(pending);
+      shield.title = "Админ-панель · " + pending + " предложений ждут ответа";
+      shield.setAttribute("aria-label", shield.title);
+    } else {
+      delete shield.dataset.count;
+      shield.title = "Админ-панель";
+      shield.setAttribute("aria-label", "Админ-панель");
+    }
+  }
+
+  renderAdminSuggestionCard();
+}
+
+export function hideSuggestionToast() {
+  const toast = document.getElementById("sg-toast");
+  if (toast) toast.classList.remove("visible");
+}
+
+export function showSuggestionToast(opts, delay) {
+  const toast = document.getElementById("sg-toast");
+  if (!toast) return;
+  clearTimeout(state.sgToastTimer);
+  clearTimeout(state.sgToastHideTimer);
+  const paint = () => {
+    const icon = document.getElementById("sg-toast-ico");
+    const title = document.getElementById("sg-toast-title");
+    const text = document.getElementById("sg-toast-text");
+    if (icon) {
+      const name = opts.kind === "admin" ? "megaphone" : opts.kind === "answer" ? "message-square" : "check";
+      icon.innerHTML = svgIcon(name, 18);
+    }
+    if (title) title.textContent = opts.title || "MyCash";
+    if (text) text.textContent = opts.text || "";
+    toast.className = "sg-toast " + (opts.kind || "info") + " visible";
+    state.sgToastHideTimer = setTimeout(hideSuggestionToast, opts.hold || 7500);
+    if (opts.native) {
+      showLocalNotification(opts.title || "MyCash", opts.text || "", "mycash-suggestion-" + (opts.kind || "info")).catch(() => {});
+    }
+  };
+  if (delay) state.sgToastTimer = setTimeout(paint, delay);
+  else paint();
+}
+
+export function notifySuggestionChanges(prevMap, firstLoad) {
+  if (!state.currentUser || sgIsOpen()) return;
+
+  if (isAdminUser()) {
+    const seen = sgSeenAt("admin");
+    const fresh = (firstLoad
+      ? sgPending().filter(s => Number(s.createdAt) > seen)
+      : sgPending().filter(s => !prevMap.has(s.id))
+    ).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    if (!fresh.length) return;
+    const latest = fresh[0];
+    showSuggestionToast({
+      kind: "admin",
+      title: fresh.length === 1 ? "Новое предложение" : "Новые предложения: " + fresh.length,
+      text: (latest.authorName || "Пользователь") + ": " + sgTruncate(latest.text, 110),
+      native: !firstLoad
+    }, firstLoad ? 5000 : 300);
+    return;
+  }
+
+  const seen = sgSeenAt("answer");
+  const fresh = state.suggestionDocs.filter(s => {
+    if (s.authorUid !== state.currentUser.uid || s.status !== "answered") return false;
+    const answeredAt = Number(s.answeredAt || 0);
+    if (answeredAt <= seen) return false;
+    const prev = prevMap.get(s.id);
+    return !prev || Number(prev.answeredAt || 0) < answeredAt;
+  }).sort((a, b) => Number(b.answeredAt || 0) - Number(a.answeredAt || 0));
+  if (!fresh.length) return;
+
+  const latest = fresh[0];
+  showSuggestionToast({
+    kind: "answer",
+    title: "Вам ответили на предложение",
+    text: SUGGESTION_ADMIN_NAME + ": " + sgTruncate(latest.answer, 120),
+    native: !firstLoad
+  }, firstLoad ? 5000 : 300);
+}
+
+export function subscribeSuggestions() {
+  if (!state.currentUser) return;
+  if (state.unsubSuggestions) { state.unsubSuggestions(); state.unsubSuggestions = null; }
+  state.suggestionsError = "";
+  state.suggestionsLive = false;
+  state.unsubSuggestions = onSnapshot(query(collection(db, "suggestions"), orderBy("createdAt", "desc")), snap => {
+    const prevMap = new Map(state.suggestionDocs.map(s => [s.id, s]));
+    const firstLoad = !state.suggestionsLive && !snap.metadata.fromCache;
+    state.suggestionDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!snap.metadata.fromCache) state.suggestionsLive = true;
+    state.suggestionsError = "";
+    notifySuggestionChanges(prevMap, firstLoad);
+    renderSuggestions();
+    updateSuggestionBadges();
+  }, err => {
+    console.error("suggestions", err);
+    state.suggestionsLive = true;
+    state.suggestionsError = err && err.message ? err.message : "Не удалось загрузить предложения.";
+    renderSuggestions();
+    updateSuggestionBadges();
+  });
+}
+
+export function suggestionCardHtml(s) {
+  const name = s.authorName || "Пользователь";
+  const answered = s.status === "answered" && !!s.answer;
+  const status = answered
+    ? "<span class='sg-status answered'>Отвечено</span>"
+    : "<span class='sg-status pending'>Ждёт ответа</span>";
+
+  const reply = answered
+    ? "<div class='sg-reply'>" +
+        "<div class='sg-reply-head'>" +
+          "<span class='sg-reply-ava'>A</span>" +
+          "<div class='sg-reply-meta'>" +
+            "<span class='sg-reply-name'>" + esc(SUGGESTION_ADMIN_NAME) + "</span>" +
+            "<span class='sg-reply-date'>" + esc(sgDate(s.answeredAt)) + "</span>" +
+          "</div>" +
+          "<span class='sg-reply-check'>" + svgIcon("check", 15) + "</span>" +
+        "</div>" +
+        "<div class='sg-reply-text'>" + esc(s.answer) + "</div>" +
+        "<div class='sg-signature'>С уважением,<br><b>Администрация MyCash</b></div>" +
+      "</div>"
+    : "";
+
+  let adminForm = "";
+  if (isAdminUser()) {
+    if (!answered || state.sgEditingId === s.id) {
+      const draft = state.sgDrafts[s.id] != null ? state.sgDrafts[s.id] : (answered ? s.answer : "");
+      adminForm = "<div class='sg-admin'>" +
+        "<textarea data-sg-draft='" + esc(s.id) + "' maxlength='" + SUGGESTION_MAX + "' rows='2' placeholder='Напишите ответ пользователю…'>" + esc(draft) + "</textarea>" +
+        "<div class='sg-admin-actions'>" +
+          "<button class='sg-answer-btn' type='button' data-sg-answer='" + esc(s.id) + "'>" + (answered ? "Обновить ответ" : "Ответить") + "</button>" +
+          (answered ? "<button class='sg-cancel-btn' type='button' data-sg-cancel='" + esc(s.id) + "'>Отмена</button>" : "") +
+        "</div>" +
+      "</div>";
+    } else {
+      adminForm = "<button class='sg-edit-btn' type='button' data-sg-edit='" + esc(s.id) + "'>Изменить ответ</button>";
+    }
+  }
+
+  return "<article class='sg-card' data-sg-id='" + esc(s.id) + "'>" +
+    "<div class='sg-card-head'>" +
+      "<span class='sg-avatar'>" + esc(sgInitials(name)) + "</span>" +
+      "<div class='sg-author'>" +
+        "<span class='sg-author-name'>" + esc(name) + "</span>" +
+        "<span class='sg-author-date'>" + esc(sgDate(s.createdAt)) + "</span>" +
+      "</div>" +
+      status +
+    "</div>" +
+    "<div class='sg-text'>" + esc(s.text) + "</div>" +
+    reply + adminForm +
+  "</article>";
+}
+
+export function renderSuggestions() {
+  const feed = document.getElementById("suggestions-feed");
+  if (!feed) return;
+  const total = state.suggestionDocs.length;
+  const answered = state.suggestionDocs.filter(s => s.status === "answered").length;
+  const pending = total - answered;
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  set("sg-total", String(total));
+  set("sg-answered", String(answered));
+  set("sg-pending", String(pending));
+  set("sg-feed-count", total ? total + " " + sgSuggestionWord(total) : "");
+
+  if (!total) {
+    feed.innerHTML = state.suggestionsError
+      ? "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("message-square", 22) + "</span><b>Не удалось загрузить ленту</b><span>Проверьте правила Firestore для коллекции suggestions и обновите страницу.</span></div>"
+      : "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("sparkles", 22) + "</span><b>Пока нет предложений</b><span>Станьте первым — расскажите, что улучшить в MyCash.</span></div>";
+    return;
+  }
+  feed.innerHTML = state.suggestionDocs.map(suggestionCardHtml).join("");
+}
+
+export function updateSuggestionCounter() {
+  const input = document.getElementById("suggestion-text");
+  const counter = document.getElementById("suggestion-counter");
+  if (!input || !counter) return;
+  const length = input.value.length;
+  counter.textContent = length + " / " + SUGGESTION_MAX;
+  counter.classList.toggle("near", length > SUGGESTION_MAX - 120);
+}
+
+export function openSuggestions() {
+  if (!state.currentUser) return;
+  const ov = document.getElementById("suggestions-overlay");
+  if (!ov) return;
+  state.sgEditingId = null;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  sgMarkSeen();
+  renderSuggestions();
+  updateSuggestionBadges();
+}
+
+export function closeSuggestions() {
+  const ov = document.getElementById("suggestions-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  state.sgEditingId = null;
+  state.sgDrafts = {};
+  const adminOv = document.getElementById("admin-overlay");
+  if (!adminOv || adminOv.style.display !== "flex") document.body.classList.remove("sheet-open");
+}
+
+export async function submitSuggestion(event) {
+  event.preventDefault();
+  if (!state.currentUser) return;
+  const input = document.getElementById("suggestion-text");
+  const button = document.getElementById("suggestion-send");
+  if (!input) return;
+  const text = input.value.trim();
+  if (text.length < 3) {
+    input.focus();
+    showSuggestionToast({ kind: "info", title: "Слишком коротко", text: "Напишите хотя бы несколько слов — так мы лучше поймём идею." });
+    return;
+  }
+  if (button) button.disabled = true;
+  try {
+    const authorName = await sgUserName();
+    await addDoc(collection(db, "suggestions"), {
+      authorUid: state.currentUser.uid,
+      authorName,
+      text: text.slice(0, SUGGESTION_MAX),
+      createdAt: Date.now(),
+      status: "pending",
+      answer: "",
+      answerAuthor: "",
+      answeredAt: 0
+    });
+    input.value = "";
+    updateSuggestionCounter();
+    showSuggestionToast({
+      kind: "sent",
+      title: "Предложение отправлено",
+      text: "Спасибо! Администрация MyCash скоро ответит."
+    });
+  } catch (e) {
+    alert("Не удалось отправить предложение: " + e.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+export async function submitSuggestionAnswer(id, button) {
+  if (!isAdminUser()) return;
+  const input = document.querySelector("[data-sg-draft='" + id + "']");
+  const answer = input ? input.value.trim() : "";
+  if (answer.length < 2) {
+    if (input) input.focus();
+    return;
+  }
+  if (button) button.disabled = true;
+  try {
+    await updateDoc(doc(db, "suggestions", id), {
+      answer: answer.slice(0, SUGGESTION_MAX),
+      answerAuthor: SUGGESTION_ADMIN_NAME,
+      answeredAt: Date.now(),
+      status: "answered"
+    });
+    state.sgDrafts[id] = "";
+    state.sgEditingId = null;
+    showSuggestionToast({
+      kind: "sent",
+      title: "Ответ опубликован",
+      text: "Пользователь получит уведомление с вашим ответом."
+    });
+  } catch (e) {
+    alert("Не удалось отправить ответ: " + e.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+document.getElementById("menu-suggestions").onclick = openSuggestions;
+
+document.getElementById("suggestions-close").onclick = closeSuggestions;
+
+document.getElementById("suggestions-overlay").onclick = (e) => {
+  if (e.target.id === "suggestions-overlay") closeSuggestions();
+};
+
+document.getElementById("suggestion-form").addEventListener("submit", submitSuggestion);
+
+document.getElementById("suggestion-text").addEventListener("input", updateSuggestionCounter);
+
+export const suggestionsFeed = document.getElementById("suggestions-feed");
+
+suggestionsFeed.addEventListener("input", (e) => {
+  const input = e.target.closest("[data-sg-draft]");
+  if (input) state.sgDrafts[input.dataset.sgDraft] = input.value;
+});
+
+suggestionsFeed.addEventListener("click", (e) => {
+  const answerBtn = e.target.closest("[data-sg-answer]");
+  if (answerBtn) {
+    submitSuggestionAnswer(answerBtn.dataset.sgAnswer, answerBtn);
+    return;
+  }
+  const editBtn = e.target.closest("[data-sg-edit]");
+  if (editBtn) {
+    state.sgEditingId = editBtn.dataset.sgEdit;
+    renderSuggestions();
+    setTimeout(() => {
+      const input = document.querySelector("[data-sg-draft='" + state.sgEditingId + "']");
+      if (input) input.focus();
+    }, 40);
+    return;
+  }
+  const cancelBtn = e.target.closest("[data-sg-cancel]");
+  if (cancelBtn) {
+    state.sgEditingId = null;
+    state.sgDrafts[cancelBtn.dataset.sgCancel] = "";
+    renderSuggestions();
+  }
+});
+
+document.getElementById("admin-sug-open").onclick = openSuggestions;
+
+document.getElementById("sg-toast").onclick = () => {
+  hideSuggestionToast();
+  openSuggestions();
+};
+
+document.getElementById("sg-toast-close").onclick = (e) => {
+  e.stopPropagation();
+  hideSuggestionToast();
+};
+
+updateSuggestionCounter();
