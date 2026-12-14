@@ -4645,7 +4645,7 @@ function openCatForm(c) {
   document.getElementById("cat-name").value = editing ? c.name : "";
   document.getElementById("cat-form").style.display = "block";
   selectedIcon = editing ? resolveIconName(c.icon) : (catType === "income" ? "wallet" : "shopping-cart");
-  selectedColor = editing ? c.color : "#22c55e";
+  selectedColor = editing ? (c.color || "#22c55e") : "#22c55e";
   const parentSel = document.getElementById("cat-parent");
   parentSel.innerHTML = "";
   const none = document.createElement("option");
@@ -4688,10 +4688,33 @@ function buildColorPicker() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "color-btn" + (col === selectedColor ? " sel" : "");
+    b.dataset.color = col;
     b.style.background = col;
     b.onclick = () => { selectedColor = col; buildColorPicker(); };
     row.appendChild(b);
   });
+
+  const isCustom = !COLORS.includes(selectedColor);
+  const custom = document.createElement("label");
+  custom.className = "color-btn custom" + (isCustom ? " sel" : "");
+  custom.title = "Свой цвет";
+  custom.setAttribute("aria-label", "Свой цвет");
+  if (isCustom) custom.style.background = selectedColor;
+
+  const input = document.createElement("input");
+  input.type = "color";
+  input.value = selectedColor;
+  input.setAttribute("aria-label", "Выбрать свой цвет");
+  input.addEventListener("input", () => {
+    selectedColor = input.value;
+    custom.style.background = selectedColor;
+    row.querySelectorAll(".color-btn[data-color]").forEach(b => {
+      b.classList.toggle("sel", b.dataset.color === selectedColor);
+    });
+    custom.classList.toggle("sel", !COLORS.includes(selectedColor));
+  });
+  custom.appendChild(input);
+  row.appendChild(custom);
 }
 
 function hideCatForm() {
