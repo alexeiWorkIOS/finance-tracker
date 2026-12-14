@@ -23,6 +23,7 @@ import "./ui/stash.js";
 import "./ui/deleteAccount.js";
 import "./ui/syncSettings.js";
 import "./utils/csv.js";
+import "./utils/backup.js";
 import "./ui/settings.js";
 
 onAuthStateChanged(auth, user => {
@@ -108,6 +109,8 @@ onAuthStateChanged(auth, user => {
   if (suggestionsOv) suggestionsOv.style.display = "none";
   const deleteOv = document.getElementById("delete-overlay");
   if (deleteOv) deleteOv.style.display = "none";
+  const restoreOv = document.getElementById("restore-overlay");
+  if (restoreOv) restoreOv.style.display = "none";
   document.body.classList.remove("sheet-open");
   updateAdminUI();
   if (user) {

@@ -927,6 +927,21 @@
         </div>
       </details>
 
+      <details class="set-group">
+        <summary class="set-group-head">
+          <span class="set-group-ico" data-icon="download" data-icon-size="17"></span>
+          <span class="set-group-title">Резервная копия</span>
+          <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
+        </summary>
+        <div class="set-body">
+          <div class="sync-hint">Копия — один файл со всеми операциями, категориями, целями, долгами, коммунальными записями, тайником и питомцами.</div>
+          <button class="sec-btn" id="backup-export" type="button"><span class="ico-wrap" data-icon="download" data-icon-size="15"></span>Скачать копию в файл</button>
+          <button class="sec-btn" id="backup-import" type="button"><span class="ico-wrap" data-icon="upload" data-icon-size="15"></span>Загрузить копию из файла</button>
+          <input type="file" id="backup-file" accept="application/json,.json" hidden>
+          <div class="del-status" id="backup-status" role="status" aria-live="polite"></div>
+        </div>
+      </details>
+
       <details class="set-group set-group-danger">
         <summary class="set-group-head">
           <span class="set-group-ico" data-icon="trash-2" data-icon-size="17"></span>
@@ -942,6 +957,22 @@
       <div class="settings-footer">
         <button class="set-export" id="export-btn"><span class="ico-wrap" data-icon="download" data-icon-size="16"></span>Экспорт операций в CSV</button>
         <div id="settings-info">MyCash · PWA</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="restore-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="restore-title">
+    <div class="sheet del-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="restore-title"><span class="ico-wrap" data-icon="upload" data-icon-size="18"></span>Загрузка копии</div>
+        <button class="close-btn" id="restore-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="del-body">
+        <div class="del-warn soft" id="restore-info"></div>
+        <div class="del-warn">«Добавить» оставит текущие записи и допишет копию. Категории и связи внутри копии сохранятся. «Заменить» сначала удалит все текущие записи, потом загрузит копию.</div>
+        <div class="del-status" id="restore-status" role="status" aria-live="polite"></div>
+        <button class="main-btn" id="restore-add" type="button">Добавить к текущим</button>
+        <button class="main-btn danger-btn" id="restore-replace" type="button">Заменить всё</button>
       </div>
     </div>
   </div>
@@ -1130,7 +1161,7 @@
     </div>
   </div>
 
-  <script src="icons/icons.js?v=20261214q"></script>
-  <script type="module" src="./src/main.js?v=20261215a"></script>
+  <script src="icons/icons.js?v=20261215b"></script>
+  <script type="module" src="./src/main.js?v=20261215b"></script>
 </body>
 </html>
