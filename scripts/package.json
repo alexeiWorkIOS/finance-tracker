@@ -1,0 +1,11 @@
+{
+  "name": "mycash-push-sender",
+  "description": "MyCash — отправка push-уведомлений из GitHub Actions",
+  "private": true,
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^11.11.1"
+  }
+}

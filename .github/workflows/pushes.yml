@@ -1,0 +1,54 @@
+name: Push notifications
+
+# Отправка push-уведомлений MyCash вместо Cloud Functions.
+# Нужен секрет репозитория FIREBASE_SERVICE_ACCOUNT —
+# JSON ключа сервисного аккаунта из Firebase Console → «Настройки проекта» →
+# «Сервисные аккаунты» → «Создать закрытый ключ».
+
+on:
+  schedule:
+    # Каждые 5 минут. GitHub может задержать запуск на несколько минут.
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Что отправить"
+        type: choice
+        options:
+          - all
+          - reminders
+          - suggestions
+        default: all
+
+concurrency:
+  group: pushes
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: scripts
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Cache dependencies
+        uses: actions/cache@v4
+        with:
+          path: scripts/node_modules
+          key: pushes-${{ runner.os }}-${{ hashFiles('scripts/package.json') }}
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Send pushes
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PUSH_MODE: ${{ github.event.inputs.mode || 'all' }}
+        run: node send-pushes.js "$PUSH_MODE"
