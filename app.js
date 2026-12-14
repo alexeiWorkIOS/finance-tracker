@@ -441,6 +441,85 @@ const fmtShort = n => {
   return Math.round(n).toLocaleString("ru-RU") + " " + currency;
 };
 
+/* Разделы главного экрана: включаются и выключаются в настройках */
+const HOME_SECTIONS_KEY = "homeSectionsHidden";
+function loadHiddenHomeSections() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HOME_SECTIONS_KEY) || "[]");
+    return new Set(Array.isArray(saved) ? saved.filter(k => typeof k === "string" && k) : []);
+  } catch (_) { return new Set(); }
+}
+let hiddenHomeSections = loadHiddenHomeSections();
+
+function homeSectionEls() {
+  const app = document.getElementById("app-view");
+  if (!app) return [];
+  const marked = [...app.querySelectorAll("[data-home-section]")];
+  const auto = [...app.querySelectorAll(".balance-card > button[class*='-strip']")]
+    .filter(el => !el.dataset.homeSection);
+  auto.forEach(el => {
+    const cls = [...el.classList].find(c => c.endsWith("-strip"));
+    if (cls) el.dataset.homeSection = cls.slice(0, -6);
+  });
+  return [...marked, ...auto].filter(el => el.dataset.homeSection);
+}
+
+function homeSectionTitle(el) {
+  if (el.dataset.homeTitle) return el.dataset.homeTitle;
+  const titleEl = el.querySelector('[class$="-strip-title"], .home-section-title');
+  const text = titleEl ? titleEl.textContent.trim() : "";
+  return text || el.dataset.homeSection;
+}
+
+function applyHomeSections() {
+  homeSectionEls().forEach(el => {
+    el.style.display = hiddenHomeSections.has(el.dataset.homeSection) ? "none" : "";
+  });
+}
+
+function saveHomeSections() {
+  localStorage.setItem(HOME_SECTIONS_KEY, JSON.stringify([...hiddenHomeSections]));
+}
+
+function renderHomeSectionsSettings() {
+  const box = document.getElementById("home-sections-settings");
+  if (!box) return;
+  box.innerHTML = "";
+  const sections = homeSectionEls();
+  if (!sections.length) {
+    box.innerHTML = '<div class="sync-hint" style="margin:0;">Разделов пока нет.</div>';
+    return;
+  }
+  sections.forEach(el => {
+    const key = el.dataset.homeSection;
+    const row = document.createElement("div");
+    row.className = "notif-row";
+    const text = document.createElement("div");
+    text.className = "notif-row-text";
+    const title = document.createElement("div");
+    title.className = "notif-row-title";
+    title.textContent = homeSectionTitle(el);
+    text.appendChild(title);
+    const label = document.createElement("label");
+    label.className = "switch";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = !hiddenHomeSections.has(key);
+    input.setAttribute("aria-label", "Показывать раздел «" + homeSectionTitle(el) + "» на главном экране");
+    input.onchange = () => {
+      if (input.checked) hiddenHomeSections.delete(key);
+      else hiddenHomeSections.add(key);
+      saveHomeSections();
+      applyHomeSections();
+    };
+    const track = document.createElement("span");
+    track.className = "track";
+    label.append(input, track);
+    row.append(text, label);
+    box.appendChild(row);
+  });
+}
+
 const THEMES = ["light", "dark", "gray", "custom"];
 const CUSTOM_DEFAULTS = {
   bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937",
@@ -3853,6 +3932,8 @@ document.getElementById("remind-time").onchange = saveRemindTime;
 });
 
 applyTheme(localStorage.getItem("theme") || "light");
+applyHomeSections();
+renderHomeSectionsSettings();
 updateCustomSwatch();
 syncCustomInputs();
 setCurrency(currency);
@@ -4662,6 +4743,8 @@ document.querySelectorAll("#cat-type-tabs .tab").forEach(tab => {
 document.getElementById("menu-settings").onclick = () => {
   updateSyncUI();
   updateAdminUI();
+  renderHomeSectionsSettings();
+  applyHomeSections();
   loadNotificationSettings();
   document.getElementById("settings-overlay").style.display = "flex";
 };

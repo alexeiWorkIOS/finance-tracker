@@ -1303,7 +1303,7 @@
         <div class="stat-pill exp-pill"><span class="ico-wrap" data-icon="trending-down" data-icon-size="15"></span>Расход<span id="total-exp">0.00</span></div>
       </div>
       </div>
-      <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат">
+      <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат" data-home-section="analytics" data-home-title="Анализ трат">
         <span class="ana-strip-ico" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" /></svg>
         </span>
@@ -1313,7 +1313,7 @@
         </span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
-      <button class="debt-strip" id="open-debts" aria-label="Открыть долги">
+      <button class="debt-strip" id="open-debts" aria-label="Открыть долги" data-home-section="debts" data-home-title="Долги">
         <span class="debt-strip-ico" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></svg>
         </span>
@@ -1324,7 +1324,7 @@
         <span class="debt-strip-sum" id="debts-strip-sum">—</span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
-      <button class="pet-strip" id="open-pets" aria-label="Открыть питомцев">
+      <button class="pet-strip" id="open-pets" aria-label="Открыть питомцев" data-home-section="pets" data-home-title="Питомцы">
         <span class="pet-strip-ico" aria-hidden="true" data-icon="paw-print" data-icon-size="18"></span>
         <span class="pet-strip-text">
           <span class="pet-strip-title">Питомцы</span>
@@ -1332,7 +1332,7 @@
         </span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
-      <button class="goal-strip" id="open-goals" aria-label="Открыть цели">
+      <button class="goal-strip" id="open-goals" aria-label="Открыть цели" data-home-section="goals" data-home-title="Цели">
         <span class="goal-strip-ico" aria-hidden="true" data-icon="target" data-icon-size="18"></span>
         <span class="goal-strip-text">
           <span class="goal-strip-title">Цели</span>
@@ -1340,7 +1340,7 @@
         </span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
-      <button class="property-strip" id="open-property" aria-label="Открыть недвижимость">
+      <button class="property-strip" id="open-property" aria-label="Открыть недвижимость" data-home-section="property" data-home-title="Недвижимость">
         <span class="property-strip-ico" aria-hidden="true" data-icon="house" data-icon-size="18"></span>
         <span class="property-strip-text">
           <span class="property-strip-title">Недвижимость</span>
@@ -1989,6 +1989,11 @@
         <button class="seg-btn" data-cur="€">€ Евро</button>
         <button class="seg-btn" data-cur="BYN">BYN Белорусский рубль</button>
       </div>
+      <div class="field-label">Разделы на главном экране</div>
+      <div class="notif-box" id="home-sections-box">
+        <div id="home-sections-settings"></div>
+      </div>
+      <div class="sync-hint">Выключенные разделы скрываются с главного экрана. Новые разделы появятся здесь автоматически.</div>
       <div class="field-label">Напоминания</div>
       <div class="notif-box">
         <div class="notif-row">
@@ -2180,6 +2185,6 @@
   </div>
 
   <script src="icons.js?v=20261214f"></script>
-  <script type="module" src="app.js?v=20261214h"></script>
+  <script type="module" src="app.js?v=20261214i"></script>
 </body>
 </html>
