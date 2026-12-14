@@ -132,3 +132,71 @@ exports.sendReminders = functions.pubsub.schedule("every 5 minutes").onRun(async
 
   await Promise.all(tasks);
 });
+
+/* ===== Предложения: push-уведомления администратору и автору ответа ===== */
+const ADMIN_PUBLIC_ID = "MC-8FA9UKWD";
+const ADMIN_REPLY_NAME = "Администратор MyCash";
+
+function shortenText(value, max) {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  return text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text;
+}
+
+async function sendSuggestionPush(uid, title, body, tag) {
+  if (!uid) return;
+  try {
+    const snap = await db.collection("notificationSubscriptions").doc(uid).get();
+    const data = snap.exists ? snap.data() || {} : {};
+    if (!data.token || data.enabled === false) return;
+    await admin.messaging().send({
+      token: data.token,
+      notification: { title, body },
+      data: { tag: "mycash-" + tag, url: "/" },
+      webpush: {
+        fcmOptions: { link: "/" },
+        notification: {
+          icon: "/icon-192.png",
+          badge: "/icon-192.png",
+          tag: "mycash-" + tag
+        }
+      }
+    });
+  } catch (e) {
+    console.error("suggestion push failed for " + uid, e);
+  }
+}
+
+exports.onSuggestionCreated = functions.firestore
+  .document("suggestions/{suggestionId}")
+  .onCreate(async snap => {
+    const data = snap.data() || {};
+    const adminSnap = await db.collection("profiles")
+      .where("publicId", "==", ADMIN_PUBLIC_ID)
+      .limit(1)
+      .get();
+    if (adminSnap.empty) return null;
+    const adminUid = adminSnap.docs[0].id;
+    const author = data.authorName || "Пользователь";
+    await sendSuggestionPush(
+      adminUid,
+      "Новое предложение",
+      author + ": " + shortenText(data.text, 120),
+      "suggestion-new"
+    );
+    return null;
+  });
+
+exports.onSuggestionAnswered = functions.firestore
+  .document("suggestions/{suggestionId}")
+  .onUpdate(async change => {
+    const before = change.before.data() || {};
+    const after = change.after.data() || {};
+    if (!after.answer || after.answer === before.answer) return null;
+    await sendSuggestionPush(
+      after.authorUid,
+      "Вам ответили на предложение",
+      ADMIN_REPLY_NAME + ": " + shortenText(after.answer, 120),
+      "suggestion-answer"
+    );
+    return null;
+  });

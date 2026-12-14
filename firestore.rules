@@ -32,6 +32,38 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /suggestions/{suggestionId} {
+      allow read: if signedIn();
+      allow create: if signedIn() &&
+        request.resource.data.authorUid == request.auth.uid &&
+        request.resource.data.authorName is string &&
+        request.resource.data.authorName.size() > 0 &&
+        request.resource.data.authorName.size() <= 80 &&
+        request.resource.data.text is string &&
+        request.resource.data.text.size() >= 3 &&
+        request.resource.data.text.size() <= 2000 &&
+        request.resource.data.answer == "" &&
+        request.resource.data.answerAuthor == "" &&
+        request.resource.data.answeredAt == 0 &&
+        request.resource.data.status == "pending" &&
+        request.resource.data.createdAt is number;
+      allow update: if isAdmin() &&
+        request.resource.data.authorUid == resource.data.authorUid &&
+        request.resource.data.authorName == resource.data.authorName &&
+        request.resource.data.text == resource.data.text &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.answer is string &&
+        request.resource.data.answer.size() >= 1 &&
+        request.resource.data.answer.size() <= 2000 &&
+        request.resource.data.answerAuthor is string &&
+        request.resource.data.answerAuthor.size() > 0 &&
+        request.resource.data.answerAuthor.size() <= 80 &&
+        request.resource.data.answeredAt is number &&
+        request.resource.data.answeredAt > 0 &&
+        request.resource.data.status == "answered";
+      allow delete: if isAdmin();
+    }
+
     match /updateVotes/{version}/votes/{userId} {
       allow read: if signedIn();
       allow create, update: if signedIn() && request.auth.uid == userId &&
