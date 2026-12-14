@@ -36,6 +36,7 @@ const getDebtCol = () => syncCode ? collection(db, "spaces", syncCode, "debts") 
 const getGoalCol = () => syncCode ? collection(db, "spaces", syncCode, "goals") : collection(db, "users", currentUser.uid, "goals");
 const getPropertyCol = () => syncCode ? collection(db, "spaces", syncCode, "properties") : collection(db, "users", currentUser.uid, "properties");
 const getPropertyBillCol = () => syncCode ? collection(db, "spaces", syncCode, "propertyBills") : collection(db, "users", currentUser.uid, "propertyBills");
+const getPropertyMeterCol = () => syncCode ? collection(db, "spaces", syncCode, "propertyMeters") : collection(db, "users", currentUser.uid, "propertyMeters");
 const syncStorageKey = uid => "syncSpace:" + uid;
 
 const DEFAULT_CATS = [
@@ -60,6 +61,16 @@ const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
 
 const UPDATES = [
+  {
+    version: "v0.0.13",
+    name: "MyCash",
+    date: "14 декабря 2026",
+    items: [
+      { icon: "gauge", title: "Счётчики и тарифы", text: "Вода, свет, газ и отопление: предыдущее показание, расход и сумма по тарифу — в одном экране." },
+      { icon: "flashlight", title: "Фонарик и фото", text: "Кнопка фонарика прямо в форме показаний и фото счётчика на случай споров с расчётным центром." },
+      { icon: "receipt", title: "Фиксированные платежи", text: "Интернет, домофон, капремонт и вывоз мусора — отдельный блок без кубов и киловатт." }
+    ]
+  },
   {
     version: "v0.0.12",
     name: "MyCash",
@@ -278,6 +289,15 @@ const FAQ = [
         text: [
           "Укажите название, адрес, лицевой счёт и тип объекта — квартира, дача, съёмное жильё или другое. Объектов может быть несколько: переключайтесь между ними кнопками сверху.",
           "Для каждого объекта ведите счета за месяц: вода, электричество, отопление, квартплата, интернет и другие. Отмечайте оплату галочкой — шкала прогресса покажет, сколько счетов закрыто и на какую сумму."
+        ]
+      },
+      {
+        q: "Как работают счётчики и тарифы?",
+        short: "Показание → расход → сумма по тарифу.",
+        text: [
+          "Добавьте счётчик в блоке «Счётчики» и укажите тариф. Затем нажмите «Внести показания»: форма покажет предыдущее показание, посчитает расход и сумму к оплате по тарифу ещё до того, как придёт официальная жировка.",
+          "Когда квитанция придёт, впишите сумму из неё — она заменит расчёт по тарифу. Кнопка фонарика пригодится у тёмного щитка, а фото счётчика сохранится на случай споров с расчётным центром.",
+          "Фиксированные платежи — интернет, домофон, капремонт, вывоз мусора — ведутся в отдельном блоке без кубов и киловатт."
         ]
       },
       {
@@ -1606,22 +1626,32 @@ const PROPERTY_KINDS = {
 };
 const PROPERTY_MONTHS = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
 const PROPERTY_MONTHS_FULL = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-const UTILITY_CATS = [
+const METER_CATS = [
   { id: "water", label: "Вода", icon: "droplet", unit: "м³", color: "#3b82f6" },
   { id: "electricity", label: "Электричество", icon: "zap", unit: "кВт·ч", color: "#f59e0b" },
-  { id: "heating", label: "Отопление", icon: "flame", unit: "Гкал", color: "#ef4444" },
   { id: "gas", label: "Газ", icon: "flame", unit: "м³", color: "#f97316" },
-  { id: "maintenance", label: "Квартплата", icon: "house", unit: "", color: "#8b5cf6" },
+  { id: "heating", label: "Отопление", icon: "flame", unit: "Гкал", color: "#ef4444" }
+];
+const FIXED_CATS = [
   { id: "internet", label: "Интернет", icon: "wifi", unit: "", color: "#0ea5e9" },
+  { id: "maintenance", label: "Квартплата", icon: "house", unit: "", color: "#8b5cf6" },
+  { id: "capital", label: "Капремонт", icon: "wrench", unit: "", color: "#64748b" },
+  { id: "garbage", label: "Вывоз мусора", icon: "trash-2", unit: "", color: "#16a34a" },
+  { id: "domofon", label: "Домофон", icon: "key", unit: "", color: "#f59e0b" },
   { id: "other", label: "Другое", icon: "receipt", unit: "", color: "#64748b" }
 ];
+const UTILITY_CATS = [...METER_CATS, ...FIXED_CATS];
 const PROPERTY_ANOMALY_THRESHOLD = 0.18;
 
-let propertyDocs = [], propertyBillDocs = [], selectedPropertyId = null;
-let unsubProperties = null, unsubPropertyBills = null;
+let propertyDocs = [], propertyBillDocs = [], propertyMeterDocs = [], selectedPropertyId = null;
+let unsubProperties = null, unsubPropertyBills = null, unsubPropertyMeters = null;
 let propertyMonth = propMonthKey(new Date());
 let propertyAdding = false, editingPropertyId = null;
 let propertyBillFormOpen = false, editingBillId = null;
+let meterConfigOpen = false, editingMeterId = null;
+let meterFormOpen = false, meterFormMeterId = null, editingMeterBillId = null;
+let meterStream = null, meterTorchOn = false, meterPhotoData = "";
+let propertyBillFormScope = "fixed";
 
 function propMonthKey(d) {
   const dt = d || new Date();
@@ -1653,12 +1683,79 @@ function propNum(n) {
   return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("ru-RU");
 }
 
+function propMoney(n) {
+  if (amountsHidden) return HIDE_MASK;
+  return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("ru-RU", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + " " + currency;
+}
+
+function propMeterName(meter) {
+  const cat = propCategory(meter && meter.category);
+  const custom = meter && String(meter.name || "").trim();
+  return custom || cat.label;
+}
+
+function propMeterUnit(meter) {
+  return (meter && meter.unit) || propCategory(meter && meter.category).unit || "ед.";
+}
+
+function propTariffText(meter) {
+  const tariff = Number(meter && meter.tariff) || 0;
+  const unit = propMeterUnit(meter);
+  if (!(tariff > 0)) return "тариф не указан";
+  return "тариф " + (amountsHidden ? HIDE_MASK : propNum(tariff) + " " + currency) + "/" + unit;
+}
+
 function propCategory(id) {
   return UTILITY_CATS.find(c => c.id === id) || UTILITY_CATS[UTILITY_CATS.length - 1];
 }
 
 function propProperty(id) {
   return propertyDocs.find(p => p.id === id);
+}
+
+function propBillKind(bill) {
+  if (bill && (bill.kind === "meter" || bill.kind === "fixed")) return bill.kind;
+  return bill && METER_CATS.some(c => c.id === bill.category) ? "meter" : "fixed";
+}
+
+function propMeters(propertyId) {
+  return propertyMeterDocs.filter(m => m.propertyId === propertyId);
+}
+
+function propMeter(id) {
+  return propertyMeterDocs.find(m => m.id === id);
+}
+
+function propMeterBill(meter, month) {
+  if (!meter) return null;
+  return propertyBillDocs.find(b => b.meterId === meter.id && b.month === month) || null;
+}
+
+function propMeterBaseline(meter, month, excludeBillId) {
+  if (!meter) return { reading: 0, month: null, bill: null };
+  const target = String(month);
+  const exclude = excludeBillId || null;
+  const owned = propertyBillDocs.filter(b =>
+    b.meterId === meter.id && b.month < target && b.id !== exclude &&
+    isFinite(Number(b.reading)) && Number(b.reading) >= 0
+  );
+  let list = owned;
+  if (!list.length) {
+    list = propertyBillDocs.filter(b =>
+      !b.meterId && b.propertyId === meter.propertyId && b.category === meter.category &&
+      b.month < target && b.id !== exclude &&
+      isFinite(Number(b.reading)) && Number(b.reading) >= 0
+    );
+  }
+  let best = null;
+  list.forEach(b => {
+    if (!best || b.month > best.month || (b.month === best.month && (Number(b.createdAt) || 0) > (Number(best.createdAt) || 0))) best = b;
+  });
+  if (best) return { reading: Number(best.reading) || 0, month: best.month, bill: best };
+  return { reading: Number(meter.startReading) || 0, month: null, bill: null };
 }
 
 function propPropertyWord(n) {
@@ -1686,6 +1783,7 @@ function propBillAnomaly(bill) {
   let best = null;
   propertyBillDocs.forEach(base => {
     if (base.id === bill.id || base.propertyId !== bill.propertyId || base.category !== bill.category) return;
+    if (bill.meterId && base.meterId !== bill.meterId) return;
     if (base.month !== prevKey && base.month !== yearKey) return;
     const baseAmount = Number(base.amount) || 0;
     if (baseAmount <= 0) return;
@@ -1707,7 +1805,9 @@ function propBillAnomaly(bill) {
         why = "вырос расход: " + usageText + ". Проверьте показания.";
       }
     } else {
-      why = "проверьте тариф и показания счётчика.";
+      why = propBillKind(bill) === "meter"
+        ? "проверьте тариф и показания счётчика."
+        : "проверьте тариф или условия оплаты.";
     }
     best = {
       growth,
@@ -1744,7 +1844,7 @@ function renderPropertyStrip() {
   if (!sub || !strip) return;
   strip.classList.remove("warn");
   if (!propertyDocs.length) {
-    sub.textContent = "Квартиры, дачи и счета";
+    sub.textContent = "Счётчики, тарифы и платежи";
     return;
   }
   const nowKey = propMonthKey(new Date());
@@ -1814,28 +1914,95 @@ function renderProperties() {
   renderPropertyDashboard();
 }
 
-function propBillRow(bill, anomaly) {
+function propBillRow(bill, anomaly, opts) {
+  const allowEdit = !opts || opts.allowEdit !== false;
   const cat = propCategory(bill.category);
+  const unit = bill.unit || cat.unit || "";
   const status = bill.paid
     ? '<span class="prop-bill-status paid"><i></i>Оплачен' + (bill.paidAt ? " · " + propShortDate(bill.paidAt) : "") + '</span>'
     : '<span class="prop-bill-status due"><i></i>Не оплачен</span>';
+  const reading = Number(bill.reading) > 0
+    ? '<span>· показание ' + propNum(bill.reading) + (unit ? " " + esc(unit) : "") + '</span>'
+    : "";
   const usage = Number(bill.usage) > 0
-    ? '<span>· ' + propNum(bill.usage) + " " + esc(bill.unit || cat.unit || "") + '</span>'
+    ? '<span>· расход ' + propNum(bill.usage) + (unit ? " " + esc(unit) : "") + '</span>'
+    : "";
+  const photo = bill.photo
+    ? '<button class="prop-act photo" type="button" data-bill-photo title="Фото счётчика" aria-label="Фото счётчика"><img src="' + esc(bill.photo) + '" alt=""></button>'
     : "";
   return '<div class="prop-bill' + (bill.paid ? " paid" : "") + (anomaly ? " warn" : "") + '" data-bill-id="' + bill.id + '">' +
     '<span class="prop-bill-ico" style="background:' + tintHex(cat.color, 0.15) + ';color:' + cat.color + '">' + svgIcon(cat.icon, 15) + '</span>' +
     '<div class="prop-bill-main">' +
       '<div class="prop-bill-top"><span class="prop-bill-name">' + esc(cat.label) + '</span>' +
-        '<span class="prop-bill-amount">' + fmtShort(Number(bill.amount) || 0) + '</span></div>' +
-      '<div class="prop-bill-meta">' + status + usage + '</div>' +
+        '<span class="prop-bill-amount">' + propMoney(Number(bill.amount) || 0) + '</span></div>' +
+      '<div class="prop-bill-meta">' + status + reading + usage + '</div>' +
       (anomaly
         ? '<div class="prop-bill-warn">' + svgIcon("zap", 12) + '<span>+' + anomaly.pct + '% ' + anomaly.baseLabel + ': ' + esc(anomaly.why) + '</span></div>'
         : "") +
     '</div>' +
     '<div class="prop-bill-actions">' +
+      photo +
       '<button class="prop-act' + (bill.paid ? " paid" : " pay") + '" type="button" data-bill-paid title="' + (bill.paid ? "Отметить неоплаченным" : "Отметить оплаченным") + '" aria-label="' + (bill.paid ? "Отметить неоплаченным" : "Отметить оплаченным") + '">' + svgIcon("check", 14) + '</button>' +
-      '<button class="prop-act" type="button" data-bill-edit title="Изменить счёт" aria-label="Изменить счёт">' + svgIcon("pencil", 13) + '</button>' +
-      '<button class="prop-act" type="button" data-bill-del title="Удалить счёт" aria-label="Удалить счёт">' + svgIcon("trash-2", 13) + '</button>' +
+      (allowEdit
+        ? '<button class="prop-act" type="button" data-bill-edit title="Изменить" aria-label="Изменить">' + svgIcon("pencil", 13) + '</button>'
+        : "") +
+      '<button class="prop-act" type="button" data-bill-del title="Удалить" aria-label="Удалить">' + svgIcon("trash-2", 13) + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function propMeterCard(meter, month, anomalyMap) {
+  const cat = propCategory(meter.category);
+  const unit = propMeterUnit(meter);
+  const bill = propMeterBill(meter, month);
+  const baseline = propMeterBaseline(meter, month, bill ? bill.id : null);
+  const anomaly = bill ? anomalyMap.get(bill.id) : null;
+  const paid = !!(bill && bill.paid);
+  const estimated = !!(bill && bill.estimated);
+  const cls = ["meter-card"];
+  if (!bill) cls.push("empty");
+  else if (paid) cls.push("paid");
+  if (anomaly) cls.push("warn");
+
+  const amountHtml = bill
+    ? '<span class="meter-amount' + (estimated ? " est" : "") + '">' + propMoney(Number(bill.amount) || 0) + '</span>'
+    : '<span class="meter-amount" style="color:var(--muted)">—</span>';
+
+  const metaParts = [propTariffText(meter)];
+  if (bill) metaParts.push(estimated ? "расчёт" : "из жировки");
+  if (paid) metaParts.push("оплачен");
+
+  const readingLabel = bill
+    ? propNum(baseline.reading) + " → " + propNum(bill.reading)
+    : "пред. " + propNum(baseline.reading);
+  const usage = bill ? Math.max(0, Number(bill.usage) || 0) : null;
+  const usagePill = bill
+    ? '<span class="meter-usage-pill' + (estimated ? " est" : "") + (anomaly ? " warn" : "") + '">+' + propNum(usage) + " " + esc(unit) + '</span>'
+    : "";
+  const cta = '<span class="meter-cta">' + (bill ? "Изменить показание" : "Внести показания") + " " + svgIcon("chevron-right", 11) + "</span>";
+  const warn = anomaly
+    ? '<span class="prop-bill-warn">' + svgIcon("zap", 12) + '<span>+' + anomaly.pct + '% ' + anomaly.baseLabel + ": " + esc(anomaly.why) + '</span></span>'
+    : "";
+  const photo = bill && bill.photo
+    ? '<button class="prop-act" type="button" data-meter-photo title="Фото счётчика" aria-label="Фото счётчика"><img class="meter-photo-mini" src="' + esc(bill.photo) + '" alt=""></button>'
+    : "";
+  const paidBtn = bill
+    ? '<button class="prop-act' + (paid ? " paid" : " pay") + '" type="button" data-meter-paid title="' + (paid ? "Отметить неоплаченным" : "Отметить оплаченным") + '" aria-label="' + (paid ? "Отметить неоплаченным" : "Отметить оплаченным") + '">' + svgIcon("check", 14) + '</button>'
+    : "";
+  const title = propMeterName(meter) + " · " + propMonthLabel(month);
+
+  return '<div class="' + cls.join(" ") + '" data-meter-id="' + meter.id + '">' +
+    '<button class="meter-main" type="button" data-meter-read aria-label="' + esc(title) + '">' +
+      '<span class="meter-ico" style="background:' + tintHex(cat.color, 0.15) + ';color:' + cat.color + '">' + svgIcon(cat.icon, 16) + '</span>' +
+      '<span class="meter-info">' +
+        '<span class="meter-top"><span class="meter-name">' + esc(propMeterName(meter)) + '</span>' + amountHtml + '</span>' +
+        '<span class="meter-meta">' + esc(metaParts.join(" · ")) + '</span>' +
+        '<span class="meter-reading-line"><span class="meter-reading">' + readingLabel + ' <small>' + esc(unit) + '</small></span>' + usagePill + '</span>' +
+        warn + cta +
+      '</span>' +
+    '</button>' +
+    '<div class="meter-actions">' + photo + paidBtn +
+      '<button class="prop-act" type="button" data-meter-edit title="Настроить счётчик" aria-label="Настроить счётчик">' + svgIcon("pencil", 13) + '</button>' +
     '</div>' +
   '</div>';
 }
@@ -1876,12 +2043,23 @@ function renderPropertyDashboard() {
     ? '<span class="prop-traffic warn"><i></i>Отклонения: ' + stats.anomalies.length + '</span>'
     : stats.count
       ? '<span class="prop-traffic"><i></i>В норме</span>'
-      : '<span class="prop-traffic empty"><i></i>Нет счетов</span>';
+      : '<span class="prop-traffic empty"><i></i>Нет платежей</span>';
 
   const mes = propMonthLabel(propertyMonth).toLowerCase();
-  const billsHtml = stats.bills.length
-    ? stats.bills.map(b => propBillRow(b, anomalyMap.get(b.id))).join("")
-    : '<div class="prop-bills-empty">Счетов за этот месяц пока нет. Добавьте первый — вода, свет, квартплата…</div>';
+  const meters = propMeters(p.id);
+  const fixedBills = stats.bills.filter(b => propBillKind(b) === "fixed");
+  const meterBills = stats.bills.filter(b => propBillKind(b) === "meter");
+  const strayMeterBills = meterBills.filter(b => !propMeter(b.meterId));
+  const meterTotal = meterBills.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+  const fixedTotal = fixedBills.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+  const meterCards = meters.map(m => propMeterCard(m, propertyMonth, anomalyMap)).join("");
+  const strayHtml = strayMeterBills.length
+    ? '<div class="stash-sec-head"><span>Показания без счётчика</span><span>' + strayMeterBills.length + '</span></div>' +
+      '<div class="prop-bills">' + strayMeterBills.map(b => propBillRow(b, anomalyMap.get(b.id))).join("") + '</div>'
+    : "";
+  const fixedHtml = fixedBills.length
+    ? fixedBills.map(b => propBillRow(b, anomalyMap.get(b.id))).join("")
+    : '<div class="prop-bills-empty">Фиксированных платежей за ' + mes + ' пока нет. Добавьте интернет, домофон, капремонт…</div>';
 
   const histMonths = [];
   for (let i = 5; i >= 0; i--) histMonths.push(propShiftMonth(propertyMonth, -i));
@@ -1936,9 +2114,19 @@ function renderPropertyDashboard() {
     (stats.anomalies.length
       ? '<div class="prop-alert"><span class="prop-alert-ico">' + svgIcon("zap", 16) + '</span><div><b>Светофор аномалий.</b> ' + esc(anomalyCats.map((name, i) => i ? name.toLowerCase() : name).join(", ")) + ' — рост на ' + Math.round(PROPERTY_ANOMALY_THRESHOLD * 100) + '% и больше к прошлому месяцу или к тому же месяцу год назад. Проверьте показания и тарифы.</div></div>'
       : "") +
-    '<div class="prop-sec-head"><span class="prop-sec-title">Счета за ' + mes + '</span>' +
-      '<button class="prop-add-small" type="button" data-bill-add>' + svgIcon("plus", 13) + 'Счёт</button></div>' +
-    '<div class="prop-bills">' + billsHtml + '</div>' +
+    '<div class="prop-sec-head"><span class="prop-sec-title-wrap">' +
+      '<span class="prop-sec-title">Счётчики</span>' +
+      (meterTotal ? '<span class="prop-sec-sum">' + fmtShort(meterTotal) + '</span>' : "") +
+      '</span>' +
+      '<button class="prop-add-small" type="button" data-meter-add>' + svgIcon("plus", 13) + 'Счётчик</button></div>' +
+    '<div class="meter-list">' + (meterCards || '<div class="prop-sec-empty">Пока нет счётчиков. Добавьте воду, свет или газ — расход и сумма посчитаются по тарифу.</div>') + '</div>' +
+    strayHtml +
+    '<div class="prop-sec-head"><span class="prop-sec-title-wrap">' +
+      '<span class="prop-sec-title">Фиксированные платежи</span>' +
+      (fixedTotal ? '<span class="prop-sec-sum">' + fmtShort(fixedTotal) + '</span>' : "") +
+      '</span>' +
+      '<button class="prop-add-small" type="button" data-bill-add>' + svgIcon("plus", 13) + 'Платёж</button></div>' +
+    '<div class="prop-bills">' + fixedHtml + '</div>' +
     '<div class="prop-history">' +
       '<div class="prop-history-head"><span>История за 6 месяцев</span><span class="prop-history-sum">начислено ' + fmtShort(histSum) + '</span></div>' +
       '<div class="prop-history-bars">' + bars + '</div>' +
@@ -1955,17 +2143,34 @@ function renderPropertyDashboard() {
   dash.querySelectorAll("[data-hist-month]").forEach(btn => {
     btn.onclick = () => { propertyMonth = btn.dataset.histMonth; closePropertyBillForm(); renderProperties(); };
   });
+  const meterAdd = dash.querySelector("[data-meter-add]");
+  if (meterAdd) meterAdd.onclick = startAddMeter;
   const billAdd = dash.querySelector("[data-bill-add]");
   if (billAdd) billAdd.onclick = () => openPropertyBillForm(null);
+  meters.forEach(meter => {
+    const card = dash.querySelector('[data-meter-id="' + meter.id + '"]');
+    if (!card) return;
+    const bill = propMeterBill(meter, propertyMonth);
+    const readBtn = card.querySelector("[data-meter-read]");
+    const editMeterBtn = card.querySelector("[data-meter-edit]");
+    const photoBtn = card.querySelector("[data-meter-photo]");
+    const paidMeterBtn = card.querySelector("[data-meter-paid]");
+    if (readBtn) readBtn.onclick = () => openMeterReading(meter.id);
+    if (editMeterBtn) editMeterBtn.onclick = () => startEditMeter(meter);
+    if (photoBtn) photoBtn.onclick = () => { if (bill && bill.photo) openPhoto(bill.photo); };
+    if (paidMeterBtn && bill) paidMeterBtn.onclick = () => togglePropertyBillPaid(bill);
+  });
   stats.bills.forEach(bill => {
     const row = dash.querySelector('[data-bill-id="' + bill.id + '"]');
     if (!row) return;
     const paidBtn = row.querySelector("[data-bill-paid]");
     const editBillBtn = row.querySelector("[data-bill-edit]");
     const delBillBtn = row.querySelector("[data-bill-del]");
+    const photoBtn = row.querySelector("[data-bill-photo]");
     if (paidBtn) paidBtn.onclick = () => togglePropertyBillPaid(bill);
     if (editBillBtn) editBillBtn.onclick = () => openPropertyBillForm(bill);
     if (delBillBtn) delBillBtn.onclick = () => removePropertyBill(bill);
+    if (photoBtn) photoBtn.onclick = () => { if (bill.photo) openPhoto(bill.photo); };
   });
 }
 
@@ -2028,9 +2233,12 @@ async function saveProperty() {
 }
 
 async function removeProperty(p) {
-  if (!confirm("Удалить объект «" + (p.name || "Объект") + "» вместе со всеми счетами?")) return;
+  if (!confirm("Удалить объект «" + (p.name || "Объект") + "» вместе со всеми счетами и счётчиками?")) return;
   try {
+    closeMeterReading();
+    closeMeterConfig();
     await Promise.all(propertyBillDocs.filter(b => b.propertyId === p.id).map(b => deleteDoc(doc(getPropertyBillCol(), b.id))));
+    await Promise.all(propertyMeterDocs.filter(m => m.propertyId === p.id).map(m => deleteDoc(doc(getPropertyMeterCol(), m.id))));
     await deleteDoc(doc(getPropertyCol(), p.id));
     if (selectedPropertyId === p.id) selectedPropertyId = null;
     propertyBillFormOpen = false;
@@ -2058,10 +2266,17 @@ function openPropertyBillForm(bill) {
   if (!p) return;
   propertyBillFormOpen = true;
   editingBillId = bill ? bill.id : null;
+  propertyBillFormScope = bill ? propBillKind(bill) : "fixed";
   if (bill && bill.month) propertyMonth = bill.month;
+  const sel = document.getElementById("property-bill-category");
+  const cats = propertyBillFormScope === "meter" ? METER_CATS : FIXED_CATS;
+  sel.innerHTML = cats.map(c => '<option value="' + c.id + '">' + c.label + (c.unit ? " (" + c.unit + ")" : "") + '</option>').join("");
   renderProperties();
-  document.getElementById("property-bill-form-title").textContent = bill ? "Изменить счёт" : "Новый счёт за " + propMonthLabel(propertyMonth).toLowerCase();
-  document.getElementById("property-bill-category").value = bill ? bill.category : "water";
+  document.getElementById("property-bill-form-title").textContent = bill
+    ? (propertyBillFormScope === "meter" ? "Изменить показание" : "Изменить платёж")
+    : "Новый платёж за " + propMonthLabel(propertyMonth).toLowerCase();
+  sel.value = bill ? bill.category : "internet";
+  if (!sel.value) sel.value = cats[0].id;
   document.getElementById("property-bill-amount").value = bill ? (Number(bill.amount) || "") : "";
   document.getElementById("property-bill-usage").value = bill && Number(bill.usage) > 0 ? bill.usage : "";
   document.getElementById("property-bill-paid").checked = !!(bill && bill.paid);
@@ -2089,14 +2304,20 @@ async function savePropertyBill() {
   if (!isFinite(usage) || usage < 0) usage = null;
   const paid = document.getElementById("property-bill-paid").checked;
   const editing = editingBillId ? propertyBillDocs.find(b => b.id === editingBillId) : null;
+  const kind = editing ? propBillKind(editing) : propertyBillFormScope;
   const data = {
     propertyId: p.id,
     month: editing ? (editing.month || propertyMonth) : propertyMonth,
+    kind,
     category: catId,
     name: cat.label,
     amount,
     usage: usage == null ? null : usage,
     unit: cat.unit || "",
+    reading: kind === "meter" && editing ? (editing.reading || null) : null,
+    meterId: kind === "meter" && editing ? (editing.meterId || null) : null,
+    estimated: kind === "meter" && editing ? !!editing.estimated : false,
+    photo: editing ? (editing.photo || null) : null,
     paid,
     paidAt: paid ? (editing && editing.paid ? (editing.paidAt || Date.now()) : Date.now()) : null
   };
@@ -2122,6 +2343,414 @@ async function removePropertyBill(bill) {
   try { await deleteDoc(doc(getPropertyBillCol(), bill.id)); } catch (e) { alert("Ошибка удаления: " + e.message); }
 }
 
+/* ===== Счётчики и показания ===== */
+function updateMeterUnitHint() {
+  const sel = document.getElementById("meter-category");
+  if (!sel) return;
+  const cat = propCategory(sel.value);
+  const unit = cat.unit || "ед.";
+  document.getElementById("meter-tariff").placeholder = "Тариф, " + currency + "/" + unit;
+  document.getElementById("meter-start").placeholder = "Начальное показание, " + unit;
+  document.getElementById("meter-unit-hint").textContent =
+    "Тариф " + (amountsHidden ? HIDE_MASK : currency) + "/" + unit + " нужен для автоматического расчёта суммы по показаниям. Показание можно оставить нулевым — тогда первым будет текущее.";
+}
+
+function openMeterConfigShell() {
+  const ov = document.getElementById("meter-overlay");
+  if (!ov) return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+}
+
+function startAddMeter() {
+  if (!propProperty(selectedPropertyId)) return;
+  meterConfigOpen = true;
+  editingMeterId = null;
+  const sel = document.getElementById("meter-category");
+  const cats = METER_CATS.slice();
+  sel.innerHTML = cats.map(c => '<option value="' + c.id + '">' + c.label + '</option>').join("");
+  sel.value = "water";
+  document.getElementById("meter-title").innerHTML = '<span class="ico-wrap">' + svgIcon("gauge", 18) + '</span>Новый счётчик';
+  document.getElementById("meter-name").value = "";
+  document.getElementById("meter-tariff").value = "";
+  document.getElementById("meter-start").value = "";
+  document.getElementById("meter-delete").style.display = "none";
+  updateMeterUnitHint();
+  openMeterConfigShell();
+  setTimeout(() => document.getElementById("meter-tariff").focus(), 60);
+}
+
+function startEditMeter(meter) {
+  if (!meter) return;
+  meterConfigOpen = true;
+  editingMeterId = meter.id;
+  const sel = document.getElementById("meter-category");
+  sel.innerHTML = METER_CATS.map(c => '<option value="' + c.id + '">' + c.label + '</option>').join("");
+  sel.value = METER_CATS.some(c => c.id === meter.category) ? meter.category : "water";
+  document.getElementById("meter-title").innerHTML = '<span class="ico-wrap">' + svgIcon(propCategory(meter.category).icon, 18) + '</span>Настройка счётчика';
+  document.getElementById("meter-name").value = meter.name || "";
+  document.getElementById("meter-tariff").value = Number(meter.tariff) > 0 ? meter.tariff : "";
+  document.getElementById("meter-start").value = meter.startReading != null ? meter.startReading : "";
+  document.getElementById("meter-delete").style.display = "block";
+  updateMeterUnitHint();
+  openMeterConfigShell();
+}
+
+function propOverlayOpen() {
+  const ov = document.getElementById("property-overlay");
+  return !!(ov && ov.style.display === "flex");
+}
+
+function closeMeterConfig() {
+  const ov = document.getElementById("meter-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  if (!meterFormOpen && !propOverlayOpen()) document.body.classList.remove("sheet-open");
+  meterConfigOpen = false;
+  editingMeterId = null;
+}
+
+async function saveMeter() {
+  if (!currentUser) return;
+  const p = propProperty(selectedPropertyId);
+  if (!p) return alert("Сначала выберите объект");
+  const catId = document.getElementById("meter-category").value;
+  const cat = propCategory(catId);
+  if (!METER_CATS.some(c => c.id === catId)) return alert("Выберите тип счётчика");
+  const name = document.getElementById("meter-name").value.trim().slice(0, 40) || cat.label;
+  const tariffRaw = parseFloat(document.getElementById("meter-tariff").value);
+  const tariff = isFinite(tariffRaw) && tariffRaw > 0 ? tariffRaw : 0;
+  const startRaw = parseFloat(document.getElementById("meter-start").value);
+  const startReading = isFinite(startRaw) && startRaw >= 0 ? startRaw : 0;
+  const data = {
+    propertyId: p.id,
+    category: catId,
+    name,
+    unit: cat.unit || "",
+    tariff,
+    startReading,
+    updatedAt: Date.now()
+  };
+  try {
+    let newMeterId = null;
+    if (editingMeterId) {
+      await updateDoc(doc(getPropertyMeterCol(), editingMeterId), data);
+    } else {
+      const payload = { ...data, createdAt: Date.now() };
+      const ref = await addDoc(getPropertyMeterCol(), payload);
+      newMeterId = ref.id;
+      propertyMeterDocs.push({ id: ref.id, ...payload });
+    }
+    closeMeterConfig();
+    renderPropertyDashboard();
+    if (newMeterId) {
+      propertyMonth = propMonthKey(new Date());
+      openMeterReading(newMeterId);
+    }
+  } catch (e) { alert("Ошибка сохранения счётчика: " + e.message); }
+}
+
+async function removeMeter(meter) {
+  if (!meter) return;
+  const bills = propertyBillDocs.filter(b => b.meterId === meter.id).length;
+  const note = bills
+    ? " Показания останутся в истории как «Показания без счётчика»."
+    : "";
+  if (!confirm("Удалить счётчик «" + propMeterName(meter) + "»?" + note)) return;
+  try {
+    await deleteDoc(doc(getPropertyMeterCol(), meter.id));
+    closeMeterConfig();
+    renderPropertyDashboard();
+  } catch (e) { alert("Ошибка удаления счётчика: " + e.message); }
+}
+
+function setTorchButton(on) {
+  const btn = document.getElementById("read-torch");
+  if (!btn) return;
+  btn.classList.toggle("active", !!on);
+  btn.innerHTML = svgIcon("flashlight", 16) + (on ? "Выключить" : "Фонарик");
+}
+
+function stopMeterTorch() {
+  if (meterStream) {
+    meterStream.getTracks().forEach(track => { try { track.stop(); } catch (e) {} });
+    meterStream = null;
+  }
+  meterTorchOn = false;
+  const video = document.getElementById("read-video");
+  if (video) {
+    if (video.srcObject) video.srcObject = null;
+    video.classList.remove("on");
+  }
+  setTorchButton(false);
+}
+
+async function toggleMeterTorch() {
+  if (meterTorchOn) { stopMeterTorch(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("Камера с фонариком недоступна в этом браузере. Включите фонарик телефона вручную.");
+    return;
+  }
+  try {
+    meterStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false
+    });
+    const track = meterStream.getVideoTracks()[0];
+    const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+    if (!track || !caps.torch) {
+      stopMeterTorch();
+      alert("На этом устройстве фонарик не управляется из приложения. Включите фонарик или вспышку камеры вручную.");
+      return;
+    }
+    await track.applyConstraints({ advanced: [{ torch: true }] });
+    meterTorchOn = true;
+    const video = document.getElementById("read-video");
+    if (video) {
+      video.srcObject = meterStream;
+      video.classList.add("on");
+      const play = video.play();
+      if (play && play.catch) play.catch(() => {});
+    }
+    setTorchButton(true);
+  } catch (e) {
+    stopMeterTorch();
+    alert("Не удалось включить фонарик: " + (e && e.message ? e.message : "нет доступа к камере"));
+  }
+}
+
+function compressMeterPhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return reject(new Error("Файл не выбран"));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Не удалось прочитать файл"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Не удалось открыть изображение"));
+      img.onload = () => {
+        const maxSide = 1000;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round((img.width || 1) * scale));
+        canvas.height = Math.max(1, Math.round((img.height || 1) * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.7));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderMeterPhotoPreview() {
+  const box = document.getElementById("read-photo-prev");
+  const img = document.getElementById("read-photo-img");
+  if (!box || !img) return;
+  if (meterPhotoData) {
+    img.src = meterPhotoData;
+    box.classList.add("on");
+  } else {
+    img.removeAttribute("src");
+    box.classList.remove("on");
+  }
+}
+
+async function onMeterPhotoSelected() {
+  const input = document.getElementById("read-photo-input");
+  const file = input && input.files ? input.files[0] : null;
+  if (!file) return;
+  stopMeterTorch();
+  try {
+    meterPhotoData = await compressMeterPhoto(file);
+    renderMeterPhotoPreview();
+  } catch (e) {
+    alert("Не удалось прикрепить фото: " + (e && e.message ? e.message : "ошибка"));
+  }
+  if (input) input.value = "";
+}
+
+function updateMeterReadingCalc() {
+  const meter = propMeter(meterFormMeterId);
+  const calc = document.getElementById("read-calc");
+  const err = document.getElementById("read-error");
+  if (!meter || !calc) return;
+  const unit = propMeterUnit(meter);
+  const baseline = propMeterBaseline(meter, propertyMonth, editingMeterBillId);
+  const readingRaw = parseFloat(document.getElementById("read-value").value);
+  const tariffRaw = parseFloat(document.getElementById("read-tariff").value);
+  const officialRaw = parseFloat(document.getElementById("read-official").value);
+  const tariff = isFinite(tariffRaw) && tariffRaw > 0 ? tariffRaw : 0;
+  const official = isFinite(officialRaw) && officialRaw > 0 ? officialRaw : 0;
+  const hasReading = isFinite(readingRaw);
+  const usage = hasReading ? readingRaw - baseline.reading : null;
+  const usageValid = usage != null && usage >= 0 && isFinite(usage);
+  const computed = usageValid && tariff > 0 ? usage * tariff : 0;
+  const amount = official > 0 ? official : computed;
+  const totalKnown = official > 0 || (usageValid && tariff > 0);
+  if (err) {
+    if (usage != null && usage < 0) {
+      err.textContent = "Новое показание меньше предыдущего (" + propNum(baseline.reading) + " " + unit + "). Проверьте цифры.";
+      err.classList.add("on");
+    } else {
+      err.classList.remove("on");
+    }
+  }
+  const prevText = propNum(baseline.reading) + " " + esc(unit);
+  const usageText = usageValid ? propNum(usage) + " " + esc(unit) : "—";
+  const tariffText = tariff > 0 ? (amountsHidden ? HIDE_MASK : propNum(tariff) + " " + currency + "/" + esc(unit)) : "не указан";
+  const tagClass = official > 0 ? " official" : "";
+  const tagText = official > 0 ? "из жировки" : "расчёт по тарифу";
+  calc.innerHTML =
+    '<div class="read-calc-row"><span>Предыдущее</span><b>' + prevText + '</b></div>' +
+    '<div class="read-calc-row"><span>Расход за месяц</span><b>' + usageText + '</b></div>' +
+    '<div class="read-calc-row"><span>Тариф</span><b>' + tariffText + '</b></div>' +
+    '<div class="read-calc-total"><span>К оплате <span class="read-calc-tag' + tagClass + '">' + tagText + '</span></span>' +
+      '<span>' + (totalKnown ? propMoney(amount) : "—") + '</span></div>';
+}
+
+function openMeterReading(meterId) {
+  const meter = propMeter(meterId);
+  if (!meter) return;
+  stopMeterTorch();
+  const cat = propCategory(meter.category);
+  const unit = propMeterUnit(meter);
+  const existing = propMeterBill(meter, propertyMonth) ||
+    propertyBillDocs.find(b =>
+      !b.meterId && b.propertyId === meter.propertyId && b.category === meter.category && b.month === propertyMonth
+    ) || null;
+  const baseline = propMeterBaseline(meter, propertyMonth, existing ? existing.id : null);
+  meterFormOpen = true;
+  meterFormMeterId = meter.id;
+  editingMeterBillId = existing ? existing.id : null;
+  meterPhotoData = existing && existing.photo ? existing.photo : "";
+
+  document.getElementById("reading-title").innerHTML =
+    '<span class="ico-wrap">' + svgIcon(cat.icon, 18) + '</span>' + esc(propMeterName(meter) + " · " + propMonthLabel(propertyMonth));
+  const prevIco = document.getElementById("read-prev-ico");
+  prevIco.innerHTML = svgIcon(cat.icon, 17);
+  prevIco.style.background = tintHex(cat.color, 0.15);
+  prevIco.style.color = cat.color;
+  document.getElementById("read-prev-val").textContent = propNum(baseline.reading) + " " + unit;
+  document.getElementById("read-prev-meta").textContent = baseline.month
+    ? "за " + propMonthLabel(baseline.month).toLowerCase() + " · " + propTariffText(meter)
+    : "начальное показание · " + propTariffText(meter);
+  document.getElementById("read-unit").textContent = unit;
+  document.getElementById("read-value").value = existing && existing.reading != null ? existing.reading : "";
+  document.getElementById("read-tariff").value = existing && Number(existing.tariff) > 0
+    ? existing.tariff
+    : (Number(meter.tariff) > 0 ? meter.tariff : "");
+  document.getElementById("read-official").value = existing && !existing.estimated && Number(existing.amount) > 0
+    ? existing.amount
+    : "";
+  document.getElementById("read-paid").checked = !!(existing && existing.paid);
+  document.getElementById("read-error").classList.remove("on");
+  document.getElementById("reading-delete").style.display = existing ? "block" : "none";
+  renderMeterPhotoPreview();
+  const ov = document.getElementById("reading-overlay");
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  updateMeterReadingCalc();
+  setTimeout(() => document.getElementById("read-value").focus(), 70);
+}
+
+function closeMeterReading() {
+  stopMeterTorch();
+  const ov = document.getElementById("reading-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  if (!meterConfigOpen && !propOverlayOpen()) document.body.classList.remove("sheet-open");
+  meterFormOpen = false;
+  meterFormMeterId = null;
+  editingMeterBillId = null;
+  meterPhotoData = "";
+}
+
+async function saveMeterReading() {
+  if (!currentUser) return;
+  const p = propProperty(selectedPropertyId);
+  const meter = propMeter(meterFormMeterId);
+  if (!p || !meter) return alert("Счётчик не найден");
+  const unit = propMeterUnit(meter);
+  const reading = parseFloat(document.getElementById("read-value").value);
+  if (!isFinite(reading) || reading < 0) return alert("Введите показание счётчика");
+  const baseline = propMeterBaseline(meter, propertyMonth, editingMeterBillId);
+  const usage = reading - baseline.reading;
+  if (usage < 0) return alert("Новое показание не может быть меньше предыдущего (" + propNum(baseline.reading) + " " + unit + ").");
+  const tariffRaw = parseFloat(document.getElementById("read-tariff").value);
+  const tariff = isFinite(tariffRaw) && tariffRaw > 0 ? tariffRaw : 0;
+  const officialRaw = parseFloat(document.getElementById("read-official").value);
+  const official = isFinite(officialRaw) && officialRaw > 0 ? officialRaw : 0;
+  const computed = usage * tariff;
+  const amount = official > 0 ? official : computed;
+  if (!(amount > 0) && !(usage === 0 && tariff > 0)) {
+    return alert("Укажите тариф или сумму из жировки, чтобы посчитать платёж.");
+  }
+  const estimated = !(official > 0);
+  const paid = document.getElementById("read-paid").checked;
+  const editing = editingMeterBillId ? propertyBillDocs.find(b => b.id === editingMeterBillId) : null;
+  const data = {
+    propertyId: p.id,
+    month: editing ? (editing.month || propertyMonth) : propertyMonth,
+    kind: "meter",
+    category: meter.category,
+    name: propMeterName(meter),
+    meterId: meter.id,
+    reading,
+    usage: Math.max(0, Math.round(usage * 1000) / 1000),
+    amount: Math.round(amount * 100) / 100,
+    unit,
+    tariff,
+    estimated,
+    photo: meterPhotoData || null,
+    paid,
+    paidAt: paid ? (editing && editing.paid ? (editing.paidAt || Date.now()) : Date.now()) : null,
+    createdAt: editing && editing.createdAt ? editing.createdAt : Date.now()
+  };
+  try {
+    const tasks = [];
+    if (editing) tasks.push(updateDoc(doc(getPropertyBillCol(), editing.id), data));
+    else tasks.push(addDoc(getPropertyBillCol(), data));
+    if (tariff > 0 && tariff !== Number(meter.tariff)) {
+      tasks.push(updateDoc(doc(getPropertyMeterCol(), meter.id), { tariff, updatedAt: Date.now() }));
+    }
+    await Promise.all(tasks);
+    closeMeterReading();
+    renderPropertyDashboard();
+  } catch (e) { alert("Ошибка сохранения показания: " + e.message); }
+}
+
+async function removeMeterReading() {
+  if (!editingMeterBillId) return;
+  const bill = propertyBillDocs.find(b => b.id === editingMeterBillId);
+  const meter = propMeter(meterFormMeterId);
+  if (!bill) return;
+  if (!confirm("Удалить показание «" + (meter ? propMeterName(meter) : propCategory(bill.category).label) + "» за " + propMonthLabel(bill.month).toLowerCase() + "?")) return;
+  try {
+    await deleteDoc(doc(getPropertyBillCol(), bill.id));
+    closeMeterReading();
+    renderPropertyDashboard();
+  } catch (e) { alert("Ошибка удаления показания: " + e.message); }
+}
+
+function openPhoto(src) {
+  if (!src) return;
+  const ov = document.getElementById("photo-overlay");
+  const img = document.getElementById("photo-view");
+  if (!ov || !img) return;
+  img.src = src;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+}
+
+function closePhoto() {
+  const ov = document.getElementById("photo-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.getElementById("photo-view").removeAttribute("src");
+  if (!meterConfigOpen && !meterFormOpen && !propOverlayOpen()) document.body.classList.remove("sheet-open");
+}
+
 function openProperty() {
   if (!currentUser) return;
   const ov = document.getElementById("property-overlay");
@@ -2142,6 +2771,9 @@ function openProperty() {
 function closeProperty() {
   const ov = document.getElementById("property-overlay");
   if (!ov || ov.style.display !== "flex") return;
+  closeMeterReading();
+  closeMeterConfig();
+  closePhoto();
   ov.style.display = "none";
   document.body.classList.remove("sheet-open");
   propertyAdding = false;
@@ -2153,8 +2785,10 @@ function closeProperty() {
 function subscribeProperties() {
   if (unsubProperties) { unsubProperties(); unsubProperties = null; }
   if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
+  if (unsubPropertyMeters) { unsubPropertyMeters(); unsubPropertyMeters = null; }
   propertyDocs = [];
   propertyBillDocs = [];
+  propertyMeterDocs = [];
   selectedPropertyId = null;
   renderProperties();
   if (!currentUser) return;
@@ -2171,6 +2805,10 @@ function subscribeProperties() {
     propertyBillDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderProperties();
   }, err => console.error("propertyBills", err));
+  unsubPropertyMeters = onSnapshot(query(getPropertyMeterCol(), orderBy("createdAt", "asc")), snap => {
+    propertyMeterDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderProperties();
+  }, err => console.error("propertyMeters", err));
 }
 
 document.getElementById("open-property").onclick = openProperty;
@@ -2188,10 +2826,53 @@ document.getElementById("property-bill-amount").addEventListener("keydown", e =>
 document.getElementById("property-bill-usage").addEventListener("keydown", e => { if (e.key === "Enter") savePropertyBill(); });
 document.getElementById("property-bill-category").onchange = updatePropertyBillUnit;
 
+document.getElementById("meter-close").onclick = closeMeterConfig;
+document.getElementById("meter-cancel").onclick = closeMeterConfig;
+document.getElementById("meter-save").onclick = saveMeter;
+document.getElementById("meter-delete").onclick = () => {
+  const meter = propMeter(editingMeterId);
+  if (meter) removeMeter(meter);
+};
+document.getElementById("meter-category").onchange = updateMeterUnitHint;
+document.getElementById("meter-overlay").onclick = (e) => {
+  if (e.target.id === "meter-overlay") closeMeterConfig();
+};
+document.getElementById("meter-name").addEventListener("keydown", e => { if (e.key === "Enter") saveMeter(); });
+
+document.getElementById("reading-close").onclick = closeMeterReading;
+document.getElementById("reading-cancel").onclick = closeMeterReading;
+document.getElementById("reading-save").onclick = saveMeterReading;
+document.getElementById("reading-delete").onclick = removeMeterReading;
+document.getElementById("reading-overlay").onclick = (e) => {
+  if (e.target.id === "reading-overlay") closeMeterReading();
+};
+["read-value", "read-tariff", "read-official"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateMeterReadingCalc);
+});
+document.getElementById("read-value").addEventListener("keydown", e => { if (e.key === "Enter") saveMeterReading(); });
+document.getElementById("read-tariff").addEventListener("keydown", e => { if (e.key === "Enter") saveMeterReading(); });
+document.getElementById("read-official").addEventListener("keydown", e => { if (e.key === "Enter") saveMeterReading(); });
+document.getElementById("read-torch").onclick = toggleMeterTorch;
+document.getElementById("read-photo").onclick = () => {
+  stopMeterTorch();
+  const input = document.getElementById("read-photo-input");
+  if (input) input.click();
+};
+document.getElementById("read-photo-input").addEventListener("change", onMeterPhotoSelected);
+document.getElementById("read-photo-del").onclick = () => {
+  meterPhotoData = "";
+  renderMeterPhotoPreview();
+};
+
+document.getElementById("photo-close").onclick = closePhoto;
+document.getElementById("photo-overlay").onclick = (e) => {
+  if (e.target.id === "photo-overlay") closePhoto();
+};
+
 (function initPropertyBillCategories() {
   const sel = document.getElementById("property-bill-category");
   if (!sel) return;
-  sel.innerHTML = UTILITY_CATS.map(c => '<option value="' + c.id + '">' + c.label + (c.unit ? " (" + c.unit + ")" : "") + '</option>').join("");
+  sel.innerHTML = FIXED_CATS.map(c => '<option value="' + c.id + '">' + c.label + (c.unit ? " (" + c.unit + ")" : "") + '</option>').join("");
   updatePropertyBillUnit();
 })();
 
@@ -2256,6 +2937,12 @@ document.addEventListener("keydown", e => {
   if (debtsOv && debtsOv.style.display === "flex") closeDebts();
   const goalsOv = document.getElementById("goals-overlay");
   if (goalsOv && goalsOv.style.display === "flex") closeGoals();
+  const photoOv = document.getElementById("photo-overlay");
+  if (photoOv && photoOv.style.display === "flex") { closePhoto(); return; }
+  const readingOv = document.getElementById("reading-overlay");
+  if (readingOv && readingOv.style.display === "flex") { closeMeterReading(); return; }
+  const meterOv = document.getElementById("meter-overlay");
+  if (meterOv && meterOv.style.display === "flex") { closeMeterConfig(); return; }
   const propertyOv = document.getElementById("property-overlay");
   if (propertyOv && propertyOv.style.display === "flex") closeProperty();
   const petsOv = document.getElementById("pets-overlay");
@@ -3492,11 +4179,16 @@ function subscribeData() {
   if (unsubDebts) { unsubDebts(); unsubDebts = null; }
   if (unsubProperties) { unsubProperties(); unsubProperties = null; }
   if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
+  if (unsubPropertyMeters) { unsubPropertyMeters(); unsubPropertyMeters = null; }
   if (!currentUser) {
     debtDocs = [];
     propertyDocs = [];
     propertyBillDocs = [];
+    propertyMeterDocs = [];
     selectedPropertyId = null;
+    closeMeterReading();
+    closeMeterConfig();
+    closePhoto();
     renderDebts();
     renderProperties();
     return;
@@ -4154,16 +4846,25 @@ onAuthStateChanged(auth, user => {
   if (unsubGoals) { unsubGoals(); unsubGoals = null; }
   if (unsubProperties) { unsubProperties(); unsubProperties = null; }
   if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
+  if (unsubPropertyMeters) { unsubPropertyMeters(); unsubPropertyMeters = null; }
   stashDocs = [];
   debtDocs = [];
   goalDocs = [];
   propertyDocs = [];
   propertyBillDocs = [];
+  propertyMeterDocs = [];
   selectedPropertyId = null;
   propertyAdding = false;
   editingPropertyId = null;
   propertyBillFormOpen = false;
   editingBillId = null;
+  stopMeterTorch();
+  meterConfigOpen = false;
+  editingMeterId = null;
+  meterFormOpen = false;
+  meterFormMeterId = null;
+  editingMeterBillId = null;
+  meterPhotoData = "";
   petDocs = [];
   petEventDocs = [];
   petVisitDocs = [];
@@ -4182,6 +4883,12 @@ onAuthStateChanged(auth, user => {
   if (goalsOv) goalsOv.style.display = "none";
   const propertyOv = document.getElementById("property-overlay");
   if (propertyOv) propertyOv.style.display = "none";
+  const meterOv = document.getElementById("meter-overlay");
+  if (meterOv) meterOv.style.display = "none";
+  const readingOv = document.getElementById("reading-overlay");
+  if (readingOv) readingOv.style.display = "none";
+  const photoOv = document.getElementById("photo-overlay");
+  if (photoOv) photoOv.style.display = "none";
   const petsOv = document.getElementById("pets-overlay");
   if (petsOv) petsOv.style.display = "none";
   const adminOv = document.getElementById("admin-overlay");
