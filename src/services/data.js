@@ -9,6 +9,7 @@ import { renderCatList, seedCategories } from "../ui/categories.js";
 import { renderDebts, subscribeDebts } from "../ui/debts.js";
 import { subscribeGoals } from "../ui/goals.js";
 import { render } from "../ui/home.js";
+import { subscribeCars } from "../ui/cars.js";
 import { subscribePets } from "../ui/pets.js";
 import { subscribeProperties } from "../ui/property.js";
 import { renderProperties } from "../ui/propertyDashboard.js";
@@ -47,6 +48,7 @@ export function subscribeData() {
   render();
   subscribeDebts();
   subscribePets();
+  subscribeCars();
   subscribeGoals();
   subscribeProperties();
 

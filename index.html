@@ -131,6 +131,14 @@
         </span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
+      <button class="car-strip" id="open-cars" aria-label="Открыть гараж" data-home-section="cars" data-home-title="Гараж">
+        <span class="car-strip-ico" aria-hidden="true" data-icon="car" data-icon-size="18"></span>
+        <span class="car-strip-text">
+          <span class="car-strip-title">Гараж</span>
+          <span class="car-strip-sub" id="cars-strip-sub">Машины, пробег и расходы</span>
+        </span>
+        <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
+      </button>
       <button class="goal-strip" id="open-goals" aria-label="Открыть цели" data-home-section="goals" data-home-title="Цели">
         <span class="goal-strip-ico" aria-hidden="true" data-icon="target" data-icon-size="18"></span>
         <span class="goal-strip-text">
@@ -525,6 +533,33 @@
           </div>
         </div>
         <button class="debts-closed-toggle" id="pet-visit-show">Добавить визит</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cars-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="cars-title">
+    <div class="sheet cars-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="cars-title"><span class="ico-wrap" data-icon="car" data-icon-size="18"></span>Гараж</div>
+        <button class="close-btn" id="cars-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="car-switcher" id="car-switcher"></div>
+      <div id="car-card"></div>
+      <div id="car-form" class="car-form" style="display:none;">
+        <div class="field-label">Значок</div>
+        <div class="car-icon-grid" id="car-icon-grid"></div>
+        <div class="field-label">Марка и модель</div>
+        <input type="text" id="car-name" placeholder="Lada Vesta" maxlength="40">
+        <div class="field-label">Год выпуска</div>
+        <input type="text" id="car-year" placeholder="2020" maxlength="4" inputmode="numeric">
+        <div class="field-label">Гос номер</div>
+        <input type="text" id="car-plate" placeholder="А123ВС77" maxlength="12">
+        <div class="field-label">Пробег, км</div>
+        <input type="text" id="car-mileage" placeholder="85000" maxlength="8" inputmode="numeric">
+        <div class="car-form-actions">
+          <button class="main-btn" id="car-save">Сохранить</button>
+          <button class="sec-btn" id="car-cancel">Отмена</button>
+        </div>
       </div>
     </div>
   </div>

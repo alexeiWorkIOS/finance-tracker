@@ -1,0 +1,252 @@
+/**
+ * MyCash: ui/cars.
+ * Garage: the car list, the car card and the car form.
+ */
+import { addDoc, collection, db, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
+import { state } from "../state/store.js";
+import { esc } from "../utils/format.js";
+import { svgIcon } from "../utils/icons.js";
+import { tintHex } from "./pets.js";
+
+export const CAR_ICONS = ["🚗", "🚙", "🚕", "🏎️", "🚓", "🚐", "🛻", "🚚", "🏍️", "🛵", "🚲", "🚌"];
+
+export const CAR_COLORS = ["#f97316", "#3b82f6", "#ef4444", "#10b981", "#8b5cf6", "#0ea5e9", "#f59e0b", "#14b8a6", "#6366f1", "#ec4899", "#84cc16", "#64748b"];
+
+export const getCarCol = () => collection(db, "users", state.currentUser.uid, "cars");
+
+let carDraft = { icon: "🚗", color: "#f97316" };
+
+export function carById(id) { return state.carDocs.find(c => c.id === id); }
+
+export function selectedCar() { return carById(state.selectedCarId); }
+
+export function carWord(n) { const d = n % 10, h = n % 100; if (d === 1 && h !== 11) return "машина"; if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "машины"; return "машин"; }
+
+export function mileageText(v) {
+  const raw = String(v || "").replace(/[^\d]/g, "");
+  if (!raw) return "";
+  return Number(raw).toLocaleString("ru-RU") + " км";
+}
+
+export function renderCars() {
+  renderCarSwitcher();
+  renderCarCard();
+  renderCarStrip();
+}
+
+export function renderCarStrip() {
+  const sub = document.getElementById("cars-strip-sub");
+  if (!sub) return;
+  if (!state.carDocs.length) { sub.textContent = "Машины, пробег и расходы"; return; }
+  const c = selectedCar() || state.carDocs[0];
+  const parts = [c.name || "Без названия"];
+  const km = mileageText(c.mileage);
+  if (km) parts.push(km);
+  else if (state.carDocs.length > 1) parts.push(state.carDocs.length + " " + carWord(state.carDocs.length));
+  sub.textContent = parts.join(" · ");
+}
+
+export function renderCarSwitcher() {
+  const el = document.getElementById("car-switcher");
+  if (!el) return;
+  if (!state.selectedCarId && state.carDocs.length) state.selectedCarId = state.carDocs[0].id;
+  el.innerHTML = "";
+  state.carDocs.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "car-avatar-btn" + (c.id === state.selectedCarId ? " sel" : "");
+    b.style.background = tintHex(c.color || "#f97316", 0.16);
+    b.style.setProperty("--cc", c.color || "#f97316");
+    b.title = c.name || "";
+    const s = document.createElement("span");
+    s.className = "car-avatar-emoji";
+    s.textContent = c.icon || "🚗";
+    b.appendChild(s);
+    b.onclick = () => { state.selectedCarId = c.id; renderCars(); };
+    el.appendChild(b);
+  });
+  const add = document.createElement("button");
+  add.className = "car-avatar-btn add";
+  add.title = "Добавить машину";
+  add.setAttribute("aria-label", "Добавить машину");
+  add.innerHTML = svgIcon("plus", 22);
+  add.onclick = startAddCar;
+  el.appendChild(add);
+}
+
+export function renderCarCard() {
+  const card = document.getElementById("car-card");
+  const form = document.getElementById("car-form");
+  if (!card || !form) return;
+  if (state.carAdding || state.editingCarId) {
+    card.style.display = "none";
+    form.style.display = "block";
+    fillCarForm();
+    return;
+  }
+  const c = selectedCar();
+  form.style.display = "none";
+  if (!c) {
+    card.style.display = "none";
+    return;
+  }
+  card.style.display = "block";
+  card.innerHTML = "";
+  const top = document.createElement("div");
+  top.className = "car-card-top";
+  const av = document.createElement("span");
+  av.className = "car-bigavatar";
+  av.style.background = tintHex(c.color || "#f97316", 0.18);
+  av.textContent = c.icon || "🚗";
+  const name = document.createElement("div");
+  name.className = "car-card-name";
+  const subM = [c.year, c.plate].filter(Boolean).join(" · ");
+  name.innerHTML = "<div class='car-name'>" + esc(c.name || "Без названия") + "</div>" +
+    "<div class='car-subname'>" + esc(subM || "—") + "</div>";
+  const actions = document.createElement("div");
+  actions.className = "car-card-actions";
+  const editBtn = document.createElement("button");
+  editBtn.className = "car-act";
+  editBtn.title = "Изменить";
+  editBtn.setAttribute("aria-label", "Изменить машину");
+  editBtn.innerHTML = svgIcon("pencil", 15);
+  editBtn.onclick = () => startEditCar(c);
+  const delBtn = document.createElement("button");
+  delBtn.className = "car-act";
+  delBtn.title = "Удалить";
+  delBtn.setAttribute("aria-label", "Удалить машину");
+  delBtn.innerHTML = svgIcon("trash-2", 15);
+  delBtn.onclick = () => removeCar(c);
+  actions.append(editBtn, delBtn);
+  top.append(av, name, actions);
+  card.appendChild(top);
+  const fields = document.createElement("div");
+  fields.className = "car-card-fields";
+  [["Год", c.year], ["Номер", c.plate], ["Пробег", mileageText(c.mileage)]].forEach(([lbl, val]) => {
+    const f = document.createElement("div");
+    f.className = "car-field";
+    f.innerHTML = "<span class='car-field-label'>" + esc(lbl) + "</span>" +
+      "<span class='car-field-val'>" + esc(val || "—") + "</span>";
+    fields.appendChild(f);
+  });
+  card.appendChild(fields);
+}
+
+export function fillCarForm() {
+  const grid = document.getElementById("car-icon-grid");
+  if (grid) {
+    grid.innerHTML = "";
+    CAR_ICONS.forEach((icon, i) => {
+      const col = CAR_COLORS[i % CAR_COLORS.length];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "car-icon-opt" + (icon === carDraft.icon ? " sel" : "");
+      b.style.setProperty("--cc", col);
+      b.style.background = tintHex(col, 0.14);
+      b.textContent = icon;
+      b.onclick = () => { carDraft.icon = icon; carDraft.color = col; fillCarForm(); };
+      grid.appendChild(b);
+    });
+  }
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+  const editing = state.editingCarId ? carById(state.editingCarId) : null;
+  set("car-name", editing ? editing.name : "");
+  set("car-year", editing ? editing.year : "");
+  set("car-plate", editing ? editing.plate : "");
+  set("car-mileage", editing ? editing.mileage : "");
+}
+
+export function startAddCar() {
+  state.editingCarId = null;
+  state.carAdding = true;
+  carDraft = { icon: "🚗", color: "#f97316" };
+  renderCars();
+  const el = document.getElementById("car-name");
+  if (el) el.focus();
+}
+
+export function startEditCar(c) {
+  state.editingCarId = c.id;
+  state.carAdding = false;
+  carDraft = { icon: c.icon || "🚗", color: c.color || "#f97316" };
+  renderCars();
+}
+
+export function cancelCarForm() {
+  state.editingCarId = null;
+  state.carAdding = false;
+  renderCars();
+}
+
+export async function saveCar() {
+  const name = document.getElementById("car-name").value.trim().slice(0, 40);
+  if (!name) return alert("Введите марку и модель машины");
+  const year = document.getElementById("car-year").value.trim().slice(0, 4);
+  const plate = document.getElementById("car-plate").value.trim().slice(0, 12).toUpperCase();
+  const mileage = String(document.getElementById("car-mileage").value || "").replace(/[^\d]/g, "").slice(0, 8);
+  const data = { name, icon: carDraft.icon, color: carDraft.color, year, plate, mileage };
+  try {
+    if (state.editingCarId) await updateDoc(doc(getCarCol(), state.editingCarId), data);
+    else await addDoc(getCarCol(), { ...data, createdAt: Date.now() });
+    state.editingCarId = null;
+    state.carAdding = false;
+    renderCars();
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+export async function removeCar(c) {
+  if (!confirm("Удалить машину «" + (c.name || "Без названия") + "»?")) return;
+  try {
+    await deleteDoc(doc(getCarCol(), c.id));
+    if (state.selectedCarId === c.id) state.selectedCarId = null;
+    renderCars();
+  } catch (e) { alert("Ошибка удаления: " + e.message); }
+}
+
+export function openCars() {
+  if (!state.currentUser) return;
+  const ov = document.getElementById("cars-overlay");
+  if (!ov || ov.style.display === "flex") return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  state.editingCarId = null;
+  state.carAdding = false;
+  if (!state.selectedCarId && state.carDocs.length) state.selectedCarId = state.carDocs[0].id;
+  renderCars();
+  const sheet = ov.querySelector(".cars-sheet");
+  if (sheet) sheet.scrollTop = 0;
+}
+
+export function closeCars() {
+  const ov = document.getElementById("cars-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
+  state.editingCarId = null;
+  state.carAdding = false;
+}
+
+export function subscribeCars() {
+  if (state.unsubCars) { state.unsubCars(); state.unsubCars = null; }
+  state.carDocs = [];
+  renderCars();
+  if (!state.currentUser) return;
+  state.unsubCars = onSnapshot(query(getCarCol(), orderBy("createdAt", "asc")), snap => {
+    state.carDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (state.selectedCarId && !carById(state.selectedCarId)) state.selectedCarId = state.carDocs.length ? state.carDocs[0].id : null;
+    renderCars();
+  }, err => console.error("cars", err));
+}
+
+document.getElementById("open-cars").onclick = openCars;
+
+document.getElementById("cars-close").onclick = closeCars;
+
+document.getElementById("cars-overlay").onclick = (e) => {
+  if (e.target.id === "cars-overlay") closeCars();
+};
+
+document.getElementById("car-save").onclick = saveCar;
+
+document.getElementById("car-cancel").onclick = cancelCarForm;
+
+document.getElementById("car-name").addEventListener("keydown", e => { if (e.key === "Enter") saveCar(); });

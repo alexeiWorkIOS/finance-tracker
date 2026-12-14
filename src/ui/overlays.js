@@ -3,6 +3,7 @@
  */
 import { closeAdmin } from "./admin.js";
 import { closeDebts } from "./debts.js";
+import { closeCars } from "./cars.js";
 import { closeFaq } from "./faq.js";
 import { closeGoals } from "./goals.js";
 import { closePets } from "./pets.js";
@@ -35,6 +36,8 @@ document.addEventListener("keydown", e => {
   if (propertyOv && propertyOv.style.display === "flex") closeProperty();
   const petsOv = document.getElementById("pets-overlay");
   if (petsOv && petsOv.style.display === "flex") closePets();
+  const carsOv = document.getElementById("cars-overlay");
+  if (carsOv && carsOv.style.display === "flex") closeCars();
   const paletteOv = document.getElementById("palette-overlay");
   if (paletteOv && paletteOv.style.display === "flex") closePalette();
   const faqOv = document.getElementById("faq-overlay");

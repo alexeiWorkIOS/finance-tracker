@@ -16,6 +16,7 @@ import {
 } from "../services/firestore.js";
 import { getStashCol } from "../ui/stash.js";
 import { getPetCol, getPetEventCol, getPetVisitCol } from "../ui/pets.js";
+import { getCarCol } from "../ui/cars.js";
 import { state } from "../state/store.js";
 
 const FORMAT = 1;
@@ -41,7 +42,8 @@ function collections() {
     stash: getStashCol(),
     pets: getPetCol(),
     petEvents: getPetEventCol(),
-    petVisits: getPetVisitCol()
+    petVisits: getPetVisitCol(),
+    cars: getCarCol()
   };
 }
 
@@ -57,7 +59,8 @@ const fromState = {
   stash: () => state.stashDocs,
   pets: () => state.petDocs,
   petEvents: () => state.petEventDocs,
-  petVisits: () => state.petVisitDocs
+  petVisits: () => state.petVisitDocs,
+  cars: () => state.carDocs
 };
 
 export function buildBackup() {
