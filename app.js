@@ -672,6 +672,7 @@ function applyTheme(t) {
     if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
   }
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
+  updateSettingsSummaries();
 }
 
 function openPalette() {
@@ -695,6 +696,7 @@ function setCurrency(c) {
   currency = c;
   localStorage.setItem("currency", c);
   document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.cur === c));
+  updateSettingsSummaries();
   if (currentUser) render();
 }
 
@@ -714,7 +716,24 @@ function setGender(g) {
   localStorage.setItem("gender", g);
   document.querySelectorAll("#gender-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.gender === g));
   applyNameColor();
+  updateSettingsSummaries();
   if (!avatarId) renderAvatar();
+}
+
+function updateSettingsSummaries() {
+  const themeEl = document.getElementById("set-theme-value");
+  if (themeEl) {
+    const t = document.querySelector("#theme-seg .seg-btn.sel");
+    themeEl.textContent = t ? t.textContent.trim() : "";
+  }
+  const mainEl = document.getElementById("set-main-value");
+  if (mainEl) {
+    const g = document.querySelector("#gender-seg .seg-btn.sel");
+    const parts = [];
+    if (g) parts.push(g.textContent.trim());
+    if (currency) parts.push(currency);
+    mainEl.textContent = parts.join(" · ");
+  }
 }
 
 /* Профиль: аватары (2 мужских, 2 женских) */
@@ -4795,6 +4814,7 @@ document.getElementById("menu-settings").onclick = () => {
   renderHomeSectionsSettings();
   applyHomeSections();
   loadNotificationSettings();
+  updateSettingsSummaries();
   document.getElementById("settings-overlay").style.display = "flex";
 };
 
@@ -4829,6 +4849,14 @@ document.getElementById("settings-close").onclick = () => {
 document.getElementById("settings-overlay").onclick = (e) => {
   if (e.target.id === "settings-overlay") document.getElementById("settings-overlay").style.display = "none";
 };
+document.querySelectorAll("#settings-overlay .set-group").forEach(group => {
+  group.addEventListener("toggle", () => {
+    if (!group.open) return;
+    document.querySelectorAll("#settings-overlay .set-group").forEach(other => {
+      if (other !== group) other.open = false;
+    });
+  });
+});
 document.getElementById("menu-faq").onclick = openFaq;
 document.getElementById("faq-close").onclick = closeFaq;
 document.getElementById("faq-overlay").onclick = (e) => {

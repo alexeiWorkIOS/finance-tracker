@@ -542,6 +542,56 @@
     .sync-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 12px; padding: 10px 12px; }
     .sync-code { font-size: 22px; font-weight: 800; letter-spacing: 3px; color: var(--accent); }
     .sync-hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+
+    /* Компактные настройки */
+    .settings-sheet { max-width: 430px; padding: 0 12px 14px; }
+    .settings-head { position: sticky; top: 0; z-index: 3; margin: 0 -12px 10px; padding: 13px 12px 11px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .settings-head-title { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 800; }
+    .settings-head-ico { display: inline-flex; align-items: center; justify-content: center; width: 31px; height: 31px; flex-shrink: 0; border-radius: 10px; background: var(--brand-soft); color: var(--brand); }
+    .set-group { margin-bottom: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); overflow: hidden; }
+    .set-group[open] { background: var(--surface); }
+    .set-group-head { display: flex; align-items: center; gap: 9px; padding: 9px 11px; list-style: none; cursor: pointer; color: var(--text); font-size: 13.5px; font-weight: 700; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .set-group-head::-webkit-details-marker { display: none; }
+    .set-group-head::marker { content: ""; }
+    .set-group-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 12px; }
+    .set-group-ico { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 9px; background: var(--chip); color: var(--muted); transition: background .18s ease, color .18s ease; }
+    .set-group[open] .set-group-ico { background: var(--brand-soft); color: var(--brand); }
+    .set-group-title { flex: 1; min-width: 0; }
+    .set-group-value { flex-shrink: 0; max-width: 42%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .set-chev { display: inline-flex; flex-shrink: 0; color: var(--muted); transition: transform .18s ease; }
+    .set-group[open] .set-chev { transform: rotate(90deg); }
+    .set-group[open] .set-group-head { border-bottom: 1px dashed var(--line); }
+    .set-body { padding: 9px 11px 11px; }
+    .set-sub { margin: 9px 2px 6px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+    .set-sub:first-child { margin-top: 0; }
+    .settings-sheet .seg { gap: 6px; }
+    .settings-sheet .seg-btn { padding: 8px 6px; border-width: 1.5px; border-radius: 9px; background: var(--field); font-size: 12.5px; }
+    .settings-sheet #theme-seg { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 400px) { .settings-sheet #theme-seg { grid-template-columns: repeat(2, 1fr); } }
+    .settings-sheet #theme-seg .seg-btn { flex-direction: row; justify-content: flex-start; gap: 5px; padding: 7px 6px; overflow: hidden; white-space: nowrap; font-size: 10.5px; line-height: 1.1; }
+    .settings-sheet .theme-swatch { width: 17px; height: 17px; flex-shrink: 0; border-radius: 5px; }
+    .settings-sheet .theme-swatch::after { right: -3px; bottom: -3px; width: 9px; height: 9px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.65); }
+    .settings-sheet .notif-box { padding: 2px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+    .settings-sheet .notif-row { padding: 9px 0; }
+    .settings-sheet .notif-row-title { font-size: 13px; }
+    .settings-sheet .notif-row-sub { font-size: 11px; line-height: 1.3; }
+    .settings-sheet .notif-row input[type="time"], .settings-sheet .notif-row select { padding: 7px 8px; border-radius: 9px; font-size: 13px; }
+    .settings-sheet .notif-status { padding: 0 0 9px; font-size: 11px; }
+    .settings-sheet .notif-subrow { padding-left: 0; }
+    .settings-sheet .sync-hint { margin-top: 6px; font-size: 11px; line-height: 1.4; }
+    .settings-sheet .sync-box { padding: 9px 11px; background: var(--brand-soft); }
+    .settings-sheet .sync-code { color: var(--brand); font-size: 19px; }
+    .settings-sheet .sec-btn { margin-top: 6px; padding: 9px; border-radius: 9px; font-size: 13px; }
+    .settings-sheet #sync-create { margin-top: 0; }
+    .settings-sheet #sync-code-input { margin-top: 6px; padding: 9px 10px; border-radius: 9px; font-size: 14px; }
+    .settings-sheet .switch { width: 42px; height: 24px; }
+    .settings-sheet .switch .track::before { width: 18px; height: 18px; }
+    .settings-sheet .switch input:checked + .track::before { transform: translateX(18px); }
+    .settings-footer { margin-top: 10px; }
+    .set-export { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--soft); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .set-export:active { transform: translateY(1px); }
+    .set-export .ico-wrap { margin-right: 0; color: var(--muted); }
+    .settings-sheet #settings-info { margin-top: 10px; text-align: center; color: var(--muted); font-size: 11px; }
     .faq-sheet { max-width: 460px; }
     .faq-head-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
     .faq-sub { font-size: 12px; color: var(--muted); line-height: 1.45; margin: -4px 0 14px; }
@@ -1967,119 +2017,173 @@
   </div>
 
   <div id="settings-overlay" class="overlay" style="display:none;">
-    <div class="sheet" style="max-width:420px;">
-      <div class="sheet-head">
-        <div style="font-weight:700; font-size:16px;">Настройки</div>
+    <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="sheet-head settings-head">
+        <div class="settings-head-title" id="settings-title">
+          <span class="settings-head-ico" data-icon="settings" data-icon-size="18"></span>
+          <span>Настройки</span>
+        </div>
         <button class="close-btn" id="settings-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
       </div>
-      <div class="field-label">Тема</div>
-      <div class="seg" id="theme-seg">
-        <button class="seg-btn" data-theme-val="light"><span class="theme-swatch" style="--s1:#ffffff;--s2:#2563eb;--s3:#e5e7eb"></span>Светлая</button>
-        <button class="seg-btn" data-theme-val="dark"><span class="theme-swatch" style="--s1:#1e293b;--s2:#60a5fa;--s3:#0f172a"></span>Тёмная</button>
-        <button class="seg-btn" data-theme-val="gray"><span class="theme-swatch" style="--s1:#dfe3e8;--s2:#4b5563;--s3:#9ca3af"></span>Серая</button>
-        <button class="seg-btn" data-theme-val="custom"><span class="theme-swatch" id="custom-swatch" style="--s1:#eef2ff;--s2:#4f46e5;--s3:#ffffff"></span>Своя палитра</button>
-        <button class="seg-btn" data-theme-val="xmas"><span class="theme-swatch" style="--s1:#ffffff;--s2:#047857;--s3:#dc2626"></span>Новогодняя</button>
-        <button class="seg-btn" data-theme-val="xmas-dark"><span class="theme-swatch" style="--s1:#0f172a;--s2:#34d399;--s3:#dc2626"></span>Новогодняя тёмная</button>
-      </div>
-      <div class="field-label">Пол</div>
-      <div class="seg" id="gender-seg">
-        <button class="seg-btn" data-gender="male">Мужской</button>
-        <button class="seg-btn" data-gender="female">Женский</button>
-      </div>
-      <div class="field-label">Валюта</div>
-      <div class="seg" id="currency-seg">
-        <button class="seg-btn" data-cur="₽">₽ Рубль</button>
-        <button class="seg-btn" data-cur="$">$ Доллар</button>
-        <button class="seg-btn" data-cur="€">€ Евро</button>
-        <button class="seg-btn" data-cur="BYN">BYN Белорусский рубль</button>
-      </div>
-      <div class="field-label">Разделы на главном экране</div>
-      <div class="notif-box" id="home-sections-box">
-        <div id="home-sections-settings"></div>
-      </div>
-      <div class="sync-hint">Выключенные разделы скрываются с главного экрана. Новые разделы появятся здесь автоматически.</div>
-      <div class="field-label">Напоминания</div>
-      <div class="notif-box">
-        <div class="notif-row">
-          <div class="notif-row-text">
-            <div class="notif-row-title">Ежедневное напоминание</div>
-            <div class="notif-row-sub">Напомним записать расходы</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="remind-toggle">
-            <span class="track"></span>
-          </label>
-        </div>
-        <div class="notif-row" id="remind-time-row" style="display:none;">
-          <div class="notif-row-text">
-            <div class="notif-row-title">Время напоминания</div>
-          </div>
-          <input type="time" id="remind-time" value="20:00">
-        </div>
-        <div class="notif-status" id="notif-status"></div>
-      </div>
-      <div class="field-label">Коммунальные напоминания</div>
-      <div class="notif-box">
-        <div class="notif-row">
-          <div class="notif-row-text">
-            <div class="notif-row-title">Показания счётчиков</div>
-            <div class="notif-row-sub">Пора подать показания — 15–20 число</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="utility-meter-toggle">
-            <span class="track"></span>
-          </label>
-        </div>
-        <div class="notif-row notif-subrow" id="utility-meter-settings" style="display:none;">
-          <div class="notif-row-text">
-            <div class="notif-row-title">День и время</div>
-            <div class="notif-row-sub">Отдельное уведомление</div>
-          </div>
-          <div class="notif-inline">
-            <select id="utility-meter-day" aria-label="День напоминания о показаниях"></select>
-            <input type="time" id="utility-meter-time" value="10:00" aria-label="Время напоминания о показаниях">
+
+      <details class="set-group" open>
+        <summary class="set-group-head">
+          <span class="set-group-ico" data-icon="palette" data-icon-size="17"></span>
+          <span class="set-group-title">Оформление</span>
+          <span class="set-group-value" id="set-theme-value"></span>
+          <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
+        </summary>
+        <div class="set-body">
+          <div class="seg" id="theme-seg">
+            <button class="seg-btn" data-theme-val="light"><span class="theme-swatch" style="--s1:#ffffff;--s2:#2563eb;--s3:#e5e7eb"></span>Светлая</button>
+            <button class="seg-btn" data-theme-val="dark"><span class="theme-swatch" style="--s1:#1e293b;--s2:#60a5fa;--s3:#0f172a"></span>Тёмная</button>
+            <button class="seg-btn" data-theme-val="gray"><span class="theme-swatch" style="--s1:#dfe3e8;--s2:#4b5563;--s3:#9ca3af"></span>Серая</button>
+            <button class="seg-btn" data-theme-val="custom"><span class="theme-swatch" id="custom-swatch" style="--s1:#eef2ff;--s2:#4f46e5;--s3:#ffffff"></span>Своя</button>
+            <button class="seg-btn" data-theme-val="xmas"><span class="theme-swatch" style="--s1:#ffffff;--s2:#047857;--s3:#dc2626"></span>Новогодняя</button>
+            <button class="seg-btn" data-theme-val="xmas-dark"><span class="theme-swatch" style="--s1:#0f172a;--s2:#34d399;--s3:#dc2626"></span>Новогод. т.</button>
           </div>
         </div>
-        <div class="notif-row">
-          <div class="notif-row-text">
-            <div class="notif-row-title">Оплата коммуналки</div>
-            <div class="notif-row-sub">Оплатить без пени — до 25 числа</div>
+      </details>
+
+      <details class="set-group">
+        <summary class="set-group-head">
+          <span class="set-group-ico" data-icon="user" data-icon-size="17"></span>
+          <span class="set-group-title">Основное</span>
+          <span class="set-group-value" id="set-main-value"></span>
+          <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
+        </summary>
+        <div class="set-body">
+          <div class="set-sub">Пол</div>
+          <div class="seg" id="gender-seg">
+            <button class="seg-btn" data-gender="male">Мужской</button>
+            <button class="seg-btn" data-gender="female">Женский</button>
           </div>
-          <label class="switch">
-            <input type="checkbox" id="utility-payment-toggle">
-            <span class="track"></span>
-          </label>
-        </div>
-        <div class="notif-row notif-subrow" id="utility-payment-settings" style="display:none;">
-          <div class="notif-row-text">
-            <div class="notif-row-title">День и время</div>
-            <div class="notif-row-sub">Отдельное уведомление</div>
-          </div>
-          <div class="notif-inline">
-            <select id="utility-payment-day" aria-label="День напоминания об оплате"></select>
-            <input type="time" id="utility-payment-time" value="10:00" aria-label="Время напоминания об оплате">
+          <div class="set-sub">Валюта</div>
+          <div class="seg" id="currency-seg">
+            <button class="seg-btn" data-cur="₽">₽ Рубль</button>
+            <button class="seg-btn" data-cur="$">$ Доллар</button>
+            <button class="seg-btn" data-cur="€">€ Евро</button>
+            <button class="seg-btn" data-cur="BYN">BYN Белорус.</button>
           </div>
         </div>
-        <div class="notif-status" id="utility-notif-status"></div>
-      </div>
-      <div class="field-label">Синхронизация</div>
-      <div id="sync-private">
-        <button class="sec-btn" id="sync-create" style="margin-top:0;">Создать код синхронизации</button>
-        <input type="text" id="sync-code-input" placeholder="Введите код" maxlength="6" autocomplete="off" spellcheck="false">
-        <button class="sec-btn" id="sync-join-btn">Подключиться по коду</button>
-        <div class="sync-hint">Создайте код на одном аккаунте и введите его на другом — операции и категории станут общими.</div>
-      </div>
-      <div id="sync-active" style="display:none;">
-        <div class="sync-box">
-          <span class="sync-code" id="sync-code-label"></span>
-          <button class="link-btn" id="sync-copy">Копировать</button>
+      </details>
+
+      <details class="set-group">
+        <summary class="set-group-head">
+          <span class="set-group-ico" data-icon="layout-dashboard" data-icon-size="17"></span>
+          <span class="set-group-title">Главный экран</span>
+          <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
+        </summary>
+        <div class="set-body">
+          <div class="notif-box" id="home-sections-box">
+            <div id="home-sections-settings"></div>
+          </div>
+          <div class="sync-hint">Выключенные разделы скрываются с главного экрана. Новые разделы появятся здесь автоматически.</div>
         </div>
-        <button class="sec-btn" id="sync-leave">Отключиться от синхронизации</button>
-        <div class="sync-hint">Данные общие для всех аккаунтов, подключённых по этому коду. Изменения появляются в реальном времени.</div>
+      </details>
+
+      <details class="set-group">
+        <summary class="set-group-head">
+          <span class="set-group-ico" data-icon="bell" data-icon-size="17"></span>
+          <span class="set-group-title">Напоминания</span>
+          <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
+        </summary>
+        <div class="set-body">
+          <div class="set-sub">Расходы</div>
+          <div class="notif-box">
+            <div class="notif-row">
+              <div class="notif-row-text">
+                <div class="notif-row-title">Ежедневное напоминание</div>
+                <div class="notif-row-sub">Напомним записать расходы</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="remind-toggle">
+                <span class="track"></span>
+              </label>
+            </div>
+            <div class="notif-row" id="remind-time-row" style="display:none;">
+              <div class="notif-row-text">
+                <div class="notif-row-title">Время напоминания</div>
+              </div>
+              <input type="time" id="remind-time" value="20:00">
+            </div>
+            <div class="notif-status" id="notif-status"></div>
+          </div>
+          <div class="set-sub">Коммунальные</div>
+          <div class="notif-box">
+            <div class="notif-row">
+              <div class="notif-row-text">
+                <div class="notif-row-title">Показания счётчиков</div>
+                <div class="notif-row-sub">Пора подать показания — 15–20 число</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="utility-meter-toggle">
+                <span class="track"></span>
+              </label>
+            </div>
+            <div class="notif-row notif-subrow" id="utility-meter-settings" style="display:none;">
+              <div class="notif-row-text">
+                <div class="notif-row-title">День и время</div>
+                <div class="notif-row-sub">Отдельное уведомление</div>
+              </div>
+              <div class="notif-inline">
+                <select id="utility-meter-day" aria-label="День напоминания о показаниях"></select>
+                <input type="time" id="utility-meter-time" value="10:00" aria-label="Время напоминания о показаниях">
+              </div>
+            </div>
+            <div class="notif-row">
+              <div class="notif-row-text">
+                <div class="notif-row-title">Оплата коммуналки</div>
+                <div class="notif-row-sub">Оплатить без пени — до 25 числа</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="utility-payment-toggle">
+                <span class="track"></span>
+              </label>
+            </div>
+            <div class="notif-row notif-subrow" id="utility-payment-settings" style="display:none;">
+              <div class="notif-row-text">
+                <div class="notif-row-title">День и время</div>
+                <div class="notif-row-sub">Отдельное уведомление</div>
+              </div>
+              <div class="notif-inline">
+                <select id="utility-payment-day" aria-label="День напоминания об оплате"></select>
+                <input type="time" id="utility-payment-time" value="10:00" aria-label="Время напоминания об оплате">
+              </div>
+            </div>
+            <div class="notif-status" id="utility-notif-status"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="set-group">
+        <summary class="set-group-head">
+          <span class="set-group-ico" data-icon="cloud" data-icon-size="17"></span>
+          <span class="set-group-title">Синхронизация</span>
+          <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
+        </summary>
+        <div class="set-body">
+          <div id="sync-private">
+            <button class="sec-btn" id="sync-create">Создать код синхронизации</button>
+            <input type="text" id="sync-code-input" placeholder="Введите код" maxlength="6" autocomplete="off" spellcheck="false">
+            <button class="sec-btn" id="sync-join-btn">Подключиться по коду</button>
+            <div class="sync-hint">Создайте код на одном аккаунте и введите его на другом — операции и категории станут общими.</div>
+          </div>
+          <div id="sync-active" style="display:none;">
+            <div class="sync-box">
+              <span class="sync-code" id="sync-code-label"></span>
+              <button class="link-btn" id="sync-copy">Копировать</button>
+            </div>
+            <button class="sec-btn" id="sync-leave">Отключиться от синхронизации</button>
+            <div class="sync-hint">Данные общие для всех аккаунтов, подключённых по этому коду. Изменения появляются в реальном времени.</div>
+          </div>
+        </div>
+      </details>
+
+      <div class="settings-footer">
+        <button class="set-export" id="export-btn"><span class="ico-wrap" data-icon="download" data-icon-size="16"></span>Экспорт операций в CSV</button>
+        <div id="settings-info">MyCash · PWA</div>
       </div>
-      <div class="field-label">Данные</div>
-      <button class="sec-btn" id="export-btn"><span class="ico-wrap" data-icon="download"></span>Экспорт операций в CSV</button>
-      <div id="settings-info" style="font-size:12px; color:var(--muted); margin-top:12px; text-align:center;">MyCash · PWA</div>
     </div>
   </div>
 
@@ -2188,7 +2292,7 @@
     </div>
   </div>
 
-  <script src="icons.js?v=20261214h"></script>
-  <script type="module" src="app.js?v=20261214m"></script>
+  <script src="icons.js?v=20261214i"></script>
+  <script type="module" src="app.js?v=20261214n"></script>
 </body>
 </html>
