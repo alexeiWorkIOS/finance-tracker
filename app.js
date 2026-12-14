@@ -60,6 +60,8 @@ const DEFAULT_CATS = [
 
 const ICONS = window.ICON_LIST;
 const COLORS = ["#22c55e", "#16a34a", "#0ea5e9", "#3b82f6", "#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316", "#f59e0b", "#84cc16", "#14b8a6", "#64748b", "#111827"];
+const AGE18_ICON = "age-18";
+const AGE18_COLOR = "#dc2626";
 
 const UPDATES = [
   {
@@ -4646,6 +4648,7 @@ function openCatForm(c) {
   document.getElementById("cat-form").style.display = "block";
   selectedIcon = editing ? resolveIconName(c.icon) : (catType === "income" ? "wallet" : "shopping-cart");
   selectedColor = editing ? (c.color || "#22c55e") : "#22c55e";
+  if (selectedIcon === AGE18_ICON) selectedColor = AGE18_COLOR;
   const parentSel = document.getElementById("cat-parent");
   parentSel.innerHTML = "";
   const none = document.createElement("option");
@@ -4670,20 +4673,42 @@ function openCatForm(c) {
 function buildIconPicker() {
   const grid = document.getElementById("cat-icons");
   grid.innerHTML = "";
-  ICONS.forEach(name => {
+  const names = [AGE18_ICON, ...ICONS.filter(name => name !== AGE18_ICON)];
+  names.forEach(name => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "icon-btn" + (name === selectedIcon ? " sel" : "");
-    b.title = name;
+    b.title = name === AGE18_ICON ? "18+" : name;
     b.innerHTML = svgIcon(name, 20);
-    b.onclick = () => { selectedIcon = name; buildIconPicker(); };
+    b.onclick = () => {
+      const prevIcon = selectedIcon;
+      selectedIcon = name;
+      if (name === AGE18_ICON) selectedColor = AGE18_COLOR;
+      else if (prevIcon === AGE18_ICON && selectedColor === AGE18_COLOR) selectedColor = "#22c55e";
+      buildIconPicker();
+      buildColorPicker();
+    };
     grid.appendChild(b);
   });
 }
 
 function buildColorPicker() {
   const row = document.getElementById("cat-colors");
+  const lockNote = document.getElementById("cat-color-lock");
   row.innerHTML = "";
+  row.classList.toggle("locked", selectedIcon === AGE18_ICON);
+  if (lockNote) lockNote.style.display = selectedIcon === AGE18_ICON ? "block" : "none";
+
+  if (selectedIcon === AGE18_ICON) {
+    selectedColor = AGE18_COLOR;
+    const b = document.createElement("span");
+    b.className = "color-btn sel";
+    b.style.background = AGE18_COLOR;
+    b.title = "Красный — фиксированный цвет";
+    row.appendChild(b);
+    return;
+  }
+
   COLORS.forEach(col => {
     const b = document.createElement("button");
     b.type = "button";
@@ -4729,7 +4754,8 @@ document.getElementById("cat-save").onclick = async () => {
   if (!name) return alert("Введите название категории");
   const parentId = document.getElementById("cat-parent").value || null;
   const editId = document.getElementById("cat-edit-id").value;
-  const data = { name, type: catType, icon: selectedIcon, color: selectedColor, parentId };
+  const color = selectedIcon === AGE18_ICON ? AGE18_COLOR : selectedColor;
+  const data = { name, type: catType, icon: selectedIcon, color, parentId };
   try {
     if (editId) await updateDoc(doc(getCatCol(), editId), data);
     else await addDoc(getCatCol(), { ...data, createdAt: Date.now() });
