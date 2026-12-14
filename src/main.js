@@ -16,6 +16,13 @@ import { stopMeterTorch } from "./ui/propertyForms.js";
 import { hideSuggestionToast, subscribeSuggestions } from "./ui/suggestions.js";
 import { subscribeUpdateVotes, unsubscribeUpdateVotes } from "./ui/updateVotes.js";
 import { maybeShowWhatsNew } from "./ui/whatsNew.js";
+// Modules without exports that only bind their UI handlers.
+import "./ui/faq.js";
+import "./ui/overlays.js";
+import "./ui/stash.js";
+import "./ui/syncSettings.js";
+import "./utils/csv.js";
+import "./ui/settings.js";
 
 onAuthStateChanged(auth, user => {
   if (state.currentUser && (!user || user.uid !== state.currentUser.uid)) stopSessionTracking();
