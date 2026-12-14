@@ -5,7 +5,7 @@
 const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
 
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction, increment } = await import(sdkPath + "/firebase-firestore.js");
+const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, limit, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction, increment } = await import(sdkPath + "/firebase-firestore.js");
 const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile } = await import(sdkPath + "/firebase-auth.js");
 
 export const firebaseConfig = {
@@ -29,6 +29,7 @@ export {
   onSnapshot,
   query,
   orderBy,
+  limit,
   deleteDoc,
   doc,
   updateDoc,

@@ -2,7 +2,7 @@
  * MyCash: ui/admin.
  */
 import { ADMIN_PUBLIC_ID } from "../config/appEnv.js";
-import { collection, db, doc, getDoc, onSnapshot, orderBy, query } from "../config/firebase.js";
+import { collection, db, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query } from "../config/firebase.js";
 import { makeUserId } from "../services/data.js";
 import { state } from "../state/store.js";
 import { updateSuggestionBadges } from "./suggestions.js";
@@ -205,6 +205,10 @@ export function openAdmin() {
   if (!ov || ov.style.display === "flex") return;
   ov.style.display = "flex";
   document.body.classList.add("sheet-open");
+  const checkList = document.getElementById("admin-check-list");
+  if (checkList) checkList.innerHTML = "";
+  const checkHint = document.getElementById("admin-check-hint");
+  if (checkHint) checkHint.textContent = "";
   renderAdmin();
   if (state.unsubAdmin) { state.unsubAdmin(); state.unsubAdmin = null; }
   state.unsubAdmin = onSnapshot(query(collection(db, "profiles"), orderBy("createdAt", "desc")), snap => {
@@ -226,6 +230,50 @@ export function openAdmin() {
     console.warn("admin spaces list is unavailable", err);
   });
 }
+
+const RULES_CHECKS = [
+  { label: "Профили", run: () => getDocs(query(collection(db, "profiles"), limit(1))) },
+  { label: "Предложения", run: () => getDocs(query(collection(db, "suggestions"), limit(1))) },
+  { label: "Синхронизация", run: () => getDocs(query(collection(db, "spaces"), limit(1))) },
+  { label: "Уведомления", run: () => getDoc(doc(db, "notificationSubscriptions", state.currentUser.uid)) }
+];
+
+/** Reads one document from each collection, so the admin sees which server rules allow it. */
+export async function runRulesCheck() {
+  const list = document.getElementById("admin-check-list");
+  const hint = document.getElementById("admin-check-hint");
+  const btn = document.getElementById("admin-check-btn");
+  if (!list || !state.currentUser) return;
+  if (btn) btn.disabled = true;
+  list.innerHTML = "";
+  if (hint) hint.textContent = "";
+  let failed = 0;
+  for (const check of RULES_CHECKS) {
+    const row = document.createElement("div");
+    row.className = "admin-check-row";
+    row.innerHTML = "<span>" + esc(check.label) + "</span><span>проверяем…</span>";
+    list.appendChild(row);
+    const status = row.lastElementChild;
+    try {
+      await check.run();
+      status.className = "ok";
+      status.textContent = "доступ есть";
+    } catch (e) {
+      failed++;
+      status.className = "bad";
+      status.textContent = "нет доступа";
+      console.warn("rules check:", check.label, e);
+    }
+  }
+  if (hint) {
+    hint.textContent = failed
+      ? "Сервер отклонил запрос. Загрузите правила из файла firestore.rules командой: firebase deploy --only firestore:rules"
+      : "Правила базы загружены и разрешают все нужные действия.";
+  }
+  if (btn) btn.disabled = false;
+}
+
+document.getElementById("admin-check-btn").onclick = runRulesCheck;
 
 export function closeAdmin() {
   const ov = document.getElementById("admin-overlay");

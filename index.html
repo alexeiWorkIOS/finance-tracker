@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261214r">
+  <link rel="stylesheet" href="./styles/app.css?v=20261214s">
 </head>
 <body>
   <div id="auth-view" class="card" style="display:none; margin-top:40px;">
@@ -1026,6 +1026,14 @@
       </div>
       <div class="stash-sec-head"><span>Зарегистрированные</span><span id="admin-count-label"></span></div>
       <div class="admin-users" id="admin-users-list"></div>
+      <div class="admin-check">
+        <div class="admin-check-head">
+          <span>Проверка правил базы</span>
+          <button class="admin-check-btn" id="admin-check-btn" type="button">Проверить</button>
+        </div>
+        <div class="admin-check-list" id="admin-check-list"></div>
+        <div class="admin-check-hint" id="admin-check-hint"></div>
+      </div>
       <div class="admin-note">Нажмите на пользователя, чтобы увидеть его общий баланс. Время считается, пока приложение открыто на экране.</div>
     </div>
   </div>
@@ -1086,6 +1094,6 @@
   </div>
 
   <script src="icons/icons.js?v=20261214q"></script>
-  <script type="module" src="./src/main.js?v=20261214r"></script>
+  <script type="module" src="./src/main.js?v=20261214s"></script>
 </body>
 </html>

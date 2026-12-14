@@ -699,6 +699,17 @@
     .admin-time-val { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
     .admin-time-sub { margin-top: 2px; font-size: 10px; color: var(--muted); white-space: nowrap; }
     .admin-empty { padding: 18px 0 8px; text-align: center; color: var(--muted); font-size: 13px; }
+    .admin-check { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--chip); }
+    .admin-check-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; }
+    .admin-check-btn { border: none; background: var(--brand); color: #fff; font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 9px; cursor: pointer; }
+    .admin-check-btn:disabled { opacity: 0.6; cursor: default; }
+    .admin-check-list { display: grid; gap: 6px; margin-top: 8px; }
+    .admin-check-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+    .admin-check-row .ok { color: var(--green); font-weight: 700; }
+    .admin-check-row .bad { color: var(--red); font-weight: 700; }
+    .admin-check-hint { margin-top: 8px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+    .admin-check-hint:empty { display: none; }
+
     .admin-note { margin-top: 10px; text-align: center; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
 
     .profile-head { padding: 14px 16px; }

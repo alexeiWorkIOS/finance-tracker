@@ -304,7 +304,7 @@ export function renderSuggestions() {
 
   if (!total) {
     feed.innerHTML = state.suggestionsError
-      ? "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("message-square", 22) + "</span><b>Не удалось загрузить ленту</b><span>Проверьте правила Firestore для коллекции suggestions и обновите страницу.</span></div>"
+      ? "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("message-square", 22) + "</span><b>Не удалось загрузить ленту</b><span>Нужно загрузить правила Firestore из файла firestore.rules: firebase deploy --only firestore:rules</span></div>"
       : "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("sparkles", 22) + "</span><b>Пока нет предложений</b><span>Станьте первым — расскажите, что улучшить в MyCash.</span></div>";
     return;
   }
