@@ -6,7 +6,7 @@ const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/
 
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
 const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction, increment } = await import(sdkPath + "/firebase-firestore.js");
-const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } = await import(sdkPath + "/firebase-auth.js");
+const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile } = await import(sdkPath + "/firebase-auth.js");
 
 export const firebaseConfig = {
   apiKey: "AIzaSyDhi4TZC8VWF1hkBDXo-hZlunt1uqgtA0U",
@@ -43,6 +43,7 @@ export {
   getAuth,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   onAuthStateChanged,
   signOut,
   updateProfile,

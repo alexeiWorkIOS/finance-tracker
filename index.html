@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261214p">
+  <link rel="stylesheet" href="./styles/app.css?v=20261214r">
 </head>
 <body>
   <div id="auth-view" class="card" style="display:none; margin-top:40px;">
@@ -18,6 +18,8 @@
     <input type="password" id="password" placeholder="Пароль (минимум 6 символов)">
     <button class="main-btn" id="login-btn">Войти</button>
     <button class="sec-btn" id="reg-btn">Зарегистрироваться</button>
+    <button class="auth-forgot" id="reset-btn" type="button">Забыли пароль?</button>
+    <div class="auth-msg" id="auth-msg" role="status" aria-live="polite"></div>
     <div class="auth-community">
       <span class="auth-community-ico" data-icon="users" data-icon-size="17"></span>
       <span><b data-users-count>—</b> пользователей уже в MyCash</span>
@@ -1084,6 +1086,6 @@
   </div>
 
   <script src="icons/icons.js?v=20261214q"></script>
-  <script type="module" src="./src/main.js?v=20261214p"></script>
+  <script type="module" src="./src/main.js?v=20261214r"></script>
 </body>
 </html>
