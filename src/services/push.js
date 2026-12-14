@@ -31,8 +31,8 @@ export async function initMessaging() {
       if (Notification.permission !== "granted") return;
       navigator.serviceWorker.getRegistration("firebase-messaging-sw.js")
         .then(reg => {
-          if (reg) reg.showNotification(n.title || "MyCash", { body: n.body || "", icon: "icon-192.png", badge: "icon-192.png" });
-          else new Notification(n.title || "MyCash", { body: n.body || "", icon: "icon-192.png" });
+          if (reg) reg.showNotification(n.title || "MyCash", { body: n.body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png" });
+          else new Notification(n.title || "MyCash", { body: n.body || "", icon: "icons/icon-192.png" });
         })
         .catch(() => {});
     });

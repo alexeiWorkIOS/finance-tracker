@@ -19,8 +19,8 @@ messaging.onBackgroundMessage((payload) => {
   const title = n.title || "MyCash";
   const options = {
     body: n.body || "",
-    icon: "icon-192.png",
-    badge: "icon-192.png",
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
     tag: d.tag || "mycash-reminder",
     data: { url: d.url || "/" }
   };
