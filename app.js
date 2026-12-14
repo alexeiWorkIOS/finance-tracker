@@ -27,7 +27,7 @@ let opsFilter = "all", opsType = "all";
 let anaPeriod = "month", anaAccount = "all";
 let debtDocs = [], debtType = "lent", debtsShowClosed = false;
 let goalDocs = [], unsubGoals = null, goalsShowClosed = false, goalTopupId = null;
-let unsubAdmin = null, adminProfiles = [], sessionTimer = null, activeSince = 0;
+let unsubAdmin = null, unsubAdminSpaces = null, adminProfiles = [], adminSpaces = {}, sessionTimer = null, activeSince = 0;
 let adminOpenUser = null, lastPublishedBalances = "";
 let syncCode = "";
 const getCol = () => syncCode ? collection(db, "spaces", syncCode, "transactions") : collection(db, "users", currentUser.uid, "transactions");
@@ -4904,9 +4904,17 @@ function activateSyncSpace(code) {
 }
 
 function deactivateSyncSpace() {
+  const code = syncCode;
   syncCode = "";
-  if (currentUser) localStorage.removeItem(syncStorageKey(currentUser.uid));
-  persistSyncCode("");
+  if (currentUser) {
+    localStorage.removeItem(syncStorageKey(currentUser.uid));
+    persistSyncCode("");
+    if (code) {
+      updateDoc(doc(db, "spaces", code), { members: arrayRemove(currentUser.uid) }).catch(err => {
+        console.error("sync leave", err);
+      });
+    }
+  }
   subscribeData();
   updateSyncUI();
 }
@@ -5350,12 +5358,43 @@ function presenceText(lastSeen) {
   return new Date(lastSeen).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
 }
 
+function loadAdminSpaces(users) {
+  const codes = [...new Set(users
+    .map(u => String(u.syncCode || "").trim().toUpperCase())
+    .filter(c => /^[A-Z0-9]{6}$/.test(c)))];
+  const missing = codes.filter(code => !(code in adminSpaces));
+  if (!missing.length) return;
+  missing.forEach(code => { adminSpaces[code] = null; });
+  Promise.all(missing.map(async code => {
+    try {
+      const snap = await getDoc(doc(db, "spaces", code));
+      adminSpaces[code] = snap.exists() ? { id: code, ...snap.data() } : false;
+    } catch (e) {
+      console.warn("admin space", code, e);
+      adminSpaces[code] = false;
+    }
+  })).then(() => renderAdmin());
+}
+
 function adminPeerAccounts(u) {
+  const map = new Map();
+  const addProfile = id => {
+    if (!id || id === u.id || map.has(id)) return;
+    const profile = adminProfiles.find(p => p.id === id);
+    map.set(id, profile || { id, name: "Аккаунт " + String(id).slice(0, 6), publicId: "" });
+  };
   const code = String(u.syncCode || "").trim().toUpperCase();
-  if (!code) return [];
-  return adminProfiles.filter(p =>
-    p.id !== u.id && String(p.syncCode || "").trim().toUpperCase() === code
-  );
+  if (code) {
+    adminProfiles.forEach(p => {
+      if (String(p.syncCode || "").trim().toUpperCase() === code) addProfile(p.id);
+    });
+  }
+  Object.values(adminSpaces).forEach(space => {
+    if (!space || !Array.isArray(space.members)) return;
+    if (space.members.length < 2 || !space.members.includes(u.id)) return;
+    space.members.forEach(addProfile);
+  });
+  return [...map.values()];
 }
 
 function renderAdmin() {
@@ -5493,11 +5532,21 @@ function openAdmin() {
   if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
   unsubAdmin = onSnapshot(query(collection(db, "profiles"), orderBy("createdAt", "desc")), snap => {
     adminProfiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    loadAdminSpaces(adminProfiles);
     renderAdmin();
   }, err => {
     console.error("admin profiles", err);
     const list = document.getElementById("admin-users-list");
     if (list) list.innerHTML = "<div class='admin-empty'>Не удалось загрузить пользователей.<br>Проверьте правила Firestore.</div>";
+  });
+  if (unsubAdminSpaces) { unsubAdminSpaces(); unsubAdminSpaces = null; }
+  unsubAdminSpaces = onSnapshot(collection(db, "spaces"), snap => {
+    const map = {};
+    snap.docs.forEach(d => { map[d.id] = { id: d.id, ...d.data() }; });
+    adminSpaces = map;
+    renderAdmin();
+  }, err => {
+    console.warn("admin spaces list is unavailable", err);
   });
 }
 
@@ -5508,6 +5557,8 @@ function closeAdmin() {
   document.body.classList.remove("sheet-open");
   adminOpenUser = null;
   if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
+  if (unsubAdminSpaces) { unsubAdminSpaces(); unsubAdminSpaces = null; }
+  adminSpaces = {};
 }
 
 document.getElementById("profile-btn").onclick = () => {
@@ -5721,6 +5772,7 @@ onAuthStateChanged(auth, user => {
   if (unsubPetEvents) { unsubPetEvents(); unsubPetEvents = null; }
   if (unsubPetVisits) { unsubPetVisits(); unsubPetVisits = null; }
   if (unsubAdmin) { unsubAdmin(); unsubAdmin = null; }
+  if (unsubAdminSpaces) { unsubAdminSpaces(); unsubAdminSpaces = null; }
   if (unsubGoals) { unsubGoals(); unsubGoals = null; }
   if (unsubProperties) { unsubProperties(); unsubProperties = null; }
   if (unsubPropertyBills) { unsubPropertyBills(); unsubPropertyBills = null; }
@@ -5755,6 +5807,7 @@ onAuthStateChanged(auth, user => {
   editingPetId = null;
   petAdding = false;
   adminProfiles = [];
+  adminSpaces = {};
   adminOpenUser = null;
   lastPublishedBalances = "";
   unsubscribeUpdateVotes();

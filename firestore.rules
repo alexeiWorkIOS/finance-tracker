@@ -53,7 +53,7 @@ service cloud.firestore {
 
     match /spaces/{code} {
       allow get: if signedIn();
-      allow list: if false;
+      allow list: if isAdmin();
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
       allow update: if signedIn() && (
         resource.data.ownerUid == request.auth.uid ||
