@@ -16,7 +16,7 @@ import {
 } from "../services/firestore.js";
 import { getStashCol } from "../ui/stash.js";
 import { getPetCol, getPetEventCol, getPetVisitCol } from "../ui/pets.js";
-import { getCarCol } from "../ui/cars.js";
+import { getCarCol, getCarExpenseCol } from "../ui/cars.js";
 import { state } from "../state/store.js";
 
 const FORMAT = 1;
@@ -43,7 +43,8 @@ function collections() {
     pets: getPetCol(),
     petEvents: getPetEventCol(),
     petVisits: getPetVisitCol(),
-    cars: getCarCol()
+    cars: getCarCol(),
+    carExpenses: getCarExpenseCol()
   };
 }
 
@@ -60,7 +61,8 @@ const fromState = {
   pets: () => state.petDocs,
   petEvents: () => state.petEventDocs,
   petVisits: () => state.petVisitDocs,
-  cars: () => state.carDocs
+  cars: () => state.carDocs,
+  carExpenses: () => state.carExpenseDocs
 };
 
 export function buildBackup() {
@@ -175,6 +177,7 @@ export async function restoreBackup(backup, mode) {
       link(item, "propertyId", "properties");
     }
     if (item.col === "petEvents" || item.col === "petVisits") link(item, "petId", "pets");
+    if (item.col === "carExpenses") link(item, "carId", "cars");
   });
 
   setStatus("Записываем данные…");

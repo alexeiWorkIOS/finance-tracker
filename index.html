@@ -561,6 +561,29 @@
           <button class="sec-btn" id="car-cancel">Отмена</button>
         </div>
       </div>
+      <div id="car-sections">
+        <div class="car-sec-head"><span>Расходы на машину</span><span id="car-expenses-total"></span></div>
+        <div id="car-expenses"></div>
+        <div class="car-form" id="car-expense-form" style="display:none;">
+          <select id="car-expense-type">
+            <option value="fuel">Топливо</option>
+            <option value="service">ТО</option>
+            <option value="repair">Ремонт</option>
+            <option value="insurance">Страховка</option>
+            <option value="tax">Налог</option>
+            <option value="tires">Шины</option>
+            <option value="other">Другое</option>
+          </select>
+          <input type="number" id="car-expense-amount" placeholder="Сумма" step="0.01" inputmode="decimal">
+          <input type="date" id="car-expense-date">
+          <input type="text" id="car-expense-note" placeholder="Комментарий (необязательно)" maxlength="80">
+          <div class="car-form-actions">
+            <button class="main-btn" id="car-expense-add">Добавить расход</button>
+            <button class="sec-btn" id="car-expense-cancel">Отмена</button>
+          </div>
+        </div>
+        <button class="debts-closed-toggle" id="car-expense-show">Добавить расход</button>
+      </div>
     </div>
   </div>
 

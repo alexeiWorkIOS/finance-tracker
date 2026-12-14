@@ -495,6 +495,17 @@
     .car-form-actions { display: flex; gap: 8px; margin-top: 10px; }
     .car-form-actions .main-btn, .car-form-actions .sec-btn { margin-top: 0; }
 
+    .car-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 14px 0 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .cars-empty { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; padding: 12px 0 8px; }
+    .car-expense { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .car-expense:last-child { border-bottom: none; }
+    .car-expense-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--c, var(--accent)); box-shadow: 0 0 0 3px rgba(148,163,184,0.18); }
+    .car-expense-main { min-width: 0; flex: 1; }
+    .car-expense-title { font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .car-expense-date { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .car-expense-sum { font-size: 13px; font-weight: 800; flex-shrink: 0; }
+    .car-expense .del { flex-shrink: 0; }
+
     .ana-chips { display: flex; gap: 7px; margin: -4px 0 14px; overflow-x: auto; scrollbar-width: none; }
     .ana-chips::-webkit-scrollbar { display: none; }
     .ana-chip { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
