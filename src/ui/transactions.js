@@ -87,10 +87,21 @@ export function updateBalNav() {
   balDots.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === idx));
 }
 
+let balSnapTimer = null;
+
+function balScrollTo(left) {
+  // Плавная прокрутка при scroll-snap-type: mandatory откатывается назад,
+  // поэтому на время прокрутки отключаем привязку к карточке.
+  balTrack.style.scrollSnapType = "none";
+  clearTimeout(balSnapTimer);
+  balSnapTimer = setTimeout(() => { balTrack.style.scrollSnapType = ""; }, 500);
+  balTrack.scrollTo({ left, behavior: "smooth" });
+}
+
 Array.from(balTrack.children).forEach((card, i) => {
   const dot = document.createElement("span");
   dot.className = "dot" + (i === 0 ? " active" : "");
-  dot.onclick = () => balTrack.scrollTo({ left: i * balStep(), behavior: "smooth" });
+  dot.onclick = () => balScrollTo(i * balStep());
   balDots.appendChild(dot);
 });
 
@@ -100,7 +111,7 @@ function balGo(dir) {
   if (!step || !cards.length) return;
   const idx = Math.round(balTrack.scrollLeft / step);
   const next = Math.max(0, Math.min(cards.length - 1, idx + dir));
-  balTrack.scrollTo({ left: next * step, behavior: "smooth" });
+  balScrollTo(next * step);
 }
 
 document.getElementById("bal-prev").onclick = () => balGo(-1);
