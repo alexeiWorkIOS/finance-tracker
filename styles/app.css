@@ -1749,7 +1749,7 @@
     .prem-stop-btn { margin-top: 10px; }
     .prem-foot { padding: 0 6px 6px; text-align: center; font-size: 11px; line-height: 1.45; color: var(--muted); }
 
-/* Страница «Добавить операцию» (открывается в новой вкладке) */
+/* Окно «Добавить операцию» (открывается в отдельном окне браузера) */
 html.add-window body { background: #eef1f5; }
 html.add-window #app-view > *:not(#add-form) { display: none !important; }
 html.add-window #app-view { padding: 14px 12px 24px; }
