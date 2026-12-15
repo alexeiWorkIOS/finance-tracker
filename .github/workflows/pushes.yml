@@ -50,5 +50,6 @@ jobs:
       - name: Send pushes
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PUSH_APP_URL: ${{ vars.PUSH_APP_URL || 'https://alexeiworkios.github.io/finance-tracker/' }}
           PUSH_MODE: ${{ github.event.inputs.mode || 'all' }}
         run: node send-pushes.js "$PUSH_MODE"

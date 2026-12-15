@@ -1,6 +1,50 @@
+/* Service worker: PWA + push-уведомления (Firebase Cloud Messaging). */
+importScripts("https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js");
 
-self.addEventListener("fetch", (event) => {
+firebase.initializeApp({
+  apiKey: "AIzaSyDhi4TZC8VWF1hkBDXo-hZlunt1uqgtA0U",
+  authDomain: "moneytrack-001.firebaseapp.com",
+  projectId: "moneytrack-001",
+  storageBucket: "moneytrack-001.firebasestorage.app",
+  messagingSenderId: "778536625147",
+  appId: "1:778536625147:web:b63d88be02d8e81b15e15e"
+});
+
+const messaging = (() => {
+  try { return firebase.messaging(); }
+  catch (e) { console.warn("FCM не поддерживается", e); return null; }
+})();
+
+/* База приложения: /finance-tracker/ на GitHub Pages, / на своём домене. */
+const APP_URL = new URL("./", self.location).href;
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("fetch", () => {
   // Позволяет браузеру разрешить установку PWA
+});
+
+/* FCM сам показывает уведомление, если в сообщении есть блок notification.
+   Здесь показываем только data-only сообщения, чтобы не дублировать. */
+if (messaging) messaging.onBackgroundMessage((payload) => {
+  const n = payload.notification || {};
+  if (n.title || n.body) return;
+  const d = payload.data || {};
+  const options = {
+    body: d.body || "",
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
+    tag: d.tag || "mycash-reminder",
+    data: { url: d.url || APP_URL }
+  };
+  return self.registration.showNotification(d.title || "MyCash", options);
 });
 
 self.addEventListener("notificationclick", (event) => {
@@ -10,7 +54,7 @@ self.addEventListener("notificationclick", (event) => {
       for (const client of clients) {
         if ("focus" in client) return client.focus();
       }
-      return self.clients.openWindow("/");
+      return self.clients.openWindow(APP_URL);
     })
   );
 });

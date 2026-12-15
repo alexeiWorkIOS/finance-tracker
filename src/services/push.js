@@ -6,7 +6,9 @@ import { state } from "../state/store.js";
 
 export const VAPID_KEY = "BCTt_M_O_iCsz3-Ta5lwveSCOowbgkXB_KfRMSAH58KwdcPEQrC4WoXhXschYNtWaVCd3vkaRMP8R3qmcjJFXvs";
 
-let messaging = null, msgGetToken = null, msgDeleteToken = null, messagingSupported = false, fcmReg = null;
+let messaging = null, msgGetToken = null, messagingSupported = false, fcmReg = null;
+let messagingInit = null;
+let lastPushError = "";
 
 export const NOTIF_DEFAULTS = () => ({
   enabled: false, daily: false, time: "20:00",
@@ -17,7 +19,9 @@ export const NOTIF_DEFAULTS = () => ({
 
 export const getNotifRef = () => state.currentUser ? doc(db, "notificationSubscriptions", state.currentUser.uid) : null;
 
-export async function initMessaging() {
+export const getPushError = () => lastPushError;
+
+async function setupMessaging() {
   if (!("serviceWorker" in navigator) || !("Notification" in window)) return;
   try {
     const mod = await import(sdkPath + "/firebase-messaging.js");
@@ -25,31 +29,74 @@ export async function initMessaging() {
     messagingSupported = true;
     messaging = mod.getMessaging(app);
     msgGetToken = mod.getToken;
-    msgDeleteToken = mod.deleteToken;
     mod.onMessage(messaging, payload => {
       const n = payload.notification || {};
       if (!n.title && !n.body) return;
       if (Notification.permission !== "granted") return;
-      navigator.serviceWorker.getRegistration("firebase-messaging-sw.js")
-        .then(reg => {
-          if (reg) reg.showNotification(n.title || "MyCash", { body: n.body || "", icon: "icons/icon-192.png", badge: "icons/icon-192.png" });
-          else new Notification(n.title || "MyCash", { body: n.body || "", icon: "icons/icon-192.png" });
-        })
+      navigator.serviceWorker.ready
+        .then(reg => reg.showNotification(n.title || "MyCash", {
+          body: n.body || "",
+          icon: "icons/icon-192.png",
+          badge: "icons/icon-192.png"
+        }))
         .catch(() => {});
     });
   } catch (e) {
+    lastPushError = e && e.message ? e.message : String(e);
     console.error("messaging init", e);
   }
 }
 
+export function initMessaging() {
+  if (!messagingInit) messagingInit = setupMessaging();
+  return messagingInit;
+}
+
+/* Ждём активации нового воркера после обновления sw.js. */
+function waitForActivation(reg) {
+  const worker = reg.installing || reg.waiting;
+  if (!worker) return Promise.resolve(reg);
+  return new Promise(resolve => {
+    const done = () => {
+      worker.removeEventListener("statechange", onChange);
+      clearTimeout(timer);
+      resolve(reg);
+    };
+    const onChange = () => {
+      if (worker.state === "activated" || worker.state === "redundant") done();
+    };
+    const timer = setTimeout(done, 10000);
+    worker.addEventListener("statechange", onChange);
+  });
+}
+
+function getTokenWith(reg) {
+  return msgGetToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+}
+
 export async function ensureToken() {
+  await initMessaging();
   if (!messagingSupported || !msgGetToken || !VAPID_KEY) return null;
+  lastPushError = "";
   try {
-    if (!fcmReg) fcmReg = await navigator.serviceWorker.register("firebase-messaging-sw.js");
-    return await msgGetToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: fcmReg });
+    if (!fcmReg) {
+      await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+      fcmReg = await navigator.serviceWorker.ready;
+    }
+    if (fcmReg.installing || fcmReg.waiting) await waitForActivation(fcmReg);
+    return await getTokenWith(fcmReg);
   } catch (e) {
-    console.error("getToken", e);
-    return null;
+    /* Иногда воркер успевает обновиться только со второй попытки. */
+    try {
+      fcmReg = await navigator.serviceWorker.ready;
+      await waitForActivation(fcmReg);
+      return await getTokenWith(fcmReg);
+    } catch (e2) {
+      const err = e2 || e;
+      lastPushError = err && err.code ? err.code : (err && err.message ? err.message : String(err));
+      console.error("getToken", err);
+      return null;
+    }
   }
 }
 

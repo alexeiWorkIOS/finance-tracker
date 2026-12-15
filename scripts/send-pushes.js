@@ -14,7 +14,8 @@
 
 const admin = require("firebase-admin");
 
-const ICON = "/icon-192.png";
+const APP_URL = (process.env.PUSH_APP_URL || "https://alexeiworkios.github.io/finance-tracker/").replace(/\/+$/, "/");
+const ICON = APP_URL + "icons/icon-192.png";
 const ADMIN_PUBLIC_ID = "MC-8FA9UKWD";
 const ADMIN_REPLY_NAME = "Администратор MyCash";
 
@@ -83,13 +84,31 @@ function isDeadToken(error) {
     code === "messaging/invalid-registration-token";
 }
 
+/* Токены всех устройств пользователя. token — старый одиночный токен. */
+function tokensOf(data) {
+  const list = Array.isArray(data.tokens) ? data.tokens.filter(t => typeof t === "string" && t) : [];
+  if (data.token && !list.includes(data.token)) list.push(data.token);
+  return [...new Set(list)];
+}
+
+function deadTokensPatch(dead, legacyToken) {
+  if (!dead.length) return null;
+  const patch = {
+    tokens: admin.firestore.FieldValue.arrayRemove(...dead),
+    updatedAt: Date.now()
+  };
+  if (legacyToken && dead.includes(legacyToken)) patch.token = null;
+  return patch;
+}
+
 function sendPush(token, title, body, tag) {
   return admin.messaging().send({
     token,
     notification: { title, body },
-    data: { tag: "mycash-" + tag, url: "/" },
+    data: { tag: "mycash-" + tag, url: APP_URL },
     webpush: {
-      fcmOptions: { link: "/" },
+      fcmOptions: { link: APP_URL },
+      headers: { Urgency: "high", TTL: "86400" },
       notification: {
         icon: ICON,
         badge: ICON,
@@ -210,7 +229,8 @@ async function sendReminders(db) {
 
   for (const docSnap of snap.docs) {
     const data = docSnap.data() || {};
-    if (!data.token) continue;
+    const tokens = tokensOf(data);
+    if (!tokens.length) continue;
 
     let now;
     try {
@@ -235,26 +255,37 @@ async function sendReminders(db) {
 
     tasks.push((async () => {
       const updates = {};
-      let tokenDead = false;
+      const dead = new Set();
+      let delivered = false;
+
       for (const item of queue) {
-        try {
-          await sendPush(data.token, item.title, item.body, item.tag);
-          updates[item.field] = now.date;
-          sent++;
-        } catch (e) {
-          failed++;
-          console.error("reminder send failed for " + docSnap.id, e);
-          if (isDeadToken(e)) {
-            tokenDead = true;
-            break;
+        let itemSent = false;
+        for (const token of tokens) {
+          if (dead.has(token)) continue;
+          try {
+            await sendPush(token, item.title, item.body, item.tag);
+            itemSent = true;
+            delivered = true;
+            sent++;
+          } catch (e) {
+            failed++;
+            console.error("reminder send failed for " + docSnap.id, e);
+            if (isDeadToken(e)) dead.add(token);
           }
         }
+        if (itemSent) updates[item.field] = now.date;
+        if (dead.size === tokens.length) break;
       }
-      if (tokenDead) {
-        await docSnap.ref.set({ enabled: false, token: null, updatedAt: Date.now() }, { merge: true });
-      } else if (Object.keys(updates).length) {
-        await docSnap.ref.set({ ...updates, updatedAt: Date.now() }, { merge: true });
+
+      const patch = { ...updates, updatedAt: Date.now() };
+      const deadPatch = deadTokensPatch([...dead], data.token);
+      if (deadPatch) Object.assign(patch, deadPatch);
+      if (dead.size === tokens.length) {
+        patch.enabled = false;
+        patch.token = null;
       }
+      if (Object.keys(patch).length > 1) await docSnap.ref.set(patch, { merge: true });
+      if (!delivered) failed++;
     })().catch(e => {
       failed++;
       console.error("reminder task failed for " + docSnap.id, e);
@@ -278,12 +309,28 @@ async function findAdminUid(db) {
 
 async function sendToUser(db, uid, title, body, tag) {
   if (!uid) return false;
+  const ref = db.collection("notificationSubscriptions").doc(uid);
   try {
-    const snap = await db.collection("notificationSubscriptions").doc(uid).get();
+    const snap = await ref.get();
     const data = snap.exists ? snap.data() || {} : {};
-    if (!data.token || data.enabled === false) return false;
-    await sendPush(data.token, title, body, tag);
-    return true;
+    if (data.enabled === false) return false;
+    const tokens = tokensOf(data);
+    if (!tokens.length) return false;
+
+    const dead = [];
+    let sent = false;
+    for (const token of tokens) {
+      try {
+        await sendPush(token, title, body, tag);
+        sent = true;
+      } catch (e) {
+        console.error("push failed for " + uid, e);
+        if (isDeadToken(e)) dead.push(token);
+      }
+    }
+    const patch = deadTokensPatch(dead, data.token);
+    if (patch) await ref.set(patch, { merge: true });
+    return sent;
   } catch (e) {
     console.error("push failed for " + uid, e);
     return false;

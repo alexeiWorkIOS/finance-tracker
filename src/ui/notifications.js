@@ -1,8 +1,8 @@
 /**
  * MyCash: ui/notifications.
  */
-import { getDoc, setDoc } from "../config/firebase.js";
-import { NOTIF_DEFAULTS, VAPID_KEY, ensureToken, getNotifRef, requestNotificationPermission } from "../services/push.js";
+import { arrayUnion, getDoc, setDoc } from "../config/firebase.js";
+import { NOTIF_DEFAULTS, VAPID_KEY, ensureToken, getNotifRef, getPushError, requestNotificationPermission } from "../services/push.js";
 import { state } from "../state/store.js";
 import { propBills, propMeterBill, propMonthKey } from "../utils/propertyData.js";
 
@@ -21,6 +21,24 @@ export async function saveNotifPatch(patch, opts) {
   }
 }
 
+function tokenPatch(token) {
+  return { token, tokens: arrayUnion(token) };
+}
+
+function pushErrorText() {
+  return getPushError() || "не удалось получить токен устройства";
+}
+
+/* Обновляет токен этого устройства, если уведомления уже включены. */
+export async function syncPushToken() {
+  if (!state.currentUser) return false;
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  if (!state.notifPrefs.daily && !anyUtilityReminderOn() && !state.notifPrefs.carEnabled) return false;
+  const token = await ensureToken();
+  if (!token) return false;
+  return saveNotifPatch(tokenPatch(token), { silent: true });
+}
+
 export async function enableNotifications() {
   if (!state.currentUser) return false;
   const perm = await requestNotificationPermission();
@@ -30,12 +48,12 @@ export async function enableNotifications() {
   }
   const token = await ensureToken();
   if (!token) {
-    renderNotificationUI(perm);
+    renderNotificationUI(perm, pushErrorText());
     return false;
   }
   const time = document.getElementById("remind-time").value || "20:00";
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  const ok = await saveNotifPatch({ token, enabled: true, daily: true, time, tz });
+  const ok = await saveNotifPatch({ ...tokenPatch(token), enabled: true, daily: true, time, tz });
   if (!ok) {
     renderNotificationUI(perm);
     return false;
@@ -66,7 +84,7 @@ export async function saveRemindTime() {
   if (state.notifPrefs.daily && state.currentUser) await saveNotifPatch({ time }, { silent: true });
 }
 
-export function renderNotificationUI(perm) {
+export function renderNotificationUI(perm, pushError) {
   const toggle = document.getElementById("remind-toggle");
   const timeRow = document.getElementById("remind-time-row");
   const timeInput = document.getElementById("remind-time");
@@ -85,6 +103,8 @@ export function renderNotificationUI(perm) {
     msg = "Уведомления заблокированы. Разрешите их в настройках браузера для этого сайта.";
   } else if (!VAPID_KEY) {
     msg = "Push не настроен: добавьте VAPID-ключ в app.js (см. комментарий к VAPID_KEY).";
+  } else if (pushError) {
+    msg = "Не удалось подключить push: " + pushError + ".";
   } else if (state.notifPrefs.daily) {
     msg = "Включено — напомним каждый день в " + (state.notifPrefs.time || "20:00") + ".";
   } else {
@@ -212,6 +232,7 @@ export async function loadNotificationSettings() {
   } catch (e) { console.error("load notif", e); }
   renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
   checkUtilityReminders();
+  syncPushToken();
 }
 
 export async function enableUtilityReminder(kind) {
@@ -222,6 +243,12 @@ export async function enableUtilityReminder(kind) {
     return false;
   }
   const token = await ensureToken();
+  if (!token) {
+    renderNotificationUI(perm);
+    const status = document.getElementById("utility-notif-status");
+    if (status) status.textContent = "Не удалось подключить push: " + pushErrorText() + ".";
+    return false;
+  }
   const dayEl = document.getElementById("utility-" + kind + "-day");
   const timeEl = document.getElementById("utility-" + kind + "-time");
   const fallbackDay = kind === "meter" ? 20 : 25;
@@ -230,11 +257,10 @@ export async function enableUtilityReminder(kind) {
   const day = notifDay(dayEl && dayEl.value, fallbackDay, minDay, maxDay);
   const time = utilityNotifTime(timeEl && timeEl.value);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  const patch = { enabled: true, tz };
+  const patch = { ...tokenPatch(token), enabled: true, tz };
   patch[kind + "Enabled"] = true;
   patch[kind + "Day"] = day;
   patch[kind + "Time"] = time;
-  if (token) patch.token = token;
   const ok = await saveNotifPatch(patch);
   if (!ok) {
     renderNotificationUI(perm);
@@ -287,11 +313,16 @@ export async function enableCarReminder() {
     return false;
   }
   const token = await ensureToken();
+  if (!token) {
+    renderNotificationUI(perm);
+    const status = document.getElementById("car-notif-status");
+    if (status) status.textContent = "Не удалось подключить push: " + pushErrorText() + ".";
+    return false;
+  }
   const timeEl = document.getElementById("car-reminder-time");
   const time = utilityNotifTime(timeEl && timeEl.value);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  const patch = { enabled: true, tz, carEnabled: true, carTime: time };
-  if (token) patch.token = token;
+  const patch = { ...tokenPatch(token), enabled: true, tz, carEnabled: true, carTime: time };
   const ok = await saveNotifPatch(patch);
   if (!ok) {
     renderNotificationUI(perm);

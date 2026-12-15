@@ -182,4 +182,8 @@ onAuthStateChanged(auth, user => {
   }
 });
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js")
+    .then(reg => reg.update().catch(() => {}))
+    .catch(() => {});
+}
