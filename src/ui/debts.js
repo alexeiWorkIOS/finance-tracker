@@ -75,10 +75,11 @@ export function debtRow(d) {
   const initials = person.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
   const dt = new Date((d.paid ? d.paidAt : d.createdAt) || Date.now());
   const dateStr = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
-  const meta = dateStr + (d.note ? " · " + d.note : "") + (d.paid ? " · закрыт" : "");
+  const meta = dateStr + (d.note ? " · " + d.note : "");
   row.innerHTML = "<div class='debt-avatar'>" + esc(initials) + "</div>" +
     "<div class='debt-main'><div class='debt-person'>" + esc(person) + "</div>" +
-    "<div class='debt-meta'>" + esc(meta) + "</div></div>" +
+    "<div class='debt-meta'>" + esc(meta) + "</div>" +
+    (d.paid ? "<span class='debt-stamp'>Закрыт!</span>" : "") + "</div>" +
     "<div class='debt-side'><span class='debt-amount " + (borrowed ? "borrowed" : "lent") + "'>" +
     (borrowed ? "−" : "+") + fmt(Number(d.amount) || 0, curOf(d)) + "</span>" +
     "<div class='debt-actions'></div></div>";
