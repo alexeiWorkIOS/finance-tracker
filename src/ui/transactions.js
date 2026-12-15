@@ -80,6 +80,8 @@ export function balStep() {
 }
 
 export function updateBalNav() {
+  // Пока блок скрыт (до входа или на другой вкладке), размеров нет — не трогаем кнопки.
+  if (!balTrack.clientWidth) return;
   const max = balTrack.scrollWidth - balTrack.clientWidth - 1;
   document.getElementById("bal-prev").disabled = balTrack.scrollLeft <= 0;
   document.getElementById("bal-next").disabled = balTrack.scrollLeft >= max;
@@ -121,6 +123,9 @@ document.getElementById("bal-next").onclick = () => balGo(1);
 balTrack.addEventListener("scroll", updateBalNav);
 
 window.addEventListener("resize", updateBalNav);
+
+// Пересчитываем кнопки, когда лента появляется на экране или меняет размер.
+if ("ResizeObserver" in window) new ResizeObserver(updateBalNav).observe(balTrack);
 
 updateBalNav();
 
