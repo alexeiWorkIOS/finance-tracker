@@ -1775,4 +1775,302 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
 .add-modal .add-window-close { display: grid; place-items: center; width: 30px; height: 30px; border: none; border-radius: 50%; background: #f3f4f6; color: #6b7280; font-size: 19px; line-height: 1; cursor: pointer; }
 .add-modal .add-window-close:hover { background: #e5e7eb; }
 .add-modal .add-card { margin: 0; border: none; box-shadow: none; background: transparent; border-radius: 0 0 20px 20px; }
-.add-card[hidden] { display: none !important; }
+    .add-card[hidden] { display: none !important; }
+
+    /* ===== Стили-темы (из макета 10 вариантов) ===== */
+    /* 2. Мягкая: объёмные тени, бирюзовый акцент */
+    body[data-theme="soft"] {
+      --bg: #e8ecf2; --surface: #f1f4f8; --text: #1f2937; --muted: #5f6f7f;
+      --line: #dbe2ea; --field: #ffffff; --chip: #dfe5ee; --soft: #eaf0f6;
+      --accent: #0f766e; --accent-soft: #d5f5ef; --btn: #0f766e;
+      --brand: #0f766e; --brand-soft: #d5f5ef;
+    }
+    body[data-theme="soft"] .card,
+    body[data-theme="soft"] .home-add-block { background: var(--surface); border: 1px solid rgba(255,255,255,.75); box-shadow: 8px 8px 18px rgba(163,177,198,.45), -8px -8px 18px rgba(255,255,255,.9); }
+    body[data-theme="soft"] .balance-card { background: var(--surface); border: 1px solid rgba(255,255,255,.75); box-shadow: 8px 8px 18px rgba(163,177,198,.45), -8px -8px 18px rgba(255,255,255,.9); }
+    body[data-theme="soft"] .balance-card::before,
+    body[data-theme="soft"] .balance-card::after { display: none; }
+    body[data-theme="soft"] .tab.active { color: var(--brand); }
+    body[data-theme="soft"] .bal-card { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 18px -10px #0f766e; }
+    body[data-theme="soft"] .bal-card::after { display: none; }
+    body[data-theme="soft"] .bal-card[data-acc="card"] { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+    body[data-theme="soft"] .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #115e59, #2dd4bf); }
+    body[data-theme="soft"] .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #0e7490, #22d3ee); }
+    body[data-theme="soft"] .home-add-op { background: linear-gradient(135deg, #0f766e, #14b8a6); border-radius: 999px; box-shadow: 0 10px 24px -8px rgba(15,118,110,.6), 0 0 0 3px rgba(20,184,166,.12); }
+    body[data-theme="soft"] .home-add-op::after { display: none; }
+    body[data-theme="soft"] .dot.active { background: #0f766e; }
+    body[data-theme="soft"] .brand-name { background-image: linear-gradient(100deg, #0f766e 0%, #14b8a6 45%, #0f766e 100%); filter: none; }
+    body[data-theme="soft"] .brand-m { background-image: none; -webkit-text-fill-color: #0f766e; color: #0f766e; }
+
+    /* 3. Стекло на градиенте */
+    body[data-theme="glass"] {
+      --bg: #2563eb; --surface: rgba(255,255,255,.16); --text: #ffffff; --muted: rgba(255,255,255,.8);
+      --line: rgba(255,255,255,.32); --field: rgba(255,255,255,.18); --chip: rgba(255,255,255,.16); --soft: rgba(255,255,255,.12);
+      --accent: #ffffff; --accent-soft: rgba(255,255,255,.26); --btn: #ffffff;
+      --brand: #ffffff; --brand-soft: rgba(255,255,255,.22);
+      --green: #86efac; --red: #fca5a5;
+      color-scheme: dark;
+      background: linear-gradient(140deg, #7c3aed 0%, #2563eb 48%, #06b6d4 100%) fixed;
+    }
+    body[data-theme="glass"] .brand { --snow: rgba(255,255,255,.9); }
+    body[data-theme="glass"] .card,
+    body[data-theme="glass"] .balance-card,
+    body[data-theme="glass"] .home-add-block,
+    body[data-theme="glass"] .ana-strip,
+    body[data-theme="glass"] .debt-strip { background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 10px 24px -12px rgba(15,23,42,.5); }
+    body[data-theme="glass"] .balance-card::before,
+    body[data-theme="glass"] .balance-card::after { display: none; }
+    body[data-theme="glass"] .tabs { background: rgba(255,255,255,.16); }
+    body[data-theme="glass"] .tab { color: rgba(255,255,255,.78); }
+    body[data-theme="glass"] .tab.active { background: rgba(255,255,255,.28); color: #fff; box-shadow: none; }
+    body[data-theme="glass"] .bal-card { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.4); box-shadow: none; }
+    body[data-theme="glass"] .bal-card::before,
+    body[data-theme="glass"] .bal-card::after { display: none; }
+    body[data-theme="glass"] .bal-card[data-acc="card"] { background: rgba(255,255,255,.2); }
+    body[data-theme="glass"] .bal-card[data-acc="cash"] { background: rgba(16,185,129,.34); }
+    body[data-theme="glass"] .bal-card[data-acc="savings"] { background: rgba(236,72,153,.34); }
+    body[data-theme="glass"] .bal-flow span:first-child { color: #d1fae7; }
+    body[data-theme="glass"] .bal-flow span:last-child { color: #ffe0e0; }
+    body[data-theme="glass"] .home-add-op { background: rgba(255,255,255,.92); color: #1e3a8a; box-shadow: 0 10px 24px -10px rgba(15,23,42,.5); }
+    body[data-theme="glass"] .home-add-op::after { display: none; }
+    body[data-theme="glass"] .home-add-op-ico { background: rgba(30,58,138,.12); }
+    body[data-theme="glass"] .dot { background: rgba(255,255,255,.35); }
+    body[data-theme="glass"] .dot.active { background: #fff; }
+    body[data-theme="glass"] .nav-arrow { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.4); color: #fff; }
+    body[data-theme="glass"] .fx-strip { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); }
+    body[data-theme="glass"] .fx-strip:hover { border-color: #fff; box-shadow: none; }
+    body[data-theme="glass"] button.main-btn { background: #fff; color: #1e3a8a; }
+    body[data-theme="glass"] .sheet,
+    body[data-theme="glass"] .add-modal-box { background: linear-gradient(160deg, #3b1d8f, #1e40af); }
+    body[data-theme="glass"] .settings-head { background: transparent; }
+    body[data-theme="glass"] .brand-name { background-image: linear-gradient(100deg, #ffffff 0%, #e0e7ff 45%, #ffffff 100%); filter: none; }
+    body[data-theme="glass"] .brand-m { background-image: none; -webkit-text-fill-color: #fde68a; color: #fde68a; }
+
+    /* 4. Минимал чёрное и белое */
+    body[data-theme="mono"] {
+      --bg: #ffffff; --surface: #ffffff; --text: #111111; --muted: #555555;
+      --line: #111111; --field: #ffffff; --chip: #f2f2f2; --soft: #fafafa;
+      --accent: #111111; --accent-soft: #eeeeee; --btn: #111111;
+      --brand: #111111; --brand-soft: #eeeeee; --green: #15803d; --red: #b91c1c;
+    }
+    body[data-theme="mono"] .card { border: 1px solid #111; box-shadow: none; border-radius: var(--r-sm); }
+    body[data-theme="mono"] .balance-card { background: #fff; border: 1px solid #111; box-shadow: none; border-radius: var(--r-sm); }
+    body[data-theme="mono"] .balance-card::before,
+    body[data-theme="mono"] .balance-card::after { display: none; }
+    body[data-theme="mono"] .tabs { background: #fff; border: 1px solid #111; border-radius: 8px; }
+    body[data-theme="mono"] .tab { border-radius: 5px; }
+    body[data-theme="mono"] .tab.active { background: #111; color: #fff; box-shadow: none; }
+    body[data-theme="mono"] .bal-card { background: #111; border: 1.5px solid #111; border-radius: 8px; box-shadow: none; }
+    body[data-theme="mono"] .bal-card::before,
+    body[data-theme="mono"] .bal-card::after { display: none; }
+    body[data-theme="mono"] .bal-card[data-acc="card"],
+    body[data-theme="mono"] .bal-card[data-acc="cash"],
+    body[data-theme="mono"] .bal-card[data-acc="savings"] { background: #111; }
+    body[data-theme="mono"] .dot { background: #d4d4d4; border-radius: 0; width: 10px; height: 2px; }
+    body[data-theme="mono"] .dot.active { background: #111; width: 18px; border-radius: 0; }
+    body[data-theme="mono"] .balance-card .stats .stat-pill { border-radius: 6px; background: #fff; border: 1px solid #111; color: #111; }
+    body[data-theme="mono"] .home-add-block { border: 1px solid #111; box-shadow: none; border-radius: var(--r-sm); }
+    body[data-theme="mono"] .home-add-op { background: #111; border-radius: 8px; box-shadow: none; }
+    body[data-theme="mono"] .home-add-op::after { display: none; }
+    body[data-theme="mono"] .fx-strip { background: #fff; border-color: #111; border-radius: var(--r-sm); }
+    body[data-theme="mono"] .fx-strip:hover { border-color: #111; box-shadow: none; transform: none; }
+    body[data-theme="mono"] .ana-strip,
+    body[data-theme="mono"] .debt-strip { border: 1px solid #111; box-shadow: none; }
+    body[data-theme="mono"] .nav-arrow { box-shadow: none; }
+    body[data-theme="mono"] .brand-name { background-image: linear-gradient(100deg, #111 0%, #111 100%); filter: none; }
+    body[data-theme="mono"] .brand-m { background-image: none; -webkit-text-fill-color: #111; color: #111; }
+
+    /* 5. Тёмный премиум */
+    body[data-theme="premium"] {
+      --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --muted: #94a3b8;
+      --line: #334155; --field: #0f172a; --chip: #334155; --soft: #172133;
+      --accent: #fbbf24; --accent-soft: rgba(251,191,36,.16); --btn: #f59e0b;
+      --brand: #fbbf24; --brand-soft: rgba(251,191,36,.16);
+      --green: #34d399; --red: #f87171;
+      color-scheme: dark;
+    }
+    body[data-theme="premium"] .brand { --snow: rgba(255,255,255,.9); }
+    body[data-theme="premium"] .card { box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 30px -14px rgba(0,0,0,.65); }
+    body[data-theme="premium"] .balance-card { background: radial-gradient(520px 240px at 100% 0%, rgba(251,191,36,.10), transparent 70%), var(--surface); }
+    body[data-theme="premium"] .balance-card::before,
+    body[data-theme="premium"] .balance-card::after { display: none; }
+    body[data-theme="premium"] .bal-card { background: linear-gradient(135deg, #0b1220, #1e293b); border: 1px solid #fbbf24; box-shadow: 0 0 18px -6px rgba(251,191,36,.45); }
+    body[data-theme="premium"] .bal-card::before,
+    body[data-theme="premium"] .bal-card::after { display: none; }
+    body[data-theme="premium"] .bal-card[data-acc="card"] { background: linear-gradient(135deg, #0b1220, #1e293b); border-color: #fbbf24; box-shadow: 0 0 18px -6px rgba(251,191,36,.45); }
+    body[data-theme="premium"] .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #0b1220, #0f2a26); border-color: #34d399; box-shadow: 0 0 18px -6px rgba(52,211,153,.45); }
+    body[data-theme="premium"] .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #0b1220, #2a1020); border-color: #f472b6; box-shadow: 0 0 18px -6px rgba(244,114,182,.45); }
+    body[data-theme="premium"] .bal-card-name { color: rgba(255,255,255,.7); }
+    body[data-theme="premium"] .bal-flow span:first-child { color: #6ee7b7; }
+    body[data-theme="premium"] .bal-flow span:last-child { color: #fca5a5; }
+    body[data-theme="premium"] .bal-card .mini-plus { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fbbf24; }
+    body[data-theme="premium"] .home-add-op { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1917; box-shadow: 0 10px 24px -8px rgba(245,158,11,.6), 0 0 0 3px rgba(251,191,36,.16); }
+    body[data-theme="premium"] .home-add-op::after { display: none; }
+    body[data-theme="premium"] .home-add-op-ico { background: rgba(28,25,23,.14); }
+    body[data-theme="premium"] .dot.active { background: #fbbf24; }
+    body[data-theme="premium"] button.main-btn { color: #1c1917; }
+    body[data-theme="premium"] .brand-name { background-image: linear-gradient(100deg, #fbbf24 0%, #fde68a 40%, #fbbf24 100%); filter: none; }
+    body[data-theme="premium"] .brand-m { background-image: none; -webkit-text-fill-color: #fbbf24; color: #fbbf24; }
+
+    /* 6. Банковский строгий */
+    body[data-theme="bank"] {
+      --bg: #eef2f7; --surface: #ffffff; --text: #0f172a; --muted: #64748b;
+      --line: #d7e0ea; --field: #ffffff; --chip: #e4eaf2; --soft: #f4f7fb;
+      --accent: #0b2545; --accent-soft: #e2e8f0; --btn: #0b2545;
+      --brand: #0b2545; --brand-soft: #e2e8f0; --green: #059669; --red: #c2410c;
+    }
+    body[data-theme="bank"] .tabs { background: transparent; padding: 0; border-bottom: 1px solid #cbd5e1; border-radius: 0; gap: 2px; }
+    body[data-theme="bank"] .tab { border-radius: 0; padding: 9px 2px 8px; border-bottom: 2px solid transparent; font-weight: 700; }
+    body[data-theme="bank"] .tab.active { background: transparent; color: #0b2545; border-bottom-color: #0b2545; box-shadow: none; }
+    body[data-theme="bank"] .balance-card { background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 24px -16px rgba(11,37,69,.35); }
+    body[data-theme="bank"] .balance-card::before,
+    body[data-theme="bank"] .balance-card::after { display: none; }
+    body[data-theme="bank"] .bal-card { background: #fff; color: #0b2545; border: 1px solid #dde5ee; border-left: 4px solid #0b2545; border-radius: 10px; box-shadow: 0 6px 14px -10px rgba(11,37,69,.35); }
+    body[data-theme="bank"] .bal-card::before,
+    body[data-theme="bank"] .bal-card::after { display: none; }
+    body[data-theme="bank"] .bal-card[data-acc="card"] { background: #fff; border-left-color: #0b2545; }
+    body[data-theme="bank"] .bal-card[data-acc="cash"] { background: #fff; border-left-color: #059669; }
+    body[data-theme="bank"] .bal-card[data-acc="savings"] { background: #fff; border-left-color: #be123c; }
+    body[data-theme="bank"] .bal-card-name { color: #64748b; }
+    body[data-theme="bank"] .bal-card-name .ico-wrap { background: rgba(11,37,69,.08); }
+    body[data-theme="bank"] .bal-card-sum { color: #0b2545; font-variant-numeric: tabular-nums; }
+    body[data-theme="bank"] .bal-card .bal-art { filter: invert(1); opacity: .1; }
+    body[data-theme="bank"] .bal-flow span:first-child { color: #059669; }
+    body[data-theme="bank"] .bal-flow span:last-child { color: #c2410c; }
+    body[data-theme="bank"] .bal-card .mini-plus { background: #fff; border: 1px solid #cbd5e1; color: #0b2545; }
+    body[data-theme="bank"] .balance-card .stats .stat-pill { border-radius: 6px; }
+    body[data-theme="bank"] .balance-card .stats .inc-pill { background: #e6f6ef; }
+    body[data-theme="bank"] .balance-card .stats .exp-pill { background: #fdeee7; }
+    body[data-theme="bank"] .home-add-op { background: #0b2545; border-radius: 10px; box-shadow: 0 8px 18px -10px rgba(11,37,69,.6); }
+    body[data-theme="bank"] .home-add-op::after { display: none; }
+    body[data-theme="bank"] .dot.active { background: #0b2545; }
+    body[data-theme="bank"] .brand-name { background-image: linear-gradient(100deg, #0b2545 0%, #1e3a5f 45%, #0b2545 100%); filter: none; }
+    body[data-theme="bank"] .brand-m { background-image: none; -webkit-text-fill-color: #0b2545; color: #0b2545; }
+
+    /* 7. Градиент */
+    body[data-theme="grad"] {
+      --bg: #f3f4f6; --surface: #ffffff; --text: #1f2937; --muted: #6b7280;
+      --line: #e5e7eb; --field: #ffffff; --chip: #e5e7eb; --soft: #f9fafb;
+      --accent: #6d28d9; --accent-soft: #ede9fe; --btn: #4338ca;
+      --brand: #6d28d9; --brand-soft: #ede9fe;
+    }
+    body[data-theme="grad"] .tab.active { color: #6d28d9; }
+    body[data-theme="grad"] .balance-card { background: radial-gradient(520px 260px at 0% 0%, #ede9fe, transparent 70%), radial-gradient(520px 260px at 100% 100%, #dbeafe, transparent 70%), #fff; }
+    body[data-theme="grad"] .balance-card::before,
+    body[data-theme="grad"] .balance-card::after { display: none; }
+    body[data-theme="grad"] .bal-card { box-shadow: 0 10px 22px -10px rgba(109,40,217,.45); }
+    body[data-theme="grad"] .bal-card::after { display: none; }
+    body[data-theme="grad"] .bal-card[data-acc="card"] { background: linear-gradient(135deg, #6d28d9, #4338ca 50%, #3b82f6); }
+    body[data-theme="grad"] .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #0f766e, #2563eb); }
+    body[data-theme="grad"] .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #be185d, #7c3aed); }
+    body[data-theme="grad"] .home-add-op { background: linear-gradient(135deg, #6d28d9, #2563eb); border-radius: 999px; box-shadow: 0 10px 24px -8px rgba(109,40,217,.6), 0 0 0 3px rgba(109,40,217,.14); }
+    body[data-theme="grad"] .home-add-op::after { display: none; }
+    body[data-theme="grad"] .dot.active { background: #6d28d9; }
+    body[data-theme="grad"] .brand-name { background-image: linear-gradient(100deg, #6d28d9 0%, #2563eb 45%, #6d28d9 100%); filter: none; }
+    body[data-theme="grad"] .brand-m { background-image: none; -webkit-text-fill-color: #6d28d9; color: #6d28d9; }
+
+    /* 8. Пастель */
+    body[data-theme="pastel"] {
+      --bg: #fdf6f1; --surface: #ffffff; --text: #292524; --muted: #9a7b66;
+      --line: #f1e4d8; --field: #fffaf6; --chip: #f5e9df; --soft: #fbf1e8;
+      --accent: #c2410c; --accent-soft: #ffedd5; --btn: #fb923c;
+      --brand: #c2410c; --brand-soft: #ffedd5; --green: #059669; --red: #e11d48;
+    }
+    body[data-theme="pastel"] .card { border-radius: 22px; box-shadow: 0 6px 16px -10px rgba(194,65,12,.18); }
+    body[data-theme="pastel"] .tabs { border-radius: 14px; }
+    body[data-theme="pastel"] .tab.active { color: #c2410c; box-shadow: none; }
+    body[data-theme="pastel"] .balance-card { background: #fff; box-shadow: 0 6px 16px -10px rgba(194,65,12,.18); }
+    body[data-theme="pastel"] .balance-card::before,
+    body[data-theme="pastel"] .balance-card::after { display: none; }
+    body[data-theme="pastel"] .bal-card { color: #065f46; box-shadow: none; border-radius: 18px; }
+    body[data-theme="pastel"] .bal-card::before,
+    body[data-theme="pastel"] .bal-card::after { display: none; }
+    body[data-theme="pastel"] .bal-card[data-acc="card"] { background: #f5f3ff; color: #4c1d95; }
+    body[data-theme="pastel"] .bal-card[data-acc="cash"] { background: #ecfdf5; color: #065f46; }
+    body[data-theme="pastel"] .bal-card[data-acc="savings"] { background: #fff1f2; color: #9f1239; }
+    body[data-theme="pastel"] .bal-card-name { color: currentColor; opacity: .85; }
+    body[data-theme="pastel"] .bal-card-sum { color: currentColor; }
+    body[data-theme="pastel"] .bal-card-name .ico-wrap { background: rgba(0,0,0,.06); }
+    body[data-theme="pastel"] .bal-card .bal-art { display: none; }
+    body[data-theme="pastel"] .bal-flow span:first-child { color: #059669; }
+    body[data-theme="pastel"] .bal-flow span:last-child { color: #e11d48; }
+    body[data-theme="pastel"] .bal-card .mini-plus { background: #fff; border: 1px solid var(--line); color: currentColor; }
+    body[data-theme="pastel"] .dot.active { background: #fb923c; }
+    body[data-theme="pastel"] .home-add-block { border-radius: 18px; box-shadow: none; }
+    body[data-theme="pastel"] .home-add-op { background: #fb923c; border-radius: 14px; box-shadow: 0 8px 18px -8px rgba(251,146,60,.7), 0 0 0 3px rgba(251,146,60,.14); }
+    body[data-theme="pastel"] .home-add-op::after { display: none; }
+    body[data-theme="pastel"] .brand-name { background-image: linear-gradient(100deg, #c2410c 0%, #fb923c 45%, #c2410c 100%); filter: none; }
+    body[data-theme="pastel"] .brand-m { background-image: none; -webkit-text-fill-color: #c2410c; color: #c2410c; }
+
+    /* 9. Нео-брутализм */
+    body[data-theme="brutal"] {
+      --bg: #fef3c7; --surface: #ffffff; --text: #111111; --muted: #44403c;
+      --line: #111111; --field: #ffffff; --chip: #ffffff; --soft: #fffbeb;
+      --accent: #111111; --accent-soft: #fde047; --btn: #111111;
+      --brand: #111111; --brand-soft: #fde047; --green: #15803d; --red: #b91c1c;
+    }
+    body[data-theme="brutal"] .card { border: 2px solid #111; border-radius: 12px; box-shadow: 4px 4px 0 #111; }
+    body[data-theme="brutal"] .tabs { background: #fff; border: 2px solid #111; border-radius: 10px; box-shadow: 3px 3px 0 #111; }
+    body[data-theme="brutal"] .tab { color: #111; font-weight: 800; border-radius: 7px; }
+    body[data-theme="brutal"] .tab.active { background: #111; color: #fde047; box-shadow: none; }
+    body[data-theme="brutal"] .balance-card { background: #fff; border-radius: 12px; box-shadow: 4px 4px 0 #111; }
+    body[data-theme="brutal"] .balance-card::before,
+    body[data-theme="brutal"] .balance-card::after { display: none; }
+    body[data-theme="brutal"] .bal-card { background: #fde047; color: #111; border: 2px solid #111; border-radius: 10px; box-shadow: 3px 3px 0 #111; }
+    body[data-theme="brutal"] .bal-card::before,
+    body[data-theme="brutal"] .bal-card::after { display: none; }
+    body[data-theme="brutal"] .bal-card[data-acc="card"] { background: #fde047; }
+    body[data-theme="brutal"] .bal-card[data-acc="cash"] { background: #a7f3d0; }
+    body[data-theme="brutal"] .bal-card[data-acc="savings"] { background: #fbcfe8; }
+    body[data-theme="brutal"] .bal-card-name,
+    body[data-theme="brutal"] .bal-card-sum { color: #111; }
+    body[data-theme="brutal"] .bal-card-name .ico-wrap { background: rgba(0,0,0,.08); }
+    body[data-theme="brutal"] .bal-card .bal-art { display: none; }
+    body[data-theme="brutal"] .bal-flow span:first-child { color: #15803d; }
+    body[data-theme="brutal"] .bal-flow span:last-child { color: #b91c1c; }
+    body[data-theme="brutal"] .bal-card .mini-plus { background: #fff; border: 2px solid #111; color: #111; }
+    body[data-theme="brutal"] .dot { border-radius: 3px; background: #fff; border: 1.5px solid #111; width: 8px; height: 8px; }
+    body[data-theme="brutal"] .dot.active { background: #111; border-radius: 3px; }
+    body[data-theme="brutal"] .balance-card .stats .stat-pill { border: 2px solid #111; border-radius: 8px; background: #fff; color: #111; }
+    body[data-theme="brutal"] .home-add-block { border: 2px solid #111; border-radius: 12px; box-shadow: 4px 4px 0 #111; }
+    body[data-theme="brutal"] .home-add-op { background: #111; color: #fde047; border: 2px solid #111; border-radius: 10px; box-shadow: 3px 3px 0 #fbbf24; }
+    body[data-theme="brutal"] .home-add-op::after { display: none; }
+    body[data-theme="brutal"] .fx-strip { background: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 #111; }
+    body[data-theme="brutal"] .fx-strip:hover { border-color: #111; box-shadow: 3px 3px 0 #111; transform: none; }
+    body[data-theme="brutal"] .ana-strip,
+    body[data-theme="brutal"] .debt-strip { border: 2px solid #111; box-shadow: 3px 3px 0 #111; }
+    body[data-theme="brutal"] .brand-name { background-image: linear-gradient(100deg, #111 0%, #111 100%); filter: none; }
+    body[data-theme="brutal"] .brand-m { background-image: none; -webkit-text-fill-color: #111; color: #111; }
+    body[data-theme="brutal"] .brand-beta { background: #111; color: #fde047; -webkit-text-fill-color: #fde047; }
+
+    /* 10. iOS-стиль */
+    body[data-theme="ios"] {
+      --bg: #f2f2f7; --surface: #ffffff; --text: #1c1c1e; --muted: #6c6c70;
+      --line: #e5e5ea; --field: #ffffff; --chip: #e3e3e8; --soft: #f7f7fa;
+      --accent: #007aff; --accent-soft: #e5f0ff; --btn: #007aff;
+      --brand: #007aff; --brand-soft: #e5f0ff; --green: #34c759; --red: #ff3b30;
+    }
+    body[data-theme="ios"] .card { border-radius: 14px; box-shadow: none; }
+    body[data-theme="ios"] .tabs { background: #e3e3e8; border-radius: 9px; padding: 2px; }
+    body[data-theme="ios"] .tab { border-radius: 7px; font-weight: 500; padding: 7px 2px; }
+    body[data-theme="ios"] .tab.active { color: #1c1c1e; box-shadow: 0 1px 1px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+    body[data-theme="ios"] .balance-card { background: #fff; box-shadow: none; }
+    body[data-theme="ios"] .balance-card::before,
+    body[data-theme="ios"] .balance-card::after { display: none; }
+    body[data-theme="ios"] .bal-title { justify-content: flex-start; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+    body[data-theme="ios"] .bal-row { justify-content: flex-start; }
+    body[data-theme="ios"] .balance { font-size: 30px; letter-spacing: -.8px; }
+    body[data-theme="ios"] .bal-card { background: linear-gradient(135deg, #007aff, #5ac8fa); box-shadow: none; border-radius: 12px; }
+    body[data-theme="ios"] .bal-card::before,
+    body[data-theme="ios"] .bal-card::after { display: none; }
+    body[data-theme="ios"] .bal-card[data-acc="card"] { background: linear-gradient(135deg, #007aff, #5ac8fa); }
+    body[data-theme="ios"] .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #34c759, #30d158); }
+    body[data-theme="ios"] .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #ff9500, #ffcc00); }
+    body[data-theme="ios"] .balance-card .stats .stat-pill { border-radius: 9px; }
+    body[data-theme="ios"] .dot.active { background: #007aff; }
+    body[data-theme="ios"] .home-add-block { border-radius: 12px; box-shadow: none; border-color: transparent; }
+    body[data-theme="ios"] .home-add-op { background: #007aff; border-radius: 12px; box-shadow: none; }
+    body[data-theme="ios"] .home-add-op::after { display: none; }
+    body[data-theme="ios"] .fx-strip { background: #fff; border-color: #e5e5ea; }
+    body[data-theme="ios"] .brand-name { background-image: linear-gradient(100deg, #007aff 0%, #5ac8fa 45%, #007aff 100%); filter: none; }
+    body[data-theme="ios"] .brand-m { background-image: none; -webkit-text-fill-color: #007aff; color: #007aff; }

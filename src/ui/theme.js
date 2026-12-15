@@ -6,7 +6,7 @@ import { renderAvatar } from "./avatar.js";
 import { render } from "./home.js";
 import { renderRates } from "./rates.js";
 
-export const THEMES = ["light", "dark", "gray", "custom", "ny-light", "ny-dark"];
+export const THEMES = ["light", "dark", "gray", "custom", "ny-light", "ny-dark", "soft", "glass", "mono", "premium", "bank", "grad", "pastel", "brutal", "ios"];
 
 export const CUSTOM_DEFAULTS = {
   bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937",
@@ -156,7 +156,11 @@ export function applyTheme(t) {
     syncCustomInputs();
   } else {
     document.body.classList.remove("custom-dark");
-    const colors = { dark: "#0f172a", gray: "#dfe3e8", "ny-light": "#f3f8ff", "ny-dark": "#0b1220" };
+    const colors = {
+      dark: "#0f172a", gray: "#dfe3e8", "ny-light": "#f3f8ff", "ny-dark": "#0b1220",
+      soft: "#e8ecf2", glass: "#2563eb", mono: "#ffffff", premium: "#0f172a", bank: "#eef2f7",
+      grad: "#6d28d9", pastel: "#fdf6f1", brutal: "#fef3c7", ios: "#f2f2f7"
+    };
     if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
   }
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
