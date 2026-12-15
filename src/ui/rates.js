@@ -121,18 +121,37 @@ function shortTime(ts) {
   return new Date(ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
-function profileVisible() {
-  const v = document.getElementById("profile-view");
-  return !!v && v.style.display !== "none";
-}
-
 function homeVisible() {
   const v = document.getElementById("app-view");
-  return !!v && v.style.display !== "none";
+  if (!v || v.style.display === "none") return false;
+  const strip = document.getElementById("fx-home");
+  return !strip || strip.style.display !== "none";
+}
+
+function ratesOverlayVisible() {
+  const ov = document.getElementById("rates-overlay");
+  return !!ov && ov.style.display === "flex";
 }
 
 function ratesVisible() {
-  return profileVisible() || homeVisible();
+  return homeVisible() || ratesOverlayVisible();
+}
+
+export function openRates() {
+  if (!state.currentUser) return;
+  const ov = document.getElementById("rates-overlay");
+  if (!ov || ov.style.display === "flex") return;
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  renderRates();
+  refreshIfStale(FOCUS_STALE_MS);
+}
+
+export function closeRates() {
+  const ov = document.getElementById("rates-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  document.body.classList.remove("sheet-open");
 }
 
 function renderHomeStrip() {
@@ -226,9 +245,12 @@ export function initRates() {
     const btn = document.getElementById("fx-refresh");
     if (btn) btn.addEventListener("click", () => fetchRates());
     const strip = document.getElementById("fx-home");
-    if (strip) strip.addEventListener("click", () => {
-      const p = document.getElementById("profile-btn");
-      if (p) p.click();
+    if (strip) strip.addEventListener("click", openRates);
+    const closeBtn = document.getElementById("rates-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeRates);
+    const ov = document.getElementById("rates-overlay");
+    if (ov) ov.addEventListener("click", (e) => {
+      if (e.target.id === "rates-overlay") closeRates();
     });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && ratesVisible()) refreshIfStale(FOCUS_STALE_MS);

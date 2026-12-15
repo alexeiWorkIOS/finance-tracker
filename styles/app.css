@@ -836,13 +836,10 @@
     [data-users-count] { display: inline-block; }
     .count-pop { animation: countPop 0.45s cubic-bezier(.22, 1, .36, 1); }
 
-    /* Курсы валют в профиле */
-    .fx-card { padding: 12px 14px; }
-    .fx-head { display: flex; align-items: center; gap: 10px; }
-    .fx-head-ico { width: 34px; height: 34px; border-radius: var(--r-sm); flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; box-shadow: 0 4px 10px rgba(15, 118, 110, 0.24); }
-    .fx-head-ico svg { display: block; }
-    .fx-head-text { flex: 1; min-width: 0; }
-    .fx-title { font-size: 13.5px; font-weight: 700; }
+    /* Курсы валют */
+    .fx-sheet { max-width: 440px; }
+    .fx-sheet-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 4px; }
+    .fx-sheet-top .fx-sub { flex: 1; margin: 0; }
     .fx-sub { margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--muted); }
     .fx-refresh { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--soft); color: var(--muted); cursor: pointer; transition: color 0.18s, border-color 0.18s, background 0.18s; }
     .fx-refresh:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }

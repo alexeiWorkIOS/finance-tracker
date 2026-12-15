@@ -9,6 +9,7 @@ import { closeGoals } from "./goals.js";
 import { closePets } from "./pets.js";
 import { closeProperty } from "./property.js";
 import { closeMeterConfig, closeMeterReading, closePhoto } from "./propertyForms.js";
+import { closeRates } from "./rates.js";
 import { closeStash } from "./stash.js";
 import { closeSuggestions } from "./suggestions.js";
 import { closePalette } from "./theme.js";
@@ -24,6 +25,8 @@ document.addEventListener("keydown", e => {
   if (stashOv && stashOv.style.display === "flex") closeStash();
   const debtsOv = document.getElementById("debts-overlay");
   if (debtsOv && debtsOv.style.display === "flex") closeDebts();
+  const ratesOv = document.getElementById("rates-overlay");
+  if (ratesOv && ratesOv.style.display === "flex") closeRates();
   const goalsOv = document.getElementById("goals-overlay");
   if (goalsOv && goalsOv.style.display === "flex") closeGoals();
   const photoOv = document.getElementById("photo-overlay");

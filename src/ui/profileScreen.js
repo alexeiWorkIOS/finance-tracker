@@ -8,7 +8,6 @@ import { state } from "../state/store.js";
 import { openAdmin } from "./admin.js";
 import { closeProfileEdit, currentAvatarId, openProfileEdit, saveAvatar } from "./avatar.js";
 import { render } from "./home.js";
-import { initRates } from "./rates.js";
 import { syncPremiumUi } from "./premium.js";
 import { openUpdates } from "./updatesView.js";
 import { svgIcon } from "../utils/icons.js";
@@ -18,7 +17,6 @@ document.getElementById("profile-btn").onclick = () => {
   document.getElementById("profile-view").style.display = "block";
   fillProfileFields();
   syncPremiumUi();
-  initRates();
   window.scrollTo(0, 0);
 };
 
@@ -73,7 +71,6 @@ if (notifyBellBtn) {
 document.getElementById("profile-back").onclick = () => {
   document.getElementById("profile-view").style.display = "none";
   document.getElementById("app-view").style.display = "block";
-  initRates();
 };
 
 document.getElementById("profile-avatar").onclick = openProfileEdit;
