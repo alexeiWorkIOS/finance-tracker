@@ -1885,39 +1885,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="mono"] .brand-name { background-image: linear-gradient(100deg, #111 0%, #111 100%); filter: none; }
     body[data-theme="mono"] .brand-m { background-image: none; -webkit-text-fill-color: #111; color: #111; }
 
-    /* 5. Тёмный премиум */
-    body[data-theme="premium"] {
-      --bg: #0f172a; --surface: #1e293b; --text: #f1f5f9; --muted: #94a3b8;
-      --line: #334155; --field: #0f172a; --chip: #334155; --soft: #172133;
-      --accent: #fbbf24; --accent-soft: rgba(251,191,36,.16); --btn: #f59e0b;
-      --brand: #fbbf24; --brand-soft: rgba(251,191,36,.16);
-      --green: #34d399; --red: #f87171;
-      color-scheme: dark;
-    }
-    body[data-theme="premium"] .brand { --snow: rgba(255,255,255,.9); }
-    body[data-theme="premium"] .card { box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 30px -14px rgba(0,0,0,.65); }
-    body[data-theme="premium"] .balance-card { background: radial-gradient(520px 240px at 100% 0%, rgba(251,191,36,.10), transparent 70%), var(--surface); }
-    body[data-theme="premium"] .balance-card::before,
-    body[data-theme="premium"] .balance-card::after { display: none; }
-    body[data-theme="premium"] .bal-card { background: linear-gradient(135deg, #0b1220, #1e293b); border: 1px solid #fbbf24; box-shadow: 0 0 18px -6px rgba(251,191,36,.45); }
-    body[data-theme="premium"] .bal-card::before,
-    body[data-theme="premium"] .bal-card::after { display: none; }
-    body[data-theme="premium"] .bal-card[data-acc="card"] { background: linear-gradient(135deg, #0b1220, #1e293b); border-color: #fbbf24; box-shadow: 0 0 18px -6px rgba(251,191,36,.45); }
-    body[data-theme="premium"] .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #0b1220, #0f2a26); border-color: #34d399; box-shadow: 0 0 18px -6px rgba(52,211,153,.45); }
-    body[data-theme="premium"] .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #0b1220, #2a1020); border-color: #f472b6; box-shadow: 0 0 18px -6px rgba(244,114,182,.45); }
-    body[data-theme="premium"] .bal-card-name { color: rgba(255,255,255,.7); }
-    body[data-theme="premium"] .bal-flow span:first-child { color: #6ee7b7; }
-    body[data-theme="premium"] .bal-flow span:last-child { color: #fca5a5; }
-    body[data-theme="premium"] .bal-card .mini-plus { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fbbf24; }
-    body[data-theme="premium"] .home-add-op { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1917; box-shadow: 0 10px 24px -8px rgba(245,158,11,.6), 0 0 0 3px rgba(251,191,36,.16); }
-    body[data-theme="premium"] .home-add-op::after { display: none; }
-    body[data-theme="premium"] .home-add-op-ico { background: rgba(28,25,23,.14); }
-    body[data-theme="premium"] .dot.active { background: #fbbf24; }
-    body[data-theme="premium"] button.main-btn { color: #1c1917; }
-    body[data-theme="premium"] .brand-name { background-image: linear-gradient(100deg, #fbbf24 0%, #fde68a 40%, #fbbf24 100%); filter: none; }
-    body[data-theme="premium"] .brand-m { background-image: none; -webkit-text-fill-color: #fbbf24; color: #fbbf24; }
-
-    /* 6. Банковский строгий */
+    /* 5. Банковский строгий */
     body[data-theme="bank"] {
       --bg: #eef2f7; --surface: #ffffff; --text: #0f172a; --muted: #64748b;
       --line: #d7e0ea; --field: #ffffff; --chip: #e4eaf2; --soft: #f4f7fb;
@@ -1952,29 +1920,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="bank"] .brand-name { background-image: linear-gradient(100deg, #0b2545 0%, #1e3a5f 45%, #0b2545 100%); filter: none; }
     body[data-theme="bank"] .brand-m { background-image: none; -webkit-text-fill-color: #0b2545; color: #0b2545; }
 
-    /* 7. Градиент */
-    body[data-theme="grad"] {
-      --bg: #f3f4f6; --surface: #ffffff; --text: #1f2937; --muted: #6b7280;
-      --line: #e5e7eb; --field: #ffffff; --chip: #e5e7eb; --soft: #f9fafb;
-      --accent: #6d28d9; --accent-soft: #ede9fe; --btn: #4338ca;
-      --brand: #6d28d9; --brand-soft: #ede9fe;
-    }
-    body[data-theme="grad"] .tab.active { color: #6d28d9; }
-    body[data-theme="grad"] .balance-card { background: radial-gradient(520px 260px at 0% 0%, #ede9fe, transparent 70%), radial-gradient(520px 260px at 100% 100%, #dbeafe, transparent 70%), #fff; }
-    body[data-theme="grad"] .balance-card::before,
-    body[data-theme="grad"] .balance-card::after { display: none; }
-    body[data-theme="grad"] .bal-card { box-shadow: 0 10px 22px -10px rgba(109,40,217,.45); }
-    body[data-theme="grad"] .bal-card::after { display: none; }
-    body[data-theme="grad"] .bal-card[data-acc="card"] { background: linear-gradient(135deg, #6d28d9, #4338ca 50%, #3b82f6); }
-    body[data-theme="grad"] .bal-card[data-acc="cash"] { background: linear-gradient(135deg, #0f766e, #2563eb); }
-    body[data-theme="grad"] .bal-card[data-acc="savings"] { background: linear-gradient(135deg, #be185d, #7c3aed); }
-    body[data-theme="grad"] .home-add-op { background: linear-gradient(135deg, #6d28d9, #2563eb); border-radius: 999px; box-shadow: 0 10px 24px -8px rgba(109,40,217,.6), 0 0 0 3px rgba(109,40,217,.14); }
-    body[data-theme="grad"] .home-add-op::after { display: none; }
-    body[data-theme="grad"] .dot.active { background: #6d28d9; }
-    body[data-theme="grad"] .brand-name { background-image: linear-gradient(100deg, #6d28d9 0%, #2563eb 45%, #6d28d9 100%); filter: none; }
-    body[data-theme="grad"] .brand-m { background-image: none; -webkit-text-fill-color: #6d28d9; color: #6d28d9; }
-
-    /* 8. Пастель */
+    /* 6. Пастель */
     body[data-theme="pastel"] {
       --bg: #fdf6f1; --surface: #ffffff; --text: #292524; --muted: #9a7b66;
       --line: #f1e4d8; --field: #fffaf6; --chip: #f5e9df; --soft: #fbf1e8;
@@ -2007,48 +1953,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="pastel"] .brand-name { background-image: linear-gradient(100deg, #c2410c 0%, #fb923c 45%, #c2410c 100%); filter: none; }
     body[data-theme="pastel"] .brand-m { background-image: none; -webkit-text-fill-color: #c2410c; color: #c2410c; }
 
-    /* 9. Нео-брутализм */
-    body[data-theme="brutal"] {
-      --bg: #fef3c7; --surface: #ffffff; --text: #111111; --muted: #44403c;
-      --line: #111111; --field: #ffffff; --chip: #ffffff; --soft: #fffbeb;
-      --accent: #111111; --accent-soft: #fde047; --btn: #111111;
-      --brand: #111111; --brand-soft: #fde047; --green: #15803d; --red: #b91c1c;
-    }
-    body[data-theme="brutal"] .card { border: 2px solid #111; border-radius: 12px; box-shadow: 4px 4px 0 #111; }
-    body[data-theme="brutal"] .tabs { background: #fff; border: 2px solid #111; border-radius: 10px; box-shadow: 3px 3px 0 #111; }
-    body[data-theme="brutal"] .tab { color: #111; font-weight: 800; border-radius: 7px; }
-    body[data-theme="brutal"] .tab.active { background: #111; color: #fde047; box-shadow: none; }
-    body[data-theme="brutal"] .balance-card { background: #fff; border-radius: 12px; box-shadow: 4px 4px 0 #111; }
-    body[data-theme="brutal"] .balance-card::before,
-    body[data-theme="brutal"] .balance-card::after { display: none; }
-    body[data-theme="brutal"] .bal-card { background: #fde047; color: #111; border: 2px solid #111; border-radius: 10px; box-shadow: 3px 3px 0 #111; }
-    body[data-theme="brutal"] .bal-card::before,
-    body[data-theme="brutal"] .bal-card::after { display: none; }
-    body[data-theme="brutal"] .bal-card[data-acc="card"] { background: #fde047; }
-    body[data-theme="brutal"] .bal-card[data-acc="cash"] { background: #a7f3d0; }
-    body[data-theme="brutal"] .bal-card[data-acc="savings"] { background: #fbcfe8; }
-    body[data-theme="brutal"] .bal-card-name,
-    body[data-theme="brutal"] .bal-card-sum { color: #111; }
-    body[data-theme="brutal"] .bal-card-name .ico-wrap { background: rgba(0,0,0,.08); }
-    body[data-theme="brutal"] .bal-card .bal-art { display: none; }
-    body[data-theme="brutal"] .bal-flow span:first-child { color: #15803d; }
-    body[data-theme="brutal"] .bal-flow span:last-child { color: #b91c1c; }
-    body[data-theme="brutal"] .bal-card .mini-plus { background: #fff; border: 2px solid #111; color: #111; }
-    body[data-theme="brutal"] .dot { border-radius: 3px; background: #fff; border: 1.5px solid #111; width: 8px; height: 8px; }
-    body[data-theme="brutal"] .dot.active { background: #111; border-radius: 3px; }
-    body[data-theme="brutal"] .balance-card .stats .stat-pill { border: 2px solid #111; border-radius: 8px; background: #fff; color: #111; }
-    body[data-theme="brutal"] .home-add-block { border: 2px solid #111; border-radius: 12px; box-shadow: 4px 4px 0 #111; }
-    body[data-theme="brutal"] .home-add-op { background: #111; color: #fde047; border: 2px solid #111; border-radius: 10px; box-shadow: 3px 3px 0 #fbbf24; }
-    body[data-theme="brutal"] .home-add-op::after { display: none; }
-    body[data-theme="brutal"] .fx-strip { background: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 #111; }
-    body[data-theme="brutal"] .fx-strip:hover { border-color: #111; box-shadow: 3px 3px 0 #111; transform: none; }
-    body[data-theme="brutal"] .ana-strip,
-    body[data-theme="brutal"] .debt-strip { border: 2px solid #111; box-shadow: 3px 3px 0 #111; }
-    body[data-theme="brutal"] .brand-name { background-image: linear-gradient(100deg, #111 0%, #111 100%); filter: none; }
-    body[data-theme="brutal"] .brand-m { background-image: none; -webkit-text-fill-color: #111; color: #111; }
-    body[data-theme="brutal"] .brand-beta { background: #111; color: #fde047; -webkit-text-fill-color: #fde047; }
-
-    /* 10. iOS-стиль */
+    /* 7. iOS-стиль */
     body[data-theme="ios"] {
       --bg: #f2f2f7; --surface: #ffffff; --text: #1c1c1e; --muted: #6c6c70;
       --line: #e5e5ea; --field: #ffffff; --chip: #e3e3e8; --soft: #f7f7fa;
