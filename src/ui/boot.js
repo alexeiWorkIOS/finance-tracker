@@ -9,6 +9,7 @@ import { applyHomeSections, renderHomeSectionsSettings } from "./homeSections.js
 import { startUtilityReminderTimer } from "./notifications.js";
 import { subscribeUsersCount } from "./profileStats.js";
 import { applyTheme, setCurrency, setGender, syncCustomInputs, updateCustomSwatch } from "./theme.js";
+import { showSuggestionToast } from "./suggestions.js";
 import { renderWhatsNew } from "./whatsNew.js";
 
 applyTheme(localStorage.getItem("theme") || "light");
@@ -30,6 +31,16 @@ document.getElementById("whats-new-ver").textContent = "Beta " + APP_VERSION;
 document.getElementById("profile-version").textContent = (UPDATES[0].name ? UPDATES[0].name + " · " : "") + "Версия " + APP_VERSION;
 
 renderWhatsNew();
+
+const betaBadge = document.getElementById("beta-badge-btn");
+if (betaBadge) {
+  betaBadge.onclick = () => showSuggestionToast({
+    kind: "beta",
+    title: "Приложение в BETA",
+    text: "MyCash ещё в бета-версии. Возможны ошибки, а возможности могут меняться. Спасибо, что тестируете!",
+    hold: 7000
+  });
+}
 
 subscribeUsersCount();
 
