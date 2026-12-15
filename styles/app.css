@@ -393,7 +393,7 @@
     .ana-strip-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ana-strip .chev { color: var(--brand); flex-shrink: 0; display: flex; }
 
-    .debt-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 18px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(245, 158, 11, 0.13), transparent 78%); border-radius: var(--r-md); color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }
+    .debt-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 2px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(245, 158, 11, 0.13), transparent 78%); border-radius: var(--r-md); color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }
     .debt-strip:hover { border-color: #d97706; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(217, 119, 6, 0.14); }
     .debt-strip:active { transform: scale(0.99); }
     .debt-strip-ico { width: 34px; height: 34px; border-radius: var(--r-sm); flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #b45309, #f59e0b); color: #fff; box-shadow: 0 4px 10px rgba(180, 83, 9, 0.28); }
