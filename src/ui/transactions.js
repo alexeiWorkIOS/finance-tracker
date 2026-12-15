@@ -192,6 +192,10 @@ document.getElementById("add-btn").onclick = async () => {
         try { await deleteDoc(doc(getCol(), ref.id)); } catch (e) { /* ignore */ }
       }
     });
+    if (document.documentElement.classList.contains("add-window")) {
+      const ok = document.getElementById("add-alert-ok");
+      if (ok) ok.addEventListener("click", () => window.close(), { once: true });
+    }
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 };
 

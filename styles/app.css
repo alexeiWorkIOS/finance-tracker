@@ -1748,3 +1748,13 @@
     .prem-active-sub { margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--muted); }
     .prem-stop-btn { margin-top: 10px; }
     .prem-foot { padding: 0 6px 6px; text-align: center; font-size: 11px; line-height: 1.45; color: var(--muted); }
+
+/* Окно «Добавить операцию» (открывается в отдельном окне браузера) */
+html.add-window body { background: #eef1f5; }
+html.add-window #app-view > *:not(#add-form) { display: none !important; }
+html.add-window #app-view { padding: 14px 12px 24px; }
+html.add-window #add-form { margin: 0 auto; max-width: 440px; position: relative; }
+html.add-window .ny-deco, html.add-window #whats-new-overlay { display: none !important; }
+.add-window-close { display: none; }
+html.add-window .add-window-close { display: grid; place-items: center; position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: none; border-radius: 50%; background: #f3f4f6; color: #6b7280; font-size: 19px; line-height: 1; cursor: pointer; z-index: 2; }
+html.add-window .add-window-close:hover { background: #e5e7eb; }
