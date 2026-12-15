@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261215e">
+  <link rel="stylesheet" href="./styles/app.css?v=20261215h">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -102,6 +102,10 @@
         <div class="stat-pill exp-pill"><span class="ico-wrap" data-icon="trending-down" data-icon-size="15"></span>Расход<span id="total-exp">0.00</span></div>
       </div>
       </div>
+      <button class="fx-strip" id="fx-home" type="button" aria-label="Курсы валют — открыть в профиле" data-home-section="rates" data-home-title="Курсы валют">
+        <span class="fx-strip-title">Курсы валют</span>
+        <span class="fx-strip-sub" id="fx-home-vals">Загружаем курсы…</span>
+      </button>
       <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат" data-home-section="analytics" data-home-title="Анализ трат">
         <span class="ana-strip-ico" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /><path d="M22 12A10 10 0 0 0 12 2v10z" /></svg>
@@ -400,6 +404,19 @@
         <div class="community-num" data-users-count>—</div>
         <div class="community-label">зарегистрированных пользователей</div>
       </div>
+    </div>
+    <div class="card fx-card" id="fx-card">
+      <div class="fx-head">
+        <span class="fx-head-ico" aria-hidden="true"><span data-icon="coins" data-icon-size="18"></span></span>
+        <div class="fx-head-text">
+          <div class="fx-title">Курсы валют</div>
+          <div class="fx-sub" id="fx-sub">Загружаем курсы…</div>
+        </div>
+        <button class="fx-refresh" id="fx-refresh" type="button" aria-label="Обновить курсы" title="Обновить курсы">
+          <svg class="fx-refresh-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </button>
+      </div>
+      <div class="fx-rows" id="fx-rows"></div>
     </div>
     <div class="card profile-menu">
       <button class="menu-row" id="menu-cats"><span class="menu-ico ico-cat"><span data-icon="folder-tree" data-icon-size="18"></span></span>Категории<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
@@ -1277,6 +1294,6 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261215b"></script>
+  <script type="module" src="./src/main.js?v=20261215c"></script>
 </body>
 </html>

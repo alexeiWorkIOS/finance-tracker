@@ -1,0 +1,233 @@
+/**
+ * MyCash: ui/rates — курсы валют в профиле (к выбранной валюте).
+ */
+import { state } from "../state/store.js";
+
+const CURRENCIES = [
+  { code: "RUB", symbol: "₽", name: "Рубль", cls: "c-rub" },
+  { code: "USD", symbol: "$", name: "Доллар", cls: "c-usd" },
+  { code: "EUR", symbol: "€", name: "Евро", cls: "c-eur" },
+  { code: "BYN", symbol: "BYN", name: "Бел. рубль", cls: "c-byn" }
+];
+
+const STORAGE_KEY = "fxRatesV1";
+const STALE_MS = 60 * 1000;
+const FOCUS_STALE_MS = 15 * 1000;
+const TICK_MS = 15 * 1000;
+const FETCH_TIMEOUT = 8000;
+
+let rates = null;      // { RUB: 1, USD, EUR, BYN } — сколько единиц валюты за 1 RUB
+let fetchedAt = 0;
+let dataAt = 0;
+let source = "";
+let loading = false;
+let lastError = false;
+let wired = false;
+
+function baseCode() {
+  const hit = CURRENCIES.find(c => c.symbol === state.currency || c.code === state.currency);
+  return hit ? hit.code : "RUB";
+}
+
+function loadCache() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!raw || !raw.rates) return;
+    const r = raw.rates;
+    if (!["RUB", "USD", "EUR", "BYN"].every(k => Number(r[k]) > 0 && isFinite(Number(r[k])))) return;
+    rates = { RUB: 1, USD: Number(r.USD), EUR: Number(r.EUR), BYN: Number(r.BYN) };
+    fetchedAt = Number(raw.fetchedAt) || 0;
+    dataAt = Number(raw.dataAt) || fetchedAt;
+    source = String(raw.source || "");
+  } catch (e) { /* localStorage недоступен — работаем без кеша */ }
+}
+
+function pickRates(src) {
+  const out = { RUB: 1 };
+  ["USD", "EUR", "BYN"].forEach(code => {
+    const v = Number(src[code]);
+    if (!(v > 0) || !isFinite(v)) throw new Error("bad rate " + code);
+    out[code] = v;
+  });
+  return out;
+}
+
+async function fetchJson(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT);
+  try {
+    const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fromErApi() {
+  const j = await fetchJson("https://open.er-api.com/v6/latest/RUB");
+  if (!j || j.result !== "success" || !j.rates) throw new Error("er-api");
+  return {
+    rates: pickRates(j.rates),
+    dataAt: Number(j.time_last_update_unix) ? Number(j.time_last_update_unix) * 1000 : Date.now(),
+    source: "open.er-api.com"
+  };
+}
+
+async function fromCurrencyApi() {
+  const j = await fetchJson("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/rub.json");
+  const r = j && j.rub;
+  if (!r) throw new Error("currency-api");
+  return {
+    rates: pickRates({ USD: r.usd, EUR: r.eur, BYN: r.byn }),
+    dataAt: j.date ? Date.parse(j.date + "T12:00:00") : Date.now(),
+    source: "currency-api"
+  };
+}
+
+async function loadRates() {
+  let err;
+  for (const fn of [fromErApi, fromCurrencyApi]) {
+    try { return await fn(); } catch (e) { err = e; }
+  }
+  throw err || new Error("rates unavailable");
+}
+
+function formatValue(v) {
+  if (!isFinite(v) || v <= 0) return "—";
+  const digits = v < 1 ? 4 : 2;
+  return v.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: digits });
+}
+
+function shortDate(ts) {
+  const d = new Date(ts || Date.now());
+  return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+}
+
+function shortTime(ts) {
+  return new Date(ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function profileVisible() {
+  const v = document.getElementById("profile-view");
+  return !!v && v.style.display !== "none";
+}
+
+function homeVisible() {
+  const v = document.getElementById("app-view");
+  return !!v && v.style.display !== "none";
+}
+
+function ratesVisible() {
+  return profileVisible() || homeVisible();
+}
+
+function renderHomeStrip() {
+  const el = document.getElementById("fx-home-vals");
+  if (!el) return;
+  if (!rates) {
+    el.textContent = loading ? "Загружаем курсы…" : (lastError ? "Нет связи" : "Загружаем курсы…");
+    return;
+  }
+  const base = baseCode();
+  el.innerHTML = CURRENCIES.filter(c => c.code !== base).map(c => {
+    const value = rates[base] / rates[c.code];
+    return c.symbol + " <b>" + formatValue(value) + "</b>";
+  }).join(" · ") + " " + CURRENCIES.find(c => c.code === base).symbol;
+}
+
+export function renderRates() {
+  renderHomeStrip();
+  const rowsEl = document.getElementById("fx-rows");
+  if (!rowsEl) return;
+  const subEl = document.getElementById("fx-sub");
+  const btn = document.getElementById("fx-refresh");
+
+  if (btn) {
+    btn.classList.toggle("loading", loading);
+    btn.disabled = loading;
+    btn.setAttribute("aria-busy", loading ? "true" : "false");
+  }
+  if (subEl) {
+    if (rates) {
+      const dated = shortDate(dataAt || fetchedAt);
+      subEl.textContent = lastError
+        ? "Нет связи · данные на " + dated
+        : "Курсы на " + dated + " · онлайн, обновлено " + shortTime(fetchedAt);
+      subEl.title = source ? "Источник: " + source + ". Проверяем обновления каждую минуту." : "";
+    } else {
+      subEl.textContent = loading ? "Загружаем курсы…" : (lastError ? "Не удалось загрузить" : "Загружаем курсы…");
+      subEl.title = "";
+    }
+  }
+
+  if (!rates) {
+    rowsEl.innerHTML = loading || !lastError
+      ? '<div class="fx-empty">Получаем актуальные курсы…</div>'
+      : '<div class="fx-empty">Нет связи. Нажмите кнопку обновления, чтобы попробовать снова.</div>';
+    return;
+  }
+
+  const base = baseCode();
+  const baseInfo = CURRENCIES.find(c => c.code === base);
+  rowsEl.innerHTML = CURRENCIES.filter(c => c.code !== base).map(c => {
+    const value = rates[base] / rates[c.code];
+    return '<div class="fx-row">' +
+      '<span class="fx-badge ' + c.cls + '" aria-hidden="true">' + c.symbol + '</span>' +
+      '<span class="fx-name">' + c.name + '</span>' +
+      '<span class="fx-val">1 ' + c.symbol + ' = <b>' + formatValue(value) + ' ' + baseInfo.symbol + '</b></span>' +
+      '</div>';
+  }).join("");
+}
+
+export async function fetchRates() {
+  if (loading) return;
+  loading = true;
+  renderRates();
+  try {
+    const data = await loadRates();
+    rates = data.rates;
+    dataAt = data.dataAt;
+    source = data.source;
+    fetchedAt = Date.now();
+    lastError = false;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ rates, fetchedAt, dataAt, source }));
+    } catch (e) { /* ignore quota/private mode */ }
+  } catch (e) {
+    lastError = true;
+  } finally {
+    loading = false;
+    renderRates();
+  }
+}
+
+function refreshIfStale(maxAge) {
+  if (loading) return;
+  if (!rates || Date.now() - fetchedAt > maxAge) fetchRates();
+}
+
+export function initRates() {
+  if (!wired) {
+    wired = true;
+    const btn = document.getElementById("fx-refresh");
+    if (btn) btn.addEventListener("click", () => fetchRates());
+    const strip = document.getElementById("fx-home");
+    if (strip) strip.addEventListener("click", () => {
+      const p = document.getElementById("profile-btn");
+      if (p) p.click();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && ratesVisible()) refreshIfStale(FOCUS_STALE_MS);
+    });
+    window.addEventListener("online", () => { if (ratesVisible()) fetchRates(); });
+    setInterval(() => {
+      if (document.visibilityState === "visible" && ratesVisible()) refreshIfStale(STALE_MS);
+    }, TICK_MS);
+  }
+  renderRates();
+  refreshIfStale(FOCUS_STALE_MS);
+}
+
+loadCache();
+renderRates();

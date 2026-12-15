@@ -6,6 +6,7 @@ import { state } from "../state/store.js";
 import { ratingRow, renderUpdateRatings } from "./updateVotes.js";
 import { esc } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
+import { initRates } from "./rates.js";
 
 export function renderUpdates() {
   const list = document.getElementById("updates-list");
@@ -57,6 +58,7 @@ export function closeUpdates() {
     document.getElementById("app-view").style.display = "block";
   } else {
     document.getElementById("profile-view").style.display = "block";
+    initRates();
   }
   window.scrollTo(0, 0);
 }

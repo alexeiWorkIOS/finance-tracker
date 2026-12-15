@@ -4,6 +4,7 @@
 import { state } from "../state/store.js";
 import { renderAvatar } from "./avatar.js";
 import { render } from "./home.js";
+import { renderRates } from "./rates.js";
 
 export const THEMES = ["light", "dark", "gray", "custom", "ny-light", "ny-dark"];
 
@@ -186,6 +187,7 @@ export function setCurrency(c) {
   const curEl = document.getElementById("add-cur");
   if (curEl) curEl.textContent = c;
   updateSettingsSummaries();
+  renderRates();
   if (state.currentUser) render();
 }
 

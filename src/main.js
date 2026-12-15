@@ -12,6 +12,7 @@ import { state } from "./state/store.js";
 import { updateAdminUI } from "./ui/admin.js";
 import { avatarStorageKey, syncAvatarFromProfile } from "./ui/avatar.js";
 import { loadNotificationSettings } from "./ui/notifications.js";
+import { initRates } from "./ui/rates.js";
 import { stopMeterTorch } from "./ui/propertyForms.js";
 import { hideSuggestionToast, subscribeSuggestions } from "./ui/suggestions.js";
 import { subscribeUpdateVotes, unsubscribeUpdateVotes } from "./ui/updateVotes.js";
@@ -144,6 +145,7 @@ onAuthStateChanged(auth, user => {
       }).catch(() => {});
     }
     subscribeData();
+    initRates();
     subscribeSuggestions();
     loadNotificationSettings();
     UPDATES.forEach(u => subscribeUpdateVotes(u.version));
