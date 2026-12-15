@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261215o">
+  <link rel="stylesheet" href="./styles/app.css?v=20261215p">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -105,6 +105,10 @@
       <button class="fx-strip" id="fx-home" type="button" aria-label="Курсы валют — открыть в профиле" data-home-section="rates" data-home-title="Курсы валют">
         <span class="fx-strip-title">Курсы валют</span>
         <span class="fx-strip-sub" id="fx-home-vals">Загружаем курсы…</span>
+      </button>
+      <button class="home-add-op" id="home-add-op" type="button" aria-label="Добавить операцию">
+        <span class="home-add-op-ico" data-icon="plus" data-icon-size="16" aria-hidden="true"></span>
+        <span>Добавить операцию</span>
       </button>
       <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат" data-home-section="analytics" data-home-title="Анализ трат">
         <span class="ana-strip-ico" aria-hidden="true">
@@ -1365,6 +1369,17 @@
       if (okBtn) okBtn.addEventListener("click", closeBeta);
       modal.addEventListener("click", function (e) { if (e.target === modal) closeBeta(); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeBeta(); });
+    })();
+    (function () {
+      var btn = document.getElementById("home-add-op");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var form = document.getElementById("add-form");
+        if (!form) return;
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+        var amount = document.getElementById("amount");
+        if (amount) setTimeout(function () { amount.focus(); }, 350);
+      });
     })();
   </script>
 </body>
