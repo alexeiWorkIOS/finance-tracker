@@ -556,6 +556,14 @@
         <input type="text" id="car-plate" placeholder="А123ВС77" maxlength="12">
         <div class="field-label">Пробег, км</div>
         <input type="text" id="car-mileage" placeholder="85000" maxlength="8" inputmode="numeric">
+        <div class="field-label">ОСАГО до</div>
+        <input type="date" id="car-osago">
+        <div class="field-label">Техосмотр до</div>
+        <input type="date" id="car-tech">
+        <div class="field-label">Шины: сменить до</div>
+        <input type="date" id="car-tires">
+        <div class="field-label">Масло: заменить на пробеге, км</div>
+        <input type="text" id="car-oil-km" placeholder="95000" maxlength="8" inputmode="numeric">
         <div class="car-form-actions">
           <button class="main-btn" id="car-save">Сохранить</button>
           <button class="sec-btn" id="car-cancel">Отмена</button>
@@ -963,6 +971,27 @@
               </div>
             </div>
             <div class="notif-status" id="utility-notif-status"></div>
+          </div>
+          <div class="set-sub">Машина</div>
+          <div class="notif-box">
+            <div class="notif-row">
+              <div class="notif-row-text">
+                <div class="notif-row-title">ОСАГО, техосмотр, масло и шины</div>
+                <div class="notif-row-sub">Напомним заранее</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="car-reminder-toggle">
+                <span class="track"></span>
+              </label>
+            </div>
+            <div class="notif-row notif-subrow" id="car-reminder-settings" style="display:none;">
+              <div class="notif-row-text">
+                <div class="notif-row-title">Время напоминания</div>
+                <div class="notif-row-sub">Каждое утро проверим сроки</div>
+              </div>
+              <input type="time" id="car-reminder-time" value="10:00" aria-label="Время напоминания по машине">
+            </div>
+            <div class="notif-status" id="car-notif-status"></div>
           </div>
         </div>
       </details>

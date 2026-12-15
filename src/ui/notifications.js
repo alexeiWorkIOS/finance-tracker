@@ -94,6 +94,28 @@ export function renderNotificationUI(perm) {
   if (timeRow) timeRow.style.display = toggle.checked ? "flex" : "none";
   if (status) status.textContent = msg;
   renderUtilityNotifUI(p);
+  renderCarNotifUI(p);
+}
+
+export function renderCarNotifUI(perm) {
+  const toggle = document.getElementById("car-reminder-toggle");
+  const row = document.getElementById("car-reminder-settings");
+  const status = document.getElementById("car-notif-status");
+  const timeEl = document.getElementById("car-reminder-time");
+  if (!toggle) return;
+  const p = perm || (("Notification" in window) ? Notification.permission : "denied");
+  const unsupported = !("serviceWorker" in navigator) || !("Notification" in window);
+  state.notifPrefs.carTime = utilityNotifTime(state.notifPrefs.carTime);
+  if (timeEl) timeEl.value = state.notifPrefs.carTime;
+  const on = !!state.notifPrefs.carEnabled && p === "granted";
+  toggle.checked = on;
+  if (row) row.style.display = on ? "flex" : "none";
+  let msg = "";
+  if (unsupported) msg = "В этом браузере уведомления недоступны.";
+  else if (p === "denied") msg = "Уведомления заблокированы. Разрешите их в настройках браузера.";
+  else if (!on) msg = "Включите — сообщим заранее про ОСАГО, техосмотр, масло и шины.";
+  else msg = "Включено — проверяем сроки каждый день в " + state.notifPrefs.carTime + ".";
+  if (status) status.textContent = msg;
 }
 
 export function notifDay(value, fallback, min, max) {
@@ -181,7 +203,9 @@ export async function loadNotificationSettings() {
         meterTime: utilityNotifTime(d.meterTime),
         paymentEnabled: !!d.paymentEnabled,
         paymentDay: notifDay(d.paymentDay, 25, 20, 25),
-        paymentTime: utilityNotifTime(d.paymentTime)
+        paymentTime: utilityNotifTime(d.paymentTime),
+        carEnabled: !!d.carEnabled,
+        carTime: utilityNotifTime(d.carTime)
       };
     }
   } catch (e) { console.error("load notif", e); }
@@ -252,6 +276,52 @@ export async function saveUtilitySetting(kind) {
     await saveNotifPatch(patch, { silent: true });
   }
   renderUtilityNotifUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+export async function enableCarReminder() {
+  if (!state.currentUser) return false;
+  const perm = await requestNotificationPermission();
+  if (perm !== "granted") {
+    renderNotificationUI(perm);
+    return false;
+  }
+  const token = await ensureToken();
+  const timeEl = document.getElementById("car-reminder-time");
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const patch = { enabled: true, tz, carEnabled: true, carTime: time };
+  if (token) patch.token = token;
+  const ok = await saveNotifPatch(patch);
+  if (!ok) {
+    renderNotificationUI(perm);
+    return false;
+  }
+  state.notifPrefs.enabled = true;
+  state.notifPrefs.carEnabled = true;
+  state.notifPrefs.carTime = time;
+  renderNotificationUI(perm);
+  return true;
+}
+
+export async function disableCarReminder() {
+  state.notifPrefs.carEnabled = false;
+  const patch = { carEnabled: false };
+  if (!state.notifPrefs.daily && !anyUtilityReminderOn()) {
+    patch.enabled = false;
+    state.notifPrefs.enabled = false;
+  }
+  await saveNotifPatch(patch, { silent: true });
+  renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+export async function saveCarReminderTime() {
+  const timeEl = document.getElementById("car-reminder-time");
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  state.notifPrefs.carTime = time;
+  if (state.currentUser && state.notifPrefs.carEnabled) {
+    await saveNotifPatch({ carTime: time }, { silent: true });
+  }
+  renderCarNotifUI(("Notification" in window) ? Notification.permission : "denied");
 }
 
 export function utilityReminderStillUseful(kind) {
@@ -332,6 +402,20 @@ document.getElementById("remind-toggle").onchange = async () => {
 };
 
 document.getElementById("remind-time").onchange = saveRemindTime;
+
+const carToggle = document.getElementById("car-reminder-toggle");
+const carTime = document.getElementById("car-reminder-time");
+if (carToggle) {
+  carToggle.onchange = async () => {
+    if (carToggle.checked) {
+      const ok = await enableCarReminder();
+      if (!ok) carToggle.checked = false;
+    } else {
+      await disableCarReminder();
+    }
+  };
+}
+if (carTime) carTime.onchange = saveCarReminderTime;
 
 ["meter", "payment"].forEach(kind => {
   const toggle = document.getElementById("utility-" + kind + "-toggle");

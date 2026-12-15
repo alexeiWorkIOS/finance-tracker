@@ -22,11 +22,47 @@ export const CAR_EXPENSE_TYPES = [
   { id: "other", label: "Другое", color: "#94a3b8" }
 ];
 
+export const CAR_REMINDER_LABELS = { osago: "ОСАГО", tech: "Техосмотр", tires: "Шины" };
+
+export const CAR_REMINDER_FIELDS = ["osago", "tech", "tires"];
+
 export const getCarCol = () => collection(db, "users", state.currentUser.uid, "cars");
 
 export const getCarExpenseCol = () => collection(db, "users", state.currentUser.uid, "carExpenses");
 
 export function carExpenseType(id) { return CAR_EXPENSE_TYPES.find(t => t.id === id) || CAR_EXPENSE_TYPES[CAR_EXPENSE_TYPES.length - 1]; }
+
+/** Сколько дней осталось до даты (строка YYYY-MM-DD). null — дата не задана. */
+export function carDaysLeft(dateStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+  if (!m) return null;
+  const target = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const now = new Date();
+  const base = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - base) / 86400000);
+}
+
+/** Напоминания машины: сроки по датам и замена масла по пробегу. */
+export function carReminders(c) {
+  const out = [];
+  if (!c) return out;
+  CAR_REMINDER_FIELDS.forEach(k => {
+    const d = carDaysLeft(c[k]);
+    if (d === null) return;
+    let text;
+    if (d < 0) text = "просрочено на " + Math.abs(d) + " дн.";
+    else if (d === 0) text = "сегодня";
+    else text = "через " + d + " дн.";
+    out.push({ id: k, label: CAR_REMINDER_LABELS[k], text, urgent: d <= 14 });
+  });
+  const oilKm = Number(c.oilKm) || 0;
+  if (oilKm > 0) {
+    const left = oilKm - (Number(c.mileage) || 0);
+    const text = left <= 0 ? "пора менять" : left + " км";
+    out.push({ id: "oil", label: "Масло", text, urgent: left <= 500 });
+  }
+  return out;
+}
 
 export function carExpenseTotal(carId) {
   return state.carExpenseDocs.filter(e => e.carId === carId).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
@@ -194,6 +230,26 @@ export function renderCarCard() {
     fields.appendChild(f);
   });
   card.appendChild(fields);
+  renderCarReminders(card, carReminders(c));
+}
+
+function renderCarReminders(card, items) {
+  if (!items.length) return;
+  const box = document.createElement("div");
+  box.className = "car-reminders";
+  const head = document.createElement("div");
+  head.className = "car-reminders-head";
+  head.textContent = "Напоминания";
+  box.appendChild(head);
+  items.forEach(it => {
+    const row = document.createElement("div");
+    row.className = "car-reminder" + (it.urgent ? " urgent" : "");
+    row.innerHTML = "<span class='car-reminder-dot'></span>" +
+      "<span class='car-reminder-label'>" + esc(it.label) + "</span>" +
+      "<span class='car-reminder-when'>" + esc(it.text) + "</span>";
+    box.appendChild(row);
+  });
+  card.appendChild(box);
 }
 
 export function fillCarForm() {
@@ -218,6 +274,8 @@ export function fillCarForm() {
   set("car-year", editing ? editing.year : "");
   set("car-plate", editing ? editing.plate : "");
   set("car-mileage", editing ? editing.mileage : "");
+  CAR_REMINDER_FIELDS.forEach(k => set("car-" + k, editing ? editing[k] : ""));
+  set("car-oil-km", editing ? editing.oilKm : "");
 }
 
 export function startAddCar() {
@@ -249,6 +307,11 @@ export async function saveCar() {
   const plate = document.getElementById("car-plate").value.trim().slice(0, 12).toUpperCase();
   const mileage = String(document.getElementById("car-mileage").value || "").replace(/[^\d]/g, "").slice(0, 8);
   const data = { name, icon: carDraft.icon, color: carDraft.color, year, plate, mileage };
+  CAR_REMINDER_FIELDS.forEach(k => {
+    const el = document.getElementById("car-" + k);
+    data[k] = el && carDaysLeft(el.value) !== null ? el.value : "";
+  });
+  data.oilKm = String(document.getElementById("car-oil-km").value || "").replace(/[^\d]/g, "").slice(0, 8);
   try {
     if (state.editingCarId) await updateDoc(doc(getCarCol(), state.editingCarId), data);
     else await addDoc(getCarCol(), { ...data, createdAt: Date.now() });

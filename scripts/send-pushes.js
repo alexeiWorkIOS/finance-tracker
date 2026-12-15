@@ -101,7 +101,72 @@ function sendPush(token, title, body, tag) {
 
 /* ===== Напоминания ===== */
 
-function buildReminderQueue(data, now) {
+/* Напоминания машины: сроки по датам и замена масла по пробегу. */
+const CAR_DATE_REMINDERS = [
+  { field: "osago", label: "ОСАГО" },
+  { field: "tech", label: "Техосмотр" },
+  { field: "tires", label: "Шины" }
+];
+const CAR_DAY_STEPS = [30, 14, 7, 3, 1, 0];
+const CAR_KM_STEPS = [1000, 500, 100, 0];
+
+function daysUntil(dateStr, now) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+  if (!m) return null;
+  const target = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const base = Date.UTC(Number(now.date.slice(0, 4)), Number(now.date.slice(5, 7)) - 1, Number(now.date.slice(8, 10)));
+  return Math.round((target - base) / 86400000);
+}
+
+function dayText(days) {
+  if (days < 0) return "просрочено на " + Math.abs(days) + " дн.";
+  if (days === 0) return "сегодня";
+  if (days === 1) return "завтра";
+  return "через " + days + " дн.";
+}
+
+function buildCarQueue(data, now, cars) {
+  const queue = [];
+  if (!data.carEnabled || !cars.length) return queue;
+  const target = parseTime(data.carTime, "10:00");
+  if (now.hour * 60 + now.minute < target.hour * 60 + target.minute) return queue;
+  const sent = (data.carSent && typeof data.carSent === "object") ? data.carSent : {};
+
+  const add = (car, kind, label, step, when) => {
+    const key = car.id + "|" + kind + "|" + step;
+    if (sent[key]) return;
+    queue.push({
+      field: "carSent." + key,
+      title: "" + label + ": " + (car.name || "машина"),
+      body: "" + (car.name || "Машина") + " — " + when + ".",
+      tag: "car-" + kind
+    });
+  };
+
+  cars.forEach(car => {
+    CAR_DATE_REMINDERS.forEach(r => {
+      const days = daysUntil(car[r.field], now);
+      if (days === null) return;
+      let step = null;
+      for (const s of CAR_DAY_STEPS) if (days <= s) step = s;
+      if (step === null) return add(car, r.field, r.label, "late", "срок прошёл");
+      add(car, r.field, r.label, step, dayText(days));
+    });
+    const oilKm = Number(car.oilKm) || 0;
+    if (oilKm > 0) {
+      const left = oilKm - (Number(car.mileage) || 0);
+      let step = null;
+      for (const s of CAR_KM_STEPS) if (left <= s) step = s;
+      if (step === null) return;
+      const when = left <= 0 ? "пора менять масло" : "масло через " + left + " км";
+      add(car, "oil", "Масло", step, when);
+    }
+  });
+
+  return queue;
+}
+
+function buildReminderQueue(data, now, cars) {
   const queue = [];
   const dailyEnabled = data.daily !== undefined ? !!data.daily : !!data.enabled;
 
@@ -132,6 +197,8 @@ function buildReminderQueue(data, now) {
     });
   }
 
+  queue.push(...buildCarQueue(data, now, cars || []));
+
   return queue;
 }
 
@@ -141,20 +208,30 @@ async function sendReminders(db) {
   let sent = 0;
   let failed = 0;
 
-  snap.forEach(docSnap => {
+  for (const docSnap of snap.docs) {
     const data = docSnap.data() || {};
-    if (!data.token) return;
+    if (!data.token) continue;
 
     let now;
     try {
       now = localNow(new Date(), data.tz || "UTC");
     } catch (e) {
       console.error("bad timezone for " + docSnap.id, e);
-      return;
+      continue;
     }
 
-    const queue = buildReminderQueue(data, now);
-    if (!queue.length) return;
+    let cars = [];
+    if (data.carEnabled) {
+      try {
+        const carsSnap = await db.collection("users").doc(docSnap.id).collection("cars").get();
+        cars = carsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        console.error("cars load failed for " + docSnap.id, e);
+      }
+    }
+
+    const queue = buildReminderQueue(data, now, cars);
+    if (!queue.length) continue;
 
     tasks.push((async () => {
       const updates = {};
@@ -182,7 +259,7 @@ async function sendReminders(db) {
       failed++;
       console.error("reminder task failed for " + docSnap.id, e);
     }));
-  });
+  }
 
   await Promise.all(tasks);
   console.log("reminders: подписок " + snap.size + ", отправлено " + sent + ", ошибок " + failed);
