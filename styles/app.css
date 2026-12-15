@@ -393,6 +393,8 @@
     .debt-contact-btn svg { display: block; }
     .debt-contact-btn.unsupported { opacity: .55; }
     .debt-form .seg-btn { padding: 8px 6px; font-size: 12.5px; }
+    .debt-form #debt-currency { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 9px; }
+    .debt-form #debt-currency .seg-btn { padding: 8px 3px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .debt-form #debt-add { margin-top: 10px; }
     #debt-type .seg-btn.sel[data-debt-type="lent"] { border-color: #059669; background: #d1fae5; color: #047857; }
     #debt-type .seg-btn.sel[data-debt-type="borrowed"] { border-color: #db2777; background: #fce7f3; color: #be185d; }

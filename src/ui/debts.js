@@ -6,6 +6,7 @@ import { getDebtCol } from "../services/firestore.js";
 import { state } from "../state/store.js";
 import { esc, fmt, fmtCompact } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
+import { convertAmount } from "./rates.js";
 
 export function debtWord(n) {
   const d = n % 10, h = n % 100;
@@ -14,11 +15,19 @@ export function debtWord(n) {
   return "долгов";
 }
 
+const curOf = d => d.currency || state.currency;
+
+function toMain(amount, from) {
+  if (from === state.currency) return amount;
+  const v = convertAmount(amount, from, state.currency);
+  return v == null ? 0 : v;
+}
+
 export function renderDebts() {
   const active = state.debtDocs.filter(d => !d.paid);
   const closed = state.debtDocs.filter(d => d.paid);
-  const lent = active.filter(d => d.type !== "borrowed").reduce((s, d) => s + (Number(d.amount) || 0), 0);
-  const borrowed = active.filter(d => d.type === "borrowed").reduce((s, d) => s + (Number(d.amount) || 0), 0);
+  const lent = active.filter(d => d.type !== "borrowed").reduce((s, d) => s + toMain(Number(d.amount) || 0, curOf(d)), 0);
+  const borrowed = active.filter(d => d.type === "borrowed").reduce((s, d) => s + toMain(Number(d.amount) || 0, curOf(d)), 0);
   const net = lent - borrowed;
 
   const setText = (id, text) => {
@@ -71,7 +80,7 @@ export function debtRow(d) {
     "<div class='debt-main'><div class='debt-person'>" + esc(person) + "</div>" +
     "<div class='debt-meta'>" + esc(meta) + "</div></div>" +
     "<div class='debt-side'><span class='debt-amount " + (borrowed ? "borrowed" : "lent") + "'>" +
-    (borrowed ? "−" : "+") + fmt(Number(d.amount) || 0) + "</span>" +
+    (borrowed ? "−" : "+") + fmt(Number(d.amount) || 0, curOf(d)) + "</span>" +
     "<div class='debt-actions'>" +
     (d.paid ? "" : "<button class='debt-act paid' title='Погасить' aria-label='Погасить долг'>" + svgIcon("check", 15) + "</button>") +
     "<button class='debt-act' title='Удалить' aria-label='Удалить долг'>" + svgIcon("trash-2", 14) + "</button>" +
@@ -87,6 +96,8 @@ export function openDebts() {
   if (!ov || ov.style.display === "flex") return;
   ov.style.display = "flex";
   document.body.classList.add("sheet-open");
+  state.debtCurrency = state.currency;
+  syncDebtCurBtns();
   renderDebts();
 }
 
@@ -105,7 +116,7 @@ export async function addDebt() {
   if (!person) return alert("Введите имя человека");
   if (!amount || amount <= 0) return alert("Введите сумму");
   try {
-    await addDoc(getDebtCol(), { type: state.debtType, person, amount, note, paid: false, paidAt: null, createdAt: Date.now() });
+    await addDoc(getDebtCol(), { type: state.debtType, person, amount, currency: state.debtCurrency || state.currency, note, paid: false, paidAt: null, createdAt: Date.now() });
     document.getElementById("debt-person").value = "";
     document.getElementById("debt-amount").value = "";
     document.getElementById("debt-note").value = "";
@@ -190,6 +201,15 @@ debtContactBtn.onclick = async () => {
 document.querySelectorAll("#debt-type .seg-btn").forEach(btn => btn.onclick = () => {
   state.debtType = btn.dataset.debtType;
   document.querySelectorAll("#debt-type .seg-btn").forEach(b => b.classList.toggle("sel", b === btn));
+});
+
+function syncDebtCurBtns() {
+  document.querySelectorAll("#debt-currency .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.debtCur === state.debtCurrency));
+}
+
+document.querySelectorAll("#debt-currency .seg-btn").forEach(btn => btn.onclick = () => {
+  state.debtCurrency = btn.dataset.debtCur;
+  syncDebtCurBtns();
 });
 
 document.getElementById("debts-closed-toggle").onclick = () => {

@@ -19,6 +19,7 @@ export const state = {
   anaAccount: "all",
   debtDocs: [],
   debtType: "lent",
+  debtCurrency: null,
   debtsShowClosed: false,
   goalDocs: [],
   unsubGoals: null,

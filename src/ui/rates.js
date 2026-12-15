@@ -24,9 +24,22 @@ let loading = false;
 let lastError = false;
 let wired = false;
 
+function codeOf(cur) {
+  const hit = CURRENCIES.find(c => c.symbol === cur || c.code === cur);
+  return hit ? hit.code : null;
+}
+
 function baseCode() {
-  const hit = CURRENCIES.find(c => c.symbol === state.currency || c.code === state.currency);
-  return hit ? hit.code : "RUB";
+  return codeOf(state.currency) || "RUB";
+}
+
+// Перевести сумму из одной валюты в другую по текущим курсам. null — курсов ещё нет.
+export function convertAmount(amount, from, to) {
+  if (!rates) return null;
+  const fc = codeOf(from), tc = codeOf(to);
+  if (!fc || !tc) return null;
+  if (fc === tc) return amount;
+  return amount / rates[fc] * rates[tc];
 }
 
 function loadCache() {
