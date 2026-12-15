@@ -117,6 +117,8 @@ export function openDebts() {
   document.body.classList.add("sheet-open");
   state.debtCurrency = state.currency;
   syncDebtCurBtns();
+  forceFileMode = false;
+  syncContactBtnUi();
   renderDebts();
 }
 
@@ -183,17 +185,116 @@ document.getElementById("debts-overlay").onclick = (e) => {
 document.getElementById("debt-add").onclick = addDebt;
 
 export const debtContactBtn = document.getElementById("debt-contact");
+const contactFileInput = document.getElementById("debt-contact-file");
+const contactHint = document.getElementById("debt-contact-hint");
 
-export const contactsSupported = !!(navigator.contacts && navigator.contacts.select);
+// Проверяем в момент нажатия: API телефонной книги есть только в Chrome на Android.
+export function contactsAvailable() {
+  return "contacts" in navigator && "ContactsManager" in window && !!(navigator.contacts && typeof navigator.contacts.select === "function");
+}
 
-if (!contactsSupported) {
-  debtContactBtn.classList.add("unsupported");
-  debtContactBtn.title = "Выбор из телефонной книги доступен в Chrome на Android";
+export const contactsSupported = contactsAvailable();
+
+let forceFileMode = false;
+let contactHintTimer = 0;
+
+function syncContactBtnUi() {
+  if (!contactsAvailable() || forceFileMode) {
+    debtContactBtn.title = "Выбрать контакт из файла (.vcf)";
+    debtContactBtn.setAttribute("aria-label", "Выбрать контакт из файла .vcf");
+  } else {
+    debtContactBtn.title = "Выбрать из телефонной книги";
+    debtContactBtn.setAttribute("aria-label", "Выбрать имя из телефонной книги");
+  }
+}
+
+function showContactHint(text) {
+  if (!contactHint) return;
+  contactHint.textContent = text;
+  contactHint.style.display = "block";
+  clearTimeout(contactHintTimer);
+  contactHintTimer = setTimeout(() => {
+    contactHint.style.display = "none";
+    contactHint.textContent = "";
+  }, 6000);
+}
+
+function decodeQuotedPrintable(s) {
+  const bytes = [];
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "=" && /^[0-9A-Fa-f]{2}$/.test(s.slice(i + 1, i + 3))) {
+      bytes.push(parseInt(s.slice(i + 1, i + 3), 16));
+      i += 2;
+    } else {
+      const ch = s[i];
+      const code = ch.charCodeAt(0);
+      if (code < 128) bytes.push(code);
+      else bytes.push(...new TextEncoder().encode(ch));
+    }
+  }
+  try { return new TextDecoder("utf-8").decode(new Uint8Array(bytes)); } catch (e) { return s; }
+}
+
+function parseVcardNames(text) {
+  const names = [];
+  const blocks = String(text || "").replace(/\r\n/g, "\n").split(/BEGIN:VCARD/i).slice(1);
+  blocks.forEach(block => {
+    const card = block.split(/END:VCARD/i)[0];
+    const lines = card.replace(/\n[ \t]/g, "").split("\n");
+    let fn = "", n = "";
+    lines.forEach(line => {
+      const idx = line.indexOf(":");
+      if (idx < 0) return;
+      const head = line.slice(0, idx).toUpperCase();
+      const field = head.split(";")[0];
+      let val = line.slice(idx + 1);
+      if (head.indexOf("QUOTED-PRINTABLE") >= 0) val = decodeQuotedPrintable(val);
+      if (field === "FN" && !fn) fn = val.trim();
+      else if (field === "N" && !n) {
+        const parts = val.split(";").map(v => v.trim());
+        n = [parts[1], parts[0]].filter(Boolean).join(" ");
+      }
+    });
+    const full = (fn || n).replace(/\\,/g, ",").replace(/\\;/g, ";").trim();
+    if (full) names.push(full);
+  });
+  return names;
+}
+
+syncContactBtnUi();
+
+if (contactFileInput) {
+  contactFileInput.addEventListener("change", async () => {
+    const file = contactFileInput.files && contactFileInput.files[0];
+    contactFileInput.value = "";
+    if (!file) return;
+    try {
+      const names = parseVcardNames(await file.text());
+      if (!names.length) {
+        showContactHint("В файле нет контакта с именем. Введите имя вручную.");
+        return;
+      }
+      const chosen = names[0].slice(0, 40);
+      document.getElementById("debt-person").value = chosen;
+      showContactHint(names.length > 1
+        ? "В файле несколько контактов (" + names.length + "). Вставлено имя: " + chosen
+        : "Имя взято из файла контакта. Его можно изменить.");
+      document.getElementById("debt-amount").focus();
+    } catch (e) {
+      console.error("vcard", e);
+      showContactHint("Не удалось прочитать файл контакта. Введите имя вручную.");
+    }
+  });
 }
 
 debtContactBtn.onclick = async () => {
-  if (!contactsSupported) {
-    alert("Выбор из телефонной книги доступен в Chrome на Android. Введите имя вручную.");
+  if (!contactsAvailable() || forceFileMode) {
+    if (contactFileInput) {
+      contactFileInput.value = "";
+      contactFileInput.click();
+    } else {
+      showContactHint("Выбор из телефонной книги доступен в Chrome на Android. Введите имя вручную.");
+    }
     return;
   }
   try {
@@ -206,12 +307,16 @@ debtContactBtn.onclick = async () => {
     document.getElementById("debt-amount").focus();
   } catch (e) {
     if (e && (e.name === "InvalidStateError" || e.name === "AbortError")) return;
-    if (e && e.name === "SecurityError") {
-      alert("Браузер не разрешил доступ к телефонной книге. Введите имя вручную.");
-      return;
-    }
     console.error("contacts", e);
-    alert("Не удалось открыть контакты. Введите имя вручную.");
+    if (contactFileInput) {
+      forceFileMode = true;
+      syncContactBtnUi();
+      showContactHint(e && e.name === "SecurityError"
+        ? "Браузер не дал доступ к телефонной книге. Нажмите кнопку ещё раз, чтобы выбрать файл контакта (.vcf), или введите имя вручную."
+        : "Не удалось открыть телефонную книгу. Нажмите кнопку ещё раз, чтобы выбрать файл контакта (.vcf), или введите имя вручную.");
+    } else {
+      showContactHint("Не удалось открыть телефонную книгу. Введите имя вручную.");
+    }
   }
 };
 

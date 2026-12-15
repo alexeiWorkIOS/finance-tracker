@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261215k">
+  <link rel="stylesheet" href="./styles/app.css?v=20261215l">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -511,7 +511,9 @@
         <div class="debt-person-row">
           <input type="text" id="debt-person" placeholder="Имя человека" maxlength="40" autocomplete="name" inputmode="text">
           <button type="button" class="debt-contact-btn" id="debt-contact" title="Выбрать из телефонной книги" aria-label="Выбрать имя из телефонной книги"><span data-icon="contact" data-icon-size="18"></span></button>
+          <input type="file" id="debt-contact-file" accept=".vcf,text/vcard,text/x-vcard" style="display:none" tabindex="-1" aria-hidden="true">
         </div>
+        <div class="debt-contact-hint" id="debt-contact-hint" style="display:none;"></div>
         <input type="number" id="debt-amount" placeholder="Сумма" step="0.01" inputmode="decimal">
         <div class="seg" id="debt-currency" role="group" aria-label="Валюта долга">
           <button type="button" class="seg-btn" data-debt-cur="₽">₽ Рубль</button>
