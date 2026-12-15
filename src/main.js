@@ -165,6 +165,7 @@ onAuthStateChanged(auth, user => {
     document.getElementById("ops-view").style.display = "none";
     document.getElementById("calendar-view").style.display = "none";
     document.getElementById("updates-view").style.display = "none";
+    document.getElementById("premium-view").style.display = "none";
     document.getElementById("cat-overlay").style.display = "none";
     document.getElementById("profile-edit-overlay").style.display = "none";
     document.getElementById("settings-overlay").style.display = "none";

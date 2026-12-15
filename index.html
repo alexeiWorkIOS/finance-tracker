@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261215l">
+  <link rel="stylesheet" href="./styles/app.css?v=20261215m">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -324,7 +324,10 @@
           <span class="avatar-edit" aria-hidden="true"><span data-icon="pencil" data-icon-size="11"></span></span>
         </button>
         <div class="ph-info">
-          <div class="profile-name" id="profile-name">Без имени</div>
+          <div class="profile-name-row">
+            <div class="profile-name" id="profile-name">Без имени</div>
+            <span class="profile-crown" id="profile-crown" title="Премиум" aria-label="Премиум" style="display:none;"><span data-icon="crown" data-icon-size="15"></span></span>
+          </div>
           <div class="profile-email" id="profile-email"></div>
         </div>
         <button class="profile-id" id="copy-user-id" type="button" title="Скопировать ID">
@@ -419,6 +422,7 @@
       <div class="fx-rows" id="fx-rows"></div>
     </div>
     <div class="card profile-menu">
+      <button class="menu-row menu-premium" id="menu-premium"><span class="menu-ico ico-premium"><span data-icon="crown" data-icon-size="18"></span></span>Премиум<span class="menu-premium-tag" id="menu-premium-tag" style="display:none;">Активен</span><span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
       <button class="menu-row" id="menu-cats"><span class="menu-ico ico-cat"><span data-icon="folder-tree" data-icon-size="18"></span></span>Категории<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
       <button class="menu-row" id="menu-settings"><span class="menu-ico ico-settings"><span data-icon="settings" data-icon-size="18"></span></span>Настройки<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
       <button class="menu-row" id="menu-updates"><span class="menu-ico ico-updates"><span data-icon="lightbulb" data-icon-size="18"></span></span>Что нового<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
@@ -427,6 +431,41 @@
       <button class="menu-row danger" id="menu-logout"><span class="menu-ico ico-logout"><span data-icon="log-out" data-icon-size="18"></span></span>Выйти<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
     </div>
     <div class="profile-version" id="profile-version"></div>
+  </div>
+
+  <div id="premium-view" style="display:none;">
+    <div class="top-bar">
+      <button class="link-btn" id="premium-back"><span class="ico-wrap" data-icon="chevron-left"></span>Назад</button>
+      <span style="font-weight:700; color:var(--text);">Премиум</span>
+    </div>
+    <div class="prem-hero">
+      <div class="prem-crown" aria-hidden="true"><span data-icon="crown" data-icon-size="30"></span></div>
+      <div class="prem-hero-title">MyCash Премиум</div>
+      <div class="prem-hero-sub">Больше возможностей для ваших финансов</div>
+      <div class="prem-hero-status" id="prem-hero-status">Демо-режим · оплата не подключена</div>
+    </div>
+    <div class="card prem-card">
+      <div class="prem-sec-title">Что входит в Премиум</div>
+      <div class="prem-features" id="prem-features"></div>
+    </div>
+    <div class="card prem-card">
+      <div class="prem-sec-title">Бесплатно навсегда</div>
+      <div class="prem-free" id="prem-free"></div>
+    </div>
+    <div class="card prem-card" id="prem-plans-card">
+      <div class="prem-sec-title">Выберите тариф</div>
+      <div class="prem-plans" id="prem-plans" role="radiogroup" aria-label="Тариф Премиум"></div>
+      <div class="prem-trial" id="prem-trial">
+        <button class="prem-trial-btn" id="prem-trial-btn" type="button"><span data-icon="crown" data-icon-size="16"></span>Попробовать 7 дней</button>
+        <div class="prem-note">Демо-режим: оплата пока не подключена. Кнопка включает Премиум на 7 дней, чтобы посмотреть экран.</div>
+      </div>
+      <div class="prem-active" id="prem-active" style="display:none;">
+        <div class="prem-active-head"><span class="prem-active-ico" data-icon="check" data-icon-size="15"></span><span id="prem-active-text">Премиум активен</span></div>
+        <div class="prem-active-sub" id="prem-active-sub"></div>
+        <button class="sec-btn prem-stop-btn" id="prem-stop-btn" type="button">Отключить демо-режим</button>
+      </div>
+    </div>
+    <div class="prem-foot">Цены указаны в рублях и белорусских рублях. Оплата появится в следующем обновлении.</div>
   </div>
 
   <div id="profile-edit-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">

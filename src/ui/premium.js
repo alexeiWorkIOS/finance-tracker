@@ -1,0 +1,123 @@
+/**
+ * MyCash: ui/premium — экран Премиум (демо-режим, без оплаты).
+ */
+import { PREMIUM } from "../config/content.js";
+import { svgIcon } from "../utils/icons.js";
+
+const TRIAL_KEY = "premiumTrialUntil";
+const PLAN_KEY = "premiumPlan";
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+let selectedPlan = localStorage.getItem(PLAN_KEY) || "year";
+if (!PREMIUM.plans.some(p => p.id === selectedPlan)) selectedPlan = "year";
+
+export function trialUntil() {
+  const raw = Number(localStorage.getItem(TRIAL_KEY) || 0);
+  return Number.isFinite(raw) && raw > 0 ? raw : 0;
+}
+
+export function isPremiumDemo() {
+  return trialUntil() > Date.now();
+}
+
+function fmtDate(ts) {
+  return new Date(ts).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+}
+
+function renderFeatures() {
+  const box = document.getElementById("prem-features");
+  if (!box) return;
+  box.innerHTML = PREMIUM.features.map(f =>
+    "<div class='prem-feature'>" +
+      "<span class='prem-feature-ico'>" + svgIcon(f.icon, 17) + "</span>" +
+      "<div class='prem-feature-text'>" +
+        "<div class='prem-feature-title'>" + f.title + "</div>" +
+        "<div class='prem-feature-desc'>" + f.text + "</div>" +
+      "</div>" +
+    "</div>"
+  ).join("");
+}
+
+function renderFree() {
+  const box = document.getElementById("prem-free");
+  if (!box) return;
+  box.innerHTML = PREMIUM.free.map(t =>
+    "<div class='prem-free-row'><span class='prem-free-ico'>" + svgIcon("check", 14) + "</span><span>" + t + "</span></div>"
+  ).join("");
+}
+
+function renderPlans() {
+  const box = document.getElementById("prem-plans");
+  if (!box) return;
+  box.innerHTML = PREMIUM.plans.map(p =>
+    "<button class='prem-plan" + (p.id === selectedPlan ? " sel" : "") + "' type='button' role='radio' aria-checked='" + (p.id === selectedPlan) + "' data-plan='" + p.id + "'>" +
+      "<span class='prem-plan-radio' aria-hidden='true'></span>" +
+      "<span class='prem-plan-main'>" +
+        "<span class='prem-plan-label'>" + p.label + (p.badge ? " <span class='prem-plan-badge'>" + p.badge + "</span>" : "") + "</span>" +
+        "<span class='prem-plan-sub'>" + p.sub + "</span>" +
+      "</span>" +
+      "<span class='prem-plan-price'>" + p.price + "</span>" +
+    "</button>"
+  ).join("");
+  box.querySelectorAll(".prem-plan").forEach(btn => {
+    btn.onclick = () => {
+      selectedPlan = btn.dataset.plan;
+      localStorage.setItem(PLAN_KEY, selectedPlan);
+      renderPlans();
+    };
+  });
+}
+
+export function syncPremiumUi() {
+  const active = isPremiumDemo();
+  const crown = document.getElementById("profile-crown");
+  if (crown) crown.style.display = active ? "inline-flex" : "none";
+  const tag = document.getElementById("menu-premium-tag");
+  if (tag) tag.style.display = active ? "inline-flex" : "none";
+  const heroStatus = document.getElementById("prem-hero-status");
+  if (heroStatus) heroStatus.textContent = active ? "Демо-режим · Премиум активен" : "Демо-режим · оплата не подключена";
+  const trial = document.getElementById("prem-trial");
+  if (trial) trial.style.display = active ? "none" : "block";
+  const activeBox = document.getElementById("prem-active");
+  if (activeBox) activeBox.style.display = active ? "block" : "none";
+  if (active) {
+    const text = document.getElementById("prem-active-text");
+    const sub = document.getElementById("prem-active-sub");
+    if (text) text.textContent = "Премиум активен · демо-режим";
+    if (sub) sub.textContent = "Пробный период до " + fmtDate(trialUntil()) + ". Оплата не подключена.";
+  }
+}
+
+export function openPremium() {
+  ["app-view", "profile-view", "premium-view"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = id === "premium-view" ? "block" : "none";
+  });
+  syncPremiumUi();
+  window.scrollTo(0, 0);
+}
+
+export function closePremium() {
+  document.getElementById("premium-view").style.display = "none";
+  document.getElementById("profile-view").style.display = "block";
+  syncPremiumUi();
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("menu-premium").onclick = openPremium;
+document.getElementById("premium-back").onclick = closePremium;
+
+document.getElementById("prem-trial-btn").onclick = () => {
+  localStorage.setItem(TRIAL_KEY, String(Date.now() + PREMIUM.trialDays * DAY_MS));
+  syncPremiumUi();
+};
+
+document.getElementById("prem-stop-btn").onclick = () => {
+  localStorage.removeItem(TRIAL_KEY);
+  syncPremiumUi();
+};
+
+renderFeatures();
+renderFree();
+renderPlans();
+syncPremiumUi();
