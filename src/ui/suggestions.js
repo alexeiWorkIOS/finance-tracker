@@ -1,7 +1,7 @@
 /**
  * MyCash: ui/suggestions.
  */
-import { addDoc, collection, db, doc, getDoc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
+import { addDoc, collection, db, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
 import { state } from "../state/store.js";
 import { isAdminUser } from "./admin.js";
 import { showLocalNotification } from "./notifications.js";
@@ -263,6 +263,8 @@ export function suggestionCardHtml(s) {
 
   let adminForm = "";
   if (isAdminUser()) {
+    const deleteBtn = "<button class='sg-delete-btn' type='button' data-sg-delete='" + esc(s.id) + "' aria-label='Удалить предложение'>" +
+      svgIcon("trash-2", 13) + "Удалить</button>";
     if (!answered || state.sgEditingId === s.id) {
       const draft = state.sgDrafts[s.id] != null ? state.sgDrafts[s.id] : (answered ? s.answer : "");
       adminForm = "<div class='sg-admin'>" +
@@ -270,10 +272,14 @@ export function suggestionCardHtml(s) {
         "<div class='sg-admin-actions'>" +
           "<button class='sg-answer-btn' type='button' data-sg-answer='" + esc(s.id) + "'>" + (answered ? "Обновить ответ" : "Ответить") + "</button>" +
           (answered ? "<button class='sg-cancel-btn' type='button' data-sg-cancel='" + esc(s.id) + "'>Отмена</button>" : "") +
+          deleteBtn +
         "</div>" +
       "</div>";
     } else {
-      adminForm = "<button class='sg-edit-btn' type='button' data-sg-edit='" + esc(s.id) + "'>Изменить ответ</button>";
+      adminForm = "<div class='sg-admin-tools'>" +
+        "<button class='sg-edit-btn' type='button' data-sg-edit='" + esc(s.id) + "'>Изменить ответ</button>" +
+        deleteBtn +
+      "</div>";
     }
   }
 
@@ -385,6 +391,29 @@ export async function submitSuggestion(event) {
   }
 }
 
+export async function deleteSuggestion(id, button) {
+  if (!isAdminUser()) return;
+  const item = state.suggestionDocs.find(s => s.id === id);
+  if (!item) return;
+  const author = item.authorName || "Пользователь";
+  if (!confirm("Удалить предложение от «" + author + "»? Его нельзя будет восстановить.")) return;
+  if (button) button.disabled = true;
+  try {
+    await deleteDoc(doc(db, "suggestions", id));
+    delete state.sgDrafts[id];
+    if (state.sgEditingId === id) state.sgEditingId = null;
+    showSuggestionToast({
+      kind: "info",
+      title: "Предложение удалено",
+      text: "Оно больше не отображается в ленте."
+    });
+  } catch (e) {
+    alert("Не удалось удалить предложение: " + e.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
 export async function submitSuggestionAnswer(id, button) {
   if (!isAdminUser()) return;
   const input = document.querySelector("[data-sg-draft='" + id + "']");
@@ -435,6 +464,11 @@ suggestionsFeed.addEventListener("input", (e) => {
 });
 
 suggestionsFeed.addEventListener("click", (e) => {
+  const deleteBtn = e.target.closest("[data-sg-delete]");
+  if (deleteBtn) {
+    deleteSuggestion(deleteBtn.dataset.sgDelete, deleteBtn);
+    return;
+  }
   const answerBtn = e.target.closest("[data-sg-answer]");
   if (answerBtn) {
     submitSuggestionAnswer(answerBtn.dataset.sgAnswer, answerBtn);
