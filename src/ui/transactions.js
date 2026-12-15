@@ -1,7 +1,7 @@
 /**
  * MyCash: ui/transactions.
  */
-import { addDoc } from "../config/firebase.js";
+import { addDoc, deleteDoc, doc } from "../config/firebase.js";
 import { getCol } from "../services/firestore.js";
 import { state } from "../state/store.js";
 import { render } from "./home.js";
@@ -128,6 +128,41 @@ document.getElementById("account").onchange = syncAddForm;
 
 document.getElementById("category").onchange = syncAddForm;
 
+function closeAddAlert() {
+  const modal = document.getElementById("add-alert");
+  if (modal) modal.hidden = true;
+}
+
+function showAddAlert(opts) {
+  const modal = document.getElementById("add-alert");
+  if (!modal) return;
+  const title = document.getElementById("add-alert-title");
+  const text = document.getElementById("add-alert-text");
+  const okBtn = document.getElementById("add-alert-ok");
+  const cancelBtn = document.getElementById("add-alert-cancel");
+  if (title) title.textContent = opts.title || "Добавлено!";
+  if (text) text.innerHTML = opts.html || "";
+  if (cancelBtn) cancelBtn.hidden = !opts.onCancel;
+  modal.hidden = false;
+  const onOk = () => { closeAddAlert(); };
+  const onCancel = async () => {
+    closeAddAlert();
+    if (opts.onCancel) await opts.onCancel();
+  };
+  if (okBtn) {
+    okBtn.onclick = onOk;
+    setTimeout(() => okBtn.focus(), 60);
+  }
+  if (cancelBtn) cancelBtn.onclick = onCancel;
+  modal.onclick = e => { if (e.target === modal) closeAddAlert(); };
+  if (!modal.dataset.escBound) {
+    modal.dataset.escBound = "1";
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !modal.hidden) closeAddAlert();
+    });
+  }
+}
+
 document.getElementById("add-btn").onclick = async () => {
   if (!state.currentUser) return;
   const account = document.getElementById("account").value;
@@ -138,7 +173,7 @@ document.getElementById("add-btn").onclick = async () => {
   if (!amount || amount <= 0) return alert("Введите сумму");
   if (!cat) return alert("Сначала добавьте категорию в разделе «Категории»");
   try {
-    await addDoc(getCol(), {
+    const ref = await addDoc(getCol(), {
       account, type, amount, note, createdAt: Date.now(),
       category: cat ? cat.name : "Другое",
       categoryId: cat ? cat.id : null,
@@ -147,6 +182,16 @@ document.getElementById("add-btn").onclick = async () => {
     });
     document.getElementById("amount").value = "";
     document.getElementById("note").value = "";
+    const accLabel = (ADD_ACCOUNTS[account] || ADD_ACCOUNTS.card).label;
+    const sumText = amount.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + state.currency;
+    const typeText = type === "income" ? "Приход" : "Расход";
+    showAddAlert({
+      title: "Добавлено!",
+      html: typeText + " <b>" + sumText + "</b><br>" + accLabel + " · " + cat.name,
+      onCancel: async () => {
+        try { await deleteDoc(doc(getCol(), ref.id)); } catch (e) { /* ignore */ }
+      }
+    });
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 };
 

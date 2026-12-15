@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261215q">
+  <link rel="stylesheet" href="./styles/app.css?v=20261215r">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -1355,8 +1355,22 @@
     </div>
   </div>
 
+  <div id="add-alert" class="add-alert" role="dialog" aria-modal="true" aria-labelledby="add-alert-title" hidden>
+    <div class="add-alert-box">
+      <div class="add-alert-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="add-alert-title" id="add-alert-title">Добавлено!</div>
+      <div class="add-alert-text" id="add-alert-text"></div>
+      <div class="add-alert-btns">
+        <button class="add-alert-ok" id="add-alert-ok" type="button">Понятно</button>
+        <button class="add-alert-cancel" id="add-alert-cancel" type="button">Отменить</button>
+      </div>
+    </div>
+  </div>
+
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261215e"></script>
+  <script type="module" src="./src/main.js?v=20261215f"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
