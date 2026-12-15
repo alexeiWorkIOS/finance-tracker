@@ -62,6 +62,7 @@ export async function disableNotifications() {
 export async function saveRemindTime() {
   const time = document.getElementById("remind-time").value || "20:00";
   state.notifPrefs.time = time;
+  renderNotificationUI();
   if (state.notifPrefs.daily && state.currentUser) await saveNotifPatch({ time }, { silent: true });
 }
 

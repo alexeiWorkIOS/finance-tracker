@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261215n">
+  <link rel="stylesheet" href="./styles/app.css?v=20261215o">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -1340,24 +1340,31 @@
     </div>
   </div>
 
+  <div id="beta-modal" class="beta-modal" role="dialog" aria-modal="true" aria-labelledby="beta-modal-title" hidden>
+    <div class="beta-modal-card">
+      <div class="beta-modal-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      </div>
+      <div class="beta-modal-title" id="beta-modal-title">Приложение в BETA</div>
+      <div class="beta-modal-text">MyCash ещё в бета-версии. Возможны ошибки, а возможности могут меняться. Спасибо, что тестируете!</div>
+      <button class="beta-modal-ok" id="beta-modal-ok" type="button">Понятно</button>
+    </div>
+  </div>
+
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261215d"></script>
+  <script type="module" src="./src/main.js?v=20261215e"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
-      var toast = document.getElementById("sg-toast");
-      if (!badge || !toast) return;
-      badge.addEventListener("click", function () {
-        var icon = document.getElementById("sg-toast-ico");
-        var title = document.getElementById("sg-toast-title");
-        var text = document.getElementById("sg-toast-text");
-        if (icon) icon.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
-        if (title) title.textContent = "Приложение в BETA";
-        if (text) text.textContent = "MyCash ещё в бета-версии. Возможны ошибки, а возможности могут меняться. Спасибо, что тестируете!";
-        toast.className = "sg-toast beta visible";
-        clearTimeout(window.__betaToastHide);
-        window.__betaToastHide = setTimeout(function () { toast.classList.remove("visible"); }, 7000);
-      });
+      var modal = document.getElementById("beta-modal");
+      if (!badge || !modal) return;
+      function openBeta() { modal.hidden = false; }
+      function closeBeta() { modal.hidden = true; }
+      badge.addEventListener("click", openBeta);
+      var okBtn = document.getElementById("beta-modal-ok");
+      if (okBtn) okBtn.addEventListener("click", closeBeta);
+      modal.addEventListener("click", function (e) { if (e.target === modal) closeBeta(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeBeta(); });
     })();
   </script>
 </body>
