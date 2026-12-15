@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261215c">
+  <link rel="stylesheet" href="./styles/app.css?v=20261215d">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -156,20 +156,42 @@
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
     </div>
-    <div class="card">
-      <select id="account">
-        <option value="card">Карта</option>
-        <option value="cash">Наличка</option>
-        <option value="savings">Копилка</option>
-      </select>
-      <select id="type">
+    <div class="card add-card" id="add-form">
+      <div class="add-head">
+        <div class="add-amount">
+          <input type="number" id="amount" placeholder="0" step="0.01" inputmode="decimal" aria-label="Сумма">
+          <span class="add-cur" aria-hidden="true">₽</span>
+        </div>
+        <div class="add-type" id="add-type" role="group" aria-label="Тип операции">
+          <button type="button" class="add-type-btn active exp" data-type-val="expense" aria-label="Расход" aria-pressed="true" title="Расход"><span data-icon="trending-down" data-icon-size="16"></span></button>
+          <button type="button" class="add-type-btn" data-type-val="income" aria-label="Приход" aria-pressed="false" title="Приход"><span data-icon="trending-up" data-icon-size="16"></span></button>
+        </div>
+      </div>
+      <div class="add-tiles">
+        <div class="add-tile">
+          <span class="add-tile-ico" id="add-account-ico" data-icon="credit-card" data-icon-size="15" aria-hidden="true"></span>
+          <span class="add-tile-text" aria-hidden="true"><small>Счёт</small><b id="add-account-label">Карта</b></span>
+          <select id="account" aria-label="Счёт">
+            <option value="card">Карта</option>
+            <option value="cash">Наличка</option>
+            <option value="savings">Копилка</option>
+          </select>
+        </div>
+        <div class="add-tile cat" id="add-tile-cat">
+          <span class="add-tile-ico" id="add-cat-ico" data-icon="shopping-cart" data-icon-size="15" aria-hidden="true"></span>
+          <span class="add-tile-text" aria-hidden="true"><small>Категория</small><b id="add-cat-label">Выберите</b></span>
+          <select id="category" aria-label="Категория"></select>
+        </div>
+      </div>
+      <div class="add-note">
+        <span class="add-note-ico" data-icon="message-circle" data-icon-size="15" aria-hidden="true"></span>
+        <input type="text" id="note" placeholder="Комментарий (необязательно)" aria-label="Комментарий">
+      </div>
+      <select id="type" class="add-hidden" tabindex="-1" aria-hidden="true">
         <option value="expense">Расход (-)</option>
         <option value="income">Приход (+)</option>
       </select>
-      <input type="number" id="amount" placeholder="Сумма" step="0.01" inputmode="decimal">
-      <select id="category"></select>
-      <input type="text" id="note" placeholder="Комментарий (необязательно)">
-      <button class="main-btn" id="add-btn">Добавить операцию</button>
+      <button class="main-btn add-submit" id="add-btn"><span data-icon="plus" data-icon-size="16"></span>Добавить</button>
     </div>
     <div class="card" style="padding: 6px 12px;">
       <button class="menu-row" id="open-ops"><span data-icon="receipt" data-icon-size="18"></span>Все операции<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>

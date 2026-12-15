@@ -5,6 +5,50 @@ import { addDoc } from "../config/firebase.js";
 import { getCol } from "../services/firestore.js";
 import { state } from "../state/store.js";
 import { render } from "./home.js";
+import { resolveIconName, svgIcon } from "../utils/icons.js";
+
+const ADD_ACCOUNTS = {
+  card: { icon: "credit-card", label: "Карта" },
+  cash: { icon: "banknote", label: "Наличка" },
+  savings: { icon: "piggy-bank", label: "Копилка" }
+};
+
+export function syncAddForm() {
+  const accountEl = document.getElementById("account");
+  const typeEl = document.getElementById("type");
+  const catEl = document.getElementById("category");
+  if (!accountEl || !typeEl || !catEl) return;
+
+  const acc = ADD_ACCOUNTS[accountEl.value] || ADD_ACCOUNTS.card;
+  const accIco = document.getElementById("add-account-ico");
+  const accLabel = document.getElementById("add-account-label");
+  if (accIco) {
+    accIco.dataset.icon = acc.icon;
+    accIco.innerHTML = svgIcon(acc.icon, 15);
+  }
+  if (accLabel) accLabel.textContent = acc.label;
+
+  document.querySelectorAll("#add-type .add-type-btn").forEach(btn => {
+    const on = btn.dataset.typeVal === typeEl.value;
+    btn.classList.toggle("active", on);
+    btn.classList.toggle("exp", on && typeEl.value === "expense");
+    btn.classList.toggle("inc", on && typeEl.value === "income");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  const cat = state.categories.find(c => c.id === catEl.value);
+  const catIco = document.getElementById("add-cat-ico");
+  const catLabel = document.getElementById("add-cat-label");
+  const catTile = document.getElementById("add-tile-cat");
+  const color = cat && cat.color ? cat.color : "#64748b";
+  const iconName = cat ? resolveIconName(cat.icon) : "package";
+  if (catIco) {
+    catIco.dataset.icon = iconName;
+    catIco.innerHTML = svgIcon(iconName, 15);
+  }
+  if (catLabel) catLabel.textContent = cat ? cat.name : "Выберите";
+  if (catTile) catTile.style.setProperty("--cat-color", color);
+}
 
 export function quickTopUp(acc) {
   document.getElementById("account").value = acc;
@@ -63,11 +107,23 @@ document.querySelectorAll("#app-view .tabs .tab").forEach(tab => {
     tab.classList.add("active");
     state.currentTab = tab.dataset.tab;
     if (state.currentTab !== "all") document.getElementById("account").value = state.currentTab;
+    syncAddForm();
     render();
   };
 });
 
 document.getElementById("type").onchange = fillCategorySelect;
+
+document.querySelectorAll("#add-type .add-type-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.getElementById("type").value = btn.dataset.typeVal;
+    fillCategorySelect();
+  };
+});
+
+document.getElementById("account").onchange = syncAddForm;
+
+document.getElementById("category").onchange = syncAddForm;
 
 document.getElementById("add-btn").onclick = async () => {
   if (!state.currentUser) return;
@@ -118,6 +174,7 @@ export function fillCategorySelect() {
     sel.appendChild(o);
   }
   if (state.categories.some(c => c.id === prev)) sel.value = prev;
+  syncAddForm();
 }
 
 export function makeCatOption(c) {
@@ -126,3 +183,5 @@ export function makeCatOption(c) {
   o.textContent = c.name;
   return o;
 }
+
+syncAddForm();
