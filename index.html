@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261216d">
+  <link rel="stylesheet" href="./styles/app.css?v=20261216e">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -1389,19 +1389,59 @@
     })();
     (function () {
       var btn = document.getElementById("home-add-op");
-      if (!btn) return;
-      btn.addEventListener("click", function () {
-        var w = 460, h = 720;
-        var sx = window.screenX || window.screenLeft || 0;
-        var sy = window.screenY || window.screenTop || 0;
-        var ow = window.outerWidth || w, oh = window.outerHeight || h;
-        var left = Math.max(0, Math.round(sx + (ow - w) / 2));
-        var top = Math.max(0, Math.round(sy + (oh - h) / 2));
-        var op = "popup=yes,width=" + w + ",height=" + h + ",left=" + left + ",top=" + top;
-        var url = new URL("index.html#add", location.href).href;
-        var win = window.open(url, "mycash-add", op);
-        if (win) win.focus();
+      var form = document.getElementById("add-form");
+      if (!btn || !form) return;
+      var parent = form.parentNode;
+      var anchor = document.createComment("add-form-anchor");
+      parent.insertBefore(anchor, form);
+      var modal = document.createElement("div");
+      modal.id = "add-modal";
+      modal.className = "add-modal";
+      modal.hidden = true;
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "Добавить операцию");
+      var box = document.createElement("div");
+      box.className = "add-modal-box";
+      var bar = document.createElement("div");
+      bar.className = "add-window-bar";
+      var ttl = document.createElement("span");
+      ttl.className = "add-window-title";
+      ttl.textContent = "Добавить операцию";
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "add-window-close";
+      x.setAttribute("aria-label", "Закрыть");
+      x.textContent = "×";
+      bar.appendChild(ttl);
+      bar.appendChild(x);
+      box.appendChild(bar);
+      modal.appendChild(box);
+      document.body.appendChild(modal);
+      function openModal() {
+        box.appendChild(form);
+        modal.hidden = false;
+        document.body.classList.add("sheet-open");
+        var a = document.getElementById("amount");
+        if (a) setTimeout(function () { a.focus(); }, 60);
+      }
+      function closeModal() {
+        if (modal.hidden) return;
+        modal.hidden = true;
+        parent.insertBefore(form, anchor.nextSibling);
+        document.body.classList.remove("sheet-open");
+      }
+      btn.addEventListener("click", openModal);
+      x.addEventListener("click", closeModal);
+      modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" || modal.hidden) return;
+        var alertBox = document.getElementById("add-alert");
+        if (alertBox && !alertBox.hidden) return;
+        closeModal();
       });
+      var okAlert = document.getElementById("add-alert-ok");
+      if (okAlert) okAlert.addEventListener("click", function () { if (!modal.hidden) closeModal(); });
     })();
     (function () {
       if (!document.documentElement.classList.contains("add-window")) return;

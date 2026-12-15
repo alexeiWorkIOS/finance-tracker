@@ -1759,3 +1759,13 @@ html.add-window .add-window-bar { display: flex; align-items: center; justify-co
 html.add-window .add-window-title { font-weight: 800; font-size: 16px; color: var(--text); }
 html.add-window .add-window-close { display: grid; place-items: center; width: 30px; height: 30px; border: none; border-radius: 50%; background: #f3f4f6; color: #6b7280; font-size: 19px; line-height: 1; cursor: pointer; }
 html.add-window .add-window-close:hover { background: #e5e7eb; }
+
+/* Всплывающее окно «Добавить операцию» */
+.add-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(15, 23, 42, .45); animation: addAlertFade .2s ease; }
+.add-modal[hidden] { display: none; }
+.add-modal-box { width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto; background: var(--surface, #fff); border-radius: 20px; box-shadow: 0 24px 60px -20px rgba(15, 23, 42, .55); }
+.add-modal .add-window-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+.add-modal .add-window-title { font-weight: 800; font-size: 16px; color: var(--text); }
+.add-modal .add-window-close { display: grid; place-items: center; width: 30px; height: 30px; border: none; border-radius: 50%; background: #f3f4f6; color: #6b7280; font-size: 19px; line-height: 1; cursor: pointer; }
+.add-modal .add-window-close:hover { background: #e5e7eb; }
+.add-modal .add-card { margin: 0; border: none; box-shadow: none; background: transparent; border-radius: 0 0 20px 20px; }
