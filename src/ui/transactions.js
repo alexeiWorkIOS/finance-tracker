@@ -194,7 +194,10 @@ document.getElementById("add-btn").onclick = async () => {
     });
     if (document.documentElement.classList.contains("add-window")) {
       const ok = document.getElementById("add-alert-ok");
-      if (ok) ok.addEventListener("click", () => window.close(), { once: true });
+      if (ok) ok.addEventListener("click", () => {
+        window.close();
+        setTimeout(() => { if (!window.closed) location.href = new URL("index.html", location.href).href; }, 150);
+      }, { once: true });
     }
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 };

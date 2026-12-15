@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261216b">
+  <link rel="stylesheet" href="./styles/app.css?v=20261216c">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -1373,7 +1373,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261215g"></script>
+  <script type="module" src="./src/main.js?v=20261215h"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
@@ -1391,29 +1391,35 @@
       var btn = document.getElementById("home-add-op");
       if (!btn) return;
       btn.addEventListener("click", function () {
-        var w = 460, h = 720;
-        var sx = window.screenX || window.screenLeft || 0;
-        var sy = window.screenY || window.screenTop || 0;
-        var ow = window.outerWidth || w, oh = window.outerHeight || h;
-        var left = Math.max(0, Math.round(sx + (ow - w) / 2));
-        var top = Math.max(0, Math.round(sy + (oh - h) / 2));
-        var op = "popup=yes,width=" + w + ",height=" + h + ",left=" + left + ",top=" + top;
-        var win = window.open(new URL("index.html#add", location.href).href, "mycash-add", op);
-        if (win) win.focus();
+        var url = new URL("index.html#add", location.href).href;
+        window.open(url, "_blank");
       });
     })();
     (function () {
       if (!document.documentElement.classList.contains("add-window")) return;
       document.title = "Добавить операцию — MyCash";
+      function closeAddPage() {
+        window.close();
+        setTimeout(function () {
+          if (!window.closed) location.href = new URL("index.html", location.href).href;
+        }, 150);
+      }
       var form = document.getElementById("add-form");
       if (form) {
+        var bar = document.createElement("div");
+        bar.className = "add-window-bar";
+        var ttl = document.createElement("span");
+        ttl.className = "add-window-title";
+        ttl.textContent = "Добавить операцию";
         var x = document.createElement("button");
         x.type = "button";
         x.className = "add-window-close";
         x.setAttribute("aria-label", "Закрыть");
         x.textContent = "×";
-        x.addEventListener("click", function () { window.close(); });
-        form.appendChild(x);
+        x.addEventListener("click", closeAddPage);
+        bar.appendChild(ttl);
+        bar.appendChild(x);
+        form.insertBefore(bar, form.firstChild);
       }
       var t = setInterval(function () {
         var a = document.getElementById("amount");
