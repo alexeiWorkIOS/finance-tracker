@@ -11,10 +11,23 @@ import { dateInputToTs, tintHex } from "./pets.js";
 
 export { CAR_BRANDS };
 
+/** Тёмные фирменные цвета (Kia, Ford, Mazda…) на тёмной теме делаем светлыми. */
+function isDarkTint(hex) {
+  const h = String(hex || "").replace("#", "");
+  if (h.length !== 6) return false;
+  const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 70;
+}
+
 /** Значок машины: вектор марки, а для старых записей — эмодзи. */
 function paintCarIcon(el, icon, size) {
+  const brand = carBrandById(icon);
   const svg = carIconHtml(icon, size);
-  if (svg) { el.innerHTML = svg; return; }
+  if (svg) {
+    el.classList.toggle("car-logo-dark", !!brand && isDarkTint(brand.color));
+    el.innerHTML = svg;
+    return;
+  }
   el.textContent = icon || "🚗";
 }
 
@@ -264,7 +277,15 @@ export function fillCarForm() {
   const grid = document.getElementById("car-icon-grid");
   if (grid) {
     grid.innerHTML = "";
+    let cnHead = false;
     CAR_BRANDS.forEach(brand => {
+      if (brand.cn && !cnHead) {
+        cnHead = true;
+        const sep = document.createElement("div");
+        sep.className = "car-icon-sep";
+        sep.textContent = "Китайские марки";
+        grid.appendChild(sep);
+      }
       const b = document.createElement("button");
       b.type = "button";
       b.className = "car-icon-opt" + (brand.id === carDraft.icon ? " sel" : "");
@@ -273,6 +294,7 @@ export function fillCarForm() {
       b.style.setProperty("--cc", brand.color);
       b.style.background = tintHex(brand.color, 0.14);
       b.style.color = brand.color;
+      b.classList.toggle("car-logo-dark", isDarkTint(brand.color));
       b.innerHTML = carIconHtml(brand.id, 26);
       b.onclick = () => { carDraft.icon = brand.id; carDraft.color = brand.color; fillCarForm(); };
       grid.appendChild(b);

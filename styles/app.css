@@ -469,6 +469,9 @@
     .car-avatar-btn.sel { border-color: var(--cc, var(--accent)); box-shadow: 0 0 0 3px rgba(148,163,184,0.22); }
     .car-avatar-btn .car-avatar-emoji { font-size: 24px; line-height: 1; display: flex; align-items: center; justify-content: center; }
     .car-avatar-emoji svg, .car-bigavatar svg, .car-icon-opt svg { display: block; }
+    body[data-theme="dark"] .car-logo-dark svg,
+    body[data-theme="ny-dark"] .car-logo-dark svg,
+    body[data-theme="custom"].custom-dark .car-logo-dark svg { color: #e2e8f0; }
     .car-avatar-btn svg { display: block; }
     .car-avatar-btn.add { border: 2px dashed var(--line); background: var(--soft); color: var(--muted); }
 
@@ -491,6 +494,7 @@
     .car-form .field-label { margin: 0 0 8px; }
     .car-form input { margin-top: 9px; }
     .car-icon-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .car-icon-sep { flex: 0 0 100%; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 4px 2px 0; }
     .car-icon-opt { width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; background: var(--chip); font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: border-color .15s, transform .15s; }
     .car-icon-opt svg { width: 26px; height: 26px; }
     .car-icon-opt.sel { border-color: var(--cc, var(--accent)); transform: scale(1.07); }
