@@ -505,6 +505,10 @@
     .car-expense-date { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .car-expense-sum { font-size: 13px; font-weight: 800; flex-shrink: 0; }
     .car-expense .del { flex-shrink: 0; }
+    .car-stats { margin: 0 0 4px; }
+    .car-stats .car-field-val { font-size: 14px; }
+    #car-expense-fuel { margin-top: 9px; }
+    #car-expense-fuel input + input { margin-top: 8px; }
 
     .ana-chips { display: flex; gap: 7px; margin: -4px 0 14px; overflow-x: auto; scrollbar-width: none; }
     .ana-chips::-webkit-scrollbar { display: none; }
