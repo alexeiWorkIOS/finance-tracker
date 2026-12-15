@@ -6,11 +6,17 @@ import { addDoc, collection, db, deleteDoc, doc, onSnapshot, orderBy, query, upd
 import { state } from "../state/store.js";
 import { esc, fmt } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
+import { CAR_BRANDS, carBrandById, carIconHtml } from "../utils/carBrands.js";
 import { dateInputToTs, tintHex } from "./pets.js";
 
-export const CAR_ICONS = ["🚗", "🚙", "🚕", "🏎️", "🚓", "🚐", "🛻", "🚚", "🏍️", "🛵", "🚲", "🚌"];
+export { CAR_BRANDS };
 
-export const CAR_COLORS = ["#f97316", "#3b82f6", "#ef4444", "#10b981", "#8b5cf6", "#0ea5e9", "#f59e0b", "#14b8a6", "#6366f1", "#ec4899", "#84cc16", "#64748b"];
+/** Значок машины: вектор марки, а для старых записей — эмодзи. */
+function paintCarIcon(el, icon, size) {
+  const svg = carIconHtml(icon, size);
+  if (svg) { el.innerHTML = svg; return; }
+  el.textContent = icon || "🚗";
+}
 
 export const CAR_EXPENSE_TYPES = [
   { id: "fuel", label: "Топливо", color: "#f59e0b" },
@@ -68,7 +74,7 @@ export function carExpenseTotal(carId) {
   return state.carExpenseDocs.filter(e => e.carId === carId).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 }
 
-let carDraft = { icon: "🚗", color: "#f97316" };
+let carDraft = { icon: "other", color: "#64748b" };
 
 export function carById(id) { return state.carDocs.find(c => c.id === id); }
 
@@ -154,9 +160,10 @@ export function renderCarSwitcher() {
     b.style.background = tintHex(c.color || "#f97316", 0.16);
     b.style.setProperty("--cc", c.color || "#f97316");
     b.title = c.name || "";
+    b.style.color = c.color || "#f97316";
     const s = document.createElement("span");
     s.className = "car-avatar-emoji";
-    s.textContent = c.icon || "🚗";
+    paintCarIcon(s, c.icon, 28);
     b.appendChild(s);
     b.onclick = () => { state.selectedCarId = c.id; renderCars(); };
     el.appendChild(b);
@@ -197,7 +204,8 @@ export function renderCarCard() {
   const av = document.createElement("span");
   av.className = "car-bigavatar";
   av.style.background = tintHex(c.color || "#f97316", 0.18);
-  av.textContent = c.icon || "🚗";
+  av.style.color = c.color || "#f97316";
+  paintCarIcon(av, c.icon, 32);
   const name = document.createElement("div");
   name.className = "car-card-name";
   const subM = [c.year, c.plate].filter(Boolean).join(" · ");
@@ -256,15 +264,17 @@ export function fillCarForm() {
   const grid = document.getElementById("car-icon-grid");
   if (grid) {
     grid.innerHTML = "";
-    CAR_ICONS.forEach((icon, i) => {
-      const col = CAR_COLORS[i % CAR_COLORS.length];
+    CAR_BRANDS.forEach(brand => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "car-icon-opt" + (icon === carDraft.icon ? " sel" : "");
-      b.style.setProperty("--cc", col);
-      b.style.background = tintHex(col, 0.14);
-      b.textContent = icon;
-      b.onclick = () => { carDraft.icon = icon; carDraft.color = col; fillCarForm(); };
+      b.className = "car-icon-opt" + (brand.id === carDraft.icon ? " sel" : "");
+      b.title = brand.name;
+      b.setAttribute("aria-label", brand.name);
+      b.style.setProperty("--cc", brand.color);
+      b.style.background = tintHex(brand.color, 0.14);
+      b.style.color = brand.color;
+      b.innerHTML = carIconHtml(brand.id, 26);
+      b.onclick = () => { carDraft.icon = brand.id; carDraft.color = brand.color; fillCarForm(); };
       grid.appendChild(b);
     });
   }
@@ -281,7 +291,7 @@ export function fillCarForm() {
 export function startAddCar() {
   state.editingCarId = null;
   state.carAdding = true;
-  carDraft = { icon: "🚗", color: "#f97316" };
+  carDraft = { icon: "other", color: "#64748b" };
   renderCars();
   const el = document.getElementById("car-name");
   if (el) el.focus();
@@ -290,7 +300,7 @@ export function startAddCar() {
 export function startEditCar(c) {
   state.editingCarId = c.id;
   state.carAdding = false;
-  carDraft = { icon: c.icon || "🚗", color: c.color || "#f97316" };
+  carDraft = { icon: c.icon || "other", color: c.color || (carBrandById(c.icon) || {}).color || "#f97316" };
   renderCars();
 }
 
