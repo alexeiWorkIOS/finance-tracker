@@ -1341,6 +1341,24 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261215c"></script>
+  <script type="module" src="./src/main.js?v=20261215d"></script>
+  <script>
+    (function () {
+      var badge = document.getElementById("beta-badge-btn");
+      var toast = document.getElementById("sg-toast");
+      if (!badge || !toast) return;
+      badge.addEventListener("click", function () {
+        var icon = document.getElementById("sg-toast-ico");
+        var title = document.getElementById("sg-toast-title");
+        var text = document.getElementById("sg-toast-text");
+        if (icon) icon.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+        if (title) title.textContent = "Приложение в BETA";
+        if (text) text.textContent = "MyCash ещё в бета-версии. Возможны ошибки, а возможности могут меняться. Спасибо, что тестируете!";
+        toast.className = "sg-toast beta visible";
+        clearTimeout(window.__betaToastHide);
+        window.__betaToastHide = setTimeout(function () { toast.classList.remove("visible"); }, 7000);
+      });
+    })();
+  </script>
 </body>
 </html>
