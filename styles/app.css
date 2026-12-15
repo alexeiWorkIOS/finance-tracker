@@ -415,9 +415,11 @@
     .debt-amount.lent { color: var(--green); }
     .debt-amount.borrowed { color: var(--red); }
     .debt-actions { display: flex; gap: 2px; }
-    .debt-act { display: inline-flex; align-items: center; justify-content: center; padding: 3px; border: none; border-radius: var(--r-xs); background: none; color: var(--muted); cursor: pointer; }
+    .debt-act { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; min-height: 30px; padding: 6px; border: none; border-radius: var(--r-xs); background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
     .debt-act:hover { background: var(--chip); color: var(--text); }
     .debt-act.paid { color: var(--green); }
+    .debt-act.paid.undo { color: var(--muted); }
+    .debt-act.del.armed { color: var(--red); background: var(--chip); }
     .debt-row.closed { opacity: 0.62; }
     .debt-row.closed .debt-person { text-decoration: line-through; }
     .debts-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0 6px; }

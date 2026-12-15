@@ -81,12 +81,30 @@ export function debtRow(d) {
     "<div class='debt-meta'>" + esc(meta) + "</div></div>" +
     "<div class='debt-side'><span class='debt-amount " + (borrowed ? "borrowed" : "lent") + "'>" +
     (borrowed ? "−" : "+") + fmt(Number(d.amount) || 0, curOf(d)) + "</span>" +
-    "<div class='debt-actions'>" +
-    (d.paid ? "" : "<button class='debt-act paid' title='Погасить' aria-label='Погасить долг'>" + svgIcon("check", 15) + "</button>") +
-    "<button class='debt-act' title='Удалить' aria-label='Удалить долг'>" + svgIcon("trash-2", 14) + "</button>" +
-    "</div></div>";
-  if (!d.paid) row.querySelector(".paid").onclick = () => markDebtPaid(d);
-  row.querySelector(".debt-act:last-child").onclick = () => removeDebt(d);
+    "<div class='debt-actions'></div></div>";
+  const actions = row.querySelector(".debt-actions");
+  const checkBtn = document.createElement("button");
+  checkBtn.type = "button";
+  checkBtn.className = "debt-act paid" + (d.paid ? " undo" : "");
+  checkBtn.title = d.paid ? "Вернуть в активные" : "Погасить";
+  checkBtn.setAttribute("aria-label", d.paid ? "Вернуть долг в активные" : "Погасить долг");
+  checkBtn.innerHTML = svgIcon("check", 15);
+  checkBtn.onclick = () => (d.paid ? unmarkDebtPaid(d) : markDebtPaid(d));
+  actions.appendChild(checkBtn);
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "debt-act del";
+  delBtn.title = "Удалить";
+  delBtn.setAttribute("aria-label", "Удалить долг");
+  delBtn.innerHTML = svgIcon("trash-2", 14);
+  let armed = 0;
+  delBtn.onclick = () => {
+    if (armed) { clearTimeout(armed); armed = 0; removeDebt(d); return; }
+    delBtn.classList.add("armed");
+    delBtn.title = "Нажмите ещё раз, чтобы удалить";
+    armed = setTimeout(() => { armed = 0; delBtn.classList.remove("armed"); delBtn.title = "Удалить"; }, 3000);
+  };
+  actions.appendChild(delBtn);
   return row;
 }
 
@@ -125,14 +143,18 @@ export async function addDebt() {
 }
 
 export async function markDebtPaid(d) {
-  if (!confirm("Отметить долг как погашенный?")) return;
   try {
     await updateDoc(doc(getDebtCol(), d.id), { paid: true, paidAt: Date.now() });
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 }
 
+export async function unmarkDebtPaid(d) {
+  try {
+    await updateDoc(doc(getDebtCol(), d.id), { paid: false, paidAt: null });
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
 export async function removeDebt(d) {
-  if (!confirm("Удалить запись о долге?")) return;
   try {
     await deleteDoc(doc(getDebtCol(), d.id));
   } catch (e) { alert("Ошибка удаления: " + e.message); }
