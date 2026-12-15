@@ -183,6 +183,8 @@ export function setCurrency(c) {
   state.currency = c;
   localStorage.setItem("currency", c);
   document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.cur === c));
+  const curEl = document.getElementById("add-cur");
+  if (curEl) curEl.textContent = c;
   updateSettingsSummaries();
   if (state.currentUser) render();
 }

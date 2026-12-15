@@ -48,6 +48,9 @@ export function syncAddForm() {
   }
   if (catLabel) catLabel.textContent = cat ? cat.name : "Выберите";
   if (catTile) catTile.style.setProperty("--cat-color", color);
+
+  const curEl = document.getElementById("add-cur");
+  if (curEl) curEl.textContent = state.currency;
 }
 
 export function quickTopUp(acc) {
