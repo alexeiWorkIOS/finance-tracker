@@ -101,6 +101,31 @@ function deadTokensPatch(dead, legacyToken) {
   return patch;
 }
 
+/* Коллекция регулярных платежей: общая (spaces/<code>) или личная.
+   Код общего пространства хранится в profiles/<uid>.syncCode. */
+async function recCollectionFor(db, uid) {
+  const personal = db.collection("users").doc(uid).collection("recurring");
+  let code = "";
+  try {
+    const prof = await db.collection("profiles").doc(uid).get();
+    if (prof.exists) code = String(prof.data().syncCode || "").trim().toUpperCase();
+  } catch (e) {
+    console.error("profile load failed for " + uid, e);
+    return personal;
+  }
+  if (!code) return personal;
+  try {
+    const space = await db.collection("spaces").doc(code).get();
+    const members = space.exists ? (space.data().members || []) : [];
+    if (space.exists && members.includes(uid)) {
+      return db.collection("spaces").doc(code).collection("recurring");
+    }
+  } catch (e) {
+    console.error("space load failed for " + code, e);
+  }
+  return personal;
+}
+
 function sendPush(token, title, body, tag) {
   return admin.messaging().send({
     token,
@@ -281,7 +306,7 @@ async function sendReminders(db) {
 
     let recs = [];
     try {
-      const recSnap = await db.collection("users").doc(docSnap.id).collection("recurring").get();
+      const recSnap = await recCollectionFor(db, docSnap.id).get();
       recs = recSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch (e) {
       console.error("recurring load failed for " + docSnap.id, e);
