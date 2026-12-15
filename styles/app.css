@@ -1769,3 +1769,4 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
 .add-modal .add-window-close { display: grid; place-items: center; width: 30px; height: 30px; border: none; border-radius: 50%; background: #f3f4f6; color: #6b7280; font-size: 19px; line-height: 1; cursor: pointer; }
 .add-modal .add-window-close:hover { background: #e5e7eb; }
 .add-modal .add-card { margin: 0; border: none; box-shadow: none; background: transparent; border-radius: 0 0 20px 20px; }
+.add-card[hidden] { display: none !important; }
