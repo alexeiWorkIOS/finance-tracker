@@ -185,7 +185,35 @@ function buildCarQueue(data, now, cars) {
   return queue;
 }
 
-function buildReminderQueue(data, now, cars) {
+function buildRecurringQueue(data, now, recs) {
+  const queue = [];
+  if (!recs || !recs.length) return queue;
+  const sent = (data.recSent && typeof data.recSent === "object") ? data.recSent : {};
+  const monthKey = now.date.slice(0, 7);
+  const parts = monthKey.split("-").map(Number);
+  const maxDay = new Date(Date.UTC(parts[0], parts[1], 0)).getUTCDate();
+  recs.forEach(rec => {
+    if (!rec || rec.paused || rec.remind === false) return;
+    const day = Math.min(Math.max(1, Number(rec.day) || 1), maxDay);
+    if (day !== now.day) return;
+    const target = parseTime(rec.time, "10:00");
+    if (now.hour * 60 + now.minute < target.hour * 60 + target.minute) return;
+    const key = rec.id + "|" + monthKey;
+    if (sent[key]) return;
+    const name = shortenText(rec.note || rec.category || "Регулярный платёж", 60);
+    const amount = Number(rec.amount) || 0;
+    const sum = amount.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
+    queue.push({
+      field: "recSent." + key,
+      title: "Регулярный платёж сегодня",
+      body: name + " — " + sum + " (каждый месяц, " + day + " числа).",
+      tag: "recurring"
+    });
+  });
+  return queue;
+}
+
+function buildReminderQueue(data, now, cars, recs) {
   const queue = [];
   const dailyEnabled = data.daily !== undefined ? !!data.daily : !!data.enabled;
 
@@ -217,6 +245,7 @@ function buildReminderQueue(data, now, cars) {
   }
 
   queue.push(...buildCarQueue(data, now, cars || []));
+  queue.push(...buildRecurringQueue(data, now, recs || []));
 
   return queue;
 }
@@ -250,7 +279,15 @@ async function sendReminders(db) {
       }
     }
 
-    const queue = buildReminderQueue(data, now, cars);
+    let recs = [];
+    try {
+      const recSnap = await db.collection("users").doc(docSnap.id).collection("recurring").get();
+      recs = recSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) {
+      console.error("recurring load failed for " + docSnap.id, e);
+    }
+
+    const queue = buildReminderQueue(data, now, cars, recs);
     if (!queue.length) continue;
 
     tasks.push((async () => {

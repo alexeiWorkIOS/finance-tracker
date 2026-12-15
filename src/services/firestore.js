@@ -13,3 +13,4 @@ export const getPropertyCol = () => state.syncCode ? collection(db, "spaces", st
 export const getPropertyBillCol = () => state.syncCode ? collection(db, "spaces", state.syncCode, "propertyBills") : collection(db, "users", state.currentUser.uid, "propertyBills");
 export const getPropertyMeterCol = () => state.syncCode ? collection(db, "spaces", state.syncCode, "propertyMeters") : collection(db, "users", state.currentUser.uid, "propertyMeters");
 export const getPropertyRequisiteCol = () => state.syncCode ? collection(db, "spaces", state.syncCode, "propertyRequisites") : collection(db, "users", state.currentUser.uid, "propertyRequisites");
+export const getRecCol = () => state.syncCode ? collection(db, "spaces", state.syncCode, "recurring") : collection(db, "users", state.currentUser.uid, "recurring");

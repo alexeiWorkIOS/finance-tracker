@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261216l">
+  <link rel="stylesheet" href="./styles/app.css?v=20261216m">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -198,6 +198,16 @@
         <span class="add-note-ico" data-icon="message-circle" data-icon-size="15" aria-hidden="true"></span>
         <input type="text" id="note" placeholder="Комментарий (необязательно)" aria-label="Комментарий">
       </div>
+      <div class="add-recur" id="add-recur">
+        <span class="add-tile-ico" id="add-recur-ico" data-icon="calendar-clock" data-icon-size="15" aria-hidden="true"></span>
+        <span class="add-tile-text" aria-hidden="true"><small>Повтор</small><b id="add-recur-label">Один раз</b></span>
+        <label class="switch"><input type="checkbox" id="add-repeat" aria-label="Повторять каждый месяц"><span class="track"></span></label>
+      </div>
+      <div class="add-recur-row" id="add-recur-row" hidden>
+        <span>Каждый месяц</span>
+        <select id="rec-day" aria-label="День месяца"></select>
+        <label class="add-recur-remind"><input type="checkbox" id="rec-remind" checked>Напоминать</label>
+      </div>
       <select id="type" class="add-hidden" tabindex="-1" aria-hidden="true">
         <option value="expense">Расход (-)</option>
         <option value="income">Приход (+)</option>
@@ -225,6 +235,10 @@
       <div class="tab active" data-ops-type="all">Все</div>
       <div class="tab" data-ops-type="income">Приход</div>
       <div class="tab" data-ops-type="expense">Расход</div>
+    </div>
+    <div class="card" id="rec-card" style="display:none;">
+      <div class="rec-head">Регулярные платежи</div>
+      <div id="rec-list"></div>
     </div>
     <div class="card" style="padding: 12px 16px;">
       <div class="stats" style="margin-top:0;">
@@ -1384,7 +1398,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261216b"></script>
+  <script type="module" src="./src/main.js?v=20261216c"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

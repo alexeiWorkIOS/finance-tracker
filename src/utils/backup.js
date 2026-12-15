@@ -12,7 +12,8 @@ import {
   getPropertyBillCol,
   getPropertyCol,
   getPropertyMeterCol,
-  getPropertyRequisiteCol
+  getPropertyRequisiteCol,
+  getRecCol
 } from "../services/firestore.js";
 import { getStashCol } from "../ui/stash.js";
 import { getPetCol, getPetEventCol, getPetVisitCol } from "../ui/pets.js";
@@ -44,7 +45,8 @@ function collections() {
     petEvents: getPetEventCol(),
     petVisits: getPetVisitCol(),
     cars: getCarCol(),
-    carExpenses: getCarExpenseCol()
+    carExpenses: getCarExpenseCol(),
+    recurring: getRecCol()
   };
 }
 
@@ -62,7 +64,8 @@ const fromState = {
   petEvents: () => state.petEventDocs,
   petVisits: () => state.petVisitDocs,
   cars: () => state.carDocs,
-  carExpenses: () => state.carExpenseDocs
+  carExpenses: () => state.carExpenseDocs,
+  recurring: () => state.recDocs
 };
 
 export function buildBackup() {
@@ -172,7 +175,7 @@ export async function restoreBackup(backup, mode) {
   };
   items.forEach(item => {
     if (item.col === "categories") link(item, "parentId", "categories");
-    if (item.col === "transactions") link(item, "categoryId", "categories");
+    if (item.col === "transactions" || item.col === "recurring") link(item, "categoryId", "categories");
     if (item.col === "propertyBills" || item.col === "propertyMeters" || item.col === "propertyRequisites") {
       link(item, "propertyId", "properties");
     }

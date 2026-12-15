@@ -15,6 +15,7 @@ import { loadNotificationSettings } from "./ui/notifications.js";
 import { initRates } from "./ui/rates.js";
 import { stopMeterTorch } from "./ui/propertyForms.js";
 import { hideSuggestionToast, subscribeSuggestions } from "./ui/suggestions.js";
+import { unsubscribeRecurring } from "./ui/recurring.js";
 import { subscribeUpdateVotes, unsubscribeUpdateVotes } from "./ui/updateVotes.js";
 import { maybeShowWhatsNew } from "./ui/whatsNew.js";
 // Modules without exports that only bind their UI handlers.
@@ -32,6 +33,7 @@ onAuthStateChanged(auth, user => {
   state.currentUser = user;
   if (state.unsub) { state.unsub(); state.unsub = null; }
   if (state.unsubCats) { state.unsubCats(); state.unsubCats = null; }
+  if (state.unsubRec) { state.unsubRec(); state.unsubRec = null; }
   if (state.unsubStash) { state.unsubStash(); state.unsubStash = null; }
   if (state.unsubDebts) { state.unsubDebts(); state.unsubDebts = null; }
   if (state.unsubPets) { state.unsubPets(); state.unsubPets = null; }
@@ -158,6 +160,7 @@ onAuthStateChanged(auth, user => {
     });
     setTimeout(maybeShowWhatsNew, 500);
   } else {
+    unsubscribeRecurring();
     state.syncCode = "";
     state.avatarId = "";
     state.notifPrefs = NOTIF_DEFAULTS();

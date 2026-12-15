@@ -15,6 +15,7 @@ import { subscribeProperties } from "../ui/property.js";
 import { renderProperties } from "../ui/propertyDashboard.js";
 import { closeMeterConfig, closeMeterReading, closePhoto } from "../ui/propertyForms.js";
 import { fillCategorySelect } from "../ui/transactions.js";
+import { subscribeRecurring, unsubscribeRecurring } from "../ui/recurring.js";
 
 export function subscribeData() {
   if (state.unsub) { state.unsub(); state.unsub = null; }
@@ -25,6 +26,7 @@ export function subscribeData() {
   if (state.unsubPropertyMeters) { state.unsubPropertyMeters(); state.unsubPropertyMeters = null; }
   if (state.unsubPropertyRequisites) { state.unsubPropertyRequisites(); state.unsubPropertyRequisites = null; }
   if (!state.currentUser) {
+    unsubscribeRecurring();
     state.debtDocs = [];
     state.propertyDocs = [];
     state.propertyBillDocs = [];
@@ -47,6 +49,7 @@ export function subscribeData() {
   renderCatList();
   render();
   subscribeDebts();
+  subscribeRecurring();
   subscribePets();
   subscribeCars();
   subscribeGoals();

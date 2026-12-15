@@ -1981,3 +1981,23 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="ios"] .fx-strip { background: #fff; border-color: #e5e5ea; }
     body[data-theme="ios"] .brand-name { background-image: linear-gradient(100deg, #007aff 0%, #5ac8fa 45%, #007aff 100%); filter: none; }
     body[data-theme="ios"] .brand-m { background-image: none; -webkit-text-fill-color: #007aff; color: #007aff; }
+
+    /* ===== Регулярные платежи ===== */
+    .add-card .add-recur { margin-top: 8px; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+    .add-card .add-recur .add-tile-text { flex: 1; }
+    .add-card .add-recur .switch { width: 42px; height: 24px; }
+    .add-card .add-recur .switch .track::before { width: 18px; height: 18px; }
+    .add-card .add-recur .switch input:checked + .track::before { transform: translateX(18px); }
+    .add-card .add-recur-row { margin-top: 8px; display: flex; align-items: center; gap: 8px; padding: 0 2px; font-size: 12px; color: var(--muted); }
+    .add-card .add-recur-row[hidden] { display: none; }
+    .add-card .add-recur-row select { width: auto; margin: 0; padding: 6px 8px; font-size: 12.5px; border: 1px solid var(--line); border-radius: 9px; background: var(--field); color: var(--text); }
+    .add-card .add-recur-remind { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; cursor: pointer; }
+    .add-card .add-recur-remind input { width: auto; margin: 0; }
+    .rec-head { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+    .rec-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .rec-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .rec-info { flex: 1; min-width: 0; }
+    .rec-name { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rec-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .rec-sum { font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .rec-del { flex-shrink: 0; display: grid; place-items: center; padding: 6px; border: none; background: none; color: var(--muted); cursor: pointer; }

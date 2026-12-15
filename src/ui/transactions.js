@@ -6,6 +6,7 @@ import { getCol } from "../services/firestore.js";
 import { state } from "../state/store.js";
 import { render } from "./home.js";
 import { resolveIconName, svgIcon } from "../utils/icons.js";
+import { createRecurringFromForm, deleteRule, syncRecurForm } from "./recurring.js";
 
 const ADD_ACCOUNTS = {
   card: { icon: "credit-card", label: "Карта" },
@@ -207,14 +208,20 @@ document.getElementById("add-btn").onclick = async () => {
     });
     document.getElementById("amount").value = "";
     document.getElementById("note").value = "";
+    const rec = await createRecurringFromForm({ account, type, amount, note, cat });
+    const repeatCb = document.getElementById("add-repeat");
+    if (repeatCb) repeatCb.checked = false;
+    syncRecurForm();
     const accLabel = (ADD_ACCOUNTS[account] || ADD_ACCOUNTS.card).label;
     const sumText = amount.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + state.currency;
     const typeText = type === "income" ? "Приход" : "Расход";
     showAddAlert({
       title: "Добавлено!",
-      html: typeText + " <b>" + sumText + "</b><br>" + accLabel + " · " + cat.name,
+      html: typeText + " <b>" + sumText + "</b><br>" + accLabel + " · " + cat.name +
+        (rec ? "<br>Повтор каждый месяц, " + rec.day + " числа" + (rec.remind ? " · напомним в день платежа" : "") : ""),
       onCancel: async () => {
         try { await deleteDoc(doc(getCol(), ref.id)); } catch (e) { /* ignore */ }
+        if (rec) await deleteRule(rec.id);
       }
     });
     if (document.documentElement.classList.contains("add-window")) {

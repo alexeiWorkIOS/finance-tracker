@@ -65,6 +65,19 @@ export async function enableNotifications() {
   return true;
 }
 
+export async function enableRecurringReminder() {
+  if (!state.currentUser) return false;
+  const perm = await requestNotificationPermission();
+  if (perm !== "granted") return false;
+  const token = await ensureToken();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const patch = { enabled: true, tz };
+  if (token) patch.token = token;
+  const ok = await saveNotifPatch(patch, { silent: true });
+  if (ok) state.notifPrefs.enabled = true;
+  return ok;
+}
+
 export async function disableNotifications() {
   if (!state.currentUser) return;
   state.notifPrefs.daily = false;

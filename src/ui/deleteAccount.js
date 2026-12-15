@@ -23,12 +23,12 @@ import { state } from "../state/store.js";
 const USER_COLLECTIONS = [
   "transactions", "categories", "debts", "goals", "properties",
   "propertyBills", "propertyMeters", "propertyRequisites",
-  "stash", "pets", "petEvents", "petVisits", "cars", "carExpenses"
+  "stash", "pets", "petEvents", "petVisits", "cars", "carExpenses", "recurring"
 ];
 
 const SPACE_COLLECTIONS = [
   "transactions", "categories", "debts", "goals", "properties",
-  "propertyBills", "propertyMeters", "propertyRequisites"
+  "propertyBills", "propertyMeters", "propertyRequisites", "recurring"
 ];
 
 function setStatus(text, kind) {
