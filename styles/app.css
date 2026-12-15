@@ -122,7 +122,7 @@
     .bal-flow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .bal-flow span:first-child { color: #bbf7d0; }
     .bal-flow span:last-child { color: #fecaca; }
-    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 3px 10px rgba(15,23,42,0.10); transition: transform 0.15s, background 0.2s; }
+    .nav-arrow { position: relative; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 3px 10px rgba(15,23,42,0.10); transition: transform 0.15s, background 0.2s; }
     .nav-arrow:hover:not(:disabled) { transform: scale(1.07); }
     .nav-arrow:disabled { opacity: 0.35; cursor: default; }
     .dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }

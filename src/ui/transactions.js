@@ -94,9 +94,18 @@ Array.from(balTrack.children).forEach((card, i) => {
   balDots.appendChild(dot);
 });
 
-document.getElementById("bal-prev").onclick = () => balTrack.scrollBy({ left: -balStep(), behavior: "smooth" });
+function balGo(dir) {
+  const step = balStep();
+  const cards = balTrack.querySelectorAll(".bal-card");
+  if (!step || !cards.length) return;
+  const idx = Math.round(balTrack.scrollLeft / step);
+  const next = Math.max(0, Math.min(cards.length - 1, idx + dir));
+  balTrack.scrollTo({ left: next * step, behavior: "smooth" });
+}
 
-document.getElementById("bal-next").onclick = () => balTrack.scrollBy({ left: balStep(), behavior: "smooth" });
+document.getElementById("bal-prev").onclick = () => balGo(-1);
+
+document.getElementById("bal-next").onclick = () => balGo(1);
 
 balTrack.addEventListener("scroll", updateBalNav);
 
