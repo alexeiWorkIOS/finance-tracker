@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261216i">
+  <link rel="stylesheet" href="./styles/app.css?v=20261216j">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -434,7 +434,7 @@
       <button class="menu-row" id="menu-settings"><span class="menu-ico ico-settings"><span data-icon="settings" data-icon-size="18"></span></span>Настройки<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
       <button class="menu-row" id="menu-updates"><span class="menu-ico ico-updates"><span data-icon="lightbulb" data-icon-size="18"></span></span>Что нового<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
       <button class="menu-row" id="menu-faq"><span class="menu-ico ico-faq"><span data-icon="book-open" data-icon-size="18"></span></span>FAQ<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
-      <button class="menu-row" id="menu-suggestions"><span class="menu-ico ico-suggest"><span data-icon="sparkles" data-icon-size="18"></span></span>Предложения<span class="menu-badge" id="menu-suggestions-badge" style="display:none;">0</span><span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+      <button class="menu-row" id="menu-suggestions"><span class="menu-ico ico-suggest"><span data-icon="bug" data-icon-size="18"></span></span>Сообщить об ошибке<span class="menu-badge" id="menu-suggestions-badge" style="display:none;">0</span><span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
       <button class="menu-row danger" id="menu-logout"><span class="menu-ico ico-logout"><span data-icon="log-out" data-icon-size="18"></span></span>Выйти<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
     </div>
     <div class="profile-version" id="profile-version"></div>
@@ -1273,7 +1273,7 @@
       <div class="admin-sug-card" id="admin-sug-card" style="display:none;">
         <span class="admin-sug-ico" id="admin-sug-ico" aria-hidden="true"></span>
         <div class="admin-sug-main">
-          <div class="admin-sug-title">Предложения <span class="admin-sug-count" id="admin-sug-count">0</span></div>
+          <div class="admin-sug-title">Сообщения об ошибках <span class="admin-sug-count" id="admin-sug-count">0</span></div>
           <div class="admin-sug-sub" id="admin-sug-sub"></div>
         </div>
         <button class="admin-sug-btn" id="admin-sug-open" type="button">Открыть</button>
@@ -1296,10 +1296,10 @@
     <div class="sheet suggestions-sheet">
       <div class="sg-hero">
         <div class="sg-hero-top">
-          <span class="sg-hero-ico" aria-hidden="true" data-icon="sparkles" data-icon-size="21"></span>
+          <span class="sg-hero-ico" aria-hidden="true" data-icon="bug" data-icon-size="21"></span>
           <div class="sg-hero-text">
-            <div class="sg-hero-title" id="suggestions-title">Предложения</div>
-            <div class="sg-hero-sub">Поделитесь идеей — администрация ответит каждому</div>
+            <div class="sg-hero-title" id="suggestions-title">Сообщить об ошибке</div>
+            <div class="sg-hero-sub" id="sg-hero-sub">Опишите проблему — администрация ответит лично вам</div>
           </div>
           <button class="sg-close" id="suggestions-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
         </div>
@@ -1311,16 +1311,16 @@
       </div>
       <form class="sg-compose" id="suggestion-form" novalidate>
         <div class="sg-compose-head">
-          <span class="sg-compose-label"><span data-icon="message-square" data-icon-size="14"></span>Ваше предложение</span>
+          <span class="sg-compose-label"><span data-icon="bug" data-icon-size="14"></span>Ваше сообщение</span>
         </div>
-        <textarea id="suggestion-text" maxlength="1200" placeholder="Что улучшить в MyCash? Опишите идею или проблему…" aria-label="Текст предложения"></textarea>
+        <textarea id="suggestion-text" maxlength="1200" placeholder="Что пошло не так? Опишите ошибку как можно подробнее…" aria-label="Описание ошибки"></textarea>
         <div class="sg-compose-foot">
           <span class="sg-counter" id="suggestion-counter">0 / 1200</span>
           <button class="sg-send" id="suggestion-send" type="submit"><span data-icon="send" data-icon-size="14"></span>Отправить</button>
         </div>
       </form>
       <div class="sg-feed-head">
-        <span>Все предложения</span>
+        <span id="sg-feed-title">Ваши сообщения</span>
         <span id="sg-feed-count"></span>
       </div>
       <div class="sg-feed" id="suggestions-feed"></div>
@@ -1373,7 +1373,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261215m"></script>
+  <script type="module" src="./src/main.js?v=20261215n"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

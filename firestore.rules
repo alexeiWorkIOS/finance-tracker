@@ -33,7 +33,8 @@ service cloud.firestore {
     }
 
     match /suggestions/{suggestionId} {
-      allow read: if signedIn();
+      allow get: if isAdmin() || (signedIn() && resource.data.authorUid == request.auth.uid);
+      allow list: if isAdmin() || (signedIn() && resource.data.authorUid == request.auth.uid);
       allow create: if signedIn() &&
         request.resource.data.authorUid == request.auth.uid &&
         request.resource.data.authorName is string &&

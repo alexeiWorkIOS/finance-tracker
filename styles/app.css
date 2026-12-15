@@ -1453,7 +1453,7 @@
     .rate-count.neg { color: var(--red); }
     .whats-new-sheet .rate-row { margin: 0 0 12px; }
 
-    /* Предложения пользователей */
+    /* Сообщения об ошибках */
     .suggestions-overlay { z-index: 62; align-items: flex-end; padding: 0; }
     .suggestions-sheet { width: 100%; max-width: 500px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--bg); box-shadow: 0 -14px 44px rgba(15, 23, 42, 0.28); }
     .sg-hero { position: sticky; top: 0; z-index: 3; overflow: hidden; padding: 16px 18px 14px; border-radius: 24px 24px 0 0; color: #fff; background: radial-gradient(120% 150% at 100% 0%, rgba(255, 255, 255, 0.24), transparent 56%), linear-gradient(135deg, #4338ca 0%, #2563eb 52%, #0ea5e9 100%); }

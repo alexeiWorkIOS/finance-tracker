@@ -1,7 +1,7 @@
 /**
  * MyCash: ui/suggestions.
  */
-import { addDoc, collection, db, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
+import { addDoc, collection, db, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, updateDoc, where } from "../config/firebase.js";
 import { state } from "../state/store.js";
 import { isAdminUser } from "./admin.js";
 import { showLocalNotification } from "./notifications.js";
@@ -58,9 +58,9 @@ export function sgTruncate(value, max) {
 
 export function sgSuggestionWord(n) {
   const d = n % 10, h = n % 100;
-  if (d === 1 && h !== 11) return "предложение";
-  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "предложения";
-  return "предложений";
+  if (d === 1 && h !== 11) return "сообщение";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "сообщения";
+  return "сообщений";
 }
 
 export function sgDate(ts) {
@@ -109,7 +109,7 @@ export function renderAdminSuggestionCard() {
   if (sub) {
     sub.textContent = pending.length
       ? "Без ответа: " + pending.length + " · последнее: " + (pending[0].authorName || "Пользователь")
-      : "Все предложения и ответы администрации";
+      : "Все сообщения об ошибках и ответы администрации";
   }
 }
 
@@ -131,7 +131,7 @@ export function updateSuggestionBadges() {
     shield.classList.toggle("has-count", show);
     if (show) {
       shield.dataset.count = pending > 9 ? "9+" : String(pending);
-      shield.title = "Админ-панель · " + pending + " предложений ждут ответа";
+      shield.title = "Админ-панель · " + pending + " " + sgSuggestionWord(pending) + " без ответа";
       shield.setAttribute("aria-label", shield.title);
     } else {
       delete shield.dataset.count;
@@ -190,7 +190,7 @@ export function notifySuggestionChanges(prevMap, firstLoad) {
     const latest = fresh[0];
     showSuggestionToast({
       kind: "admin",
-      title: fresh.length === 1 ? "Новое предложение" : "Новые предложения: " + fresh.length,
+      title: fresh.length === 1 ? "Новое сообщение об ошибке" : "Новые сообщения об ошибке: " + fresh.length,
       text: (latest.authorName || "Пользователь") + ": " + sgTruncate(latest.text, 110),
       native: !firstLoad
     }, firstLoad ? 5000 : 300);
@@ -210,7 +210,7 @@ export function notifySuggestionChanges(prevMap, firstLoad) {
   const latest = fresh[0];
   showSuggestionToast({
     kind: "answer",
-    title: "Вам ответили на предложение",
+    title: "Вам ответили на сообщение об ошибке",
     text: SUGGESTION_ADMIN_NAME + ": " + sgTruncate(latest.answer, 120),
     native: !firstLoad
   }, firstLoad ? 5000 : 300);
@@ -221,10 +221,16 @@ export function subscribeSuggestions() {
   if (state.unsubSuggestions) { state.unsubSuggestions(); state.unsubSuggestions = null; }
   state.suggestionsError = "";
   state.suggestionsLive = false;
-  state.unsubSuggestions = onSnapshot(query(collection(db, "suggestions"), orderBy("createdAt", "desc")), snap => {
+  const admin = isAdminUser();
+  const source = admin
+    ? query(collection(db, "suggestions"), orderBy("createdAt", "desc"))
+    : query(collection(db, "suggestions"), where("authorUid", "==", state.currentUser.uid));
+  state.unsubSuggestions = onSnapshot(source, snap => {
     const prevMap = new Map(state.suggestionDocs.map(s => [s.id, s]));
     const firstLoad = !state.suggestionsLive && !snap.metadata.fromCache;
-    state.suggestionDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!admin) docs.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    state.suggestionDocs = docs;
     if (!snap.metadata.fromCache) state.suggestionsLive = true;
     state.suggestionsError = "";
     notifySuggestionChanges(prevMap, firstLoad);
@@ -233,7 +239,7 @@ export function subscribeSuggestions() {
   }, err => {
     console.error("suggestions", err);
     state.suggestionsLive = true;
-    state.suggestionsError = err && err.message ? err.message : "Не удалось загрузить предложения.";
+    state.suggestionsError = err && err.message ? err.message : "Не удалось загрузить сообщения.";
     renderSuggestions();
     updateSuggestionBadges();
   });
@@ -263,7 +269,7 @@ export function suggestionCardHtml(s) {
 
   let adminForm = "";
   if (isAdminUser()) {
-    const deleteBtn = "<button class='sg-delete-btn' type='button' data-sg-delete='" + esc(s.id) + "' aria-label='Удалить предложение'>" +
+    const deleteBtn = "<button class='sg-delete-btn' type='button' data-sg-delete='" + esc(s.id) + "' aria-label='Удалить сообщение'>" +
       svgIcon("trash-2", 13) + "Удалить</button>";
     if (!answered || state.sgEditingId === s.id) {
       const draft = state.sgDrafts[s.id] != null ? state.sgDrafts[s.id] : (answered ? s.answer : "");
@@ -311,11 +317,17 @@ export function renderSuggestions() {
   set("sg-answered", String(answered));
   set("sg-pending", String(pending));
   set("sg-feed-count", total ? total + " " + sgSuggestionWord(total) : "");
+  set("sg-feed-title", isAdminUser() ? "Все сообщения" : "Ваши сообщения");
+  set("sg-hero-sub", isAdminUser()
+    ? "Сообщения пользователей об ошибках — ответ увидит только автор"
+    : "Опишите проблему — администрация ответит лично вам");
 
   if (!total) {
     feed.innerHTML = state.suggestionsError
       ? "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("message-square", 22) + "</span><b>Не удалось загрузить ленту</b><span>Нужно загрузить правила Firestore из файла firestore.rules: firebase deploy --only firestore:rules</span></div>"
-      : "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("sparkles", 22) + "</span><b>Пока нет предложений</b><span>Станьте первым — расскажите, что улучшить в MyCash.</span></div>";
+      : isAdminUser()
+        ? "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("bug", 22) + "</span><b>Пока нет сообщений об ошибках</b><span>Здесь появятся сообщения пользователей.</span></div>"
+        : "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("bug", 22) + "</span><b>Вы ещё не сообщали об ошибках</b><span>Если что-то сломалось или работает странно — напишите нам.</span></div>";
     return;
   }
   feed.innerHTML = state.suggestionDocs.map(suggestionCardHtml).join("");
@@ -361,7 +373,7 @@ export async function submitSuggestion(event) {
   const text = input.value.trim();
   if (text.length < 3) {
     input.focus();
-    showSuggestionToast({ kind: "info", title: "Слишком коротко", text: "Напишите хотя бы несколько слов — так мы лучше поймём идею." });
+    showSuggestionToast({ kind: "info", title: "Слишком коротко", text: "Опишите ошибку подробнее — хотя бы несколько слов." });
     return;
   }
   if (button) button.disabled = true;
@@ -381,11 +393,11 @@ export async function submitSuggestion(event) {
     updateSuggestionCounter();
     showSuggestionToast({
       kind: "sent",
-      title: "Предложение отправлено",
-      text: "Спасибо! Администрация MyCash скоро ответит."
+      title: "Сообщение отправлено",
+      text: "Спасибо! Администрация ответит лично вам."
     });
   } catch (e) {
-    alert("Не удалось отправить предложение: " + e.message);
+    alert("Не удалось отправить сообщение: " + e.message);
   } finally {
     if (button) button.disabled = false;
   }
@@ -396,7 +408,7 @@ export async function deleteSuggestion(id, button) {
   const item = state.suggestionDocs.find(s => s.id === id);
   if (!item) return;
   const author = item.authorName || "Пользователь";
-  if (!confirm("Удалить предложение от «" + author + "»? Его нельзя будет восстановить.")) return;
+  if (!confirm("Удалить сообщение от «" + author + "»? Его нельзя будет восстановить.")) return;
   if (button) button.disabled = true;
   try {
     await deleteDoc(doc(db, "suggestions", id));
@@ -404,11 +416,11 @@ export async function deleteSuggestion(id, button) {
     if (state.sgEditingId === id) state.sgEditingId = null;
     showSuggestionToast({
       kind: "info",
-      title: "Предложение удалено",
+      title: "Сообщение удалено",
       text: "Оно больше не отображается в ленте."
     });
   } catch (e) {
-    alert("Не удалось удалить предложение: " + e.message);
+    alert("Не удалось удалить сообщение: " + e.message);
   } finally {
     if (button) button.disabled = false;
   }
@@ -435,7 +447,7 @@ export async function submitSuggestionAnswer(id, button) {
     showSuggestionToast({
       kind: "sent",
       title: "Ответ опубликован",
-      text: "Пользователь получит уведомление с вашим ответом."
+      text: "Автор сообщения получит уведомление с вашим ответом."
     });
   } catch (e) {
     alert("Не удалось отправить ответ: " + e.message);

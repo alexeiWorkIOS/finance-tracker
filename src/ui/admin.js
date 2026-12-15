@@ -233,7 +233,7 @@ export function openAdmin() {
 
 const RULES_CHECKS = [
   { label: "Профили", run: () => getDocs(query(collection(db, "profiles"), limit(1))) },
-  { label: "Предложения", run: () => getDocs(query(collection(db, "suggestions"), limit(1))) },
+  { label: "Сообщения об ошибках", run: () => getDocs(query(collection(db, "suggestions"), limit(1))) },
   { label: "Синхронизация", run: () => getDocs(query(collection(db, "spaces"), limit(1))) },
   { label: "Уведомления", run: () => getDoc(doc(db, "notificationSubscriptions", state.currentUser.uid)) }
 ];

@@ -5,7 +5,7 @@
  *
  * Режимы (первый аргумент):
  *   reminders   — ежедневное напоминание и напоминания по коммуналке
- *   suggestions — push администратору о новом предложении и автору об ответе
+ *   suggestions — push администратору о новом сообщении об ошибке и автору об ответе
  *   all         — оба режима (по умолчанию)
  *
  * Нужны переменные окружения:
@@ -18,7 +18,7 @@ const ICON = "/icon-192.png";
 const ADMIN_PUBLIC_ID = "MC-8FA9UKWD";
 const ADMIN_REPLY_NAME = "Администратор MyCash";
 
-/* Окно проверки предложений: не отправляем push по старым записям. */
+/* Окно проверки сообщений об ошибках: не отправляем push по старым записям. */
 const SUGGESTION_WINDOW_MS = 6 * 60 * 60 * 1000;
 
 function initDb() {
@@ -266,7 +266,7 @@ async function sendReminders(db) {
   return failed;
 }
 
-/* ===== Предложения ===== */
+/* ===== Сообщения об ошибках ===== */
 
 async function findAdminUid(db) {
   const snap = await db.collection("profiles")
@@ -301,7 +301,7 @@ async function sendSuggestionPushes(db) {
     const data = docSnap.data() || {};
     if (data.pushSentAt) continue;
     const author = data.authorName || "Пользователь";
-    const ok = await sendToUser(db, adminUid, "Новое предложение", author + ": " + shortenText(data.text, 120), "suggestion-new");
+    const ok = await sendToUser(db, adminUid, "Новое сообщение об ошибке", author + ": " + shortenText(data.text, 120), "suggestion-new");
     if (ok) sent++; else failed++;
     await docSnap.ref.set({ pushSentAt: Date.now() }, { merge: true });
   }
@@ -311,12 +311,12 @@ async function sendSuggestionPushes(db) {
     const data = docSnap.data() || {};
     if (data.answerPushSentAt) continue;
     if (data.status !== "answered" || !data.answer) continue;
-    const ok = await sendToUser(db, data.authorUid, "Вам ответили на предложение", ADMIN_REPLY_NAME + ": " + shortenText(data.answer, 120), "suggestion-answer");
+    const ok = await sendToUser(db, data.authorUid, "Вам ответили на сообщение об ошибке", ADMIN_REPLY_NAME + ": " + shortenText(data.answer, 120), "suggestion-answer");
     if (ok) sent++; else failed++;
     await docSnap.ref.set({ answerPushSentAt: Date.now() }, { merge: true });
   }
 
-  console.log("suggestions: новых " + createdSnap.size + ", с ответом " + answeredSnap.size + ", отправлено " + sent + ", ошибок " + failed);
+  console.log("bug reports: новых " + createdSnap.size + ", с ответом " + answeredSnap.size + ", отправлено " + sent + ", ошибок " + failed);
   return failed;
 }
 
