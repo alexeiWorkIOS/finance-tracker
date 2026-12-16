@@ -5,6 +5,7 @@ import { db, doc, getDoc, updateDoc } from "../config/firebase.js";
 import { state } from "../state/store.js";
 import { svgIcon } from "../utils/icons.js";
 import { isPremiumDemo } from "./premium.js";
+import { currentNameStyleId, renderNameStylePicker } from "./nameStyle.js";
 
 export const AVATAR_FRAMES = [
   { id: "none", name: "Без рамки", kind: "free" },
@@ -255,8 +256,10 @@ export function openProfileEdit() {
   if (birthIn) birthIn.value = state.birthday || "";
   state.chosenAvatar = currentAvatarId();
   state.chosenFrame = currentFrameId();
+  state.chosenNameStyle = currentNameStyleId();
   frameHint = "";
   renderAvatarPicker();
+  renderNameStylePicker();
   document.getElementById("profile-edit-overlay").style.display = "flex";
 }
 

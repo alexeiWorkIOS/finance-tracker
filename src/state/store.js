@@ -49,6 +49,8 @@ export const state = {
   chosenAvatar: "",
   avatarFrame: "",
   chosenFrame: "",
+  nameStyle: "",
+  chosenNameStyle: "",
   recDocs: [],
   unsubRec: null,
   recBusy: false,

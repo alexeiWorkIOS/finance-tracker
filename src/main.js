@@ -11,6 +11,7 @@ import { syncStorageKey, updateSyncUI } from "./services/sync.js";
 import { state } from "./state/store.js";
 import { updateAdminUI } from "./ui/admin.js";
 import { avatarFrameKey, avatarStorageKey, syncAvatarFromProfile } from "./ui/avatar.js";
+import { applyNameStyle, nameStyleKey, syncNameStyleFromProfile } from "./ui/nameStyle.js";
 import { loadNotificationSettings } from "./ui/notifications.js";
 import { initRates } from "./ui/rates.js";
 import { stopMeterTorch } from "./ui/propertyForms.js";
@@ -133,8 +134,11 @@ onAuthStateChanged(auth, user => {
     document.getElementById("app-view").style.display = "block";
     state.avatarId = localStorage.getItem(avatarStorageKey(user.uid)) || "";
     state.avatarFrame = localStorage.getItem(avatarFrameKey(user.uid)) || "";
+    state.nameStyle = localStorage.getItem(nameStyleKey(user.uid)) || "";
     fillProfileFields();
+    applyNameStyle();
     syncAvatarFromProfile(user);
+    syncNameStyleFromProfile(user);
     document.getElementById("cat-overlay").style.display = "none";
 
     state.syncCode = localStorage.getItem(syncStorageKey(user.uid)) || "";
@@ -169,6 +173,8 @@ onAuthStateChanged(auth, user => {
     state.avatarId = "";
     state.avatarFrame = "";
     state.chosenFrame = "";
+    state.nameStyle = "";
+    state.chosenNameStyle = "";
     state.notifPrefs = NOTIF_DEFAULTS();
     document.getElementById("auth-view").style.display = "block";
     document.getElementById("app-view").style.display = "none";
