@@ -319,14 +319,15 @@
       </div>
       <div class="ev-list" id="ev-list" style="display:none;"></div>
       <div class="ev-month-sum" id="ev-month-sum"></div>
-      <div class="ev-legend">
-        <span><i class="ev-legend-holiday"></i>Праздники</span>
-        <span><i style="background:#8b5cf6"></i>Регулярные платежи</span>
-        <span><i style="background:#f97316"></i>Машина</span>
-        <span><i style="background:#10b981"></i>Питомцы</span>
-        <span><i style="background:#ef4444"></i>Долги</span>
-        <span><i style="background:#ec4899"></i>День рождения</span>
-        <span><i style="background:#3b82f6"></i>Свои события</span>
+      <div class="ev-legend ev-filter" id="ev-filter">
+        <button type="button" class="ev-fbtn active" data-ev-cat="all">Все</button>
+        <button type="button" class="ev-fbtn" data-ev-cat="holiday"><i class="ev-legend-holiday"></i>Праздники</button>
+        <button type="button" class="ev-fbtn" data-ev-cat="recurring"><i style="background:#8b5cf6"></i>Регулярные платежи</button>
+        <button type="button" class="ev-fbtn" data-ev-cat="car"><i style="background:#f97316"></i>Машина</button>
+        <button type="button" class="ev-fbtn" data-ev-cat="pet"><i style="background:#10b981"></i>Питомцы</button>
+        <button type="button" class="ev-fbtn" data-ev-cat="debt"><i style="background:#ef4444"></i>Долги</button>
+        <button type="button" class="ev-fbtn" data-ev-cat="birthday"><i style="background:#ec4899"></i>День рождения</button>
+        <button type="button" class="ev-fbtn" data-ev-cat="custom"><i style="background:#3b82f6"></i>Свои события</button>
       </div>
     </div>
     <div class="card ev-form-card" id="ev-form-card" style="display:none;">

@@ -2033,6 +2033,10 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     .ev-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted); }
     .ev-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .ev-legend i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+    .ev-fbtn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; cursor: pointer; }
+    .ev-fbtn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .ev-fbtn.active i { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85); }
+    .ev-fbtn.active i.ev-legend-holiday { box-shadow: none; }
     .ev-day-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: var(--text); }
     .ev-today-btn { border: 1px solid var(--line); background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer; flex-shrink: 0; }
     .ev-day-list { display: flex; flex-direction: column; }

@@ -50,6 +50,7 @@ let viewYear = start.getFullYear();
 let viewMonth = start.getMonth();
 let selectedDay = start.getDate();
 let evView = "calendar";
+let evFilter = "all";
 let unsubEvents = null;
 let eventsUid = "";
 let editId = null;
@@ -143,6 +144,7 @@ export function eventsForMonth(y, m) {
     ev.y = y; ev.m = m; ev.d = day;
     ev.doneKey = ev.kind + ":" + ev.id + ":" + dateKey(y, m, day);
     ev.done = isDone(ev.doneKey);
+    if (!ev.cat) ev.cat = ev.kind;
     if (ev.overdue === undefined) ev.overdue = false;
     if (!ev.done && ev.overdue) ev.c = "#ef4444";
     (map[day] = map[day] || []).push(ev);
@@ -228,7 +230,7 @@ export function eventsForMonth(y, m) {
     const day = Math.min(bd.d, dim);
     const age = y - bd.y;
     add(day, {
-      kind: "profile", id: "me", icon: "cake", color: COLOR.profile,
+      kind: "profile", cat: "birthday", id: "me", icon: "cake", color: COLOR.profile,
       title: "День рождения",
       sub: "Мой день рождения" + (age >= 0 && age <= 120 ? " · " + age + " лет" : ""),
       link: { type: "profile" }
@@ -248,7 +250,7 @@ export function eventsForMonth(y, m) {
     if (overdue) subParts.push("просрочено на " + Math.abs(days) + " дн.");
     const birthdayEv = isBirthdayTitle(e.title);
     add(day, {
-      kind: "custom", id: e.id, icon: birthdayEv ? "cake" : "bell", color: birthdayEv ? COLOR.profile : COLOR.custom,
+      kind: "custom", cat: birthdayEv ? "birthday" : "custom", id: e.id, icon: birthdayEv ? "cake" : "bell", color: birthdayEv ? COLOR.profile : COLOR.custom,
       title: e.title || "Событие", sub: subParts.join(" · "),
       overdue,
       link: { type: "custom", id: e.id }
@@ -349,6 +351,19 @@ function openEvent(ev) {
   }
 }
 
+/* ===== Фильтр по категориям ===== */
+
+function getFilteredMonth(y, m) {
+  const raw = eventsForMonth(y, m);
+  if (evFilter === "all") return raw;
+  const out = {};
+  Object.keys(raw).forEach(day => {
+    const list = raw[day].filter(ev => ev.cat === evFilter);
+    if (list.length) out[day] = list;
+  });
+  return out;
+}
+
 /* ===== Блок «Скоро» ===== */
 
 function collectSoon() {
@@ -357,7 +372,7 @@ function collectSoon() {
   for (let step = -1; step <= 2; step++) {
     const dt = new Date(t.y, t.m + step, 1);
     const y = dt.getFullYear(), m = dt.getMonth();
-    const map = eventsForMonth(y, m);
+    const map = getFilteredMonth(y, m);
     Object.keys(map).forEach(day => {
       const d = Number(day);
       const diff = daysDiff(y, m, d);
@@ -449,7 +464,9 @@ function renderMonthList(map, dim) {
     events.forEach(ev => frag.appendChild(buildRow(ev)));
   }
   if (!hasAny) {
-    listEl.innerHTML = "<div class='ev-empty'>В этом месяце событий нет. Нажмите «+», чтобы добавить своё.</div>";
+    listEl.innerHTML = evFilter === "all"
+      ? "<div class='ev-empty'>В этом месяце событий нет. Нажмите «+», чтобы добавить своё.</div>"
+      : "<div class='ev-empty'>В этой категории событий нет.</div>";
     return;
   }
   listEl.appendChild(frag);
@@ -484,7 +501,7 @@ export function renderEventsCalendar() {
   const monthEl = document.getElementById("ev-month");
   if (!grid || !monthEl) return;
   ensureEventsSub();
-  const map = eventsForMonth(viewYear, viewMonth);
+  const map = getFilteredMonth(viewYear, viewMonth);
   const dim = new Date(viewYear, viewMonth + 1, 0).getDate();
   monthEl.textContent = MONTHS[viewMonth] + " " + viewYear;
   const today = todayParts();
@@ -493,6 +510,9 @@ export function renderEventsCalendar() {
 
   document.querySelectorAll("#ev-view-switch .ev-seg-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.evView === evView);
+  });
+  document.querySelectorAll("#ev-filter .ev-fbtn").forEach(b => {
+    b.classList.toggle("active", b.dataset.evCat === evFilter);
   });
   const calWrap = document.getElementById("ev-calendar-wrap");
   const listEl = document.getElementById("ev-list");
@@ -552,6 +572,8 @@ export function renderEventsCalendar() {
   }
 
   renderMonthList(map, dim);
+  const sumEl = document.getElementById("ev-month-sum");
+  if (sumEl) sumEl.style.display = (evFilter === "all" || evFilter === "recurring") ? "block" : "none";
   renderMonthSummary(viewYear, viewMonth);
   renderDayList(map[selectedDay] || []);
   renderSoon();
@@ -754,6 +776,17 @@ if (switchEl) {
   switchEl.querySelectorAll(".ev-seg-btn").forEach(b => {
     b.onclick = () => {
       evView = b.dataset.evView === "list" ? "list" : "calendar";
+      renderEventsCalendar();
+    };
+  });
+}
+
+const filterEl = document.getElementById("ev-filter");
+if (filterEl) {
+  filterEl.querySelectorAll(".ev-fbtn").forEach(b => {
+    b.onclick = () => {
+      const cat = b.dataset.evCat || "all";
+      evFilter = (cat !== "all" && evFilter === cat) ? "all" : cat;
       renderEventsCalendar();
     };
   });
