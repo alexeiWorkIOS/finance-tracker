@@ -2621,7 +2621,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
       .admin-activity-fill.lvl-high { animation: none; }
     }
 
-    /* ===== Тема «Космо-Аврора» ===== */
+    /* ===== Тема «MyCash style» ===== */
     .settings-sheet #theme-seg .seg-btn.theme-new { grid-column: 1 / -1; justify-content: center; gap: 8px; font-size: 12px; padding: 8px 8px; }
     body[data-theme="aurora"] {
       --bg: #06131c; --surface: #0c2233; --text: #e8fcff; --muted: #8bb4c6;
