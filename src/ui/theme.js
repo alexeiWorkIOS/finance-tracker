@@ -263,7 +263,7 @@ document.getElementById("palette-overlay").onclick = (e) => {
 };
 
 /* ===== Рубашки: визуальные эффекты поверх любой темы ===== */
-export const SHIRTS = ["none", "aurora", "sakura"];
+export const SHIRTS = ["none", "aurora", "sakura", "space", "ocean", "autumn"];
 
 const SAKURA_BRANCH_SVG = `
   <svg class="sak-branch" viewBox="0 0 200 140" aria-hidden="true">
@@ -282,6 +282,15 @@ const SAKURA_BRANCH_SVG = `
       <circle cx="115" cy="10" r="3"/><circle cx="74" cy="56" r="3"/><circle cx="140" cy="36" r="2.6"/><circle cx="166" cy="40" r="2.4"/><circle cx="96" cy="48" r="2.2"/>
     </g>
   </svg>`;
+
+const OCEAN_WAVES_HTML = `
+  <div class="oc-waves">
+    <div class="oc-wave w1"><svg viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0,70 C100,40 180,100 300,70 C420,40 500,100 600,70 C700,40 780,100 900,70 C1020,40 1100,100 1200,70 L1200,130 L0,130 Z"/></svg></div>
+    <div class="oc-wave w2"><svg viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0,72 C120,104 190,38 310,70 C430,102 490,36 610,68 C730,100 800,40 920,72 C1040,104 1100,48 1200,72 L1200,130 L0,130 Z"/></svg></div>
+    <div class="oc-wave w3"><svg viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0,74 C90,44 200,102 300,72 C400,42 510,100 600,72 C690,44 800,102 900,72 C1000,42 1110,100 1200,74 L1200,130 L0,130 Z"/></svg></div>
+  </div>`;
+
+const LEAF_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l1.6 3.9 2.9-1.3-1 3.7 4.4.6-3.1 2.8 1.9 3.8-4.2-1.1L12 21.8l-2.5-7.2-4.2 1.1 1.9-3.8-3.1-2.8 4.4-.6-1-3.7 2.9 1.3z"/><path d="M12 8.6V20.5" fill="none" stroke="rgba(120,53,15,.4)" stroke-width="1" stroke-linecap="round"/></svg>`;
 
 function shirtRnd(min, max) {
   return (min + Math.random() * (max - min)).toFixed(2);
@@ -309,6 +318,21 @@ function buildShirtLayer() {
   for (let i = 0; i < 22; i++) {
     petals += `<i style="left:${shirtRnd(2, 97)}%;--s:${shirtRnd(8, 14)}px;--sw:${shirtRnd(30, 74)}px;--dur:${shirtRnd(8, 14)}s;--dl:${(-shirtRnd(0, 14)).toFixed(2)}s"></i>`;
   }
+  let spaceStars = "";
+  for (let i = 0; i < 24; i++) {
+    const big = i % 6 === 0;
+    const sz = big ? shirtRnd(8, 11) : shirtRnd(2, 3.6);
+    spaceStars += `<i class="${big ? "big" : ""}" style="left:${shirtRnd(3, 97)}%;top:${shirtRnd(3, 94)}%;width:${sz}px;height:${sz}px;animation-delay:${shirtRnd(0, 3)}s;animation-duration:${shirtRnd(2.2, 4.4)}s"></i>`;
+  }
+  let bubbles = "";
+  for (let i = 0; i < 14; i++) {
+    bubbles += `<i style="left:${shirtRnd(3, 97)}%;--s:${shirtRnd(5, 12)}px;--dx:${shirtRnd(-16, 18)}px;--dur:${shirtRnd(8, 13)}s;--dl:${(-shirtRnd(0, 12)).toFixed(2)}s"></i>`;
+  }
+  let leaves = "";
+  const leafColors = ["#fbbf24", "#f59e0b", "#f97316", "#ea580c", "#dc2626", "#d97706", "#fb923c"];
+  for (let i = 0; i < 20; i++) {
+    leaves += `<i style="left:${shirtRnd(2, 97)}%;--s:${shirtRnd(14, 24)}px;--sw:${shirtRnd(34, 68)}px;--rot:${shirtRnd(120, 220)}deg;--dur:${shirtRnd(8, 13)}s;--dl:${(-shirtRnd(0, 13)).toFixed(2)}s;--c:${leafColors[i % leafColors.length]}">${LEAF_SVG}</i>`;
+  }
   layer.innerHTML = `
     <div class="shirt shirt-aurora">
       <span class="aur a1"></span><span class="aur a2"></span><span class="aur a3"></span>
@@ -319,6 +343,21 @@ function buildShirtLayer() {
       <span class="sak-glow g1"></span><span class="sak-glow g2"></span>
       ${SAKURA_BRANCH_SVG}
       <div class="sh-petals">${petals}</div>
+    </div>
+    <div class="shirt shirt-space">
+      <span class="sp-nebula n1"></span><span class="sp-nebula n2"></span>
+      <span class="sp-planet"></span>
+      <div class="sp-stars">${spaceStars}</div>
+      <div class="sp-shooters"><i style="--dl:0s"></i><i style="--dl:3.2s"></i><i style="--dl:6.1s"></i></div>
+    </div>
+    <div class="shirt shirt-ocean">
+      <span class="oc-light l1"></span><span class="oc-light l2"></span>
+      ${OCEAN_WAVES_HTML}
+      <div class="oc-bubbles">${bubbles}</div>
+    </div>
+    <div class="shirt shirt-autumn">
+      <span class="au-glow g1"></span><span class="au-glow g2"></span>
+      <div class="au-leaves">${leaves}</div>
     </div>`;
 }
 
