@@ -6,6 +6,7 @@ import { state } from "../state/store.js";
 import { hexToRgb } from "./theme.js";
 import { esc } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
+import { refreshEventsCalendar } from "./eventsCalendar.js";
 
 export const PET_AVATARS = ["🐶", "🐱", "🐰", "🐹", "🐦", "🐠", "🐢", "🦜", "🐴", "🦔", "🐍", "🦎"];
 
@@ -63,6 +64,7 @@ export function renderPets() {
   renderPetEvents();
   renderPetVisits();
   renderPetsStrip();
+  refreshEventsCalendar();
 }
 
 export function renderPetsStrip() {

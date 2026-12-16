@@ -27,6 +27,7 @@ import "./ui/syncSettings.js";
 import "./utils/csv.js";
 import "./utils/backup.js";
 import "./ui/settings.js";
+import "./ui/eventsCalendar.js";
 
 onAuthStateChanged(auth, user => {
   if (state.currentUser && (!user || user.uid !== state.currentUser.uid)) stopSessionTracking();
@@ -169,6 +170,7 @@ onAuthStateChanged(auth, user => {
     document.getElementById("profile-view").style.display = "none";
     document.getElementById("ops-view").style.display = "none";
     document.getElementById("calendar-view").style.display = "none";
+    document.getElementById("events-view").style.display = "none";
     document.getElementById("updates-view").style.display = "none";
     document.getElementById("premium-view").style.display = "none";
     document.getElementById("cat-overlay").style.display = "none";

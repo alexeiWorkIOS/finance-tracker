@@ -43,7 +43,7 @@ export function renderUpdates() {
 
 export function openUpdates(returnTo) {
   state.updatesReturn = returnTo || "profile";
-  ["app-view", "profile-view", "ops-view", "calendar-view"].forEach(id => {
+  ["app-view", "profile-view", "ops-view", "calendar-view", "events-view"].forEach(id => {
     document.getElementById(id).style.display = "none";
   });
   document.getElementById("settings-overlay").style.display = "none";

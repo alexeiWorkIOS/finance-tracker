@@ -10,6 +10,10 @@ export function anyUtilityReminderOn() {
   return !!(state.notifPrefs.meterEnabled || state.notifPrefs.paymentEnabled);
 }
 
+function anyPushReminderOn() {
+  return anyUtilityReminderOn() || !!state.notifPrefs.carEnabled || !!state.notifPrefs.petEnabled;
+}
+
 export async function saveNotifPatch(patch, opts) {
   if (!state.currentUser) return false;
   try {
@@ -33,7 +37,7 @@ function pushErrorText() {
 export async function syncPushToken() {
   if (!state.currentUser) return false;
   if (!("Notification" in window) || Notification.permission !== "granted") return false;
-  if (!state.notifPrefs.daily && !anyUtilityReminderOn() && !state.notifPrefs.carEnabled) return false;
+  if (!state.notifPrefs.daily && !anyPushReminderOn()) return false;
   const token = await ensureToken();
   if (!token) return false;
   return saveNotifPatch(tokenPatch(token), { silent: true });
@@ -82,7 +86,7 @@ export async function disableNotifications() {
   if (!state.currentUser) return;
   state.notifPrefs.daily = false;
   const patch = { daily: false };
-  if (!anyUtilityReminderOn()) {
+  if (!anyPushReminderOn()) {
     patch.enabled = false;
     state.notifPrefs.enabled = false;
   }
@@ -129,6 +133,28 @@ export function renderNotificationUI(perm, pushError) {
   if (status) status.textContent = msg;
   renderUtilityNotifUI(p);
   renderCarNotifUI(p);
+  renderPetNotifUI(p);
+}
+
+export function renderPetNotifUI(perm) {
+  const toggle = document.getElementById("pet-reminder-toggle");
+  const row = document.getElementById("pet-reminder-settings");
+  const status = document.getElementById("pet-notif-status");
+  const timeEl = document.getElementById("pet-reminder-time");
+  if (!toggle) return;
+  const p = perm || (("Notification" in window) ? Notification.permission : "denied");
+  const unsupported = !("serviceWorker" in navigator) || !("Notification" in window);
+  state.notifPrefs.petTime = utilityNotifTime(state.notifPrefs.petTime);
+  if (timeEl) timeEl.value = state.notifPrefs.petTime;
+  const on = !!state.notifPrefs.petEnabled && p === "granted";
+  toggle.checked = on;
+  if (row) row.style.display = on ? "flex" : "none";
+  let msg = "";
+  if (unsupported) msg = "В этом браузере уведомления недоступны.";
+  else if (p === "denied") msg = "Уведомления заблокированы. Разрешите их в настройках браузера.";
+  else if (!on) msg = "Включите — сообщим заранее о прививках и обработках питомцев.";
+  else msg = "Включено — проверяем события каждый день в " + state.notifPrefs.petTime + ".";
+  if (status) status.textContent = msg;
 }
 
 export function renderCarNotifUI(perm) {
@@ -239,7 +265,9 @@ export async function loadNotificationSettings() {
         paymentDay: notifDay(d.paymentDay, 25, 20, 25),
         paymentTime: utilityNotifTime(d.paymentTime),
         carEnabled: !!d.carEnabled,
-        carTime: utilityNotifTime(d.carTime)
+        carTime: utilityNotifTime(d.carTime),
+        petEnabled: !!d.petEnabled,
+        petTime: utilityNotifTime(d.petTime)
       };
     }
   } catch (e) { console.error("load notif", e); }
@@ -291,7 +319,7 @@ export async function disableUtilityReminder(kind) {
   state.notifPrefs[kind + "Enabled"] = false;
   const patch = {};
   patch[kind + "Enabled"] = false;
-  if (!state.notifPrefs.daily && !anyUtilityReminderOn()) {
+  if (!state.notifPrefs.daily && !anyPushReminderOn()) {
     patch.enabled = false;
     state.notifPrefs.enabled = false;
   }
@@ -351,7 +379,7 @@ export async function enableCarReminder() {
 export async function disableCarReminder() {
   state.notifPrefs.carEnabled = false;
   const patch = { carEnabled: false };
-  if (!state.notifPrefs.daily && !anyUtilityReminderOn()) {
+  if (!state.notifPrefs.daily && !anyPushReminderOn()) {
     patch.enabled = false;
     state.notifPrefs.enabled = false;
   }
@@ -367,6 +395,57 @@ export async function saveCarReminderTime() {
     await saveNotifPatch({ carTime: time }, { silent: true });
   }
   renderCarNotifUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+export async function enablePetReminder() {
+  if (!state.currentUser) return false;
+  const perm = await requestNotificationPermission();
+  if (perm !== "granted") {
+    renderNotificationUI(perm);
+    return false;
+  }
+  const token = await ensureToken();
+  if (!token) {
+    renderNotificationUI(perm);
+    const status = document.getElementById("pet-notif-status");
+    if (status) status.textContent = "Не удалось подключить push: " + pushErrorText() + ".";
+    return false;
+  }
+  const timeEl = document.getElementById("pet-reminder-time");
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const patch = { ...tokenPatch(token), enabled: true, tz, petEnabled: true, petTime: time };
+  const ok = await saveNotifPatch(patch);
+  if (!ok) {
+    renderNotificationUI(perm);
+    return false;
+  }
+  state.notifPrefs.enabled = true;
+  state.notifPrefs.petEnabled = true;
+  state.notifPrefs.petTime = time;
+  renderNotificationUI(perm);
+  return true;
+}
+
+export async function disablePetReminder() {
+  state.notifPrefs.petEnabled = false;
+  const patch = { petEnabled: false };
+  if (!state.notifPrefs.daily && !anyPushReminderOn()) {
+    patch.enabled = false;
+    state.notifPrefs.enabled = false;
+  }
+  await saveNotifPatch(patch, { silent: true });
+  renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+export async function savePetReminderTime() {
+  const timeEl = document.getElementById("pet-reminder-time");
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  state.notifPrefs.petTime = time;
+  if (state.currentUser && state.notifPrefs.petEnabled) {
+    await saveNotifPatch({ petTime: time }, { silent: true });
+  }
+  renderPetNotifUI(("Notification" in window) ? Notification.permission : "denied");
 }
 
 export function utilityReminderStillUseful(kind) {
@@ -461,6 +540,20 @@ if (carToggle) {
   };
 }
 if (carTime) carTime.onchange = saveCarReminderTime;
+
+const petToggle = document.getElementById("pet-reminder-toggle");
+const petTime = document.getElementById("pet-reminder-time");
+if (petToggle) {
+  petToggle.onchange = async () => {
+    if (petToggle.checked) {
+      const ok = await enablePetReminder();
+      if (!ok) petToggle.checked = false;
+    } else {
+      await disablePetReminder();
+    }
+  };
+}
+if (petTime) petTime.onchange = savePetReminderTime;
 
 ["meter", "payment"].forEach(kind => {
   const toggle = document.getElementById("utility-" + kind + "-toggle");

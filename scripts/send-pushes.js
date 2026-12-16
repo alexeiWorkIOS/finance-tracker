@@ -238,7 +238,50 @@ function buildRecurringQueue(data, now, recs) {
   return queue;
 }
 
-function buildReminderQueue(data, now, cars, recs) {
+/* Напоминания о событиях питомцев: за 3 дня, за 1 день и в день события. */
+const PET_DAY_STEPS = [3, 1, 0];
+
+function dateStrOfTs(ts, tz) {
+  const ms = Number(ts) || 0;
+  if (!ms) return null;
+  try { return localNow(new Date(ms), tz || "UTC").date; } catch (e) { return null; }
+}
+
+function buildPetQueue(data, now, pets, petEvents, tz) {
+  const queue = [];
+  if (!data.petEnabled || !petEvents || !petEvents.length) return queue;
+  const target = parseTime(data.petTime, "10:00");
+  if (now.hour * 60 + now.minute < target.hour * 60 + target.minute) return queue;
+  const sent = (data.petSent && typeof data.petSent === "object") ? data.petSent : {};
+  const petById = {};
+  (pets || []).forEach(p => { petById[p.id] = p; });
+
+  petEvents.forEach(ev => {
+    const dateStr = dateStrOfTs(ev.date, tz);
+    if (!dateStr) return;
+    const days = daysUntil(dateStr, now);
+    if (days === null || days < 0) return;
+    let step = null;
+    for (const s of PET_DAY_STEPS) if (days <= s) step = s;
+    if (step === null) return;
+    const key = ev.id + "|" + dateStr + "|" + step;
+    if (sent[key]) return;
+    const p = petById[ev.petId];
+    const petName = p ? [p.avatar || "", p.name || "Питомец"].filter(Boolean).join(" ") : "Питомец";
+    const title = shortenText(ev.title || "Событие", 60);
+    const dayLabel = dateStr.slice(8, 10) + "." + dateStr.slice(5, 7);
+    queue.push({
+      field: "petSent." + key,
+      title: "Событие питомца: " + title,
+      body: petName + " — " + dayText(days) + " (" + dayLabel + ").",
+      tag: "pet-event"
+    });
+  });
+
+  return queue;
+}
+
+function buildReminderQueue(data, now, cars, recs, pets, petEvents) {
   const queue = [];
   const dailyEnabled = data.daily !== undefined ? !!data.daily : !!data.enabled;
 
@@ -271,6 +314,7 @@ function buildReminderQueue(data, now, cars, recs) {
 
   queue.push(...buildCarQueue(data, now, cars || []));
   queue.push(...buildRecurringQueue(data, now, recs || []));
+  queue.push(...buildPetQueue(data, now, pets || [], petEvents || [], data.tz));
 
   return queue;
 }
@@ -312,7 +356,24 @@ async function sendReminders(db) {
       console.error("recurring load failed for " + docSnap.id, e);
     }
 
-    const queue = buildReminderQueue(data, now, cars, recs);
+    let pets = [];
+    let petEvents = [];
+    if (data.petEnabled) {
+      try {
+        const petsSnap = await db.collection("users").doc(docSnap.id).collection("pets").get();
+        pets = petsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        console.error("pets load failed for " + docSnap.id, e);
+      }
+      try {
+        const eventsSnap = await db.collection("users").doc(docSnap.id).collection("petEvents").get();
+        petEvents = eventsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        console.error("petEvents load failed for " + docSnap.id, e);
+      }
+    }
+
+    const queue = buildReminderQueue(data, now, cars, recs, pets, petEvents);
     if (!queue.length) continue;
 
     tasks.push((async () => {

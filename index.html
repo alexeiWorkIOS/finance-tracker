@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261216m">
+  <link rel="stylesheet" href="./styles/app.css?v=20261216o">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -19,6 +19,7 @@
     <div class="ny-tree"><b></b><i class="t1"></i><i class="t2"></i><i class="t3"></i></div>
     <div class="ny-gifts"><i><b></b></i><i><b></b></i><i><b></b></i></div>
   </div>
+  <div class="shirt-deco" id="shirt-deco" aria-hidden="true"></div>
   <div id="auth-view" class="card" style="display:none; margin-top:40px;">
     <h3 style="margin:0 0 8px; text-align:center;">Вход в MyCash</h3>
     <input type="email" id="email" placeholder="Электронная почта">
@@ -166,6 +167,14 @@
         </span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
+      <button class="events-strip" id="open-events" aria-label="Открыть календарь событий" data-home-section="events" data-home-title="Календарь">
+        <span class="events-strip-ico" aria-hidden="true" data-icon="calendar-days" data-icon-size="18"></span>
+        <span class="events-strip-text">
+          <span class="events-strip-title">Календарь</span>
+          <span class="events-strip-sub" id="events-strip-sub">Платежи, ОСАГО и события питомцев</span>
+        </span>
+        <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
+      </button>
     </div>
     <div class="card add-card" id="add-form">
       <div class="add-head">
@@ -279,6 +288,34 @@
         <i class="heatmap-cell lvl0"></i><i class="heatmap-cell lvl1"></i><i class="heatmap-cell lvl2"></i><i class="heatmap-cell lvl3"></i><i class="heatmap-cell lvl4"></i>
         <span>Больше</span>
       </div>
+    </div>
+  </div>
+
+  <div id="events-view" style="display:none;">
+    <div class="top-bar">
+      <button class="link-btn" id="events-back"><span class="ico-wrap" data-icon="chevron-left"></span>Назад</button>
+      <span style="font-weight:700; color:var(--text);">Календарь событий</span>
+    </div>
+    <div class="card ev-card">
+      <div class="ev-nav">
+        <button class="ev-nav-btn" id="ev-prev" type="button" aria-label="Предыдущий месяц"><span data-icon="chevron-left" data-icon-size="18"></span></button>
+        <div class="ev-month" id="ev-month">—</div>
+        <button class="ev-nav-btn" id="ev-next" type="button" aria-label="Следующий месяц"><span data-icon="chevron-right" data-icon-size="18"></span></button>
+      </div>
+      <div class="ev-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+      <div class="ev-grid" id="ev-grid"></div>
+      <div class="ev-legend">
+        <span><i style="background:#8b5cf6"></i>Регулярные платежи</span>
+        <span><i style="background:#f97316"></i>Машина</span>
+        <span><i style="background:#10b981"></i>Питомцы</span>
+      </div>
+    </div>
+    <div class="card ev-day-card">
+      <div class="ev-day-head">
+        <span id="ev-day-title">—</span>
+        <button class="ev-today-btn" id="ev-today" type="button">Сегодня</button>
+      </div>
+      <div class="ev-day-list" id="ev-day-list"></div>
     </div>
   </div>
 
@@ -978,6 +1015,56 @@
             <button class="seg-btn" data-theme-val="pastel"><span class="theme-swatch" style="--s1:#fdf6f1;--s2:#fb923c;--s3:#ecfdf5"></span>Пастель</button>
             <button class="seg-btn" data-theme-val="ios"><span class="theme-swatch" style="--s1:#f2f2f7;--s2:#007aff;--s3:#5ac8fa"></span>iOS</button>
           </div>
+          <div class="set-sub">Рубашки</div>
+          <div class="seg shirts-seg" id="shirt-seg">
+            <button class="seg-btn sel" type="button" data-shirt-val="none">
+              <svg class="shirt-ico" viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="29" height="29" rx="9" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.6" stroke-dasharray="3 3"/>
+                <circle cx="16" cy="16" r="6.5" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.8"/>
+                <path d="M11.4 20.6l9.2-9.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span>Без рубашки</span>
+            </button>
+            <button class="seg-btn" type="button" data-shirt-val="aurora">
+              <svg class="shirt-ico" viewBox="0 0 32 32" aria-hidden="true">
+                <defs>
+                  <linearGradient id="shIcAuroraBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
+                  <linearGradient id="shIcAuroraRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+                </defs>
+                <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#shIcAuroraBg)"/>
+                <path d="M4.5 14c4.2-6.4 8.2-7.4 11.4-5.2 3 2 6 5 11.4.8" fill="none" stroke="url(#shIcAuroraRib)" stroke-width="2.7" stroke-linecap="round"/>
+                <path d="M4.5 20.2c4.2-4.4 8.4-4.4 12.2-1.2 3.2 2.6 6.2 3.8 10.3-.4" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" opacity=".78"/>
+                <path d="M5 25.4c3.6-2.4 7-2.4 10.4-.6 3.2 1.7 6.3 1.9 10.2-.6" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+                <circle cx="8.6" cy="8.6" r="1.15" fill="#e0f2fe"/>
+                <circle cx="21.8" cy="7" r=".9" fill="#bae6fd"/>
+                <circle cx="16.4" cy="24.6" r="1" fill="#c4b5fd"/>
+                <circle cx="24.4" cy="22.8" r=".8" fill="#99f6e4"/>
+              </svg>
+              <span>Аврора</span>
+            </button>
+            <button class="seg-btn" type="button" data-shirt-val="sakura">
+              <svg class="shirt-ico" viewBox="0 0 32 32" aria-hidden="true">
+                <defs>
+                  <linearGradient id="shIcSakuraBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1f5"/><stop offset="1" stop-color="#fce7f3"/></linearGradient>
+                  <linearGradient id="shIcSakuraPetal" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f472b6"/><stop offset=".6" stop-color="#f9a8d4"/><stop offset="1" stop-color="#fce7f3"/></linearGradient>
+                </defs>
+                <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#shIcSakuraBg)"/>
+                <g transform="translate(16 16.4)">
+                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(0)"/>
+                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(72)"/>
+                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(144)"/>
+                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(216)"/>
+                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(288)"/>
+                  <circle cx="0" cy="0" r="2.1" fill="#fde68a"/>
+                  <circle cx="-.6" cy="-.5" r=".6" fill="#f59e0b" opacity=".65"/>
+                </g>
+                <path d="M6.6 9.4c1.6-1.6 3.1-1.5 4.1-.4-1.4.3-2.5 1.2-3 2.5-1 .1-1.6-.6-1.1-2.1Z" fill="#f9a8d4" opacity=".85"/>
+                <circle cx="25.2" cy="25.4" r="1" fill="#fbcfe8"/>
+              </svg>
+              <span>Сакура</span>
+            </button>
+          </div>
+          <div class="shirt-hint">Эффекты поверх любой темы — цвета темы не меняются.</div>
         </div>
       </details>
 
@@ -1109,6 +1196,27 @@
               <input type="time" id="car-reminder-time" value="10:00" aria-label="Время напоминания по машине">
             </div>
             <div class="notif-status" id="car-notif-status"></div>
+          </div>
+          <div class="set-sub">Питомцы</div>
+          <div class="notif-box">
+            <div class="notif-row">
+              <div class="notif-row-text">
+                <div class="notif-row-title">События питомцев</div>
+                <div class="notif-row-sub">Прививки, обработки и визиты</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="pet-reminder-toggle">
+                <span class="track"></span>
+              </label>
+            </div>
+            <div class="notif-row notif-subrow" id="pet-reminder-settings" style="display:none;">
+              <div class="notif-row-text">
+                <div class="notif-row-title">Время напоминания</div>
+                <div class="notif-row-sub">За 3 дня, за 1 день и в день события</div>
+              </div>
+              <input type="time" id="pet-reminder-time" value="10:00" aria-label="Время напоминания о событиях питомцев">
+            </div>
+            <div class="notif-status" id="pet-notif-status"></div>
           </div>
         </div>
       </details>
@@ -1398,7 +1506,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261216c"></script>
+  <script type="module" src="./src/main.js?v=20261216e"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

@@ -9,6 +9,7 @@ import { state } from "../state/store.js";
 import { esc, fmt } from "../utils/format.js";
 import { resolveIconName, svgIcon } from "../utils/icons.js";
 import { enableRecurringReminder } from "./notifications.js";
+import { refreshEventsCalendar } from "./eventsCalendar.js";
 
 const ACC_LABEL = { card: "Карта", cash: "Наличка", savings: "Копилка" };
 
@@ -107,6 +108,7 @@ function renderRecurring() {
     };
     box.appendChild(row);
   });
+  refreshEventsCalendar();
 }
 
 function fillDaySelect() {

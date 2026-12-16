@@ -8,6 +8,7 @@ import { esc, fmt } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
 import { CAR_BRANDS, carBrandById, carIconHtml } from "../utils/carBrands.js";
 import { dateInputToTs, tintHex } from "./pets.js";
+import { refreshEventsCalendar } from "./eventsCalendar.js";
 
 export { CAR_BRANDS };
 
@@ -148,6 +149,7 @@ export function renderCars() {
   renderCarStats();
   renderCarExpenses();
   renderCarStrip();
+  refreshEventsCalendar();
 }
 
 export function renderCarStrip() {
