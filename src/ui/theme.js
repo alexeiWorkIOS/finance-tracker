@@ -6,7 +6,7 @@ import { renderAvatar } from "./avatar.js";
 import { render } from "./home.js";
 import { renderRates } from "./rates.js";
 
-export const THEMES = ["light", "dark", "gray", "custom", "ny-light", "ny-dark", "soft", "glass", "mono", "bank", "pastel", "ios"];
+export const THEMES = ["light", "dark", "gray", "custom", "ny-light", "ny-dark", "aurora", "soft", "glass", "mono", "bank", "pastel", "ios"];
 
 export const CUSTOM_DEFAULTS = {
   bg: "#eef2ff", surface: "#ffffff", accent: "#4f46e5", text: "#1f2937",
@@ -158,6 +158,7 @@ export function applyTheme(t) {
     document.body.classList.remove("custom-dark");
     const colors = {
       dark: "#0f172a", gray: "#dfe3e8", "ny-light": "#f3f8ff", "ny-dark": "#0b1220",
+      aurora: "#0a1c2a",
       soft: "#e8ecf2", glass: "#2563eb", mono: "#ffffff", bank: "#eef2f7",
       pastel: "#fdf6f1", ios: "#f2f2f7"
     };
@@ -371,6 +372,25 @@ export function applyShirt(s) {
 }
 
 buildShirtLayer();
+
+function buildAuroraDeco() {
+  const layer = document.getElementById("aurora-deco");
+  if (!layer) return;
+  let stars = "";
+  for (let i = 0; i < 26; i++) {
+    const big = i % 7 === 0;
+    const sz = big ? shirtRnd(7, 10) : shirtRnd(2, 3.8);
+    stars += `<i class="${big ? "big" : ""}" style="left:${shirtRnd(2, 98)}%;top:${shirtRnd(2, 94)}%;width:${sz}px;height:${sz}px;animation-delay:${shirtRnd(0, 3)}s;animation-duration:${shirtRnd(2.4, 4.8)}s"></i>`;
+  }
+  let dust = "";
+  for (let i = 0; i < 14; i++) {
+    dust += `<i style="left:${shirtRnd(3, 97)}%;--s:${shirtRnd(2.5, 5)}px;--dx:${shirtRnd(-26, 30)}px;--dur:${shirtRnd(9, 16)}s;--dl:${(-shirtRnd(0, 15)).toFixed(2)}s"></i>`;
+  }
+  layer.innerHTML = `<span class="ta-aur ta-a1"></span><span class="ta-aur ta-a2"></span><span class="ta-aur ta-a3"></span>` +
+    `<div class="ta-stars">${stars}</div><div class="ta-dust">${dust}</div>`;
+}
+
+buildAuroraDeco();
 
 document.querySelectorAll("#shirt-seg .seg-btn").forEach(b => {
   b.onclick = () => applyShirt(b.dataset.shirtVal);

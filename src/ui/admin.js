@@ -44,6 +44,30 @@ export function presenceText(lastSeen) {
   return new Date(lastSeen).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
 }
 
+export function activityPercent(u, now) {
+  now = now || Date.now();
+  const minutes = (Number(u && u.totalTime) || 0) / 60000;
+  if (minutes <= 0) return 0;
+  const timePct = Math.min(100, (minutes / 120) * 100);
+  const last = Number(u && u.lastSeen) || 0;
+  let factor = 0.25;
+  if (last) {
+    const days = Math.max(0, now - last) / 86400000;
+    if (days <= 1) factor = 1;
+    else if (days <= 7) factor = 0.8;
+    else if (days <= 30) factor = 0.55;
+    else factor = 0.3;
+  }
+  return Math.max(0, Math.round(Math.min(100, timePct * factor)));
+}
+
+export function activityLevel(pct) {
+  if (pct <= 20) return "low";
+  if (pct <= 40) return "mid";
+  if (pct <= 60) return "warn";
+  return "high";
+}
+
 export function loadAdminSpaces(users) {
   const codes = [...new Set(users
     .map(u => String(u.syncCode || "").trim().toUpperCase())
@@ -118,6 +142,13 @@ export function renderAdmin() {
     const peerNames = peers.map(p => p.name || "Без имени");
     const peerTitle = peers.map(p => (p.name || "Без имени") + (p.publicId ? " · " + p.publicId : "")).join(", ");
     const peerLabel = peers.map(p => (p.name || "Без имени") + (p.publicId ? " (" + p.publicId + ")" : "")).join(", ");
+    const actPct = activityPercent(u, now);
+    const actLvl = activityLevel(actPct);
+    const actTitle = "Активность " + actPct + "%" + (u.totalTime ? " · " + formatDuration(u.totalTime) + " в приложении" : "");
+    const activityHtml = "<div class='admin-activity act-" + actLvl + "' title='" + esc(actTitle) + "'>" +
+      "<div class='admin-activity-head'><span>Активность</span><b>" + actPct + "%</b></div>" +
+      "<div class='admin-activity-track' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + actPct + "' aria-label='Активность пользователя'>" +
+      "<i class='admin-activity-fill lvl-" + actLvl + "' style='width:" + actPct + "%'></i></div></div>";
 
     const item = document.createElement("div");
     item.className = "admin-item" + (isOpen ? " open" : "") + (isSynced ? " synced" : "");
@@ -136,7 +167,7 @@ export function renderAdmin() {
       (isSynced
         ? "<div class='admin-sync-with' title='" + esc(peerTitle) + "'>Синхронизация с <b>" +
           esc(peerLabel) + "</b></div>"
-        : "") + "</div>" +
+        : "") + activityHtml + "</div>" +
       "<div class='admin-time'><div class='admin-time-val'>" + formatDuration(u.totalTime) + "</div>" +
       "<div class='admin-time-sub'>в приложении</div></div>" +
       "<span class='admin-caret'>" + svgIcon("chevron-right", 14) + "</span>";
