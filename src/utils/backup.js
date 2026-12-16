@@ -21,7 +21,7 @@ import { getCarCol, getCarExpenseCol } from "../ui/cars.js";
 import { state } from "../state/store.js";
 
 const FORMAT = 1;
-const SETTINGS_KEYS = ["theme", "currency", "gender"];
+const SETTINGS_KEYS = ["theme", "shirt", "currency", "gender"];
 
 function setStatus(text, kind) {
   const el = document.getElementById("backup-status");

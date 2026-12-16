@@ -8,10 +8,12 @@ import { state } from "../state/store.js";
 import { applyHomeSections, renderHomeSectionsSettings } from "./homeSections.js";
 import { startUtilityReminderTimer } from "./notifications.js";
 import { subscribeUsersCount } from "./profileStats.js";
-import { applyTheme, setCurrency, setGender, syncCustomInputs, updateCustomSwatch } from "./theme.js";
+import { applyShirt, applyTheme, setCurrency, setGender, syncCustomInputs, updateCustomSwatch } from "./theme.js";
 import { renderWhatsNew } from "./whatsNew.js";
 
 applyTheme(localStorage.getItem("theme") || "light");
+
+applyShirt(localStorage.getItem("shirt") || "none");
 
 applyHomeSections();
 

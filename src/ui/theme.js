@@ -261,3 +261,78 @@ document.getElementById("palette-done").onclick = closePalette;
 document.getElementById("palette-overlay").onclick = (e) => {
   if (e.target.id === "palette-overlay") closePalette();
 };
+
+/* ===== Рубашки: визуальные эффекты поверх любой темы ===== */
+export const SHIRTS = ["none", "aurora", "sakura"];
+
+const SAKURA_BRANCH_SVG = `
+  <svg class="sak-branch" viewBox="0 0 200 140" aria-hidden="true">
+    <path d="M205 4 C176 10 156 26 136 32 C114 39 96 52 74 56" fill="none" stroke="#6b4a3a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M152 23 C142 14 128 9 112 8" fill="none" stroke="#7c5643" stroke-width="3" stroke-linecap="round"/>
+    <path d="M118 39 C110 46 100 52 88 58" fill="none" stroke="#7c5643" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M170 14 C166 26 160 34 154 42" fill="none" stroke="#7c5643" stroke-width="2.5" stroke-linecap="round"/>
+    <g fill="#f9a8d4">
+      <g transform="translate(115 10)"><circle cx="0" cy="-7" r="6"/><circle cx="7" cy="-2" r="6"/><circle cx="4" cy="6" r="6"/><circle cx="-4" cy="6" r="6"/><circle cx="-7" cy="-2" r="6"/></g>
+      <g transform="translate(74 56)" fill="#fbcfe8"><circle cx="0" cy="-8" r="7"/><circle cx="8" cy="-2" r="7"/><circle cx="5" cy="7" r="7"/><circle cx="-5" cy="7" r="7"/><circle cx="-8" cy="-2" r="7"/></g>
+      <g transform="translate(140 36) scale(.85)" fill="#f472b6"><circle cx="0" cy="-7" r="6"/><circle cx="7" cy="-2" r="6"/><circle cx="4" cy="6" r="6"/><circle cx="-4" cy="6" r="6"/><circle cx="-7" cy="-2" r="6"/></g>
+      <g transform="translate(166 40) scale(.75)" fill="#fbcfe8"><circle cx="0" cy="-7" r="6"/><circle cx="7" cy="-2" r="6"/><circle cx="4" cy="6" r="6"/><circle cx="-4" cy="6" r="6"/><circle cx="-7" cy="-2" r="6"/></g>
+      <g transform="translate(96 48) scale(.62)" fill="#f9a8d4"><circle cx="0" cy="-7" r="6"/><circle cx="7" cy="-2" r="6"/><circle cx="4" cy="6" r="6"/><circle cx="-4" cy="6" r="6"/><circle cx="-7" cy="-2" r="6"/></g>
+    </g>
+    <g fill="#fde68a">
+      <circle cx="115" cy="10" r="3"/><circle cx="74" cy="56" r="3"/><circle cx="140" cy="36" r="2.6"/><circle cx="166" cy="40" r="2.4"/><circle cx="96" cy="48" r="2.2"/>
+    </g>
+  </svg>`;
+
+function shirtRnd(min, max) {
+  return (min + Math.random() * (max - min)).toFixed(2);
+}
+
+function buildShirtLayer() {
+  let layer = document.getElementById("shirt-deco");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.id = "shirt-deco";
+    layer.className = "shirt-deco";
+    layer.setAttribute("aria-hidden", "true");
+    document.body.appendChild(layer);
+  }
+  let stars = "";
+  for (let i = 0; i < 20; i++) {
+    const sz = shirtRnd(2, 3.8);
+    stars += `<i style="left:${shirtRnd(3, 97)}%;top:${shirtRnd(3, 93)}%;width:${sz}px;height:${sz}px;animation-delay:${shirtRnd(0, 3)}s;animation-duration:${shirtRnd(2.4, 4.8)}s"></i>`;
+  }
+  let motes = "";
+  for (let i = 0; i < 14; i++) {
+    motes += `<i class="${i % 2 ? "alt" : ""}" style="left:${shirtRnd(3, 97)}%;--s:${shirtRnd(3.5, 6)}px;--dx:${shirtRnd(-36, 40)}px;--dur:${shirtRnd(8, 14)}s;--dl:${(-shirtRnd(0, 12)).toFixed(2)}s"></i>`;
+  }
+  let petals = "";
+  for (let i = 0; i < 22; i++) {
+    petals += `<i style="left:${shirtRnd(2, 97)}%;--s:${shirtRnd(8, 14)}px;--sw:${shirtRnd(30, 74)}px;--dur:${shirtRnd(8, 14)}s;--dl:${(-shirtRnd(0, 14)).toFixed(2)}s"></i>`;
+  }
+  layer.innerHTML = `
+    <div class="shirt shirt-aurora">
+      <span class="aur a1"></span><span class="aur a2"></span><span class="aur a3"></span>
+      <div class="sh-stars">${stars}</div>
+      <div class="sh-motes">${motes}</div>
+    </div>
+    <div class="shirt shirt-sakura">
+      <span class="sak-glow g1"></span><span class="sak-glow g2"></span>
+      ${SAKURA_BRANCH_SVG}
+      <div class="sh-petals">${petals}</div>
+    </div>`;
+}
+
+export function applyShirt(s) {
+  if (!SHIRTS.includes(s)) s = "none";
+  document.body.dataset.shirt = s;
+  localStorage.setItem("shirt", s);
+  document.querySelectorAll("#shirt-seg .seg-btn").forEach(b => {
+    b.classList.toggle("sel", (b.dataset.shirtVal || "none") === s);
+  });
+}
+
+buildShirtLayer();
+
+document.querySelectorAll("#shirt-seg .seg-btn").forEach(b => {
+  b.onclick = () => applyShirt(b.dataset.shirtVal);
+});
