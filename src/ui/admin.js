@@ -145,10 +145,11 @@ export function renderAdmin() {
     const actPct = activityPercent(u, now);
     const actLvl = activityLevel(actPct);
     const actTitle = "Активность " + actPct + "%" + (u.totalTime ? " · " + formatDuration(u.totalTime) + " в приложении" : "");
+    const actFillWidth = actPct > 0 ? "max(" + actPct + "%, 4px)" : "0%";
     const activityHtml = "<div class='admin-activity act-" + actLvl + "' title='" + esc(actTitle) + "'>" +
       "<div class='admin-activity-head'><span>Активность</span><b>" + actPct + "%</b></div>" +
       "<div class='admin-activity-track' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='" + actPct + "' aria-label='Активность пользователя'>" +
-      "<i class='admin-activity-fill lvl-" + actLvl + "' style='width:" + actPct + "%'></i></div></div>";
+      "<i class='admin-activity-fill lvl-" + actLvl + "' style='width:" + actFillWidth + "'></i></div></div>";
 
     const item = document.createElement("div");
     item.className = "admin-item" + (isOpen ? " open" : "") + (isSynced ? " synced" : "");

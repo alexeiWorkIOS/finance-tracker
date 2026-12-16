@@ -27,8 +27,19 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-self.addEventListener("fetch", () => {
-  // Позволяет браузеру разрешить установку PWA
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
+  /* Network-first для своих файлов: обновления HTML/CSS/JS подхватываются сразу,
+     без ожидания HTTP-кэша GitHub Pages. */
+  event.respondWith(
+    fetch(req, { cache: "no-store" }).catch(() =>
+      caches.match(req).then(cached => cached || Response.error())
+    )
+  );
 });
 
 /* FCM сам показывает уведомление, если в сообщении есть блок notification.
