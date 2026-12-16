@@ -398,8 +398,7 @@ function buildAuroraDeco() {
   for (let i = 0; i < 14; i++) {
     dust += `<i style="left:${shirtRnd(3, 97)}%;--s:${shirtRnd(2.5, 5)}px;--dx:${shirtRnd(-26, 30)}px;--dur:${shirtRnd(9, 16)}s;--dl:${(-shirtRnd(0, 15)).toFixed(2)}s"></i>`;
   }
-  layer.innerHTML = `<span class="ta-aur ta-a1"></span><span class="ta-aur ta-a2"></span><span class="ta-aur ta-a3"></span>` +
-    `<div class="ta-stars">${stars}</div><div class="ta-dust">${dust}</div>`;
+  layer.innerHTML = `<div class="ta-stars">${stars}</div><div class="ta-dust">${dust}</div>`;
 }
 
 buildAuroraDeco();

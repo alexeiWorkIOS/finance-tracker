@@ -2633,12 +2633,10 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
       background-color: #06131c;
       background-image:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath d='M0 160V125L150 68L300 122L470 38L610 104L760 54L900 115L1050 58L1200 118V160Z' fill='%2304101a'/%3E%3C/svg%3E"),
-        radial-gradient(900px 480px at 12% -10%, rgba(45, 212, 191, 0.2), transparent 62%),
-        radial-gradient(760px 420px at 94% 0%, rgba(139, 92, 246, 0.16), transparent 60%),
         linear-gradient(170deg, #04101a 0%, #072033 52%, #04101a 100%);
-      background-position: bottom center, 0 0, 0 0, 0 0;
-      background-size: 100% 150px, auto, auto, auto;
-      background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+      background-position: bottom center, 0 0;
+      background-size: 100% 150px, auto;
+      background-repeat: no-repeat, no-repeat;
       background-attachment: fixed;
     }
     body[data-theme="aurora"] .card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px -14px rgba(0, 0, 0, 0.65); }
@@ -2700,22 +2698,6 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
 
     .aurora-deco { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; display: none; }
     body[data-theme="aurora"] .aurora-deco { display: block; }
-    .aurora-deco .ta-aur { position: absolute; border-radius: 50%; filter: blur(64px); }
-    .aurora-deco .ta-a1 {
-      top: -26%; left: -22%; width: 136%; height: 46%;
-      background: linear-gradient(100deg, transparent 2%, rgba(45, 212, 191, 0.5) 28%, rgba(52, 211, 153, 0.4) 52%, rgba(167, 139, 250, 0.44) 76%, transparent 98%);
-      opacity: 0.5; animation: taAurSway 11s ease-in-out infinite alternate;
-    }
-    .aurora-deco .ta-a2 {
-      top: -14%; right: -34%; width: 116%; height: 36%;
-      background: linear-gradient(90deg, transparent 4%, rgba(56, 189, 248, 0.45) 36%, rgba(192, 132, 252, 0.42) 64%, transparent 96%);
-      opacity: 0.42; animation: taAurSway 14s ease-in-out -4s infinite alternate-reverse;
-    }
-    .aurora-deco .ta-a3 {
-      top: 2%; left: 12%; width: 86%; height: 22%;
-      background: radial-gradient(ellipse, rgba(94, 234, 212, 0.3), transparent 68%);
-      opacity: 0.35; filter: blur(46px); animation: taAurSway 16s ease-in-out -8s infinite alternate;
-    }
     .aurora-deco .ta-stars i {
       position: absolute; border-radius: 50%; background: #ccfbf1;
       box-shadow: 0 0 6px rgba(153, 246, 228, 0.85); opacity: 0.7;
@@ -2729,11 +2711,6 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
       position: absolute; bottom: -10px; width: var(--s, 3px); height: var(--s, 3px); border-radius: 50%;
       background: #5eead4; box-shadow: 0 0 7px rgba(94, 234, 212, 0.8);
       opacity: 0; animation: taDustRise var(--dur, 10s) linear infinite; animation-delay: var(--dl, 0s);
-    }
-    @keyframes taAurSway {
-      0% { transform: translate3d(-4%, 0, 0) rotate(-3deg) scaleY(0.9); }
-      50% { transform: translate3d(3%, 4px, 0) rotate(2deg) scaleY(1.12); }
-      100% { transform: translate3d(6%, -2px, 0) rotate(-1deg) scaleY(0.96); }
     }
     @keyframes taStarTw {
       0%, 100% { opacity: 0.2; transform: scale(0.8); }
