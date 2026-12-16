@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261216z">
+  <link rel="stylesheet" href="./styles/app.css?v=20261216aa">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -334,6 +334,15 @@
       <div class="ev-form-title" id="ev-form-title">Новое событие</div>
       <input type="text" id="ev-f-title" placeholder="Название (например, день рождения)" maxlength="60" autocomplete="off">
       <input type="date" id="ev-f-date" aria-label="Дата события">
+      <select id="ev-f-cat" aria-label="Категория события">
+        <option value="custom">Свои события</option>
+        <option value="birthday">День рождения</option>
+        <option value="holiday">Праздники</option>
+        <option value="recurring">Регулярные платежи</option>
+        <option value="car">Машина</option>
+        <option value="pet">Питомцы</option>
+        <option value="debt">Долги</option>
+      </select>
       <select id="ev-f-repeat" aria-label="Повтор события">
         <option value="none">Не повторять</option>
         <option value="monthly">Каждый месяц</option>
@@ -1605,7 +1614,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261216l"></script>
+  <script type="module" src="./src/main.js?v=20261216m"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

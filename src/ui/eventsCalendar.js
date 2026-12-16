@@ -13,6 +13,16 @@ const CAR_FIELDS = [["osago", "ОСАГО"], ["tech", "Техосмотр"], ["t
 const MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
 const COLOR = { recurring: "#8b5cf6", car: "#f97316", debt: "#ef4444", pet: "#10b981", custom: "#3b82f6", profile: "#ec4899" };
 const KIND_ORDER = { holiday: -1, recurring: 0, car: 1, debt: 2, pet: 3, profile: 4, custom: 5 };
+const CAT_STYLE = {
+  holiday: { color: "#f59e0b", icon: "sparkles" },
+  recurring: { color: COLOR.recurring, icon: "calendar-clock" },
+  car: { color: COLOR.car, icon: "car" },
+  pet: { color: COLOR.pet, icon: "paw-print" },
+  debt: { color: COLOR.debt, icon: "hand-coins" },
+  birthday: { color: COLOR.profile, icon: "cake" },
+  custom: { color: COLOR.custom, icon: "bell" }
+};
+const CAT_LABEL = { holiday: "Праздник", recurring: "Регулярный платёж", car: "Машина", pet: "Питомцы", debt: "Долг", birthday: "День рождения", custom: "Своё событие" };
 
 /* Большие праздники: показываются в календаре каждый год с красивыми иконками */
 const HOLIDAYS = [
@@ -244,13 +254,14 @@ export function eventsForMonth(y, m) {
     const overdue = days < 0;
     const repeat = e.repeat || "none";
     const repeatText = repeat === "monthly" ? "Каждый месяц" : repeat === "yearly" ? "Каждый год" : "";
-    const subParts = ["Своё событие"];
+    const cat = CAT_STYLE[e.cat] ? e.cat : (isBirthdayTitle(e.title) ? "birthday" : "custom");
+    const style = CAT_STYLE[cat];
+    const subParts = [CAT_LABEL[cat] || "Своё событие"];
     if (repeatText) subParts.push(repeatText);
     if (e.remind === false) subParts.push("без напоминания");
     if (overdue) subParts.push("просрочено на " + Math.abs(days) + " дн.");
-    const birthdayEv = isBirthdayTitle(e.title);
     add(day, {
-      kind: "custom", cat: birthdayEv ? "birthday" : "custom", id: e.id, icon: birthdayEv ? "cake" : "bell", color: birthdayEv ? COLOR.profile : COLOR.custom,
+      kind: "custom", cat, id: e.id, icon: style.icon, color: style.color,
       title: e.title || "Событие", sub: subParts.join(" · "),
       overdue,
       link: { type: "custom", id: e.id }
@@ -674,12 +685,14 @@ function openEventForm(id) {
   const titleEl = document.getElementById("ev-form-title");
   const titleIn = document.getElementById("ev-f-title");
   const dateIn = document.getElementById("ev-f-date");
+  const catIn = document.getElementById("ev-f-cat");
   const repeatIn = document.getElementById("ev-f-repeat");
   const remindIn = document.getElementById("ev-f-remind");
   const delBtn = document.getElementById("ev-f-del");
   if (titleEl) titleEl.textContent = ev ? "Изменить событие" : "Новое событие";
   if (titleIn) titleIn.value = ev ? (ev.title || "") : "";
   if (dateIn) dateIn.value = ev && parseDateStr(ev.date) ? ev.date : dateKey(viewYear, viewMonth, selectedDay);
+  if (catIn) catIn.value = ev ? (CAT_STYLE[ev.cat] ? ev.cat : (isBirthdayTitle(ev.title) ? "birthday" : "custom")) : "custom";
   if (repeatIn) repeatIn.value = ev ? (ev.repeat || "none") : "none";
   if (remindIn) remindIn.checked = ev ? ev.remind !== false : true;
   if (delBtn) delBtn.style.display = ev ? "inline-block" : "none";
@@ -698,6 +711,7 @@ async function saveCustomEvent() {
   if (!state.currentUser) return;
   const titleIn = document.getElementById("ev-f-title");
   const dateIn = document.getElementById("ev-f-date");
+  const catIn = document.getElementById("ev-f-cat");
   const repeatIn = document.getElementById("ev-f-repeat");
   const remindIn = document.getElementById("ev-f-remind");
   const title = (titleIn && titleIn.value || "").trim().slice(0, 60);
@@ -705,9 +719,11 @@ async function saveCustomEvent() {
   const dt = parseDateStr(date);
   if (!title) { alert("Введите название события"); if (titleIn) titleIn.focus(); return; }
   if (!dt) { alert("Выберите дату события"); if (dateIn) dateIn.focus(); return; }
+  const catVal = catIn && catIn.value;
   const data = {
     title,
     date,
+    cat: CAT_STYLE[catVal] ? catVal : "custom",
     repeat: (repeatIn && repeatIn.value) || "none",
     remind: !(remindIn && !remindIn.checked),
     updatedAt: Date.now()
