@@ -353,8 +353,6 @@ function buildShirtLayer() {
     <div class="shirt shirt-sakura">
       <span class="sak-glow g1"></span><span class="sak-glow g2"></span>
       ${SAKURA_BRANCH_SVG}
-      <span class="sak-side side-l">${SAKURA_BRANCH_SVG}</span>
-      <span class="sak-side side-r">${SAKURA_BRANCH_SVG}</span>
       <div class="sh-petals">${petals}</div>
       <div class="sh-blooms">${blossoms}</div>
       <div class="sh-pollen">${pollen}</div>
