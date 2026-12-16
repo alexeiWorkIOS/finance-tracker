@@ -238,13 +238,37 @@ function buildRecurringQueue(data, now, recs) {
   return queue;
 }
 
-/* Напоминания о событиях питомцев: за 3 дня, за 1 день и в день события. */
-const PET_DAY_STEPS = [3, 1, 0];
+/* Напоминания о событиях питомцев и своих событиях:
+   за N дней (leadDays), за 1 день и в день события. */
+function leadSteps(data) {
+  const lead = Math.min(14, Math.max(1, Number(data.leadDays) || 3));
+  return lead > 1 ? [lead, 1, 0] : [1, 0];
+}
 
 function dateStrOfTs(ts, tz) {
   const ms = Number(ts) || 0;
   if (!ms) return null;
   try { return localNow(new Date(ms), tz || "UTC").date; } catch (e) { return null; }
+}
+
+function clampDayOfMonth(dateStr, now) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+  if (!m) return null;
+  const parts = now.date.split("-").map(Number);
+  const dim = new Date(Date.UTC(parts[0], parts[1], 0)).getUTCDate();
+  const day = Math.min(Math.max(1, Number(m[3]) || 1), dim);
+  return parts[0] + "-" + String(parts[1]).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+}
+
+/* Дата ближайшего вхождения своего события для текущего дня пользователя. */
+function customEventDate(ev, now) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ev.date || ""));
+  if (!m) return null;
+  const repeat = ev.repeat || "none";
+  const parts = now.date.split("-").map(Number);
+  if (repeat === "monthly") return clampDayOfMonth(ev.date, now);
+  if (repeat === "yearly") return Number(m[2]) === parts[1] ? clampDayOfMonth(ev.date, now) : null;
+  return ev.date;
 }
 
 function buildPetQueue(data, now, pets, petEvents, tz) {
@@ -255,6 +279,7 @@ function buildPetQueue(data, now, pets, petEvents, tz) {
   const sent = (data.petSent && typeof data.petSent === "object") ? data.petSent : {};
   const petById = {};
   (pets || []).forEach(p => { petById[p.id] = p; });
+  const steps = leadSteps(data);
 
   petEvents.forEach(ev => {
     const dateStr = dateStrOfTs(ev.date, tz);
@@ -262,7 +287,7 @@ function buildPetQueue(data, now, pets, petEvents, tz) {
     const days = daysUntil(dateStr, now);
     if (days === null || days < 0) return;
     let step = null;
-    for (const s of PET_DAY_STEPS) if (days <= s) step = s;
+    for (const s of steps) if (days <= s) step = s;
     if (step === null) return;
     const key = ev.id + "|" + dateStr + "|" + step;
     if (sent[key]) return;
@@ -281,7 +306,69 @@ function buildPetQueue(data, now, pets, petEvents, tz) {
   return queue;
 }
 
-function buildReminderQueue(data, now, cars, recs, pets, petEvents) {
+function buildCustomEventQueue(data, now, customEvents) {
+  const queue = [];
+  if (!data.petEnabled || !customEvents || !customEvents.length) return queue;
+  const target = parseTime(data.petTime, "10:00");
+  if (now.hour * 60 + now.minute < target.hour * 60 + target.minute) return queue;
+  const sent = (data.eventSent && typeof data.eventSent === "object") ? data.eventSent : {};
+  const steps = leadSteps(data);
+
+  customEvents.forEach(ev => {
+    if (!ev || ev.remind === false) return;
+    const dateStr = customEventDate(ev, now);
+    if (!dateStr) return;
+    const days = daysUntil(dateStr, now);
+    if (days === null || days < 0) return;
+    let step = null;
+    for (const s of steps) if (days <= s) step = s;
+    if (step === null) return;
+    const key = ev.id + "|" + dateStr + "|" + step;
+    if (sent[key]) return;
+    const title = shortenText(ev.title || "Событие", 60);
+    const dayLabel = dateStr.slice(8, 10) + "." + dateStr.slice(5, 7);
+    queue.push({
+      field: "eventSent." + key,
+      title: "Событие: " + title,
+      body: dayText(days).charAt(0).toUpperCase() + dayText(days).slice(1) + " (" + dayLabel + ").",
+      tag: "custom-event"
+    });
+  });
+
+  return queue;
+}
+
+function buildBirthdayQueue(data, now, birthday) {
+  const queue = [];
+  if (!data.petEnabled || !birthday) return queue;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birthday));
+  if (!m) return queue;
+  const parts = now.date.split("-").map(Number);
+  if (Number(m[2]) !== parts[1]) return queue;
+  const target = parseTime(data.petTime, "10:00");
+  if (now.hour * 60 + now.minute < target.hour * 60 + target.minute) return queue;
+  const dim = new Date(Date.UTC(parts[0], parts[1], 0)).getUTCDate();
+  const day = Math.min(Math.max(1, Number(m[3]) || 1), dim);
+  const dateStr = parts[0] + "-" + String(parts[1]).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+  const days = daysUntil(dateStr, now);
+  if (days === null || days < 0) return queue;
+  let step = null;
+  for (const s of leadSteps(data)) if (days <= s) step = s;
+  if (step === null) return queue;
+  const key = "birthday|" + dateStr + "|" + step;
+  const sent = (data.eventSent && typeof data.eventSent === "object") ? data.eventSent : {};
+  if (sent[key]) return queue;
+  const dayLabel = dateStr.slice(8, 10) + "." + dateStr.slice(5, 7);
+  queue.push({
+    field: "eventSent." + key,
+    title: days === 0 ? "С днём рождения!" : "День рождения",
+    body: days === 0 ? "Сегодня ваш день рождения 🎉" : "Ваш день рождения — " + dayText(days) + " (" + dayLabel + ").",
+    tag: "birthday"
+  });
+  return queue;
+}
+
+function buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday) {
   const queue = [];
   const dailyEnabled = data.daily !== undefined ? !!data.daily : !!data.enabled;
 
@@ -315,6 +402,8 @@ function buildReminderQueue(data, now, cars, recs, pets, petEvents) {
   queue.push(...buildCarQueue(data, now, cars || []));
   queue.push(...buildRecurringQueue(data, now, recs || []));
   queue.push(...buildPetQueue(data, now, pets || [], petEvents || [], data.tz));
+  queue.push(...buildCustomEventQueue(data, now, customEvents || []));
+  queue.push(...buildBirthdayQueue(data, now, birthday || ""));
 
   return queue;
 }
@@ -372,8 +461,27 @@ async function sendReminders(db) {
         console.error("petEvents load failed for " + docSnap.id, e);
       }
     }
+    let customEvents = [];
+    if (data.petEnabled) {
+      try {
+        const eventsSnap = await db.collection("users").doc(docSnap.id).collection("events").get();
+        customEvents = eventsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        console.error("events load failed for " + docSnap.id, e);
+      }
+    }
 
-    const queue = buildReminderQueue(data, now, cars, recs, pets, petEvents);
+    let birthday = "";
+    if (data.petEnabled) {
+      try {
+        const prof = await db.collection("profiles").doc(docSnap.id).get();
+        if (prof.exists) birthday = String((prof.data() || {}).birthday || "");
+      } catch (e) {
+        console.error("profile birthday load failed for " + docSnap.id, e);
+      }
+    }
+
+    const queue = buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday);
     if (!queue.length) continue;
 
     tasks.push((async () => {

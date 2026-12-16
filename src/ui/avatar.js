@@ -117,6 +117,8 @@ export function openProfileEdit() {
   const name = (state.currentUser && state.currentUser.displayName) || "";
   const input = document.getElementById("profile-name-input");
   if (input) input.value = name;
+  const birthIn = document.getElementById("profile-birthday-input");
+  if (birthIn) birthIn.value = state.birthday || "";
   state.chosenAvatar = currentAvatarId();
   renderAvatarPicker();
   document.getElementById("profile-edit-overlay").style.display = "flex";

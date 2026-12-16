@@ -27,7 +27,7 @@ import "./ui/syncSettings.js";
 import "./utils/csv.js";
 import "./utils/backup.js";
 import "./ui/settings.js";
-import "./ui/eventsCalendar.js";
+import { unsubscribeCustomEvents } from "./ui/eventsCalendar.js";
 
 onAuthStateChanged(auth, user => {
   if (state.currentUser && (!user || user.uid !== state.currentUser.uid)) stopSessionTracking();
@@ -162,6 +162,8 @@ onAuthStateChanged(auth, user => {
     setTimeout(maybeShowWhatsNew, 500);
   } else {
     unsubscribeRecurring();
+    unsubscribeCustomEvents();
+    state.birthday = "";
     state.syncCode = "";
     state.avatarId = "";
     state.notifPrefs = NOTIF_DEFAULTS();

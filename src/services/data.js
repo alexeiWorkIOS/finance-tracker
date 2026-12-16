@@ -83,11 +83,27 @@ export function makeUserId(uid) {
   return "MC-" + out;
 }
 
+export function formatBirthday(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+  if (!m) return "";
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (isNaN(dt.getTime())) return "";
+  return dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+}
+
 export function fillProfileFields() {
   const name = (state.currentUser && state.currentUser.displayName) || "";
   document.getElementById("profile-name").textContent = name || "Без имени";
   document.getElementById("profile-email").textContent = state.currentUser ? state.currentUser.email : "";
   document.getElementById("profile-name-input").value = name;
+  const birthIn = document.getElementById("profile-birthday-input");
+  if (birthIn) birthIn.value = state.birthday || "";
+  const birthEl = document.getElementById("profile-birthday");
+  if (birthEl) {
+    const text = formatBirthday(state.birthday);
+    birthEl.textContent = text ? "День рождения: " + text : "";
+    birthEl.style.display = text ? "block" : "none";
+  }
   renderAvatar();
   const idEl = document.getElementById("profile-id");
   if (idEl) idEl.textContent = state.currentUser ? makeUserId(state.currentUser.uid) : "—";

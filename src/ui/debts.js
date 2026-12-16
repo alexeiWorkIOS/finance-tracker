@@ -7,6 +7,7 @@ import { state } from "../state/store.js";
 import { esc, fmt, fmtCompact } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
 import { convertAmount } from "./rates.js";
+import { refreshEventsCalendar } from "./eventsCalendar.js";
 
 export function debtWord(n) {
   const d = n % 10, h = n % 100;
@@ -65,6 +66,7 @@ export function renderDebts() {
     toggle.textContent = (state.debtsShowClosed ? "Скрыть закрытые" : "Показать закрытые") + " (" + closed.length + ")";
     if (state.debtsShowClosed) closed.forEach(d => closedList.appendChild(debtRow(d)));
   }
+  refreshEventsCalendar();
 }
 
 export function debtRow(d) {
@@ -75,7 +77,10 @@ export function debtRow(d) {
   const initials = person.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
   const dt = new Date((d.paid ? d.paidAt : d.createdAt) || Date.now());
   const dateStr = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
-  const meta = dateStr + (d.note ? " · " + d.note : "");
+  let dueStr = "";
+  const due = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d.dueDate || ""));
+  if (due && !d.paid) dueStr = " · до " + due[3] + "." + due[2];
+  const meta = dateStr + dueStr + (d.note ? " · " + d.note : "");
   row.innerHTML = "<div class='debt-avatar'>" + esc(initials) + "</div>" +
     "<div class='debt-main'><div class='debt-person'>" + esc(person) + "</div>" +
     "<div class='debt-meta'>" + esc(meta) + "</div>" +
@@ -134,13 +139,16 @@ export async function addDebt() {
   const person = document.getElementById("debt-person").value.trim().slice(0, 40);
   const amount = parseFloat(document.getElementById("debt-amount").value);
   const note = document.getElementById("debt-note").value.trim().slice(0, 80);
+  const dueEl = document.getElementById("debt-due");
+  const dueDate = dueEl && /^\d{4}-\d{2}-\d{2}$/.test(dueEl.value) ? dueEl.value : "";
   if (!person) return alert("Введите имя человека");
   if (!amount || amount <= 0) return alert("Введите сумму");
   try {
-    await addDoc(getDebtCol(), { type: state.debtType, person, amount, currency: state.debtCurrency || state.currency, note, paid: false, paidAt: null, createdAt: Date.now() });
+    await addDoc(getDebtCol(), { type: state.debtType, person, amount, currency: state.debtCurrency || state.currency, note, dueDate, paid: false, paidAt: null, createdAt: Date.now() });
     document.getElementById("debt-person").value = "";
     document.getElementById("debt-amount").value = "";
     document.getElementById("debt-note").value = "";
+    if (dueEl) dueEl.value = "";
     document.getElementById("debt-person").focus();
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 }

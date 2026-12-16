@@ -145,7 +145,17 @@ export function renderPetNotifUI(perm) {
   const p = perm || (("Notification" in window) ? Notification.permission : "denied");
   const unsupported = !("serviceWorker" in navigator) || !("Notification" in window);
   state.notifPrefs.petTime = utilityNotifTime(state.notifPrefs.petTime);
+  state.notifPrefs.leadDays = notifDay(state.notifPrefs.leadDays, 3, 1, 14);
   if (timeEl) timeEl.value = state.notifPrefs.petTime;
+  const daysEl = document.getElementById("pet-reminder-days");
+  if (daysEl) {
+    if (!daysEl.options.length) {
+      let html = "";
+      for (let n = 1; n <= 14; n++) html += '<option value="' + n + '">За ' + n + ' дн.</option>';
+      daysEl.innerHTML = html;
+    }
+    daysEl.value = String(state.notifPrefs.leadDays);
+  }
   const on = !!state.notifPrefs.petEnabled && p === "granted";
   toggle.checked = on;
   if (row) row.style.display = on ? "flex" : "none";
@@ -267,7 +277,8 @@ export async function loadNotificationSettings() {
         carEnabled: !!d.carEnabled,
         carTime: utilityNotifTime(d.carTime),
         petEnabled: !!d.petEnabled,
-        petTime: utilityNotifTime(d.petTime)
+        petTime: utilityNotifTime(d.petTime),
+        leadDays: notifDay(d.leadDays, 3, 1, 14)
       };
     }
   } catch (e) { console.error("load notif", e); }
@@ -412,9 +423,11 @@ export async function enablePetReminder() {
     return false;
   }
   const timeEl = document.getElementById("pet-reminder-time");
+  const daysEl = document.getElementById("pet-reminder-days");
   const time = utilityNotifTime(timeEl && timeEl.value);
+  const leadDays = notifDay(daysEl && daysEl.value, 3, 1, 14);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  const patch = { ...tokenPatch(token), enabled: true, tz, petEnabled: true, petTime: time };
+  const patch = { ...tokenPatch(token), enabled: true, tz, petEnabled: true, petTime: time, leadDays };
   const ok = await saveNotifPatch(patch);
   if (!ok) {
     renderNotificationUI(perm);
@@ -423,6 +436,7 @@ export async function enablePetReminder() {
   state.notifPrefs.enabled = true;
   state.notifPrefs.petEnabled = true;
   state.notifPrefs.petTime = time;
+  state.notifPrefs.leadDays = leadDays;
   renderNotificationUI(perm);
   return true;
 }
@@ -440,10 +454,13 @@ export async function disablePetReminder() {
 
 export async function savePetReminderTime() {
   const timeEl = document.getElementById("pet-reminder-time");
+  const daysEl = document.getElementById("pet-reminder-days");
   const time = utilityNotifTime(timeEl && timeEl.value);
+  const leadDays = notifDay(daysEl && daysEl.value, 3, 1, 14);
   state.notifPrefs.petTime = time;
+  state.notifPrefs.leadDays = leadDays;
   if (state.currentUser && state.notifPrefs.petEnabled) {
-    await saveNotifPatch({ petTime: time }, { silent: true });
+    await saveNotifPatch({ petTime: time, leadDays }, { silent: true });
   }
   renderPetNotifUI(("Notification" in window) ? Notification.permission : "denied");
 }
@@ -554,6 +571,8 @@ if (petToggle) {
   };
 }
 if (petTime) petTime.onchange = savePetReminderTime;
+const petDays = document.getElementById("pet-reminder-days");
+if (petDays) petDays.onchange = savePetReminderTime;
 
 ["meter", "payment"].forEach(kind => {
   const toggle = document.getElementById("utility-" + kind + "-toggle");

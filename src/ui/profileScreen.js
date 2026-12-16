@@ -2,7 +2,7 @@
  * MyCash: ui/profileScreen.
  */
 import { WHATS_NEW_VERSION } from "../config/content.js";
-import { db, doc, updateDoc, updateProfile } from "../config/firebase.js";
+import { db, doc, getDoc, updateDoc, updateProfile } from "../config/firebase.js";
 import { fillProfileFields, makeUserId } from "../services/data.js";
 import { state } from "../state/store.js";
 import { openAdmin } from "./admin.js";
@@ -12,12 +12,22 @@ import { syncPremiumUi } from "./premium.js";
 import { openUpdates } from "./updatesView.js";
 import { svgIcon } from "../utils/icons.js";
 
+async function loadProfileBirthday() {
+  if (!state.currentUser) { state.birthday = ""; return; }
+  try {
+    const snap = await getDoc(doc(db, "profiles", state.currentUser.uid));
+    state.birthday = snap.exists() ? String((snap.data() || {}).birthday || "") : "";
+  } catch (e) { console.error("profile birthday", e); }
+  fillProfileFields();
+}
+
 document.getElementById("profile-btn").onclick = () => {
   document.getElementById("app-view").style.display = "none";
   document.getElementById("profile-view").style.display = "block";
   fillProfileFields();
   syncPremiumUi();
   window.scrollTo(0, 0);
+  loadProfileBirthday();
 };
 
 export const adminShieldBtn = document.getElementById("admin-shield-btn");
@@ -84,12 +94,16 @@ document.getElementById("profile-edit-overlay").onclick = (e) => {
 document.getElementById("profile-save").onclick = async () => {
   if (!state.currentUser) return;
   const name = document.getElementById("profile-name-input").value.trim().slice(0, 50);
+  const birthEl = document.getElementById("profile-birthday-input");
+  const birthday = birthEl && /^\d{4}-\d{2}-\d{2}$/.test(birthEl.value) ? birthEl.value : "";
   if (state.chosenAvatar) saveAvatar(state.chosenAvatar);
   try {
     await updateProfile(state.currentUser, { displayName: name || null });
-    updateDoc(doc(db, "profiles", state.currentUser.uid), { name: name || "Без имени", avatar: currentAvatarId() }).catch(() => {});
+    state.birthday = birthday;
+    updateDoc(doc(db, "profiles", state.currentUser.uid), { name: name || "Без имени", avatar: currentAvatarId(), birthday }).catch(() => {});
     fillProfileFields();
     closeProfileEdit();
+    import("./eventsCalendar.js").then(m => m.refreshEventsCalendar()).catch(() => {});
   } catch (e) { alert("Ошибка сохранения имени: " + e.message); }
 };
 

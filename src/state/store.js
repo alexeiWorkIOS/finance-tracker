@@ -94,7 +94,9 @@ export const state = {
   meterPhotoData: "",
   propertyBillFormScope: "fixed",
   propertyChartMeterId: null,
-  notifPrefs: { enabled: false, daily: false, time: "20:00", meterEnabled: false, meterDay: 20, meterTime: "10:00", paymentEnabled: false, paymentDay: 25, paymentTime: "10:00", carEnabled: false, carTime: "10:00", petEnabled: false, petTime: "10:00" },
+  notifPrefs: { enabled: false, daily: false, time: "20:00", meterEnabled: false, meterDay: 20, meterTime: "10:00", paymentEnabled: false, paymentDay: 25, paymentTime: "10:00", carEnabled: false, carTime: "10:00", petEnabled: false, petTime: "10:00", leadDays: 3 },
+  eventDocs: [],
+  birthday: "",
   updatesReturn: "profile",
 };
 

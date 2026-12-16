@@ -296,23 +296,57 @@
       <button class="link-btn" id="events-back"><span class="ico-wrap" data-icon="chevron-left"></span>Назад</button>
       <span style="font-weight:700; color:var(--text);">Календарь событий</span>
     </div>
+    <div class="card ev-soon-card" id="ev-soon-card" style="display:none;">
+      <div class="ev-soon-head"><span>Скоро</span><span class="ev-soon-sub" id="ev-soon-sub"></span></div>
+      <div class="ev-soon-list" id="ev-soon-list"></div>
+    </div>
     <div class="card ev-card">
       <div class="ev-nav">
         <button class="ev-nav-btn" id="ev-prev" type="button" aria-label="Предыдущий месяц"><span data-icon="chevron-left" data-icon-size="18"></span></button>
         <div class="ev-month" id="ev-month">—</div>
         <button class="ev-nav-btn" id="ev-next" type="button" aria-label="Следующий месяц"><span data-icon="chevron-right" data-icon-size="18"></span></button>
+        <button class="ev-nav-btn ev-add-btn" id="ev-add" type="button" aria-label="Добавить событие"><span data-icon="plus" data-icon-size="18"></span></button>
       </div>
-      <div class="ev-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
-      <div class="ev-grid" id="ev-grid"></div>
+      <div class="ev-view-switch" id="ev-view-switch">
+        <button type="button" class="ev-seg-btn active" data-ev-view="calendar">Календарь</button>
+        <button type="button" class="ev-seg-btn" data-ev-view="list">Список</button>
+      </div>
+      <div id="ev-calendar-wrap">
+        <div class="ev-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+        <div class="ev-grid" id="ev-grid"></div>
+      </div>
+      <div class="ev-list" id="ev-list" style="display:none;"></div>
+      <div class="ev-month-sum" id="ev-month-sum"></div>
       <div class="ev-legend">
         <span><i style="background:#8b5cf6"></i>Регулярные платежи</span>
         <span><i style="background:#f97316"></i>Машина</span>
         <span><i style="background:#10b981"></i>Питомцы</span>
+        <span><i style="background:#ef4444"></i>Долги</span>
+        <span><i style="background:#ec4899"></i>День рождения</span>
+        <span><i style="background:#3b82f6"></i>Свои события</span>
+      </div>
+    </div>
+    <div class="card ev-form-card" id="ev-form-card" style="display:none;">
+      <div class="ev-form-title" id="ev-form-title">Новое событие</div>
+      <input type="text" id="ev-f-title" placeholder="Название (например, день рождения)" maxlength="60" autocomplete="off">
+      <input type="date" id="ev-f-date" aria-label="Дата события">
+      <select id="ev-f-repeat" aria-label="Повтор события">
+        <option value="none">Не повторять</option>
+        <option value="monthly">Каждый месяц</option>
+        <option value="yearly">Каждый год</option>
+      </select>
+      <label class="ev-check"><input type="checkbox" id="ev-f-remind" checked> Напоминать push-уведомлением</label>
+      <div class="ev-form-actions">
+        <button class="main-btn" id="ev-f-save" type="button">Сохранить</button>
+        <button class="ev-form-btn" id="ev-f-cancel" type="button">Отмена</button>
+        <button class="ev-form-btn danger" id="ev-f-del" type="button" style="display:none;">Удалить</button>
       </div>
     </div>
     <div class="card ev-day-card">
       <div class="ev-day-head">
-        <span id="ev-day-title">—</span>
+        <button class="ev-day-nav" id="ev-day-prev" type="button" aria-label="Предыдущий день"><span data-icon="chevron-left" data-icon-size="16"></span></button>
+        <span id="ev-day-title" class="ev-day-title">—</span>
+        <button class="ev-day-nav" id="ev-day-next" type="button" aria-label="Следующий день"><span data-icon="chevron-right" data-icon-size="16"></span></button>
         <button class="ev-today-btn" id="ev-today" type="button">Сегодня</button>
       </div>
       <div class="ev-day-list" id="ev-day-list"></div>
@@ -387,6 +421,7 @@
             <span class="profile-crown" id="profile-crown" title="Премиум" aria-label="Премиум" style="display:none;"><span data-icon="crown" data-icon-size="15"></span></span>
           </div>
           <div class="profile-email" id="profile-email"></div>
+          <div class="profile-birthday" id="profile-birthday" style="display:none;"></div>
         </div>
         <button class="profile-id" id="copy-user-id" type="button" title="Скопировать ID">
           <span class="profile-id-value" id="profile-id">—</span>
@@ -521,6 +556,8 @@
       </div>
       <div class="field-label" style="margin-top:0;">Имя профиля</div>
       <input type="text" id="profile-name-input" placeholder="Ваше имя" maxlength="50" style="margin-top:0;">
+      <div class="field-label">День рождения (необязательно)</div>
+      <input type="date" id="profile-birthday-input" aria-label="День рождения">
       <div class="field-label">Аватар</div>
       <div class="avatar-grid" id="avatar-grid" role="radiogroup" aria-label="Выбор аватара"></div>
       <button class="main-btn" id="profile-save">Сохранить</button>
@@ -606,6 +643,8 @@
           <button type="button" class="seg-btn" data-debt-cur="BYN">BYN</button>
         </div>
         <input type="text" id="debt-note" placeholder="Комментарий (необязательно)" maxlength="80">
+        <div class="field-label" style="margin-top:6px;">Вернуть до (необязательно)</div>
+        <input type="date" id="debt-due" aria-label="Вернуть до">
         <button class="main-btn" id="debt-add">Добавить долг</button>
       </div>
       <div class="stash-sec-head"><span>Активные долги</span><span id="debts-count"></span></div>
@@ -1256,10 +1295,13 @@
             </div>
             <div class="notif-row notif-subrow" id="pet-reminder-settings" style="display:none;">
               <div class="notif-row-text">
-                <div class="notif-row-title">Время напоминания</div>
-                <div class="notif-row-sub">За 3 дня, за 1 день и в день события</div>
+                <div class="notif-row-title">За сколько дней и во сколько</div>
+                <div class="notif-row-sub">Напомним заранее, за 1 день и в день события</div>
               </div>
-              <input type="time" id="pet-reminder-time" value="10:00" aria-label="Время напоминания о событиях питомцев">
+              <div class="notif-inline">
+                <select id="pet-reminder-days" aria-label="За сколько дней напоминать"></select>
+                <input type="time" id="pet-reminder-time" value="10:00" aria-label="Время напоминания о событиях питомцев">
+              </div>
             </div>
             <div class="notif-status" id="pet-notif-status"></div>
           </div>
@@ -1551,7 +1593,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261216e"></script>
+  <script type="module" src="./src/main.js?v=20261216g"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
