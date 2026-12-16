@@ -175,6 +175,7 @@
           <span class="events-strip-title">Календарь</span>
           <span class="events-strip-sub" id="events-strip-sub">Платежи, ОСАГО и события питомцев</span>
         </span>
+        <span class="ev-count" id="events-strip-count" style="display:none;"></span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
     </div>
@@ -299,7 +300,10 @@
       <span style="font-weight:700; color:var(--text);">Календарь событий</span>
     </div>
     <div class="card ev-soon-card" id="ev-soon-card" style="display:none;">
-      <div class="ev-soon-head"><span>Скоро</span><span class="ev-soon-sub" id="ev-soon-sub"></span></div>
+      <div class="ev-soon-head"><span>Сегодня</span><span class="ev-soon-sub" id="ev-today-date"></span></div>
+      <div class="ev-today-list" id="ev-today-list"></div>
+      <div class="ev-soon-sep" id="ev-soon-sep"></div>
+      <div class="ev-soon-head" id="ev-soon-head"><span>Скоро</span><span class="ev-soon-sub" id="ev-soon-sub"></span></div>
       <div class="ev-soon-list" id="ev-soon-list"></div>
     </div>
     <div class="card ev-card">
@@ -311,11 +315,20 @@
       </div>
       <div class="ev-view-switch" id="ev-view-switch">
         <button type="button" class="ev-seg-btn active" data-ev-view="calendar">Календарь</button>
+        <button type="button" class="ev-seg-btn" data-ev-view="week">Неделя</button>
         <button type="button" class="ev-seg-btn" data-ev-view="list">Список</button>
       </div>
       <div id="ev-calendar-wrap">
         <div class="ev-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
         <div class="ev-grid" id="ev-grid"></div>
+      </div>
+      <div id="ev-week-wrap" style="display:none;">
+        <div class="ev-week-nav">
+          <button class="ev-day-nav" id="ev-week-prev" type="button" aria-label="Предыдущая неделя"><span data-icon="chevron-left" data-icon-size="16"></span></button>
+          <span class="ev-week-range" id="ev-week-range">—</span>
+          <button class="ev-day-nav" id="ev-week-next" type="button" aria-label="Следующая неделя"><span data-icon="chevron-right" data-icon-size="16"></span></button>
+        </div>
+        <div class="ev-week" id="ev-week"></div>
       </div>
       <div class="ev-list" id="ev-list" style="display:none;"></div>
       <div class="ev-month-sum" id="ev-month-sum"></div>

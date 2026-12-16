@@ -2012,6 +2012,8 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     .events-strip-title { font-size: 13.5px; font-weight: 700; }
     .events-strip-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .events-strip .chev { color: #6366f1; flex-shrink: 0; display: flex; }
+    .events-strip-sub b { color: var(--accent); font-weight: 700; }
+    .ev-count { flex-shrink: 0; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #6366f1; color: #fff; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
     .ev-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .ev-month { font-size: 15px; font-weight: 700; color: var(--text); text-align: center; flex: 1; }
     .ev-nav-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
@@ -2030,6 +2032,21 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     .ev-dots { display: flex; gap: 2px; min-height: 5px; align-items: center; justify-content: center; }
     .ev-dots i { width: 5px; height: 5px; border-radius: 50%; display: block; }
     .ev-cell.sel .ev-dots i { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85); }
+    .ev-week-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .ev-week-range { flex: 1; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .ev-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .ev-wday { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 66px; padding: 6px 1px; border: 1px solid transparent; border-radius: 12px; background: var(--soft); color: var(--text); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+    .ev-wday .wname { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
+    .ev-wday .wnum { font-size: 15px; font-weight: 700; line-height: 1.1; }
+    .ev-wday .wdots { display: flex; gap: 2.5px; min-height: 5px; align-items: center; }
+    .ev-wday .wdots i { width: 5px; height: 5px; border-radius: 50%; display: block; }
+    .ev-wday.has-ev { background: var(--surface); border-color: var(--line); }
+    .ev-wday.has-overdue:not(.sel) { border-color: rgba(239, 68, 68, 0.55); }
+    .ev-wday.today:not(.sel) { box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .ev-wday.today:not(.sel) .wnum { color: var(--accent); }
+    .ev-wday.sel { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--accent) 55%, transparent); }
+    .ev-wday.sel .wname { color: rgba(255, 255, 255, 0.82); }
+    .ev-wday.sel .wdots i { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85); }
     .ev-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted); }
     .ev-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .ev-legend i { width: 7px; height: 7px; border-radius: 50%; display: block; }
@@ -2057,6 +2074,9 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     .ev-seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
     .ev-month-sum { font-size: 11.5px; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
     .ev-soon-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .ev-soon-sep { border-top: 1px dashed var(--line); margin: 6px 0 10px; }
+    .ev-today-list { display: flex; flex-direction: column; }
+    .ev-soon-none { font-size: 12px; color: var(--muted); padding: 6px 0 4px; }
     .ev-soon-sub { font-size: 11.5px; font-weight: 500; color: var(--muted); }
     .ev-soon-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 0; border: none; border-bottom: 1px dashed var(--line); background: none; color: inherit; text-align: left; cursor: pointer; }
     .ev-soon-row:last-child { border-bottom: none; padding-bottom: 2px; }

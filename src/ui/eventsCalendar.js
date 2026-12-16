@@ -375,6 +375,68 @@ function getFilteredMonth(y, m) {
   return out;
 }
 
+/* ===== Вид «Неделя» ===== */
+
+const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+
+function startOfWeek(y, m, d) {
+  const dt = new Date(y, m, d);
+  const dow = (dt.getDay() + 6) % 7;
+  return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - dow);
+}
+
+function renderWeekGrid(today) {
+  const grid = document.getElementById("ev-week");
+  const rangeEl = document.getElementById("ev-week-range");
+  if (!grid) return;
+  const ws = startOfWeek(viewYear, viewMonth, selectedDay);
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const dt = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i);
+    days.push({ y: dt.getFullYear(), m: dt.getMonth(), d: dt.getDate() });
+  }
+  if (rangeEl) {
+    const a = days[0], b = days[6];
+    if (a.m === b.m) rangeEl.textContent = a.d + " – " + b.d + " " + MONTHS[b.m].toLowerCase();
+    else rangeEl.textContent = a.d + " " + MONTHS[a.m].toLowerCase().slice(0, 3) + ". – " + b.d + " " + MONTHS[b.m].toLowerCase().slice(0, 3) + ".";
+  }
+  grid.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  days.forEach((x, i) => {
+    const events = getFilteredMonth(x.y, x.m)[x.d] || [];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ev-wday";
+    const isSel = x.y === viewYear && x.m === viewMonth && x.d === selectedDay;
+    const isToday = x.y === today.y && x.m === today.m && x.d === today.d;
+    if (events.length) btn.classList.add("has-ev");
+    if (events.some(ev => ev.overdue && !ev.done)) btn.classList.add("has-overdue");
+    if (isToday) btn.classList.add("today");
+    if (isSel) btn.classList.add("sel");
+    let dots = "";
+    events.slice(0, 3).forEach(ev => {
+      const c = ev.overdue && !ev.done ? "#ef4444" : ev.color;
+      dots += "<i style='background:" + c + "'></i>";
+    });
+    btn.innerHTML = "<span class='wname'>" + WEEKDAYS[i] + "</span><span class='wnum'>" + x.d + "</span><span class='wdots'>" + dots + "</span>";
+    btn.setAttribute("aria-label", dayTitle(x.y, x.m, x.d) + ", событий: " + events.length);
+    btn.onclick = () => {
+      viewYear = x.y; viewMonth = x.m; selectedDay = x.d;
+      renderEventsCalendar();
+    };
+    frag.appendChild(btn);
+  });
+  grid.appendChild(frag);
+}
+
+function shiftWeek(delta) {
+  const d = new Date(viewYear, viewMonth, selectedDay + delta * 7);
+  viewYear = d.getFullYear();
+  viewMonth = d.getMonth();
+  selectedDay = d.getDate();
+  renderEventsCalendar();
+}
+
 /* ===== Блок «Скоро» ===== */
 
 function collectSoon() {
@@ -398,8 +460,15 @@ function renderSoon() {
   const card = document.getElementById("ev-soon-card");
   const listEl = document.getElementById("ev-soon-list");
   const subEl = document.getElementById("ev-soon-sub");
+  const todayListEl = document.getElementById("ev-today-list");
+  const todayDateEl = document.getElementById("ev-today-date");
+  const sepEl = document.getElementById("ev-soon-sep");
+  const headEl = document.getElementById("ev-soon-head");
   if (!card || !listEl) return;
-  const all = collectSoon().filter(x => !x.ev.done && (x.diff >= 0 || x.ev.overdue));
+
+  const t = todayParts();
+  const today = getFilteredMonth(t.y, t.m)[t.d] || [];
+  const all = collectSoon().filter(x => x.diff !== 0 && !x.ev.done && (x.diff >= 0 || x.ev.overdue));
   all.sort((a, b) => {
     const ao = a.diff < 0 ? 0 : 1, bo = b.diff < 0 ? 0 : 1;
     if (ao !== bo) return ao - bo;
@@ -407,14 +476,33 @@ function renderSoon() {
     return (KIND_ORDER[a.ev.kind] - KIND_ORDER[b.ev.kind]);
   });
   const items = all.slice(0, 5);
-  if (!items.length) {
+
+  if (!today.length && !items.length) {
     card.style.display = "none";
     return;
   }
   card.style.display = "block";
+
+  if (todayDateEl) {
+    const dt = dayTitle(t.y, t.m, t.d);
+    todayDateEl.textContent = dt.charAt(0).toLowerCase() + dt.slice(1);
+  }
+  if (todayListEl) {
+    todayListEl.innerHTML = "";
+    if (today.length) {
+      today.forEach(ev => todayListEl.appendChild(buildRow(ev)));
+    } else {
+      todayListEl.innerHTML = "<div class='ev-soon-none'>На сегодня событий нет</div>";
+    }
+  }
+
+  const hasSoon = items.length > 0;
+  if (sepEl) sepEl.style.display = hasSoon ? "block" : "none";
+  if (headEl) headEl.style.display = hasSoon ? "flex" : "none";
   const overdueCount = items.filter(x => x.diff < 0).length;
   if (subEl) subEl.textContent = overdueCount ? "есть просроченные" : "ближайшие события";
   listEl.innerHTML = "";
+  if (!hasSoon) return;
   items.forEach(x => {
     const ev = x.ev;
     const overdue = x.diff < 0;
@@ -526,8 +614,10 @@ export function renderEventsCalendar() {
     b.classList.toggle("active", b.dataset.evCat === evFilter);
   });
   const calWrap = document.getElementById("ev-calendar-wrap");
+  const weekWrap = document.getElementById("ev-week-wrap");
   const listEl = document.getElementById("ev-list");
   if (calWrap) calWrap.style.display = evView === "calendar" ? "block" : "none";
+  if (weekWrap) weekWrap.style.display = evView === "week" ? "block" : "none";
   if (listEl) listEl.style.display = evView === "list" ? "block" : "none";
 
   if (evView === "calendar") {
@@ -581,10 +671,11 @@ export function renderEventsCalendar() {
     }
     grid.appendChild(frag);
   }
+  if (evView === "week") renderWeekGrid(today);
 
   renderMonthList(map, dim);
   const sumEl = document.getElementById("ev-month-sum");
-  if (sumEl) sumEl.style.display = (evFilter === "all" || evFilter === "recurring") ? "block" : "none";
+  if (sumEl) sumEl.style.display = (evView !== "week" && (evFilter === "all" || evFilter === "recurring")) ? "block" : "none";
   renderMonthSummary(viewYear, viewMonth);
   renderDayList(map[selectedDay] || []);
   renderSoon();
@@ -592,18 +683,44 @@ export function renderEventsCalendar() {
 
 /* ===== Подпись на главном экране ===== */
 
+function eventsWord(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return "событие";
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "события";
+  return "событий";
+}
+
 export function renderEventsStrip() {
   if (state.currentUser && eventsUid !== state.currentUser.uid) ensureEventsSub();
   const sub = document.getElementById("events-strip-sub");
   if (!sub) return;
+  const countEl = document.getElementById("events-strip-count");
+  const showCount = n => {
+    if (!countEl) return;
+    countEl.textContent = String(n);
+    countEl.style.display = n ? "inline-flex" : "none";
+  };
   const t = todayParts();
+  const today = eventsForMonth(t.y, t.m)[t.d] || [];
+  if (today.length) {
+    sub.innerHTML = "";
+    const b = document.createElement("b");
+    b.textContent = "Сегодня: " + today.length + " " + eventsWord(today.length);
+    sub.appendChild(b);
+    const names = today.slice(0, 2).map(ev => ev.title).join(", ");
+    const more = today.length > 2 ? " и ещё " + (today.length - 2) : "";
+    sub.appendChild(document.createTextNode(" · " + names + more));
+    showCount(today.length);
+    return;
+  }
+  showCount(0);
   let next = null;
   monthLoop:
   for (let step = 0; step <= 2; step++) {
     const dt = new Date(t.y, t.m + step, 1);
     const map = eventsForMonth(dt.getFullYear(), dt.getMonth());
     for (let d = 1; d <= 31; d++) {
-      if (step === 0 && d < t.d) continue;
+      if (step === 0 && d <= t.d) continue;
       const list = (map[d] || []).filter(ev => !ev.done);
       if (list.length) {
         next = { y: dt.getFullYear(), m: dt.getMonth(), d, ev: list[0] };
@@ -612,12 +729,12 @@ export function renderEventsStrip() {
     }
   }
   if (!next) {
-    sub.textContent = "Платежи, ОСАГО, долги и события питомцев";
+    sub.textContent = "Сегодня событий нет";
     return;
   }
   const diff = Math.round((new Date(next.y, next.m, next.d) - new Date(t.y, t.m, t.d)) / 86400000);
-  const when = diff === 0 ? "сегодня" : diff === 1 ? "завтра" : next.d + " " + MONTHS[next.m].toLowerCase().slice(0, 3) + ".";
-  sub.textContent = next.ev.title + " · " + when;
+  const when = diff === 1 ? "завтра" : next.d + " " + MONTHS[next.m].toLowerCase().slice(0, 3) + ".";
+  sub.textContent = "Сегодня событий нет · " + when + ": " + next.ev.title;
 }
 
 export function refreshEventsCalendar() {
@@ -784,6 +901,12 @@ if (dayPrev) dayPrev.onclick = () => shiftDay(-1);
 const dayNext = document.getElementById("ev-day-next");
 if (dayNext) dayNext.onclick = () => shiftDay(1);
 
+const weekPrev = document.getElementById("ev-week-prev");
+if (weekPrev) weekPrev.onclick = () => shiftWeek(-1);
+
+const weekNext = document.getElementById("ev-week-next");
+if (weekNext) weekNext.onclick = () => shiftWeek(1);
+
 const addBtn = document.getElementById("ev-add");
 if (addBtn) addBtn.onclick = () => openEventForm(null);
 
@@ -791,7 +914,7 @@ const switchEl = document.getElementById("ev-view-switch");
 if (switchEl) {
   switchEl.querySelectorAll(".ev-seg-btn").forEach(b => {
     b.onclick = () => {
-      evView = b.dataset.evView === "list" ? "list" : "calendar";
+      evView = b.dataset.evView === "list" ? "list" : (b.dataset.evView === "week" ? "week" : "calendar");
       renderEventsCalendar();
     };
   });
