@@ -2367,3 +2367,25 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     @media (prefers-reduced-motion: reduce) {
       .shirt-deco .au-leaves, .shirt-deco .oc-bubbles { display: none; }
     }
+
+    /* ===== Праздники в календаре ===== */
+    .ev-legend i.ev-legend-holiday { width: 9px; height: 9px; border-radius: 0; background: linear-gradient(135deg, #fbbf24, #ef4444); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+    .ev-cell.is-holiday:not(.sel) { background: linear-gradient(155deg, color-mix(in srgb, var(--hc) 17%, var(--surface)), var(--surface) 78%); border-color: color-mix(in srgb, var(--hc) 42%, var(--line)); }
+    .ev-cell.is-holiday:not(.sel) .ev-num { color: var(--hc); font-weight: 800; }
+    .ev-cell.is-holiday.today:not(.sel) { box-shadow: inset 0 0 0 1.5px var(--hc); }
+    .ev-cell.is-holiday.sel { box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--hc) 55%, transparent); }
+    .ev-holiday-row { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 5px; margin-top: -1px; }
+    .ev-holiday-mark { width: 18px; height: 18px; display: grid; place-items: center; line-height: 0; flex-shrink: 0; filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.2)); }
+    .ev-holiday-mark svg { display: block; }
+    .ev-dots.ev-dots-mini { min-height: 0; gap: 2px; }
+    .ev-row.holiday { margin: 4px 0; padding: 8px 10px; border-bottom: 0; border-radius: 13px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 13%, var(--surface)), var(--surface) 84%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 32%, var(--line)); }
+    .ev-row.holiday .ev-row-open { cursor: default; }
+    .ev-row.holiday .ev-row-ico { width: 36px; height: 36px; border-radius: 11px; background: color-mix(in srgb, var(--c) 13%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 20%, transparent); }
+    .ev-row.holiday .ev-row-title { font-weight: 800; }
+    .ev-row.holiday .ev-row-sub { color: color-mix(in srgb, var(--c) 55%, var(--muted)); font-weight: 600; }
+    .ev-soon-row.holiday .ev-row-ico { width: 30px; height: 30px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent); }
+    .ev-soon-row.holiday .ev-row-title { font-weight: 800; }
+    body[data-theme="dark"] .ev-cell.is-holiday:not(.sel) .ev-num,
+    body[data-theme="ny-dark"] .ev-cell.is-holiday:not(.sel) .ev-num,
+    body[data-theme="bank"] .ev-cell.is-holiday:not(.sel) .ev-num,
+    body.custom-dark .ev-cell.is-holiday:not(.sel) .ev-num { color: color-mix(in srgb, var(--hc) 55%, #ffffff); }

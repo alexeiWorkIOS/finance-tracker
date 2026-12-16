@@ -12,7 +12,38 @@ const ACC_LABEL = { card: "Карта", cash: "Наличка", savings: "Коп
 const CAR_FIELDS = [["osago", "ОСАГО"], ["tech", "Техосмотр"], ["tires", "Шины"]];
 const MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
 const COLOR = { recurring: "#8b5cf6", car: "#f97316", debt: "#ef4444", pet: "#10b981", custom: "#3b82f6", profile: "#ec4899" };
-const KIND_ORDER = { recurring: 0, car: 1, debt: 2, pet: 3, profile: 4, custom: 5 };
+const KIND_ORDER = { holiday: -1, recurring: 0, car: 1, debt: 2, pet: 3, profile: 4, custom: 5 };
+
+/* Большие праздники: показываются в календаре каждый год с красивыми иконками */
+const HOLIDAYS = [
+  { key: "newyear", m: 0, d: 1, title: "Новый год", sub: "Праздничный день", color: "#e11d48" },
+  { key: "christmas", m: 0, d: 7, title: "Рождество Христово", sub: "Праздничный день", color: "#0ea5e9" },
+  { key: "defender", m: 1, d: 23, title: "День защитника Отечества", sub: "Праздничный день", color: "#2563eb" },
+  { key: "march8", m: 2, d: 8, title: "8 Марта", sub: "Международный женский день", color: "#db2777" },
+  { key: "spring", m: 4, d: 1, title: "Праздник Весны и Труда", sub: "Первомай", color: "#16a34a" },
+  { key: "victory", m: 4, d: 9, title: "День Победы", sub: "Праздничный день", color: "#dc2626" },
+  { key: "russia", m: 5, d: 12, title: "День России", sub: "Праздничный день", color: "#2563eb" },
+  { key: "unity", m: 10, d: 4, title: "День народного единства", sub: "Праздничный день", color: "#e11d48" }
+];
+
+const HOLIDAY_ICONS = {
+  newyear: `<path d="M12 3.6 9.1 8h5.8z" fill="#34d399"/><path d="M12 7 7.2 12.3h9.6z" fill="#10b981"/><path d="M12 10.4 4.9 16.8h14.2z" fill="#059669"/><rect x="10.5" y="16.4" width="3" height="4.2" rx=".9" fill="#92400e"/><path d="M12 1.5l.75 1.55 1.7.22-1.25 1.18.33 1.7L12 5.3l-1.53.85.33-1.7-1.25-1.18 1.7-.22z" fill="#fbbf24"/><circle cx="9.5" cy="12.7" r=".85" fill="#fde047"/><circle cx="14.2" cy="14.3" r=".9" fill="#fb7185"/><circle cx="12.1" cy="9.1" r=".8" fill="#fef08a"/>`,
+  christmas: `<g stroke="#0ea5e9" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M3.34 7l17.32 10M20.66 7 3.34 17"/></g><g stroke="#38bdf8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4.2 3 2.4 3-2.4M9 19.8l3-2.4 3 2.4M4.4 10.1l3.3.8-.9-3.2M19.6 13.9l-3.3-.8.9 3.2M19.6 10.1l-3.3.8.9-3.2M4.4 13.9l3.3-.8-.9 3.2"/></g><circle cx="12" cy="12" r="2.5" fill="#fbbf24" stroke="#f59e0b" stroke-width=".8"/>`,
+  defender: `<path d="M12 2.2 4.6 5v6.1c0 4.4 3 7.6 7.4 10.7 4.4-3.1 7.4-6.3 7.4-10.7V5z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 8.1l1.25 2.5 2.75.4-2 1.95.47 2.75L12 14.4l-2.47 1.3.47-2.75-2-1.95 2.75-.4z" fill="#fde047" stroke="#f59e0b" stroke-width=".5"/>`,
+  march8: `<path d="M12 13.2v8.2" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/><path d="M12 20.6c-2.6-1.6-4.8-1.1-6 .3 1.7 1.2 4 .9 6-.3z" fill="#22c55e"/><path d="M12 20.6c2.6-1.6 4.8-1.1 6 .3-1.7 1.2-4 .9-6-.3z" fill="#22c55e"/><path d="M12 4c-1 1.2-1.5 2.3-1.5 3.4C9.4 6.6 8.5 6.2 7.4 6.2v3.2c0 2.5 2.1 4.2 4.6 4.2s4.6-1.7 4.6-4.2V6.2c-1.1 0-2 .4-3.1 1.2 0-1.1-.5-2.2-1.5-3.4z" fill="#f472b6" stroke="#db2777" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6.6v6.5" stroke="#db2777" stroke-opacity=".45" stroke-width=".9" stroke-linecap="round"/>`,
+  spring: `<g stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"><path d="M12 2.4v2M12 17.6v2M3.4 11h2M18.6 11h2M5.9 4.9l1.5 1.5M16.6 15.6l1.5 1.5M18.1 4.9l-1.5 1.5M7.4 15.6l-1.5 1.5"/></g><circle cx="12" cy="11" r="4.4" fill="#fbbf24" stroke="#f59e0b" stroke-width="1"/><path d="M7 20.8c1.8-2.4 4.1-3 6.6-2.6-.6 2.2-3 3.6-6.6 2.6z" fill="#22c55e"/>`,
+  victory: `<path d="M12 2.2l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 16.4 6.4 19.5l1.2-6.3L3 8.8l6.3-.8z" fill="#ef4444" stroke="#fbbf24" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12" cy="11.3" r="2.1" fill="#fde047" opacity=".92"/>`,
+  russia: `<path d="M5.2 3.4v17.2" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/><path d="M5.5 4.2C9 2.9 13.5 3.1 18.5 4.2v3.6C13.5 6.7 9 6.5 5.5 7.8z" fill="#f8fafc"/><path d="M5.5 7.8C9 6.5 13.5 6.7 18.5 7.8v3.5C13.5 10.2 9 10 5.5 11.3z" fill="#2563eb"/><path d="M5.5 11.3C9 10 13.5 10.2 18.5 11.3v3.5C13.5 13.7 9 13.5 5.5 14.8z" fill="#dc2626"/>`,
+  unity: `<defs><clipPath id="__HZ__"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></clipPath></defs><g clip-path="url(#__HZ__)"><rect x="2" y="3" width="20" height="6" fill="#f8fafc"/><rect x="2" y="9" width="20" height="6" fill="#2563eb"/><rect x="2" y="15" width="20" height="7" fill="#dc2626"/></g><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" fill="none" stroke="#1e293b" stroke-opacity=".25" stroke-width=".8"/>`
+};
+
+let holidaySvgUid = 0;
+function holidayIconSvg(key, size) {
+  let body = HOLIDAY_ICONS[key] || HOLIDAY_ICONS.newyear;
+  if (body.indexOf("__HZ__") >= 0) body = body.replace(/__HZ__/g, "hzHeart" + (++holidaySvgUid));
+  const s = size || 18;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${body}</svg>`;
+}
 
 const start = new Date();
 let viewYear = start.getFullYear();
@@ -111,6 +142,15 @@ export function eventsForMonth(y, m) {
     if (!ev.done && ev.overdue) ev.c = "#ef4444";
     (map[day] = map[day] || []).push(ev);
   };
+
+  HOLIDAYS.forEach(h => {
+    if (h.m !== m) return;
+    add(h.d, {
+      kind: "holiday", id: "holiday_" + h.key, icon: "sparkles", color: h.color,
+      title: h.title, sub: h.sub,
+      holidayKey: h.key, link: { type: "holiday" }
+    });
+  });
 
   (state.recDocs || []).forEach(r => {
     if (!r || r.paused) return;
@@ -232,7 +272,8 @@ function relDaysText(days) {
 function buildRow(ev) {
   const row = document.createElement("div");
   const overdue = ev.overdue && !ev.done;
-  row.className = "ev-row" + (ev.done ? " done" : "") + (overdue ? " overdue" : "");
+  const isHoliday = ev.kind === "holiday";
+  row.className = "ev-row" + (ev.done ? " done" : "") + (overdue ? " overdue" : "") + (isHoliday ? " holiday" : "");
   row.style.setProperty("--c", overdue ? "#ef4444" : ev.color);
 
   const btn = document.createElement("button");
@@ -243,21 +284,24 @@ function buildRow(ev) {
     sum = "<span class='ev-row-sum " + (ev.income ? "inc" : "exp") + "'>" +
       (ev.income ? "+" : "−") + esc(ev.sumText) + "</span>";
   }
-  btn.innerHTML = "<span class='ev-row-ico'>" + svgIcon(ev.icon, 16) + "</span>" +
+  const ico = isHoliday ? holidayIconSvg(ev.holidayKey, 20) : svgIcon(ev.icon, 16);
+  btn.innerHTML = "<span class='ev-row-ico'>" + ico + "</span>" +
     "<div class='ev-row-main'><div class='ev-row-title'>" + esc(ev.title) +
     (overdue ? " <span class='ev-row-flag'>просрочено</span>" : "") + "</div>" +
     "<div class='ev-row-sub'>" + esc(ev.sub) + "</div></div>" + sum;
-  btn.onclick = () => openEvent(ev);
+  btn.onclick = () => { if (!isHoliday) openEvent(ev); };
   row.appendChild(btn);
 
-  const doneBtn = document.createElement("button");
-  doneBtn.type = "button";
-  doneBtn.className = "ev-done-btn" + (ev.done ? " on" : "");
-  doneBtn.title = ev.done ? "Выполнено — нажмите, чтобы вернуть" : "Отметить выполненным";
-  doneBtn.setAttribute("aria-label", ev.done ? "Снять отметку «выполнено»" : "Отметить событие выполненным");
-  doneBtn.innerHTML = svgIcon("check", 14);
-  doneBtn.onclick = (e) => { e.stopPropagation(); toggleDone(ev.doneKey); };
-  row.appendChild(doneBtn);
+  if (!isHoliday) {
+    const doneBtn = document.createElement("button");
+    doneBtn.type = "button";
+    doneBtn.className = "ev-done-btn" + (ev.done ? " on" : "");
+    doneBtn.title = ev.done ? "Выполнено — нажмите, чтобы вернуть" : "Отметить выполненным";
+    doneBtn.setAttribute("aria-label", ev.done ? "Снять отметку «выполнено»" : "Отметить событие выполненным");
+    doneBtn.innerHTML = svgIcon("check", 14);
+    doneBtn.onclick = (e) => { e.stopPropagation(); toggleDone(ev.doneKey); };
+    row.appendChild(doneBtn);
+  }
   return row;
 }
 
@@ -342,12 +386,14 @@ function renderSoon() {
   items.forEach(x => {
     const ev = x.ev;
     const overdue = x.diff < 0;
+    const isHoliday = ev.kind === "holiday";
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "ev-soon-row" + (overdue ? " overdue" : "");
+    b.className = "ev-soon-row" + (overdue ? " overdue" : "") + (isHoliday ? " holiday" : "");
     b.style.setProperty("--c", overdue ? "#ef4444" : ev.color);
+    const soonIco = isHoliday ? holidayIconSvg(ev.holidayKey, 19) : svgIcon(ev.icon, 15);
     b.innerHTML = "<span class='ev-soon-date'><b>" + x.d + "</b><span>" + MONTHS[x.m].toLowerCase().slice(0, 3) + "</span></span>" +
-      "<span class='ev-row-ico'>" + svgIcon(ev.icon, 15) + "</span>" +
+      "<span class='ev-row-ico'>" + soonIco + "</span>" +
       "<span class='ev-soon-main'><span class='ev-row-title'>" + esc(ev.title) + "</span>" +
       "<span class='ev-row-sub'>" + esc(overdue ? relDaysText(x.diff) : ev.sub) + "</span></span>" +
       "<span class='ev-soon-when" + (overdue ? " over" : "") + "'>" + esc(relDaysText(x.diff)) + "</span>";
@@ -465,13 +511,31 @@ export function renderEventsCalendar() {
       if (viewYear === today.y && viewMonth === today.m && d === today.d) btn.classList.add("today");
       if (events.length) btn.classList.add("has-ev");
       if (events.some(ev => ev.overdue && !ev.done)) btn.classList.add("has-overdue");
-      btn.setAttribute("aria-label", d + " " + MONTHS[viewMonth].toLowerCase() + ", событий: " + events.length);
-      let dots = "";
-      events.slice(0, 3).forEach(ev => {
-        const c = ev.overdue && !ev.done ? "#ef4444" : ev.color;
-        dots += "<i style='background:" + c + "'></i>";
-      });
-      btn.innerHTML = "<span class='ev-num'>" + d + "</span><span class='ev-dots'>" + dots + "</span>";
+      const holiday = events.find(ev => ev.kind === "holiday");
+      if (holiday) {
+        btn.classList.add("is-holiday");
+        btn.style.setProperty("--hc", holiday.color);
+      }
+      btn.setAttribute("aria-label", d + " " + MONTHS[viewMonth].toLowerCase() + (holiday ? ", " + holiday.title : "") + ", событий: " + events.length);
+      let mark = "";
+      if (holiday) {
+        const others = events.filter(ev => ev.kind !== "holiday");
+        let extraDots = "";
+        others.slice(0, 2).forEach(ev => {
+          const c = ev.overdue && !ev.done ? "#ef4444" : ev.color;
+          extraDots += "<i style='background:" + c + "'></i>";
+        });
+        mark = "<span class='ev-holiday-row'><span class='ev-holiday-mark'>" + holidayIconSvg(holiday.holidayKey, 17) + "</span>" +
+          (extraDots ? "<span class='ev-dots ev-dots-mini'>" + extraDots + "</span>" : "") + "</span>";
+      } else {
+        let dots = "";
+        events.slice(0, 3).forEach(ev => {
+          const c = ev.overdue && !ev.done ? "#ef4444" : ev.color;
+          dots += "<i style='background:" + c + "'></i>";
+        });
+        mark = "<span class='ev-dots'>" + dots + "</span>";
+      }
+      btn.innerHTML = "<span class='ev-num'>" + d + "</span>" + mark;
       btn.onclick = () => {
         selectedDay = d;
         renderEventsCalendar();
