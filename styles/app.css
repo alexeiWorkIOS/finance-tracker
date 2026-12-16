@@ -2157,7 +2157,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="bank"] .shirt-sakura .sak-glow.g2,
     body.custom-dark .shirt-sakura .sak-glow.g2 { opacity: .25; }
 
-    .shirt-sakura .sak-branch { position: absolute; top: -6px; right: -8px; width: clamp(160px, 24vw, 320px); height: auto; transform-origin: 92% 8%; animation: shirtBranchSway 6s ease-in-out infinite alternate; filter: drop-shadow(0 3px 5px rgba(15, 23, 42, .14)); }
+    .shirt-sakura .sak-branch { position: absolute; left: -10px; bottom: -14px; width: clamp(150px, 22vw, 300px); height: auto; transform-origin: 50% 50%; animation: shirtBranchSwayBL 7s ease-in-out infinite alternate; filter: drop-shadow(0 3px 5px rgba(15, 23, 42, .14)); }
 
     .shirt-sakura .sh-petals i {
       position: absolute; top: -24px; width: var(--s, 10px); height: calc(var(--s, 10px) * .82);
@@ -2189,9 +2189,30 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
       75% { opacity: .6; }
       100% { transform: translate3d(var(--dx, 24px), -108vh, 0); opacity: 0; }
     }
-    @keyframes shirtBranchSway {
-      0% { transform: rotate(-1.6deg); }
-      100% { transform: rotate(1.6deg); }
+    @keyframes shirtBranchSwayBL {
+      0% { transform: rotate(178.2deg); }
+      100% { transform: rotate(181.8deg); }
+    }
+    .shirt-sakura .sh-blooms i {
+      position: absolute; top: -28px; width: var(--s, 18px); height: var(--s, 18px);
+      opacity: 0; animation: shirtBlossomFall var(--dur, 12s) linear infinite; animation-delay: var(--dl, 0s);
+      filter: drop-shadow(0 2px 3px rgba(190, 24, 93, 0.22)); will-change: transform;
+    }
+    .shirt-sakura .sh-blooms svg { width: 100%; height: 100%; display: block; }
+    .shirt-sakura .sh-pollen i {
+      position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fde68a;
+      box-shadow: 0 0 6px rgba(253, 230, 138, 0.9); opacity: 0.3;
+      animation: shirtPollenTwinkle 2.8s ease-in-out infinite;
+    }
+    @keyframes shirtBlossomFall {
+      0% { transform: translate3d(0, -28px, 0) rotate(0deg) scale(0.85); opacity: 0; }
+      8% { opacity: 0.95; }
+      50% { transform: translate3d(var(--sw, 44px), 46vh, 0) rotate(200deg); opacity: 0.9; }
+      100% { transform: translate3d(calc(var(--sw, 44px) * -0.45), 108vh, 0) rotate(430deg); opacity: 0; }
+    }
+    @keyframes shirtPollenTwinkle {
+      0%, 100% { opacity: 0.18; transform: scale(0.75); }
+      50% { opacity: 0.95; transform: scale(1.3); }
     }
     @keyframes shirtPetalFall {
       0% { transform: translate3d(0, -24px, 0) rotate(0deg) rotateY(0deg); opacity: 0; }
@@ -2201,7 +2222,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     }
     @media (prefers-reduced-motion: reduce) {
       .shirt-deco *, .shirt-deco *::before, .shirt-deco *::after { animation: none !important; }
-      .shirt-deco .sh-petals, .shirt-deco .sh-motes { display: none; }
+      .shirt-deco .sh-petals, .shirt-deco .sh-motes, .shirt-deco .sh-blooms, .shirt-deco .sh-pollen { display: none; }
     }
 
     /* ===== Рубашки: Космос, Океан, Осень ===== */
@@ -2553,4 +2574,27 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     @media (prefers-reduced-motion: reduce) {
       .aurora-deco *, .aurora-deco *::before, .aurora-deco *::after { animation: none !important; }
       .aurora-deco .ta-dust { display: none; }
+    }
+
+    /* Сакура: верхние ветки под шапкой (фоном, не перекрывают интерфейс) */
+    .shirt-bg-deco { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; display: none; }
+    body[data-shirt="sakura"] .shirt-bg-deco { display: block; }
+    .shirt-bg-deco .sakura-top {
+      position: absolute; top: -8px; width: clamp(170px, 26vw, 340px); height: auto;
+      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.12));
+      transform-origin: 92% 8%; animation: sakuraTopSway 8s ease-in-out infinite alternate;
+    }
+    .shirt-bg-deco .sakura-top svg { display: block; width: 100%; height: auto; }
+    .shirt-bg-deco .sakura-top.right { right: -8px; }
+    .shirt-bg-deco .sakura-top.left { left: -8px; transform: scaleX(-1); transform-origin: 8% 8%; animation-name: sakuraTopSwayLeft; }
+    @keyframes sakuraTopSway {
+      0% { transform: rotate(-1.3deg); }
+      100% { transform: rotate(1.3deg); }
+    }
+    @keyframes sakuraTopSwayLeft {
+      0% { transform: scaleX(-1) rotate(-1.3deg); }
+      100% { transform: scaleX(-1) rotate(1.3deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .shirt-bg-deco *, .shirt-bg-deco *::before, .shirt-bg-deco *::after { animation: none !important; }
     }

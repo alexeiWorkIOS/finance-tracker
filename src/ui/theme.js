@@ -284,6 +284,8 @@ const SAKURA_BRANCH_SVG = `
     </g>
   </svg>`;
 
+const SAKURA_BLOSSOM_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12.2)"><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#f472b6" transform="rotate(0)"/><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#fbcfe8" transform="rotate(72)"/><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#f9a8d4" transform="rotate(144)"/><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#fbcfe8" transform="rotate(216)"/><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#f9a8d4" transform="rotate(288)"/><circle cx="0" cy="0" r="1.9" fill="#fde68a"/><circle cx="-.55" cy="-.45" r=".5" fill="#f59e0b" opacity=".6"/></g></svg>`;
+
 const OCEAN_WAVES_HTML = `
   <div class="oc-waves">
     <div class="oc-wave w1"><svg viewBox="0 0 1200 130" preserveAspectRatio="none"><path d="M0,70 C100,40 180,100 300,70 C420,40 500,100 600,70 C700,40 780,100 900,70 C1020,40 1100,100 1200,70 L1200,130 L0,130 Z"/></svg></div>
@@ -316,8 +318,16 @@ function buildShirtLayer() {
     motes += `<i class="${i % 2 ? "alt" : ""}" style="left:${shirtRnd(3, 97)}%;--s:${shirtRnd(3.5, 6)}px;--dx:${shirtRnd(-36, 40)}px;--dur:${shirtRnd(8, 14)}s;--dl:${(-shirtRnd(0, 12)).toFixed(2)}s"></i>`;
   }
   let petals = "";
-  for (let i = 0; i < 22; i++) {
+  for (let i = 0; i < 24; i++) {
     petals += `<i style="left:${shirtRnd(2, 97)}%;--s:${shirtRnd(8, 14)}px;--sw:${shirtRnd(30, 74)}px;--dur:${shirtRnd(8, 14)}s;--dl:${(-shirtRnd(0, 14)).toFixed(2)}s"></i>`;
+  }
+  let blossoms = "";
+  for (let i = 0; i < 9; i++) {
+    blossoms += `<i style="left:${shirtRnd(4, 93)}%;--s:${shirtRnd(14, 23)}px;--sw:${shirtRnd(26, 58)}px;--dur:${shirtRnd(10, 17)}s;--dl:${(-shirtRnd(0, 16)).toFixed(2)}s">${SAKURA_BLOSSOM_SVG}</i>`;
+  }
+  let pollen = "";
+  for (let i = 0; i < 14; i++) {
+    pollen += `<i style="left:${shirtRnd(4, 95)}%;top:${shirtRnd(8, 88)}%;animation-delay:${shirtRnd(0, 3)}s;animation-duration:${shirtRnd(2.4, 4.8)}s"></i>`;
   }
   let spaceStars = "";
   for (let i = 0; i < 24; i++) {
@@ -344,6 +354,8 @@ function buildShirtLayer() {
       <span class="sak-glow g1"></span><span class="sak-glow g2"></span>
       ${SAKURA_BRANCH_SVG}
       <div class="sh-petals">${petals}</div>
+      <div class="sh-blooms">${blossoms}</div>
+      <div class="sh-pollen">${pollen}</div>
     </div>
     <div class="shirt shirt-space">
       <span class="sp-nebula n1"></span><span class="sp-nebula n2"></span>
@@ -391,6 +403,15 @@ function buildAuroraDeco() {
 }
 
 buildAuroraDeco();
+
+function buildSakuraBg() {
+  const layer = document.getElementById("shirt-bg-deco");
+  if (!layer) return;
+  layer.innerHTML = `<span class="sakura-top left">${SAKURA_BRANCH_SVG}</span>` +
+    `<span class="sakura-top right">${SAKURA_BRANCH_SVG}</span>`;
+}
+
+buildSakuraBg();
 
 document.querySelectorAll("#shirt-seg .seg-btn").forEach(b => {
   b.onclick = () => applyShirt(b.dataset.shirtVal);
