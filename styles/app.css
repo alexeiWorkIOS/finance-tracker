@@ -2584,8 +2584,8 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     .shirt-bg-deco { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; display: none; }
     body[data-shirt="sakura"] .shirt-bg-deco { display: block; }
     .shirt-bg-deco .sakura-top {
-      position: absolute; top: -8px; width: clamp(170px, 26vw, 340px); height: auto;
-      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.12));
+      position: absolute; top: -6px; width: clamp(120px, 19vw, 230px); height: auto;
+      opacity: 0.94; filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.12));
       transform-origin: 92% 8%; animation: sakuraTopSway 8s ease-in-out infinite alternate;
     }
     .shirt-bg-deco .sakura-top svg { display: block; width: 100%; height: auto; }
@@ -2601,4 +2601,10 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     }
     @media (prefers-reduced-motion: reduce) {
       .shirt-bg-deco *, .shirt-bg-deco *::before, .shirt-bg-deco *::after { animation: none !important; }
+    }
+    /* Сакура: мягкое обрамление блоков */
+    body[data-shirt="sakura"] .card,
+    body[data-shirt="sakura"] .home-add-block {
+      border: 1px solid rgba(244, 114, 182, 0.34);
+      box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.1), 0 10px 26px -16px rgba(190, 24, 93, 0.24);
     }
