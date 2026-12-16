@@ -13,6 +13,8 @@ export function updateSyncUI() {
   document.getElementById("sync-private").style.display = active ? "none" : "block";
   document.getElementById("sync-active").style.display = active ? "block" : "none";
   if (active) document.getElementById("sync-code-label").textContent = state.syncCode;
+  const tag = document.getElementById("menu-sync-tag");
+  if (tag) tag.style.display = active ? "inline-flex" : "none";
 }
 
 export function makeSyncCode() {

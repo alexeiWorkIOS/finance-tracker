@@ -12,6 +12,70 @@ export const SUGGESTION_MAX = 1200;
 
 export const SUGGESTION_ADMIN_NAME = "Администратор MyCash";
 
+const SUGGESTION_KINDS = {
+  bug: {
+    icon: "bug",
+    title: "Сообщить об ошибке",
+    label: "Ваше сообщение",
+    subUser: "Опишите проблему — администрация ответит лично вам",
+    subAdmin: "Сообщения об ошибках и идеи пользователей — ответ увидит только автор",
+    placeholder: "Что пошло не так? Опишите ошибку как можно подробнее…",
+    inputAria: "Описание ошибки",
+    emptyTitleUser: "Вы ещё не сообщали об ошибках",
+    emptyTextUser: "Если что-то сломалось или работает странно — напишите нам.",
+    emptyTitleAdmin: "Пока нет сообщений об ошибках",
+    emptyTextAdmin: "Здесь появятся сообщения пользователей.",
+    shortText: "Опишите ошибку подробнее — хотя бы несколько слов.",
+    sentTitle: "Сообщение отправлено",
+    sentText: "Спасибо! Администрация ответит лично вам."
+  },
+  idea: {
+    icon: "sparkles",
+    title: "Предложить идею",
+    label: "Ваша идея",
+    subUser: "Расскажите, что хотелось бы улучшить — администрация ответит лично вам",
+    subAdmin: "Идеи пользователей — ответ увидит только автор",
+    placeholder: "Какая идея? Опишите, как это должно работать…",
+    inputAria: "Описание идеи",
+    emptyTitleUser: "Вы ещё не предлагали идеи",
+    emptyTextUser: "Расскажите, что хотелось бы улучшить или добавить в MyCash.",
+    emptyTitleAdmin: "Пока нет идей от пользователей",
+    emptyTextAdmin: "Здесь появятся идеи пользователей.",
+    shortText: "Опишите идею подробнее — хотя бы несколько слов.",
+    sentTitle: "Идея отправлена",
+    sentText: "Спасибо! Администрация ответит лично вам."
+  }
+};
+
+export function suggestionKind() {
+  return state.suggestionKind === "idea" ? "idea" : "bug";
+}
+
+function suggestionKindMeta() {
+  return SUGGESTION_KINDS[suggestionKind()];
+}
+
+function applySuggestionKindUi() {
+  const meta = suggestionKindMeta();
+  const kind = suggestionKind();
+  const title = document.getElementById("suggestions-title");
+  if (title) title.textContent = meta.title;
+  const heroIco = document.querySelector("#suggestions-overlay .sg-hero-ico");
+  if (heroIco) heroIco.innerHTML = svgIcon(meta.icon, 21);
+  const label = document.getElementById("sg-compose-label");
+  if (label) label.innerHTML = "<span>" + svgIcon(meta.icon, 14) + "</span>" + meta.label;
+  const input = document.getElementById("suggestion-text");
+  if (input) {
+    input.placeholder = meta.placeholder;
+    input.setAttribute("aria-label", meta.inputAria);
+  }
+  document.querySelectorAll("#sg-kind .sg-kind-btn").forEach(btn => {
+    const sel = btn.dataset.sgKind === kind;
+    btn.classList.toggle("sel", sel);
+    btn.setAttribute("aria-selected", String(sel));
+  });
+}
+
 export function sgSeenKey(kind) {
   return "mycashSuggestionSeen:" + kind + ":" + (state.currentUser ? state.currentUser.uid : "anon");
 }
@@ -248,6 +312,7 @@ export function subscribeSuggestions() {
 export function suggestionCardHtml(s) {
   const name = s.authorName || "Пользователь";
   const answered = s.status === "answered" && !!s.answer;
+  const kindLabel = s.kind === "idea" ? "Идея" : "Ошибка";
   const status = answered
     ? "<span class='sg-status answered'>Отвечено</span>"
     : "<span class='sg-status pending'>Ждёт ответа</span>";
@@ -294,7 +359,7 @@ export function suggestionCardHtml(s) {
       "<span class='sg-avatar'>" + esc(sgInitials(name)) + "</span>" +
       "<div class='sg-author'>" +
         "<span class='sg-author-name'>" + esc(name) + "</span>" +
-        "<span class='sg-author-date'>" + esc(sgDate(s.createdAt)) + "</span>" +
+        "<span class='sg-author-date'>" + esc(sgDate(s.createdAt)) + " · " + kindLabel + "</span>" +
       "</div>" +
       status +
     "</div>" +
@@ -318,16 +383,16 @@ export function renderSuggestions() {
   set("sg-pending", String(pending));
   set("sg-feed-count", total ? total + " " + sgSuggestionWord(total) : "");
   set("sg-feed-title", isAdminUser() ? "Все сообщения" : "Ваши сообщения");
-  set("sg-hero-sub", isAdminUser()
-    ? "Сообщения пользователей об ошибках — ответ увидит только автор"
-    : "Опишите проблему — администрация ответит лично вам");
+  const meta = suggestionKindMeta();
+  set("sg-hero-sub", isAdminUser() ? meta.subAdmin : meta.subUser);
+  applySuggestionKindUi();
 
   if (!total) {
     feed.innerHTML = state.suggestionsError
       ? "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("message-square", 22) + "</span><b>Не удалось загрузить ленту</b><span>Нужно загрузить правила Firestore из файла firestore.rules: firebase deploy --only firestore:rules</span></div>"
       : isAdminUser()
-        ? "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("bug", 22) + "</span><b>Пока нет сообщений об ошибках</b><span>Здесь появятся сообщения пользователей.</span></div>"
-        : "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon("bug", 22) + "</span><b>Вы ещё не сообщали об ошибках</b><span>Если что-то сломалось или работает странно — напишите нам.</span></div>";
+        ? "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon(meta.icon, 22) + "</span><b>" + meta.emptyTitleAdmin + "</b><span>" + meta.emptyTextAdmin + "</span></div>"
+        : "<div class='sg-empty'><span class='sg-empty-ico'>" + svgIcon(meta.icon, 22) + "</span><b>" + meta.emptyTitleUser + "</b><span>" + meta.emptyTextUser + "</span></div>";
     return;
   }
   feed.innerHTML = state.suggestionDocs.map(suggestionCardHtml).join("");
@@ -342,14 +407,16 @@ export function updateSuggestionCounter() {
   counter.classList.toggle("near", length > SUGGESTION_MAX - 120);
 }
 
-export function openSuggestions() {
+export function openSuggestions(kind) {
   if (!state.currentUser) return;
   const ov = document.getElementById("suggestions-overlay");
   if (!ov) return;
+  if (kind === "idea" || kind === "bug") state.suggestionKind = kind;
   state.sgEditingId = null;
   ov.style.display = "flex";
   document.body.classList.add("sheet-open");
   sgMarkSeen();
+  applySuggestionKindUi();
   renderSuggestions();
   updateSuggestionBadges();
 }
@@ -371,9 +438,11 @@ export async function submitSuggestion(event) {
   const button = document.getElementById("suggestion-send");
   if (!input) return;
   const text = input.value.trim();
+  const meta = suggestionKindMeta();
+  const kind = suggestionKind();
   if (text.length < 3) {
     input.focus();
-    showSuggestionToast({ kind: "info", title: "Слишком коротко", text: "Опишите ошибку подробнее — хотя бы несколько слов." });
+    showSuggestionToast({ kind: "info", title: "Слишком коротко", text: meta.shortText });
     return;
   }
   if (button) button.disabled = true;
@@ -382,6 +451,7 @@ export async function submitSuggestion(event) {
     await addDoc(collection(db, "suggestions"), {
       authorUid: state.currentUser.uid,
       authorName,
+      kind,
       text: text.slice(0, SUGGESTION_MAX),
       createdAt: Date.now(),
       status: "pending",
@@ -393,8 +463,8 @@ export async function submitSuggestion(event) {
     updateSuggestionCounter();
     showSuggestionToast({
       kind: "sent",
-      title: "Сообщение отправлено",
-      text: "Спасибо! Администрация ответит лично вам."
+      title: meta.sentTitle,
+      text: meta.sentText
     });
   } catch (e) {
     alert("Не удалось отправить сообщение: " + e.message);
@@ -456,7 +526,21 @@ export async function submitSuggestionAnswer(id, button) {
   }
 }
 
-document.getElementById("menu-suggestions").onclick = openSuggestions;
+document.getElementById("menu-suggestions").onclick = () => openSuggestions("bug");
+
+document.getElementById("menu-ideas").onclick = () => openSuggestions("idea");
+
+document.querySelectorAll("#sg-kind .sg-kind-btn").forEach(btn => {
+  btn.onclick = () => {
+    const kind = btn.dataset.sgKind === "idea" ? "idea" : "bug";
+    if (suggestionKind() === kind) return;
+    state.suggestionKind = kind;
+    applySuggestionKindUi();
+    renderSuggestions();
+    const input = document.getElementById("suggestion-text");
+    if (input) input.focus();
+  };
+});
 
 document.getElementById("suggestions-close").onclick = closeSuggestions;
 

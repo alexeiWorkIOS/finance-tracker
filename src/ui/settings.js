@@ -9,7 +9,7 @@ import { loadNotificationSettings } from "./notifications.js";
 import { setCurrency, setGender, updateSettingsSummaries } from "./theme.js";
 import { exportCsv } from "../utils/csv.js";
 
-document.getElementById("menu-settings").onclick = () => {
+function openSettings(expandGroupId) {
   updateSyncUI();
   updateAdminUI();
   renderHomeSectionsSettings();
@@ -17,7 +17,20 @@ document.getElementById("menu-settings").onclick = () => {
   loadNotificationSettings();
   updateSettingsSummaries();
   document.getElementById("settings-overlay").style.display = "flex";
-};
+  if (!expandGroupId) return;
+  const target = document.getElementById(expandGroupId);
+  if (!target) return;
+  document.querySelectorAll("#settings-overlay .set-group").forEach(group => {
+    group.open = group === target;
+  });
+  requestAnimationFrame(() => {
+    target.scrollIntoView({ block: "start" });
+  });
+}
+
+document.getElementById("menu-settings").onclick = () => openSettings();
+
+document.getElementById("menu-sync").onclick = () => openSettings("set-group-sync");
 
 document.getElementById("settings-close").onclick = () => {
   document.getElementById("settings-overlay").style.display = "none";

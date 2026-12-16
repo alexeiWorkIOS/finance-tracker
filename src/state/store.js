@@ -39,6 +39,7 @@ export const state = {
   suggestionsError: "",
   sgEditingId: null,
   sgDrafts: {},
+  suggestionKind: "bug",
   sgToastTimer: null,
   sgToastHideTimer: null,
   syncCode: "",

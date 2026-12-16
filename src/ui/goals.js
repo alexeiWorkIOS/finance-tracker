@@ -213,6 +213,8 @@ document.getElementById("open-goals").onclick = openGoals;
 
 document.getElementById("goal-line").onclick = openGoals;
 
+document.getElementById("menu-goals").onclick = openGoals;
+
 document.getElementById("goals-close").onclick = closeGoals;
 
 document.getElementById("goals-overlay").onclick = (e) => {

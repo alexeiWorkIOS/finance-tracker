@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261217c">
+  <link rel="stylesheet" href="./styles/app.css?v=20261217d">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -529,13 +529,25 @@
       </div>
     </div>
     <div class="card profile-menu">
-      <button class="menu-row menu-premium" id="menu-premium"><span class="menu-ico ico-premium"><span data-icon="crown" data-icon-size="18"></span></span>Премиум<span class="menu-tail"><span class="menu-premium-tag" id="menu-premium-tag" style="display:none;">Активен</span><span class="chev" data-icon="chevron-right" data-icon-size="18"></span></span></button>
-      <button class="menu-row" id="menu-cats"><span class="menu-ico ico-cat"><span data-icon="folder-tree" data-icon-size="18"></span></span>Категории<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
-      <button class="menu-row" id="menu-settings"><span class="menu-ico ico-settings"><span data-icon="settings" data-icon-size="18"></span></span>Настройки<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
-      <button class="menu-row" id="menu-updates"><span class="menu-ico ico-updates"><span data-icon="lightbulb" data-icon-size="18"></span></span>Что нового<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
-      <button class="menu-row" id="menu-faq"><span class="menu-ico ico-faq"><span data-icon="book-open" data-icon-size="18"></span></span>FAQ<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
-      <button class="menu-row" id="menu-suggestions"><span class="menu-ico ico-suggest"><span data-icon="bug" data-icon-size="18"></span></span>Сообщить об ошибке<span class="menu-tail"><span class="menu-badge" id="menu-suggestions-badge" style="display:none;">0</span><span class="chev" data-icon="chevron-right" data-icon-size="18"></span></span></button>
-      <button class="menu-row danger" id="menu-logout"><span class="menu-ico ico-logout"><span data-icon="log-out" data-icon-size="18"></span></span>Выйти<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+      <div class="menu-group">
+        <div class="menu-group-title">Мои данные</div>
+        <button class="menu-row" id="menu-cats"><span class="menu-ico ico-cat"><span data-icon="folder-tree" data-icon-size="18"></span></span>Категории<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+        <button class="menu-row" id="menu-goals"><span class="menu-ico ico-goals"><span data-icon="target" data-icon-size="18"></span></span>Цели<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+      </div>
+      <div class="menu-group">
+        <div class="menu-group-title">Помощь</div>
+        <button class="menu-row" id="menu-faq"><span class="menu-ico ico-faq"><span data-icon="book-open" data-icon-size="18"></span></span>FAQ<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+        <button class="menu-row" id="menu-updates"><span class="menu-ico ico-updates"><span data-icon="lightbulb" data-icon-size="18"></span></span>Что нового<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+        <button class="menu-row" id="menu-suggestions"><span class="menu-ico ico-suggest"><span data-icon="bug" data-icon-size="18"></span></span>Сообщить об ошибке<span class="menu-tail"><span class="menu-badge" id="menu-suggestions-badge" style="display:none;">0</span><span class="chev" data-icon="chevron-right" data-icon-size="18"></span></span></button>
+        <button class="menu-row" id="menu-ideas"><span class="menu-ico ico-ideas"><span data-icon="sparkles" data-icon-size="18"></span></span>Идеи<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+      </div>
+      <div class="menu-group">
+        <div class="menu-group-title">Аккаунт</div>
+        <button class="menu-row menu-premium" id="menu-premium"><span class="menu-ico ico-premium"><span data-icon="crown" data-icon-size="18"></span></span>Премиум<span class="menu-tail"><span class="menu-premium-tag" id="menu-premium-tag" style="display:none;">Активен</span><span class="chev" data-icon="chevron-right" data-icon-size="18"></span></span></button>
+        <button class="menu-row" id="menu-sync"><span class="menu-ico ico-sync"><span data-icon="cloud" data-icon-size="18"></span></span>Синхронизация<span class="menu-tail"><span class="menu-sync-tag" id="menu-sync-tag" style="display:none;">Активна</span><span class="chev" data-icon="chevron-right" data-icon-size="18"></span></span></button>
+        <button class="menu-row" id="menu-settings"><span class="menu-ico ico-settings"><span data-icon="settings" data-icon-size="18"></span></span>Настройки<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+        <button class="menu-row danger" id="menu-logout"><span class="menu-ico ico-logout"><span data-icon="log-out" data-icon-size="18"></span></span>Выйти<span class="chev" data-icon="chevron-right" data-icon-size="18"></span></button>
+      </div>
     </div>
     <div class="profile-version" id="profile-version"></div>
   </div>
@@ -1345,7 +1357,7 @@
         </div>
       </details>
 
-      <details class="set-group">
+      <details class="set-group" id="set-group-sync">
         <summary class="set-group-head">
           <span class="set-group-ico" data-icon="cloud" data-icon-size="17"></span>
           <span class="set-group-title">Синхронизация</span>
@@ -1574,7 +1586,11 @@
       </div>
       <form class="sg-compose" id="suggestion-form" novalidate>
         <div class="sg-compose-head">
-          <span class="sg-compose-label"><span data-icon="bug" data-icon-size="14"></span>Ваше сообщение</span>
+          <span class="sg-compose-label" id="sg-compose-label"><span data-icon="bug" data-icon-size="14"></span>Ваше сообщение</span>
+        </div>
+        <div class="sg-kind" id="sg-kind" role="tablist" aria-label="Тип сообщения">
+          <button class="sg-kind-btn sel" type="button" role="tab" aria-selected="true" data-sg-kind="bug"><span data-icon="bug" data-icon-size="13"></span>Ошибка</button>
+          <button class="sg-kind-btn" type="button" role="tab" aria-selected="false" data-sg-kind="idea"><span data-icon="sparkles" data-icon-size="13"></span>Идея</button>
         </div>
         <textarea id="suggestion-text" maxlength="1200" placeholder="Что пошло не так? Опишите ошибку как можно подробнее…" aria-label="Описание ошибки"></textarea>
         <div class="sg-compose-foot">
@@ -1637,7 +1653,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261217c"></script>
+  <script type="module" src="./src/main.js?v=20261217d"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
