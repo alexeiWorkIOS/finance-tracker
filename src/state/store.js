@@ -51,6 +51,8 @@ export const state = {
   chosenFrame: "",
   nameStyle: "",
   chosenNameStyle: "",
+  profileFlag: "",
+  chosenFlag: "",
   recDocs: [],
   unsubRec: null,
   recBusy: false,

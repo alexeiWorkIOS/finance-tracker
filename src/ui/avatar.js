@@ -6,6 +6,7 @@ import { state } from "../state/store.js";
 import { svgIcon } from "../utils/icons.js";
 import { isPremiumDemo } from "./premium.js";
 import { currentNameStyleId, renderNameStylePicker } from "./nameStyle.js";
+import { currentProfileFlagId, renderFlagPicker } from "./profileFlag.js";
 
 export const AVATAR_FRAMES = [
   { id: "none", name: "Без рамки", kind: "free" },
@@ -257,8 +258,10 @@ export function openProfileEdit() {
   state.chosenAvatar = currentAvatarId();
   state.chosenFrame = currentFrameId();
   state.chosenNameStyle = currentNameStyleId();
+  state.chosenFlag = currentProfileFlagId();
   frameHint = "";
   renderAvatarPicker();
+  renderFlagPicker();
   renderNameStylePicker();
   document.getElementById("profile-edit-overlay").style.display = "flex";
 }

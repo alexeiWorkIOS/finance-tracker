@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261217b">
+  <link rel="stylesheet" href="./styles/app.css?v=20261217c">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -443,6 +443,7 @@
         </button>
         <div class="ph-info">
           <div class="profile-name-row">
+            <span class="profile-flag" id="profile-flag" style="display:none;"></span>
             <div class="profile-name ns-target" id="profile-name" data-name-style="auto">Без имени</div>
             <span class="profile-crown" id="profile-crown" title="Премиум" aria-label="Премиум" style="display:none;"><span data-icon="crown" data-icon-size="15"></span></span>
           </div>
@@ -584,6 +585,8 @@
       <input type="text" id="profile-name-input" placeholder="Ваше имя" maxlength="50" style="margin-top:0;">
       <div class="field-label">День рождения (необязательно)</div>
       <input type="date" id="profile-birthday-input" aria-label="День рождения">
+      <div class="field-label">Флаг страны</div>
+      <div class="flag-grid" id="flag-grid" role="radiogroup" aria-label="Флаг страны"></div>
       <div class="field-label">Аватар</div>
       <div class="avatar-grid" id="avatar-grid" role="radiogroup" aria-label="Выбор аватара"></div>
       <div class="field-label">Рамка аватара</div>
@@ -1634,7 +1637,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261217b"></script>
+  <script type="module" src="./src/main.js?v=20261217c"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

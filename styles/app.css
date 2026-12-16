@@ -1110,6 +1110,23 @@
     .ns-target[data-name-style="fire"] { --ns1: #fde047; --ns2: #f97316; --ns3: #dc2626; --nsglow: rgba(249, 115, 22, 0.55); }
     .ns-target[data-name-style="rainbow"] { --ns-grad: linear-gradient(100deg, #f87171, #fbbf24, #34d399, #3b82f6, #a855f7, #f87171); --nsglow: rgba(139, 92, 246, 0.45); }
 
+    /* Профиль: флаг страны */
+    .profile-flag { display: inline-flex; flex-shrink: 0; line-height: 0; }
+    .flag-ico { position: relative; display: inline-flex; overflow: hidden; border-radius: 2.5px; line-height: 0; box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.2); }
+    .flag-ico svg { display: block; width: 100%; height: 100%; }
+    .profile-flag .flag-ico { width: 21px; height: 14px; }
+    body[data-theme="dark"] .flag-ico, body[data-theme="custom"].custom-dark .flag-ico { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.45); }
+    .flag-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 8px; margin-top: 4px; }
+    .flag-opt { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--soft); color: var(--muted); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .18s, background .18s, box-shadow .18s, transform .15s; }
+    .flag-opt:hover { border-color: var(--brand); }
+    .flag-opt:active { transform: scale(.97); }
+    .flag-opt.sel { border-color: var(--brand); background: var(--surface); box-shadow: 0 0 0 2px var(--brand-soft); }
+    .flag-opt .flag-ico { flex-shrink: 0; width: 24px; height: 16px; }
+    .flag-opt .flag-ico-none { display: grid; place-items: center; border-radius: 3px; background: var(--chip); color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1; box-shadow: inset 0 0 0 1px var(--line); }
+    .flag-opt-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 600; line-height: 1.2; }
+    .flag-opt.sel .flag-opt-label { color: var(--brand); font-weight: 800; }
+    .flag-opt:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
     /* Профиль: компактная статистика */
     .ph-stats { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 11px; }
     .ph-group { display: flex; flex-direction: column; gap: 6px; }

@@ -12,6 +12,7 @@ import { state } from "./state/store.js";
 import { updateAdminUI } from "./ui/admin.js";
 import { avatarFrameKey, avatarStorageKey, syncAvatarFromProfile } from "./ui/avatar.js";
 import { applyNameStyle, nameStyleKey, syncNameStyleFromProfile } from "./ui/nameStyle.js";
+import { applyProfileFlag, profileFlagKey, syncProfileFlagFromProfile } from "./ui/profileFlag.js";
 import { loadNotificationSettings } from "./ui/notifications.js";
 import { initRates } from "./ui/rates.js";
 import { stopMeterTorch } from "./ui/propertyForms.js";
@@ -135,10 +136,13 @@ onAuthStateChanged(auth, user => {
     state.avatarId = localStorage.getItem(avatarStorageKey(user.uid)) || "";
     state.avatarFrame = localStorage.getItem(avatarFrameKey(user.uid)) || "";
     state.nameStyle = localStorage.getItem(nameStyleKey(user.uid)) || "";
+    state.profileFlag = localStorage.getItem(profileFlagKey(user.uid)) || "";
     fillProfileFields();
     applyNameStyle();
+    applyProfileFlag();
     syncAvatarFromProfile(user);
     syncNameStyleFromProfile(user);
+    syncProfileFlagFromProfile(user);
     document.getElementById("cat-overlay").style.display = "none";
 
     state.syncCode = localStorage.getItem(syncStorageKey(user.uid)) || "";
@@ -175,6 +179,8 @@ onAuthStateChanged(auth, user => {
     state.chosenFrame = "";
     state.nameStyle = "";
     state.chosenNameStyle = "";
+    state.profileFlag = "";
+    state.chosenFlag = "";
     state.notifPrefs = NOTIF_DEFAULTS();
     document.getElementById("auth-view").style.display = "block";
     document.getElementById("app-view").style.display = "none";
