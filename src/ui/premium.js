@@ -86,6 +86,7 @@ export function syncPremiumUi() {
     if (text) text.textContent = "Премиум активен · демо-режим";
     if (sub) sub.textContent = "Пробный период до " + fmtDate(trialUntil()) + ". Оплата не подключена.";
   }
+  window.dispatchEvent(new CustomEvent("premiumchange"));
 }
 
 export function openPremium() {

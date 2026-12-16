@@ -47,6 +47,8 @@ export const state = {
   gender: localStorage.getItem("gender") || "",
   avatarId: "",
   chosenAvatar: "",
+  avatarFrame: "",
+  chosenFrame: "",
   recDocs: [],
   unsubRec: null,
   recBusy: false,

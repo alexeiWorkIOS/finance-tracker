@@ -3,6 +3,70 @@
  */
 import { db, doc, getDoc, updateDoc } from "../config/firebase.js";
 import { state } from "../state/store.js";
+import { svgIcon } from "../utils/icons.js";
+import { isPremiumDemo } from "./premium.js";
+
+export const AVATAR_FRAMES = [
+  { id: "none", name: "Без рамки", kind: "free" },
+  { id: "spark", name: "Искра", kind: "streak", min: 3, need: "серия 3 дня" },
+  { id: "flame", name: "Пламя", kind: "streak", min: 7, need: "серия 7 дней" },
+  { id: "aurora", name: "Сияние", kind: "streak", min: 14, need: "серия 14 дней" },
+  { id: "legend", name: "Легенда", kind: "streak", min: 30, need: "серия 30 дней" },
+  { id: "gold", name: "Золото", kind: "premium", need: "Премиум" },
+  { id: "neon", name: "Неон", kind: "premium", need: "Премиум" },
+  { id: "sakura", name: "Сакура", kind: "premium", need: "Премиум" },
+  { id: "cosmos", name: "Космос", kind: "premium", need: "Премиум" }
+];
+
+function frameById(id) {
+  return AVATAR_FRAMES.find(f => f.id === id) || AVATAR_FRAMES[0];
+}
+
+function daysLabel(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return "день";
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "дня";
+  return "дней";
+}
+
+// Серия дней с операциями — та же логика, что в «Финпульсе».
+export function activityStreak() {
+  const DAY = 86400000;
+  const days = new Set();
+  state.allDocs.forEach(d => {
+    const ts = d.createdAt ? new Date(d.createdAt).getTime() : null;
+    if (!ts) return;
+    const dt = new Date(ts);
+    days.add(dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate());
+  });
+  const has = ts => {
+    const dt = new Date(ts);
+    return days.has(dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate());
+  };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let cursor = today.getTime();
+  if (!has(cursor)) cursor -= DAY;
+  let streak = 0;
+  while (has(cursor)) { streak++; cursor -= DAY; }
+  return streak;
+}
+
+export function frameUnlocked(frame) {
+  if (frame.kind === "free") return true;
+  if (frame.kind === "premium") return isPremiumDemo();
+  if (frame.kind === "streak") return activityStreak() >= frame.min;
+  return true;
+}
+
+export function avatarFrameKey(uid) {
+  return "avatarFrame:" + uid;
+}
+
+export function currentFrameId() {
+  const f = frameById(state.avatarFrame);
+  return frameUnlocked(f) ? f.id : "none";
+}
 
 export const AVATARS = [
   { id: "m1", gender: "male", label: "Мужской 1", c1: "#7dd3fc", c2: "#2563eb", skin: "#f3c7a0", hair: "#3b2a20", shirt: "#1e3a8a" },
@@ -64,7 +128,11 @@ export function avatarSvg(id, size) {
     '</svg>';
 }
 
+let frameHint = "";
+
 export function renderAvatar() {
+  const btn = document.getElementById("profile-avatar");
+  if (btn) btn.dataset.frame = currentFrameId();
   const el = document.getElementById("profile-avatar-img");
   if (el) el.innerHTML = avatarSvg(currentAvatarId(), 52);
 }
@@ -85,6 +153,46 @@ export function renderAvatarPicker() {
       renderAvatarPicker();
     };
   });
+  renderFramePicker();
+}
+
+export function renderFramePicker() {
+  const grid = document.getElementById("frame-grid");
+  if (!grid) return;
+  const avatarId = AVATARS.some(a => a.id === state.chosenAvatar) ? state.chosenAvatar : currentAvatarId();
+  const preview = avatarSvg(avatarId, 56);
+  const streak = activityStreak();
+  const picked = frameById(state.chosenFrame || currentFrameId());
+  grid.innerHTML = AVATAR_FRAMES.map(f => {
+    const unlocked = frameUnlocked(f);
+    const sel = picked.id === f.id;
+    return '<button class="frame-opt' + (sel ? " sel" : "") + (unlocked ? "" : " locked") + '" type="button" role="radio" aria-checked="' + sel + '" aria-disabled="' + (!unlocked) + '" data-frame="' + f.id + '" title="' + f.name + (unlocked ? "" : " · " + f.need) + '">' +
+      '<span class="frame-opt-preview">' +
+        '<span class="avatar-opt-wrap" data-frame="' + f.id + '"><span class="avatar-opt-img">' + preview + '</span></span>' +
+        (unlocked ? '' : '<span class="frame-opt-lock" aria-hidden="true">' + svgIcon("lock", 10) + '</span>') +
+      '</span>' +
+      '<span class="frame-opt-label">' + f.name + '</span>' +
+      '</button>';
+  }).join("");
+  grid.querySelectorAll(".frame-opt").forEach(btn => {
+    btn.onclick = () => {
+      const f = frameById(btn.dataset.frame);
+      if (!frameUnlocked(f)) {
+        frameHint = f.kind === "premium"
+          ? "«" + f.name + "» — премиум-рамка. Включите Премиум или пробный период в разделе «Премиум»."
+          : "«" + f.name + "» откроется при серии " + f.need.replace("серия ", "") + ". Сейчас серия: " + streak + " " + daysLabel(streak) + ".";
+        renderFramePicker();
+        return;
+      }
+      frameHint = "";
+      state.chosenFrame = f.id;
+      renderFramePicker();
+    };
+  });
+  const hint = document.getElementById("frame-hint");
+  if (hint) {
+    hint.textContent = frameHint || ("Серия записей: " + streak + " " + daysLabel(streak) + ". Рамки за регулярность открываются автоматически, премиум-рамки — с подпиской.");
+  }
 }
 
 export function saveAvatar(id) {
@@ -94,22 +202,48 @@ export function saveAvatar(id) {
   renderAvatar();
 }
 
+export function saveAvatarFrame(id) {
+  const f = frameById(id);
+  const valid = frameUnlocked(f) ? f.id : "none";
+  state.avatarFrame = valid === "none" ? "" : valid;
+  if (state.currentUser) {
+    const key = avatarFrameKey(state.currentUser.uid);
+    if (state.avatarFrame) localStorage.setItem(key, state.avatarFrame);
+    else localStorage.removeItem(key);
+  }
+  renderAvatar();
+}
+
 export function syncAvatarFromProfile(user) {
   if (!user) return;
   const key = avatarStorageKey(user.uid);
+  const frameKey = avatarFrameKey(user.uid);
   getDoc(doc(db, "profiles", user.uid)).then(snap => {
     if (!state.currentUser || state.currentUser.uid !== user.uid) return;
-    const remote = snap.exists() ? snap.data().avatar : "";
+    const data = snap.exists() ? snap.data() : {};
+    const remote = data.avatar;
     if (remote && AVATARS.some(a => a.id === remote)) {
       state.avatarId = remote;
       localStorage.setItem(key, remote);
-      renderAvatar();
-      return;
+    } else {
+      const local = localStorage.getItem(key);
+      if (local && AVATARS.some(a => a.id === local)) {
+        updateDoc(doc(db, "profiles", user.uid), { avatar: local }).catch(() => {});
+      }
     }
-    const local = localStorage.getItem(key);
-    if (local && AVATARS.some(a => a.id === local)) {
-      updateDoc(doc(db, "profiles", user.uid), { avatar: local }).catch(() => {});
+    const remoteFrame = data.avatarFrame;
+    if (remoteFrame && AVATAR_FRAMES.some(f => f.id === remoteFrame)) {
+      state.avatarFrame = remoteFrame === "none" ? "" : remoteFrame;
+      if (state.avatarFrame) localStorage.setItem(frameKey, state.avatarFrame);
+      else localStorage.removeItem(frameKey);
+    } else {
+      const localFrame = localStorage.getItem(frameKey);
+      if (localFrame && AVATAR_FRAMES.some(f => f.id === localFrame)) {
+        state.avatarFrame = localFrame;
+        updateDoc(doc(db, "profiles", user.uid), { avatarFrame: localFrame }).catch(() => {});
+      }
     }
+    renderAvatar();
   }).catch(() => {});
 }
 
@@ -120,6 +254,8 @@ export function openProfileEdit() {
   const birthIn = document.getElementById("profile-birthday-input");
   if (birthIn) birthIn.value = state.birthday || "";
   state.chosenAvatar = currentAvatarId();
+  state.chosenFrame = currentFrameId();
+  frameHint = "";
   renderAvatarPicker();
   document.getElementById("profile-edit-overlay").style.display = "flex";
 }
@@ -129,3 +265,9 @@ export function closeProfileEdit() {
   if (!ov || ov.style.display !== "flex") return;
   ov.style.display = "none";
 }
+
+window.addEventListener("premiumchange", () => {
+  renderAvatar();
+  const ov = document.getElementById("profile-edit-overlay");
+  if (ov && ov.style.display === "flex") renderFramePicker();
+});

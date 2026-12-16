@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261216ab">
+  <link rel="stylesheet" href="./styles/app.css?v=20261217a">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -437,7 +437,7 @@
     </div>
     <div class="card profile-head">
       <div class="ph-top">
-        <button class="avatar avatar-btn" id="profile-avatar" type="button" aria-label="Изменить аватар" title="Изменить аватар">
+        <button class="avatar avatar-btn" id="profile-avatar" type="button" aria-label="Изменить аватар" title="Изменить аватар" data-frame="none">
           <span class="avatar-img" id="profile-avatar-img"></span>
           <span class="avatar-edit" aria-hidden="true"><span data-icon="pencil" data-icon-size="11"></span></span>
         </button>
@@ -586,6 +586,9 @@
       <input type="date" id="profile-birthday-input" aria-label="День рождения">
       <div class="field-label">Аватар</div>
       <div class="avatar-grid" id="avatar-grid" role="radiogroup" aria-label="Выбор аватара"></div>
+      <div class="field-label">Рамка аватара</div>
+      <div class="frame-grid" id="frame-grid" role="radiogroup" aria-label="Рамка аватара"></div>
+      <div class="frame-hint" id="frame-hint"></div>
       <button class="main-btn" id="profile-save">Сохранить</button>
     </div>
   </div>
@@ -1627,7 +1630,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261216n"></script>
+  <script type="module" src="./src/main.js?v=20261217a"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

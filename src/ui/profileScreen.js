@@ -6,7 +6,7 @@ import { db, doc, getDoc, updateDoc, updateProfile } from "../config/firebase.js
 import { fillProfileFields, makeUserId } from "../services/data.js";
 import { state } from "../state/store.js";
 import { openAdmin } from "./admin.js";
-import { closeProfileEdit, currentAvatarId, openProfileEdit, saveAvatar } from "./avatar.js";
+import { closeProfileEdit, currentAvatarId, openProfileEdit, saveAvatar, saveAvatarFrame } from "./avatar.js";
 import { render } from "./home.js";
 import { syncPremiumUi } from "./premium.js";
 import { openUpdates } from "./updatesView.js";
@@ -97,10 +97,11 @@ document.getElementById("profile-save").onclick = async () => {
   const birthEl = document.getElementById("profile-birthday-input");
   const birthday = birthEl && /^\d{4}-\d{2}-\d{2}$/.test(birthEl.value) ? birthEl.value : "";
   if (state.chosenAvatar) saveAvatar(state.chosenAvatar);
+  saveAvatarFrame(state.chosenFrame);
   try {
     await updateProfile(state.currentUser, { displayName: name || null });
     state.birthday = birthday;
-    updateDoc(doc(db, "profiles", state.currentUser.uid), { name: name || "Без имени", avatar: currentAvatarId(), birthday }).catch(() => {});
+    updateDoc(doc(db, "profiles", state.currentUser.uid), { name: name || "Без имени", avatar: currentAvatarId(), avatarFrame: state.avatarFrame || "", birthday }).catch(() => {});
     fillProfileFields();
     closeProfileEdit();
     import("./eventsCalendar.js").then(m => m.refreshEventsCalendar()).catch(() => {});
