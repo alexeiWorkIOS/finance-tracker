@@ -120,6 +120,11 @@ export function unsubscribeCustomEvents() {
 
 /* ===== Сбор событий ===== */
 
+/** Своё событие про день рождения: показываем его розовым с иконкой торта. */
+function isBirthdayTitle(title) {
+  return /день\s+рожд|birthday/i.test(String(title || ""));
+}
+
 function customEventDay(ev, y, m, dim) {
   const base = parseDateStr(ev.date);
   if (!base) return null;
@@ -241,8 +246,9 @@ export function eventsForMonth(y, m) {
     if (repeatText) subParts.push(repeatText);
     if (e.remind === false) subParts.push("без напоминания");
     if (overdue) subParts.push("просрочено на " + Math.abs(days) + " дн.");
+    const birthdayEv = isBirthdayTitle(e.title);
     add(day, {
-      kind: "custom", id: e.id, icon: "bell", color: COLOR.custom,
+      kind: "custom", id: e.id, icon: birthdayEv ? "cake" : "bell", color: birthdayEv ? COLOR.profile : COLOR.custom,
       title: e.title || "Событие", sub: subParts.join(" · "),
       overdue,
       link: { type: "custom", id: e.id }
