@@ -322,8 +322,8 @@ function buildShirtLayer() {
     petals += `<i style="left:${shirtRnd(2, 97)}%;--s:${shirtRnd(8, 14)}px;--sw:${shirtRnd(30, 74)}px;--dur:${shirtRnd(8, 14)}s;--dl:${(-shirtRnd(0, 14)).toFixed(2)}s"></i>`;
   }
   let blossoms = "";
-  for (let i = 0; i < 9; i++) {
-    blossoms += `<i style="left:${shirtRnd(4, 93)}%;--s:${shirtRnd(14, 23)}px;--sw:${shirtRnd(26, 58)}px;--dur:${shirtRnd(10, 17)}s;--dl:${(-shirtRnd(0, 16)).toFixed(2)}s">${SAKURA_BLOSSOM_SVG}</i>`;
+  for (let i = 0; i < 13; i++) {
+    blossoms += `<i style="left:${shirtRnd(4, 93)}%;--s:${shirtRnd(15, 24)}px;--sw:${shirtRnd(26, 58)}px;--dur:${shirtRnd(10, 17)}s;--dl:${(-shirtRnd(0, 16)).toFixed(2)}s">${SAKURA_BLOSSOM_SVG}</i>`;
   }
   let pollen = "";
   for (let i = 0; i < 14; i++) {
@@ -353,6 +353,8 @@ function buildShirtLayer() {
     <div class="shirt shirt-sakura">
       <span class="sak-glow g1"></span><span class="sak-glow g2"></span>
       ${SAKURA_BRANCH_SVG}
+      <span class="sak-side side-l">${SAKURA_BRANCH_SVG}</span>
+      <span class="sak-side side-r">${SAKURA_BRANCH_SVG}</span>
       <div class="sh-petals">${petals}</div>
       <div class="sh-blooms">${blossoms}</div>
       <div class="sh-pollen">${pollen}</div>
