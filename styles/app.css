@@ -992,8 +992,9 @@
     .menu-row .ico-faq { background: var(--brand-soft); color: var(--brand); }
     .menu-row .ico-suggest { background: rgba(99,102,241,0.15); color: #6366f1; }
     .menu-row .ico-logout { background: rgba(220,38,38,0.13); color: var(--red); }
-    .menu-badge { margin-left: auto; min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; font-size: 10px; font-weight: 800; }
-    .menu-row .menu-badge + .chev { margin-left: 8px; }
+    .menu-badge { min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; font-size: 10px; font-weight: 800; }
+    .menu-tail { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .menu-tail .chev { margin-left: 0; }
     body[data-theme="dark"] .menu-row .ico-cat { color: #60a5fa; }
     body[data-theme="dark"] .menu-row .ico-settings { color: #94a3b8; }
     body[data-theme="dark"] .menu-row .ico-updates { color: #fbbf24; }
@@ -1696,9 +1697,8 @@
     body[data-theme="dark"] .profile-crown, body[data-theme="custom"].custom-dark .profile-crown { color: #fbbf24; }
     .menu-row .ico-premium { background: rgba(251, 191, 36, 0.18); color: #d97706; }
     body[data-theme="dark"] .menu-row .ico-premium, body[data-theme="custom"].custom-dark .menu-row .ico-premium { color: #fbbf24; }
-    .menu-premium-tag { margin-left: auto; display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: rgba(251, 191, 36, 0.18); color: #b45309; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
+    .menu-premium-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: rgba(251, 191, 36, 0.18); color: #b45309; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
     body[data-theme="dark"] .menu-premium-tag, body[data-theme="custom"].custom-dark .menu-premium-tag { color: #fcd34d; }
-    .menu-premium-tag + .chev { margin-left: 6px; }
 
     /* Экран Премиум */
     .prem-hero { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 16px; padding: 22px 18px 18px; border-radius: var(--r-lg); border: 1px solid rgba(251, 191, 36, 0.36); background: linear-gradient(150deg, #1c1917, #292524 55%, #171412); color: #f5f5f4; text-align: center; box-shadow: 0 18px 40px -20px rgba(180, 83, 9, 0.55); }
