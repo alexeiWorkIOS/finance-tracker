@@ -81,23 +81,31 @@ function decodeQrImage(src) {
   });
 }
 
+const normKey = k => String(k || "").toLowerCase().replace(/[^a-zа-яё0-9]/gi, "");
+const NAME_KEYS = ["name", "title", "productname", "nomenclature", "itemname", "product", "nazvanie", "nazva", "naimenovanie", "tovar", "goodname", "description"];
+const PRICE_KEYS = ["price", "sum", "total", "amount", "pricesum", "cost", "cena", "summa", "stoimost", "totalprice", "linetotal", "priceperunit", "pricewithdiscount", "pricesumdiscount"];
+
 function itemsFromJson(obj) {
   const out = [];
-  const seen = new Set();
+  const pick = (o, keys) => {
+    for (const k of Object.keys(o)) if (keys.includes(normKey(k))) return o[k];
+    return undefined;
+  };
+  const toPrice = v => {
+    if (typeof v === "number") return v;
+    if (typeof v === "string") return Number(v.replace(/[\s\u00A0]/g, "").replace(",", "."));
+    return NaN;
+  };
   const walk = v => {
     if (!v || typeof v !== "object") return;
     if (Array.isArray(v)) {
       for (const el of v) {
         if (el && typeof el === "object" && !Array.isArray(el)) {
-          const name = el.name || el.title || el.productName || el.nomenclature || el.itemName || el.product;
-          const rawPrice = el.price ?? el.sum ?? el.total ?? el.amount ?? el.priceSum ?? el.cost;
-          if (typeof name === "string" && name.trim() && rawPrice != null && Number.isFinite(Number(rawPrice))) {
-            const price = Math.abs(Number(rawPrice));
-            const key = name.trim() + "|" + price;
-            if (price > 0 && price < 10000000 && !seen.has(key)) {
-              seen.add(key);
-              out.push({ name: name.trim().slice(0, 80), price: round2(price) });
-            }
+          const rawName = pick(el, NAME_KEYS);
+          const price = Math.abs(toPrice(pick(el, PRICE_KEYS)));
+          const name = typeof rawName === "string" ? rawName.trim() : "";
+          if (name && Number.isFinite(price) && price > 0 && price < 10000000) {
+            out.push({ name: name.slice(0, 80), price: round2(price) });
           }
         }
         walk(el);
@@ -107,7 +115,63 @@ function itemsFromJson(obj) {
     for (const k of Object.keys(v)) walk(v[k]);
   };
   walk(obj);
-  return out.slice(0, 120);
+  return out.slice(0, 200);
+}
+
+function htmlToText(html) {
+  let s = String(html || "");
+  s = s.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
+  s = s.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(tr|div|p|li|h[1-6]|table)>/gi, "\n").replace(/<\/(td|th)>/gi, " ");
+  s = s.replace(/<[^>]+>/g, " ");
+  return s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+}
+
+function decodeQrData(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return [];
+  if (/^[\[{]/.test(s)) {
+    try {
+      const items = itemsFromJson(JSON.parse(s));
+      if (items.length) return items;
+    } catch (_) {}
+  }
+  const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+  if (/^[A-Za-z0-9+/=]{24,}$/.test(b64)) {
+    try {
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      const dec = new TextDecoder("utf-8").decode(bytes).trim();
+      if (dec && dec !== s) {
+        if (/^[\[{]/.test(dec)) {
+          try {
+            const items = itemsFromJson(JSON.parse(dec));
+            if (items.length) return items;
+          } catch (_) {}
+        }
+        const parsed = parseReceiptText(dec);
+        const real = parsed.items.filter(it => !(parsed.items.length === 1 && it.name === "Покупка по чеку"));
+        if (real.length) return real;
+      }
+    } catch (_) {}
+  }
+  return [];
+}
+
+function decodeQrPayload(qr) {
+  const text = String(qr || "").trim();
+  if (!text) return [];
+  let items = decodeQrData(text);
+  if (items.length) return items;
+  if (/^https?:\/\//i.test(text)) {
+    try {
+      const u = new URL(text);
+      for (const [, val] of u.searchParams) {
+        items = decodeQrData(val);
+        if (items.length) return items;
+      }
+    } catch (_) {}
+  }
+  return [];
 }
 
 async function fetchItemsByQrUrl(url) {
@@ -122,11 +186,9 @@ async function fetchItemsByQrUrl(url) {
       const found = itemsFromJson(json);
       if (found.length) return found;
     } catch (_) {}
-    const doc = new DOMParser().parseFromString(text, "text/html");
-    const bodyText = doc && doc.body ? doc.body.textContent || "" : "";
+    const bodyText = htmlToText(text);
     const parsed = parseReceiptText(bodyText);
-    const real = parsed.items.filter(it => !(parsed.items.length === 1 && it.name === "Покупка по чеку"));
-    return real;
+    return parsed.items.filter(it => !(parsed.items.length === 1 && it.name === "Покупка по чеку"));
   } catch (_) {
     return [];
   } finally {
@@ -420,21 +482,35 @@ function showQrBlock(text) {
   el.innerHTML = "";
   if (!text) { el.hidden = true; return; }
   el.hidden = false;
-  const label = document.createElement("span");
-  label.textContent = "QR-код: ";
-  el.appendChild(label);
+  const row = document.createElement("div");
+  row.appendChild(document.createTextNode("QR-код: "));
+  const code = document.createElement("code");
+  code.textContent = text.length > 240 ? text.slice(0, 240) + "…" : text;
+  row.appendChild(code);
+  el.appendChild(row);
+  const links = document.createElement("div");
+  links.className = "receipt-qr-links";
   if (/^https?:\/\//i.test(text.trim())) {
     const a = document.createElement("a");
     a.href = text.trim();
     a.target = "_blank";
     a.rel = "noopener";
-    a.textContent = "открыть ссылку из чека";
-    el.appendChild(a);
-  } else {
-    const code = document.createElement("code");
-    code.textContent = text.length > 80 ? text.slice(0, 80) + "…" : text;
-    el.appendChild(code);
+    a.textContent = "Открыть ссылку из чека";
+    links.appendChild(a);
   }
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.className = "link-btn";
+  copy.textContent = "Скопировать";
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = "Скопировано";
+      setTimeout(() => { copy.textContent = "Скопировать"; }, 1500);
+    } catch (_) {}
+  };
+  links.appendChild(copy);
+  el.appendChild(links);
 }
 
 function showStep(step) {
@@ -647,7 +723,9 @@ async function scanReceipt(preQr) {
       let qrItems = [];
       if (/^https?:\/\//i.test(qr.trim())) {
         qrItems = await fetchItemsByQrUrl(qr.trim());
-      } else {
+      }
+      if (!qrItems.length) qrItems = decodeQrPayload(qr);
+      if (!qrItems.length) {
         const direct = parseReceiptText(qr);
         qrItems = direct.items.filter(it => it.name !== "Покупка по чеку");
       }
@@ -674,7 +752,9 @@ async function scanReceipt(preQr) {
     const defaultCat = defaultCategoryId();
     items = parsedItems.items.map(it => ({ name: it.name, price: it.price, catId: defaultCat, checked: true }));
     if (!items.length) {
-      setStatus("Позиции не распознаны. Попробуйте сфотографировать чек ближе и ровнее.");
+      setStatus(qr
+        ? "QR-код найден, но сайт не отдал список товаров. Сфотографируйте весь чек — попробуем распознать текст."
+        : "Позиции не распознаны. Попробуйте сфотографировать чек ближе и ровнее.");
       showStep("pick");
       return;
     }
