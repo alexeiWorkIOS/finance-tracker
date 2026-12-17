@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/homeSections.
+ * MyCashᵖʳᵒ: ui/homeSections.
  */
 import { app } from "../config/firebase.js";
 

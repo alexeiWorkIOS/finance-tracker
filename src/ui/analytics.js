@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/analytics.
+ * MyCashᵖʳᵒ: ui/analytics.
  */
 import { state } from "../state/store.js";
 import { esc, fmtShort } from "../utils/format.js";

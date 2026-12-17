@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/settings.
+ * MyCashᵖʳᵒ: ui/settings.
  */
 import { updateSyncUI } from "../services/sync.js";
 import { closeAdmin, updateAdminUI } from "./admin.js";

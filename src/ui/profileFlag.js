@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/profileFlag — флаг страны в профиле.
+ * MyCashᵖʳᵒ: ui/profileFlag — флаг страны в профиле.
  */
 import { db, doc, getDoc, updateDoc } from "../config/firebase.js";
 import { state } from "../state/store.js";

@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/overlays.
+ * MyCashᵖʳᵒ: ui/overlays.
  */
 import { closeAdmin } from "./admin.js";
 import { closeDebts } from "./debts.js";

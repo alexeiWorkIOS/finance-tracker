@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/stash.
+ * MyCashᵖʳᵒ: ui/stash.
  */
 import { addDoc, collection, db, deleteDoc, doc, onSnapshot, orderBy, query } from "../config/firebase.js";
 import { state } from "../state/store.js";

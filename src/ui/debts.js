@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/debts.
+ * MyCashᵖʳᵒ: ui/debts.
  */
 import { addDoc, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
 import { getDebtCol } from "../services/firestore.js";

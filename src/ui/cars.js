@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/cars.
+ * MyCashᵖʳᵒ: ui/cars.
  * Garage: the car list, the car card and the car form.
  */
 import { addDoc, collection, db, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";

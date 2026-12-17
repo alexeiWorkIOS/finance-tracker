@@ -1,5 +1,5 @@
 /**
- * MyCash: config/constants.
+ * MyCashᵖʳᵒ: config/constants.
  */
 
 export const DEFAULT_CATS = [

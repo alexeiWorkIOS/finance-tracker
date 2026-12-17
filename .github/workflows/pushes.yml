@@ -1,6 +1,6 @@
 name: Push notifications
 
-# Отправка push-уведомлений MyCash вместо Cloud Functions.
+# Отправка push-уведомлений MyCashᵖʳᵒ вместо Cloud Functions.
 # Нужен секрет репозитория FIREBASE_SERVICE_ACCOUNT —
 # JSON ключа сервисного аккаунта из Firebase Console → «Настройки проекта» →
 # «Сервисные аккаунты» → «Создать закрытый ключ».

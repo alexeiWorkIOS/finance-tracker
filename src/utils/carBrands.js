@@ -1,5 +1,5 @@
 /**
- * MyCash: car brands.
+ * MyCashᵖʳᵒ: car brands.
  * Recognizable vector marks of real car brands (24×24, currentColor).
  * Path data derived from Simple Icons (CC0 1.0), the cbi icon set,
  * and Wikimedia Commons / Worldvectorlogo files for Chinese brands.

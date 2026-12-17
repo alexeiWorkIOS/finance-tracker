@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/propertyForms.
+ * MyCashᵖʳᵒ: ui/propertyForms.
  */
 import { addDoc, deleteDoc, doc, updateDoc } from "../config/firebase.js";
 import { getPropertyBillCol, getPropertyCol, getPropertyMeterCol, getPropertyRequisiteCol } from "../services/firestore.js";

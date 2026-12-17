@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/suggestions.
+ * MyCashᵖʳᵒ: ui/suggestions.
  */
 import { addDoc, collection, db, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, updateDoc, where } from "../config/firebase.js";
 import { state } from "../state/store.js";
@@ -10,7 +10,7 @@ import { svgIcon } from "../utils/icons.js";
 
 export const SUGGESTION_MAX = 1200;
 
-export const SUGGESTION_ADMIN_NAME = "Администратор MyCash";
+export const SUGGESTION_ADMIN_NAME = "Администратор MyCashᵖʳᵒ";
 
 const SUGGESTION_KINDS = {
   bug: {
@@ -38,7 +38,7 @@ const SUGGESTION_KINDS = {
     placeholder: "Какая идея? Опишите, как это должно работать…",
     inputAria: "Описание идеи",
     emptyTitleUser: "Вы ещё не предлагали идеи",
-    emptyTextUser: "Расскажите, что хотелось бы улучшить или добавить в MyCash.",
+    emptyTextUser: "Расскажите, что хотелось бы улучшить или добавить в MyCashᵖʳᵒ.",
     emptyTitleAdmin: "Пока нет идей от пользователей",
     emptyTextAdmin: "Здесь появятся идеи пользователей.",
     shortText: "Опишите идею подробнее — хотя бы несколько слов.",
@@ -229,12 +229,12 @@ export function showSuggestionToast(opts, delay) {
         icon.innerHTML = svgIcon(name, 18);
       }
     }
-    if (title) title.textContent = opts.title || "MyCash";
+    if (title) title.textContent = opts.title || "MyCashᵖʳᵒ";
     if (text) text.textContent = opts.text || "";
     toast.className = "sg-toast " + (opts.kind || "info") + " visible";
     state.sgToastHideTimer = setTimeout(hideSuggestionToast, opts.hold || 7500);
     if (opts.native) {
-      showLocalNotification(opts.title || "MyCash", opts.text || "", "mycash-suggestion-" + (opts.kind || "info")).catch(() => {});
+      showLocalNotification(opts.title || "MyCashᵖʳᵒ", opts.text || "", "mycash-suggestion-" + (opts.kind || "info")).catch(() => {});
     }
   };
   if (delay) state.sgToastTimer = setTimeout(paint, delay);
@@ -328,7 +328,7 @@ export function suggestionCardHtml(s) {
           "<span class='sg-reply-check'>" + svgIcon("check", 15) + "</span>" +
         "</div>" +
         "<div class='sg-reply-text'>" + esc(s.answer) + "</div>" +
-        "<div class='sg-signature'>С уважением,<br><b>Администрация MyCash</b></div>" +
+        "<div class='sg-signature'>С уважением,<br><b>Администрация MyCashᵖʳᵒ</b></div>" +
       "</div>"
     : "";
 

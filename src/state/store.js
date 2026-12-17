@@ -1,5 +1,5 @@
 /**
- * MyCash: shared application state.
+ * MyCashᵖʳᵒ: shared application state.
  * Every mutable module-level value lives here, so services and UI share one source of truth.
  */
 export const state = {

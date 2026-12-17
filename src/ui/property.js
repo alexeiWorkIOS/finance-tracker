@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/property.
+ * MyCashᵖʳᵒ: ui/property.
  */
 import { onSnapshot, orderBy, query } from "../config/firebase.js";
 import { getPropertyBillCol, getPropertyCol, getPropertyMeterCol, getPropertyRequisiteCol } from "../services/firestore.js";

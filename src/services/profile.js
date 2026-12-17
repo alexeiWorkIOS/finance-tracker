@@ -1,5 +1,5 @@
 /**
- * MyCash: services/profile.
+ * MyCashᵖʳᵒ: services/profile.
  */
 import { db, doc, increment, runTransaction, updateDoc } from "../config/firebase.js";
 import { makeUserId } from "./data.js";

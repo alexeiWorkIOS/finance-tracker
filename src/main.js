@@ -1,5 +1,5 @@
 /**
- * MyCash: main.
+ * MyCashᵖʳᵒ: main.
  */
 import "./ui/boot.js";
 import { UPDATES } from "./config/content.js";

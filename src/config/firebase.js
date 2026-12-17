@@ -1,5 +1,5 @@
 /**
- * MyCash: Firebase keys and SDK initialization.
+ * MyCashᵖʳᵒ: Firebase keys and SDK initialization.
  * The SDK is loaded from the CDN, as before, so GitHub Pages needs no build step.
  */
 const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";

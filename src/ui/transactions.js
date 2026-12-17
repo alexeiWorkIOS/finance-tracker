@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/transactions.
+ * MyCashᵖʳᵒ: ui/transactions.
  */
 import { addDoc, deleteDoc, doc } from "../config/firebase.js";
 import { getCol } from "../services/firestore.js";

@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/syncSettings.
+ * MyCashᵖʳᵒ: ui/syncSettings.
  */
 import { createSyncSpace, deactivateSyncSpace, joinSyncSpace, withSyncBusy } from "../services/sync.js";
 import { state } from "../state/store.js";

@@ -1,5 +1,5 @@
 /**
- * MyCash: utils/format.
+ * MyCashᵖʳᵒ: utils/format.
  */
 import { state } from "../state/store.js";
 

@@ -1,5 +1,5 @@
 /**
- * MyCash: уровни, достижения и награды.
+ * MyCashᵖʳᵒ: уровни, достижения и награды.
  */
 import { db, doc, getDoc, updateDoc } from "../config/firebase.js";
 import { ACHIEVEMENTS, XP_PER_OP, LEVEL_STEP } from "../config/achievements.js";

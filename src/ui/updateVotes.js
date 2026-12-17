@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/updateVotes.
+ * MyCashᵖʳᵒ: ui/updateVotes.
  */
 import { APP_VERSION } from "../config/content.js";
 import { collection, db, deleteDoc, doc, onSnapshot, setDoc } from "../config/firebase.js";

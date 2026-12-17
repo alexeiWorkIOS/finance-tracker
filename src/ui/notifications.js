@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/notifications.
+ * MyCashᵖʳᵒ: ui/notifications.
  */
 import { arrayUnion, getDoc, setDoc } from "../config/firebase.js";
 import { NOTIF_DEFAULTS, VAPID_KEY, ensureToken, getNotifRef, getPushError, requestNotificationPermission } from "../services/push.js";

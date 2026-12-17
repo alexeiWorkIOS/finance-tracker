@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/premium — экран Премиум (демо-режим, без оплаты).
+ * MyCashᵖʳᵒ: ui/premium — экран Премиум (демо-режим, без оплаты).
  */
 import { PREMIUM } from "../config/content.js";
 import { svgIcon } from "../utils/icons.js";

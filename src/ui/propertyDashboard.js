@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/propertyDashboard.
+ * MyCashᵖʳᵒ: ui/propertyDashboard.
  */
 import { state } from "../state/store.js";
 import { tintHex } from "./pets.js";

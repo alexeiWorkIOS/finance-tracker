@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/boot.
+ * MyCashᵖʳᵒ: ui/boot.
  */
 import { APP_VERSION, UPDATES } from "../config/content.js";
 import { auth, createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from "../config/firebase.js";
@@ -73,7 +73,7 @@ document.getElementById("reset-btn").onclick = async () => {
   showAuthMsg("Отправляем письмо…", true);
   try {
     await sendPasswordResetEmail(auth, email);
-    showAuthMsg("Письмо отправлено на " + email + ". Откройте ссылку в письме, задайте новый пароль и вернитесь в MyCash.", true);
+    showAuthMsg("Письмо отправлено на " + email + ". Откройте ссылку в письме, задайте новый пароль и вернитесь в MyCashᵖʳᵒ.", true);
   } catch (e) {
     const code = e && e.code ? e.code : "";
     if (code === "auth/invalid-email") showAuthMsg("Проверьте адрес почты.", false);

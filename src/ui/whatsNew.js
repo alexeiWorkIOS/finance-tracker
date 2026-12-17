@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/whatsNew.
+ * MyCashᵖʳᵒ: ui/whatsNew.
  */
 import { UPDATES, WHATS_NEW_VERSION } from "../config/content.js";
 import { state } from "../state/store.js";

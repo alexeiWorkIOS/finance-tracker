@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/avatar.
+ * MyCashᵖʳᵒ: ui/avatar.
  */
 import { db, doc, getDoc, updateDoc } from "../config/firebase.js";
 import { state } from "../state/store.js";

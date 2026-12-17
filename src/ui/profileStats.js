@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/profileStats.
+ * MyCashᵖʳᵒ: ui/profileStats.
  */
 import { db, doc, onSnapshot } from "../config/firebase.js";
 import { state } from "../state/store.js";

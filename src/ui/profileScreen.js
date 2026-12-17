@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/profileScreen.
+ * MyCashᵖʳᵒ: ui/profileScreen.
  */
 import { WHATS_NEW_VERSION } from "../config/content.js";
 import { db, doc, getDoc, updateDoc, updateProfile } from "../config/firebase.js";

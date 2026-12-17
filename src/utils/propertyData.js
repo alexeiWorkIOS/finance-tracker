@@ -1,5 +1,5 @@
 /**
- * MyCash: utils/propertyData.
+ * MyCashᵖʳᵒ: utils/propertyData.
  */
 import { state } from "../state/store.js";
 import { HIDE_MASK } from "./format.js";

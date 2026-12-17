@@ -55,7 +55,7 @@ if (messaging) messaging.onBackgroundMessage((payload) => {
     tag: d.tag || "mycash-reminder",
     data: { url: d.url || APP_URL }
   };
-  return self.registration.showNotification(d.title || "MyCash", options);
+  return self.registration.showNotification(d.title || "MyCashᵖʳᵒ", options);
 });
 
 self.addEventListener("notificationclick", (event) => {

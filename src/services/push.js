@@ -1,5 +1,5 @@
 /**
- * MyCash: services/push.
+ * MyCashᵖʳᵒ: services/push.
  */
 import { app, db, doc, sdkPath } from "../config/firebase.js";
 import { state } from "../state/store.js";
@@ -35,7 +35,7 @@ async function setupMessaging() {
       if (!n.title && !n.body) return;
       if (Notification.permission !== "granted") return;
       navigator.serviceWorker.ready
-        .then(reg => reg.showNotification(n.title || "MyCash", {
+        .then(reg => reg.showNotification(n.title || "MyCashᵖʳᵒ", {
           body: n.body || "",
           icon: "icons/icon-192.png",
           badge: "icons/icon-192.png"

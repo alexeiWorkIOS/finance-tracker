@@ -1,5 +1,5 @@
 /**
- * MyCash: services/sync.
+ * MyCashᵖʳᵒ: services/sync.
  */
 export const syncStorageKey = uid => "syncSpace:" + uid;
 

@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/pets.
+ * MyCashᵖʳᵒ: ui/pets.
  */
 import { addDoc, collection, db, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
 import { state } from "../state/store.js";

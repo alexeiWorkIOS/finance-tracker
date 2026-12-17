@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/deleteAccount.
+ * MyCashᵖʳᵒ: ui/deleteAccount.
  * Deletes every document of the signed-in account, then the login itself.
  */
 import { UPDATES } from "../config/content.js";

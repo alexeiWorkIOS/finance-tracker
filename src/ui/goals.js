@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/goals.
+ * MyCashᵖʳᵒ: ui/goals.
  */
 import { addDoc, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
 import { getGoalCol } from "../services/firestore.js";

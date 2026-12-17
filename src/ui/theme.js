@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/theme.
+ * MyCashᵖʳᵒ: ui/theme.
  */
 import { state } from "../state/store.js";
 import { renderAvatar } from "./avatar.js";

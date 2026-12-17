@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/admin.
+ * MyCashᵖʳᵒ: ui/admin.
  */
 import { ADMIN_PUBLIC_ID } from "../config/appEnv.js";
 import { collection, db, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query } from "../config/firebase.js";

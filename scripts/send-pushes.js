@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * MyCash: отправка push-уведомлений из GitHub Actions.
+ * MyCashᵖʳᵒ: отправка push-уведомлений из GitHub Actions.
  *
  * Режимы (первый аргумент):
  *   reminders   — ежедневное напоминание и напоминания по коммуналке
@@ -17,7 +17,7 @@ const admin = require("firebase-admin");
 const APP_URL = (process.env.PUSH_APP_URL || "https://alexeiworkios.github.io/finance-tracker/").replace(/\/+$/, "/");
 const ICON = APP_URL + "icons/icon-192.png";
 const ADMIN_PUBLIC_ID = "MC-8FA9UKWD";
-const ADMIN_REPLY_NAME = "Администратор MyCash";
+const ADMIN_REPLY_NAME = "Администратор MyCashᵖʳᵒ";
 
 /* Окно проверки сообщений об ошибках: не отправляем push по старым записям. */
 const SUGGESTION_WINDOW_MS = 6 * 60 * 60 * 1000;
@@ -378,7 +378,7 @@ function buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents
   if (dailyEnabled && shouldSend(now, null, data.time || "20:00", data.dailyLastSent)) {
     queue.push({
       field: "dailyLastSent",
-      title: "MyCash",
+      title: "MyCashᵖʳᵒ",
       body: "Не забудьте записать расходы за сегодня.",
       tag: "daily"
     });

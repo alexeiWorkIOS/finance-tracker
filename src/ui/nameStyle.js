@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/nameStyle — оформление имени в профиле.
+ * MyCashᵖʳᵒ: ui/nameStyle — оформление имени в профиле.
  */
 import { db, doc, getDoc, updateDoc } from "../config/firebase.js";
 import { state } from "../state/store.js";

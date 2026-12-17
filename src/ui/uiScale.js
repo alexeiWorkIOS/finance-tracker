@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/uiScale — размер шрифта.
+ * MyCashᵖʳᵒ: ui/uiScale — размер шрифта.
  */
 export const FONT_SIZES = ["small", "normal", "large"];
 

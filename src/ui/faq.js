@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/faq.
+ * MyCashᵖʳᵒ: ui/faq.
  */
 import { FAQ } from "../config/content.js";
 import { esc } from "../utils/format.js";

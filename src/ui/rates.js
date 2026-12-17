@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/rates — курсы валют в профиле (к выбранной валюте).
+ * MyCashᵖʳᵒ: ui/rates — курсы валют в профиле (к выбранной валюте).
  */
 import { state } from "../state/store.js";
 

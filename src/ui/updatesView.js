@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/updatesView.
+ * MyCashᵖʳᵒ: ui/updatesView.
  */
 import { UPDATES } from "../config/content.js";
 import { state } from "../state/store.js";

@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/chat — общий чат участников синхронизации.
+ * MyCashᵖʳᵒ: ui/chat — общий чат участников синхронизации.
  */
 import { addDoc, collection, db, doc, getDoc, limit, onSnapshot, orderBy, query } from "../config/firebase.js";
 import { state } from "../state/store.js";

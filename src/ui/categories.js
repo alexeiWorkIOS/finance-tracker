@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/categories.
+ * MyCashᵖʳᵒ: ui/categories.
  */
 import { AGE18_COLOR, AGE18_ICON, COLORS, DEFAULT_CATS, ICONS } from "../config/constants.js";
 import { addDoc, db, doc, updateDoc, writeBatch } from "../config/firebase.js";

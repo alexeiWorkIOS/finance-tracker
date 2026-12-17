@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/home.
+ * MyCashᵖʳᵒ: ui/home.
  */
 import { publishBalance } from "../services/profile.js";
 import { state } from "../state/store.js";

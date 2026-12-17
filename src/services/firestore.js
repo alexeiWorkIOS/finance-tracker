@@ -1,5 +1,5 @@
 /**
- * MyCash: Firestore collection refs.
+ * MyCashᵖʳᵒ: Firestore collection refs.
  * A sync space replaces the personal collections while it is active.
  */
 import { collection, db } from "../config/firebase.js";

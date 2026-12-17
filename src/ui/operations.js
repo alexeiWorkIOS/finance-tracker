@@ -1,5 +1,5 @@
 /**
- * MyCash: ui/operations.
+ * MyCashᵖʳᵒ: ui/operations.
  */
 import { state } from "../state/store.js";
 import { renderList } from "./home.js";

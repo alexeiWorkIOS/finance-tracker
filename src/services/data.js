@@ -1,5 +1,5 @@
 /**
- * MyCash: services/data.
+ * MyCashᵖʳᵒ: services/data.
  */
 import { onSnapshot, orderBy, query } from "../config/firebase.js";
 import { getCatCol, getCol } from "./firestore.js";

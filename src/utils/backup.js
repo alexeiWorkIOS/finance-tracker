@@ -1,5 +1,5 @@
 /**
- * MyCash: utils/backup.
+ * MyCashᵖʳᵒ: utils/backup.
  * Saves all data of the account to one JSON file and restores it back.
  */
 import { APP_VERSION } from "../config/content.js";
@@ -79,7 +79,7 @@ export function buildBackup() {
     if (value != null) settings[key] = value;
   });
   return {
-    app: "MyCash",
+    app: "MyCashᵖʳᵒ",
     format: FORMAT,
     version: APP_VERSION,
     exportedAt: Date.now(),
@@ -115,13 +115,13 @@ function parseBackup(text) {
   try {
     backup = JSON.parse(text);
   } catch (_) {
-    throw new Error("Файл не похож на копию MyCash: внутри не JSON.");
+    throw new Error("Файл не похож на копию MyCashᵖʳᵒ: внутри не JSON.");
   }
-  if (!backup || backup.app !== "MyCash" || typeof backup.data !== "object" || !backup.data) {
-    throw new Error("Файл не похож на копию MyCash.");
+  if (!backup || backup.app !== "MyCashᵖʳᵒ" || typeof backup.data !== "object" || !backup.data) {
+    throw new Error("Файл не похож на копию MyCashᵖʳᵒ.");
   }
   if (Number(backup.format) > FORMAT) {
-    throw new Error("Копия сделана в более новой версии приложения. Обновите MyCash.");
+    throw new Error("Копия сделана в более новой версии приложения. Обновите MyCashᵖʳᵒ.");
   }
   return backup;
 }
