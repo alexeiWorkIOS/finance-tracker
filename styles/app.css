@@ -1144,16 +1144,16 @@
     .ab-row { margin-bottom: 9px; }
     .ab-label { margin-bottom: 5px; font-size: calc(11px * var(--fs, 1)); font-weight: 700; color: var(--muted); }
     .ab-opts { display: flex; flex-wrap: wrap; gap: 6px; }
-    .ab-opt { display: inline-flex; align-items: center; padding: 7px 11px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card, #fff); color: var(--text); font: inherit; font-size: calc(12px * var(--fs, 1)); font-weight: 600; cursor: pointer; }
+    .ab-opt { display: inline-flex; align-items: center; padding: 7px 11px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: calc(12px * var(--fs, 1)); font-weight: 600; cursor: pointer; }
     .ab-opt.sel { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
     .ab-opt i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
     .ab-swatches { display: flex; flex-wrap: wrap; gap: 7px; }
-    .ab-sw { position: relative; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--card, #fff); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+    .ab-sw { position: relative; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
     .ab-sw.sel { box-shadow: 0 0 0 2px var(--brand); }
     .ab-sw.sel::after { content: ""; position: absolute; inset: 0; margin: auto; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(0, -1px); }
     .ab-nav { display: flex; gap: 8px; margin-top: 10px; }
-    .ab-btn { flex: 1; padding: 10px 8px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: var(--card, #fff); color: var(--muted); font: inherit; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; cursor: pointer; }
-    .ab-btn.primary { border-color: transparent; background: var(--brand); color: #fff; }
+    .ab-btn { flex: 1; padding: 10px 8px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; cursor: pointer; }
+    .ab-btn.primary { border-color: transparent; background: var(--brand); color: var(--on-brand); }
     .ab-btn:disabled { opacity: .4; cursor: default; }
     .ab-done { margin-top: 8px; text-align: center; font-size: calc(12px * var(--fs, 1)); font-weight: 700; color: #059669; }
     .avatar-opt-wrap[data-frame="none"] > .avatar-opt-img { box-shadow: 0 0 0 2px var(--line); }
@@ -1275,6 +1275,30 @@
     .pulse-bar { height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; }
     .pulse-bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #047857, #10b981); width: 0%; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
     .pulse-note { font-size: calc(11px * var(--fs, 1)); color: var(--muted); line-height: 1.4; }
+
+    /* Профиль: уровень и достижения */
+    .level-card, .ach-card { display: flex; flex-direction: column; gap: 9px; }
+    .level-head { display: flex; align-items: center; gap: 8px; }
+    .level-ico { display: inline-flex; color: var(--brand); }
+    .level-title { font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: var(--text); }
+    .level-num { margin-left: auto; min-width: 30px; padding: 2px 9px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: calc(12px * var(--fs, 1)); font-weight: 800; text-align: center; }
+    .level-note { font-size: calc(11px * var(--fs, 1)); color: var(--muted); line-height: 1.4; }
+    .ach-count { margin-left: auto; font-size: calc(11px * var(--fs, 1)); font-weight: 700; color: var(--muted); }
+    .ach-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .ach-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px; border-radius: var(--r-md, 12px); border: 1.5px solid var(--line); background: var(--soft); color: var(--muted); font: inherit; cursor: pointer; text-align: center; }
+    .ach-ico { display: inline-flex; color: var(--muted); }
+    .ach-item.on { border-color: var(--brand); background: var(--brand-soft); color: var(--text); }
+    .ach-item.on .ach-ico, .ach-item.got .ach-ico { color: var(--brand); }
+    .ach-item.locked { opacity: .6; }
+    .ach-name { font-size: calc(11px * var(--fs, 1)); font-weight: 700; line-height: 1.2; }
+    .ach-xp { font-size: calc(10px * var(--fs, 1)); font-weight: 600; color: var(--muted); }
+    .ach-hint { font-size: calc(11px * var(--fs, 1)); color: var(--muted); line-height: 1.4; min-height: 15px; }
+    .ach-toast { position: fixed; left: 12px; right: 12px; bottom: 16px; z-index: 400; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1.5px solid var(--brand); border-radius: var(--r-md, 12px); background: var(--surface); color: var(--text); box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+    .ach-toast-ico { display: inline-flex; flex-shrink: 0; color: var(--brand); }
+    .ach-toast-body { flex: 1; min-width: 0; }
+    .ach-toast-title { font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; }
+    .ach-toast-desc { margin-top: 1px; font-size: calc(11px * var(--fs, 1)); color: var(--muted); }
+    .ach-toast-btn { flex-shrink: 0; padding: 8px 12px; border: none; border-radius: var(--r-sm, 10px); background: var(--brand); color: var(--on-brand); font: inherit; font-size: calc(12px * var(--fs, 1)); font-weight: 700; cursor: pointer; }
 
     /* Профиль: «В цифрах» — отдельные плашки */
     .ph-nums { display: flex; flex-direction: column; gap: 6px; }

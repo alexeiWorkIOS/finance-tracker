@@ -10,6 +10,7 @@ import { closeProfileEdit, currentAvatarId, openProfileEdit, saveAvatar, saveAva
 import { saveNameStyle } from "./nameStyle.js";
 import { saveProfileFlag } from "./profileFlag.js";
 import { render } from "./home.js";
+import { renderAchievements } from "./achievements.js";
 import { syncPremiumUi } from "./premium.js";
 import { openUpdates } from "./updatesView.js";
 import { svgIcon } from "../utils/icons.js";
@@ -28,6 +29,7 @@ document.getElementById("profile-btn").onclick = () => {
   document.getElementById("profile-view").style.display = "block";
   fillProfileFields();
   syncPremiumUi();
+  renderAchievements();
   window.scrollTo(0, 0);
   loadProfileBirthday();
 };

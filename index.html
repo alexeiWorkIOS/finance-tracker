@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261218f">
+  <link rel="stylesheet" href="./styles/app.css?v=20261218h">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -532,6 +532,24 @@
           <span class="chev" data-icon="chevron-right" data-icon-size="16"></span>
         </button>
       </div>
+    </div>
+    <div class="card level-card">
+      <div class="level-head">
+        <span class="level-ico" data-icon="award" data-icon-size="16"></span>
+        <span class="level-title">Уровень</span>
+        <span class="level-num" id="level-num">1</span>
+      </div>
+      <div class="pulse-bar"><div class="pulse-bar-fill" id="level-bar-fill"></div></div>
+      <div class="level-note" id="level-note">0 XP</div>
+    </div>
+    <div class="card ach-card">
+      <div class="level-head">
+        <span class="level-ico" data-icon="trophy" data-icon-size="16"></span>
+        <span class="level-title">Достижения</span>
+        <span class="ach-count" id="ach-count">0 / 10</span>
+      </div>
+      <div class="ach-grid" id="ach-grid"></div>
+      <div class="ach-hint" id="ach-hint"></div>
     </div>
     <div class="card community-card">
       <span class="community-ico" data-icon="users" data-icon-size="13"></span>
@@ -1751,8 +1769,17 @@
     </div>
   </div>
 
+  <div class="ach-toast" id="ach-toast" style="display:none;" role="dialog" aria-live="polite">
+    <span class="ach-toast-ico" id="ach-toast-ico"></span>
+    <div class="ach-toast-body">
+      <div class="ach-toast-title" id="ach-toast-title"></div>
+      <div class="ach-toast-desc" id="ach-toast-desc"></div>
+    </div>
+    <button class="ach-toast-btn" id="ach-toast-btn" type="button">Отлично</button>
+  </div>
+
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261218f"></script>
+  <script type="module" src="./src/main.js?v=20261218h"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

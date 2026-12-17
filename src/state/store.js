@@ -50,6 +50,8 @@ export const state = {
   chosenAvatar: "",
   avatarFrame: "",
   chosenFrame: "",
+  achievements: {},
+  achLoaded: false,
   nameStyle: "",
   chosenNameStyle: "",
   profileFlag: "",

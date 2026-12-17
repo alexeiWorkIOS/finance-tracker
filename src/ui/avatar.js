@@ -7,13 +7,14 @@ import { svgIcon } from "../utils/icons.js";
 import { isPremiumDemo } from "./premium.js";
 import { currentNameStyleId, renderNameStylePicker } from "./nameStyle.js";
 import { currentProfileFlagId, renderFlagPicker } from "./profileFlag.js";
+import { ACHIEVEMENTS } from "../config/achievements.js";
 
 export const AVATAR_FRAMES = [
   { id: "none", name: "Без рамки", kind: "free" },
-  { id: "spark", name: "Искра", kind: "streak", min: 3, need: "серия 3 дня" },
-  { id: "flame", name: "Пламя", kind: "streak", min: 7, need: "серия 7 дней" },
-  { id: "aurora", name: "Сияние", kind: "streak", min: 14, need: "серия 14 дней" },
-  { id: "legend", name: "Легенда", kind: "streak", min: 30, need: "серия 30 дней" },
+  { id: "spark", name: "Искра", kind: "streak", min: 3, ach: "streak3", need: "серия 3 дня" },
+  { id: "flame", name: "Пламя", kind: "streak", min: 7, ach: "streak7", need: "серия 7 дней" },
+  { id: "aurora", name: "Сияние", kind: "streak", min: 14, ach: "streak14", need: "серия 14 дней" },
+  { id: "legend", name: "Легенда", kind: "streak", min: 30, ach: "streak30", need: "серия 30 дней" },
   { id: "gold", name: "Золото", kind: "premium", need: "Премиум" },
   { id: "neon", name: "Неон", kind: "premium", need: "Премиум" },
   { id: "sakura", name: "Сакура", kind: "premium", need: "Премиум" },
@@ -57,7 +58,10 @@ export function activityStreak() {
 export function frameUnlocked(frame) {
   if (frame.kind === "free") return true;
   if (frame.kind === "premium") return isPremiumDemo();
-  if (frame.kind === "streak") return activityStreak() >= frame.min;
+  if (frame.kind === "streak") {
+    if (state.achievements && frame.ach && state.achievements[frame.ach]) return true;
+    return activityStreak() >= frame.min;
+  }
   return true;
 }
 
@@ -387,9 +391,10 @@ export function renderFramePicker() {
     btn.onclick = () => {
       const f = frameById(btn.dataset.frame);
       if (!frameUnlocked(f)) {
+        const ach = f.ach ? ACHIEVEMENTS.find(a => a.id === f.ach) : null;
         frameHint = f.kind === "premium"
           ? "«" + f.name + "» — премиум-рамка. Включите Премиум или пробный период в разделе «Премиум»."
-          : "«" + f.name + "» откроется при серии " + f.need.replace("серия ", "") + ". Сейчас серия: " + streak + " " + daysLabel(streak) + ".";
+          : "«" + f.name + "» откроется за достижение «" + (ach ? ach.title : f.need) + "». Сейчас серия: " + streak + " " + daysLabel(streak) + ".";
         renderFramePicker();
         return;
       }
@@ -400,7 +405,7 @@ export function renderFramePicker() {
   });
   const hint = document.getElementById("frame-hint");
   if (hint) {
-    hint.textContent = frameHint || ("Серия записей: " + streak + " " + daysLabel(streak) + ". Рамки за регулярность открываются автоматически, премиум-рамки — с подпиской.");
+    hint.textContent = frameHint || ("Серия записей: " + streak + " " + daysLabel(streak) + ". Рамки за регулярность открываются за достижения, премиум-рамки — с подпиской.");
   }
 }
 

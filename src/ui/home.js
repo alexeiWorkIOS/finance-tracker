@@ -5,6 +5,7 @@ import { publishBalance } from "../services/profile.js";
 import { state } from "../state/store.js";
 import { renderAnalytics } from "./analytics.js";
 import { renderProfileStats } from "./profileStats.js";
+import { renderAchievements } from "./achievements.js";
 import { refreshEventsCalendar } from "./eventsCalendar.js";
 import { opRow } from "./updateVotes.js";
 import { fmt, fmtCompact, HIDE_MASK } from "../utils/format.js";
@@ -86,6 +87,7 @@ export function render() {
   renderRecent();
   renderList();
   renderProfileStats();
+  renderAchievements();
   if (document.getElementById("analytics-view").style.display !== "none") renderAnalytics();
   if (document.getElementById("calendar-view").style.display !== "none") renderHeatmap();
   refreshEventsCalendar();

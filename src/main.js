@@ -11,6 +11,7 @@ import { syncStorageKey, updateSyncUI } from "./services/sync.js";
 import { state } from "./state/store.js";
 import { updateAdminUI } from "./ui/admin.js";
 import { avatarFrameKey, avatarStorageKey, syncAvatarFromProfile } from "./ui/avatar.js";
+import { syncAchievementsFromProfile } from "./ui/achievements.js";
 import { applyNameStyle, nameStyleKey, syncNameStyleFromProfile } from "./ui/nameStyle.js";
 import { applyProfileFlag, profileFlagKey, syncProfileFlagFromProfile } from "./ui/profileFlag.js";
 import { loadNotificationSettings } from "./ui/notifications.js";
@@ -143,6 +144,7 @@ onAuthStateChanged(auth, user => {
     applyNameStyle();
     applyProfileFlag();
     syncAvatarFromProfile(user);
+    syncAchievementsFromProfile(user);
     syncNameStyleFromProfile(user);
     syncProfileFlagFromProfile(user);
     document.getElementById("cat-overlay").style.display = "none";
@@ -179,6 +181,8 @@ onAuthStateChanged(auth, user => {
     state.avatarId = "";
     state.avatarFrame = "";
     state.chosenFrame = "";
+    state.achievements = {};
+    state.achLoaded = false;
     state.nameStyle = "";
     state.chosenNameStyle = "";
     state.profileFlag = "";
