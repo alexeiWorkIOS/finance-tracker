@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261217x">
+  <link rel="stylesheet" href="./styles/app.css?v=20261217y">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -112,6 +112,10 @@
         <button class="home-add-op" id="home-add-op" type="button" aria-label="Добавить операцию">
           <span class="home-add-op-ico" data-icon="plus" data-icon-size="16" aria-hidden="true"></span>
           <span>Добавить операцию</span>
+        </button>
+        <button class="home-scan-op" id="receipt-open" type="button" aria-label="Сканировать чек">
+          <span class="home-scan-op-ico" data-icon="camera" data-icon-size="16" aria-hidden="true"></span>
+          <span>Сканировать чек</span>
         </button>
       </div>
       <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат" data-home-section="analytics" data-home-title="Анализ трат">
@@ -1092,6 +1096,42 @@
     </div>
   </div>
 
+  <div id="receipt-overlay" class="overlay" style="display:none;">
+    <div class="sheet receipt-sheet" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+      <div class="sheet-head">
+        <div class="settings-head-title" id="receipt-title">
+          <span class="settings-head-ico" data-icon="receipt" data-icon-size="18"></span>
+          <span>Скан чека</span>
+        </div>
+        <button class="close-btn" id="receipt-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div id="receipt-step-pick">
+        <label class="receipt-drop" for="receipt-file">
+          <span class="receipt-drop-ico" data-icon="camera" data-icon-size="26"></span>
+          <b>Сфотографируйте или выберите чек</b>
+          <span>Товары, цены и разделы распознаются на устройстве</span>
+        </label>
+        <input type="file" id="receipt-file" accept="image/*" capture="environment" hidden>
+        <div class="receipt-prev" id="receipt-prev" hidden><img id="receipt-img" alt="Фото чека"></div>
+        <div class="receipt-status" id="receipt-status" role="status" aria-live="polite"></div>
+        <button class="main-btn" id="receipt-scan" type="button" disabled>Распознать чек</button>
+      </div>
+      <div id="receipt-step-result" hidden>
+        <div class="receipt-summary">
+          <span>Сумма по выбранным позициям</span>
+          <b id="receipt-total">0 ₽</b>
+        </div>
+        <div class="receipt-sections" id="receipt-sections"></div>
+        <div class="receipt-items" id="receipt-items"></div>
+        <button class="link-btn receipt-add-line" id="receipt-add-line" type="button">＋ Добавить позицию</button>
+        <div class="receipt-actions">
+          <button class="sec-btn" id="receipt-rescan" type="button">Другое фото</button>
+          <button class="main-btn" id="receipt-save" type="button">Добавить в операции</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="chat-overlay" class="overlay" style="display:none;">
     <div class="sheet chat-sheet" role="dialog" aria-modal="true" aria-labelledby="chat-title">
       <div class="sheet-head chat-head">
@@ -1705,7 +1745,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261217p"></script>
+  <script type="module" src="./src/main.js?v=20261217q"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
