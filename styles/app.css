@@ -2146,8 +2146,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     }
 
     /* ===== Рубашки для тем: эффекты поверх любой темы ===== */
-    .settings-sheet .shirts-seg { grid-template-columns: repeat(3, 1fr); }
-    .settings-sheet .shirts-seg .seg-btn:last-child:nth-child(odd) { grid-column: 2; }
+    .settings-sheet .shirts-seg { grid-template-columns: repeat(2, 1fr); }
     .settings-sheet .shirts-seg .seg-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 9px 4px; font-size: calc(10.5px * var(--fs, 1)); line-height: 1.15; text-align: center; white-space: normal; }
     .shirt-ico { width: 26px; height: 26px; display: block; flex-shrink: 0; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.14)); }
     .shirts-seg .seg-btn.sel .shirt-ico { filter: drop-shadow(0 2px 5px rgba(79, 70, 229, 0.28)); }
@@ -2155,45 +2154,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
 
     .shirt-deco { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
     .shirt { display: none; position: absolute; inset: 0; }
-    body[data-shirt="aurora"] .shirt-aurora,
     body[data-shirt="sakura"] .shirt-sakura { display: block; }
-
-    /* Аврора */
-    .shirt-aurora .aur { position: absolute; border-radius: 50%; filter: blur(52px); opacity: .3; }
-    .shirt-aurora .aur.a1 {
-      top: -22%; left: -18%; width: 136%; height: 42%;
-      background: linear-gradient(100deg, transparent 4%, #2dd4bf 32%, #38bdf8 56%, #a78bfa 80%, transparent 98%);
-      animation: shirtAuroraSway 9s ease-in-out infinite alternate;
-    }
-    .shirt-aurora .aur.a2 {
-      top: -15%; right: -24%; width: 118%; height: 34%;
-      background: linear-gradient(90deg, transparent 5%, #a78bfa 35%, #ec4899 62%, transparent 96%);
-      opacity: .24; animation: shirtAuroraSway 12s ease-in-out -4s infinite alternate-reverse;
-    }
-    .shirt-aurora .aur.a3 {
-      bottom: -24%; left: -16%; width: 132%; height: 40%;
-      background: radial-gradient(ellipse at 50% 50%, rgba(45, 212, 191, .62), rgba(59, 130, 246, .28) 48%, transparent 70%);
-      opacity: .28; animation: shirtAuroraDrift 14s ease-in-out infinite alternate;
-    }
-    body[data-theme="dark"] .shirt-aurora .aur,
-    body.custom-dark .shirt-aurora .aur { opacity: .52; }
-    body[data-theme="dark"] .shirt-aurora .aur.a2,
-    body.custom-dark .shirt-aurora .aur.a2 { opacity: .4; }
-
-    .shirt-aurora .sh-stars i {
-      position: absolute; border-radius: 50%; background: #38bdf8;
-      box-shadow: 0 0 6px rgba(56, 189, 248, .9); opacity: .8;
-      animation: shirtStarTwinkle 3s ease-in-out infinite;
-    }
-    body[data-theme="dark"] .shirt-aurora .sh-stars i,
-    body.custom-dark .shirt-aurora .sh-stars i { background: #e0f2fe; box-shadow: 0 0 7px rgba(224, 242, 254, .95); }
-
-    .shirt-aurora .sh-motes i {
-      position: absolute; bottom: -10px; width: var(--s, 4px); height: var(--s, 4px); border-radius: 50%;
-      background: #5eead4; box-shadow: 0 0 9px 2px rgba(45, 212, 191, .75);
-      opacity: 0; animation: shirtMoteRise var(--dur, 9s) linear infinite; animation-delay: var(--dl, 0s);
-    }
-    .shirt-aurora .sh-motes i.alt { background: #c4b5fd; box-shadow: 0 0 9px 2px rgba(167, 139, 250, .75); }
 
     /* Сакура */
     .shirt-sakura .sak-glow { position: absolute; border-radius: 50%; filter: blur(56px); }
@@ -2215,25 +2176,6 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="dark"] .shirt-sakura .sh-petals i,
     body.custom-dark .shirt-sakura .sh-petals i { background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 50%, #db2777 100%); box-shadow: 0 0 7px rgba(244, 114, 182, .35); }
 
-    @keyframes shirtAuroraSway {
-      0% { transform: translate3d(-4%, 0, 0) rotate(-3deg) scaleY(.9); }
-      50% { transform: translate3d(3%, 3px, 0) rotate(2deg) scaleY(1.12); }
-      100% { transform: translate3d(7%, -2px, 0) rotate(-1deg) scaleY(.96); }
-    }
-    @keyframes shirtAuroraDrift {
-      0% { transform: translate3d(-4%, 0, 0) scale(1); }
-      100% { transform: translate3d(5%, -4px, 0) scale(1.12); }
-    }
-    @keyframes shirtStarTwinkle {
-      0%, 100% { opacity: .25; transform: scale(.8); }
-      50% { opacity: 1; transform: scale(1.35); }
-    }
-    @keyframes shirtMoteRise {
-      0% { transform: translate3d(0, 0, 0); opacity: 0; }
-      12% { opacity: .9; }
-      75% { opacity: .6; }
-      100% { transform: translate3d(var(--dx, 24px), -108vh, 0); opacity: 0; }
-    }
     @keyframes shirtBranchSwayBL {
       0% { transform: rotate(178.2deg); }
       100% { transform: rotate(181.8deg); }
@@ -2271,91 +2213,8 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
       .shirt-deco .sh-petals, .shirt-deco .sh-motes, .shirt-deco .sh-blooms, .shirt-deco .sh-pollen { display: none; }
     }
 
-    /* ===== Рубашки: Космос, Океан, Осень ===== */
-    body[data-shirt="space"] .shirt-space,
-    body[data-shirt="ocean"] .shirt-ocean,
+    /* ===== Рубашка: Осень ===== */
     body[data-shirt="autumn"] .shirt-autumn { display: block; }
-
-    /* Космос */
-    .shirt-space .sp-nebula { position: absolute; border-radius: 50%; filter: blur(56px); }
-    .shirt-space .sp-nebula.n1 { top: -20%; left: -20%; width: 82%; height: 40%; background: radial-gradient(ellipse, rgba(139, 92, 246, .58), transparent 68%); opacity: .32; }
-    .shirt-space .sp-nebula.n2 { bottom: -22%; right: -22%; width: 84%; height: 42%; background: radial-gradient(ellipse, rgba(56, 189, 248, .52), transparent 68%); opacity: .28; }
-    body[data-theme="dark"] .shirt-space .sp-nebula.n1,
-    body.custom-dark .shirt-space .sp-nebula.n1 { opacity: .44; }
-    body[data-theme="dark"] .shirt-space .sp-nebula.n2,
-    body.custom-dark .shirt-space .sp-nebula.n2 { opacity: .38; }
-
-    .shirt-space .sp-planet {
-      position: absolute; left: -50px; bottom: -44px; width: 86px; height: 86px; border-radius: 50%;
-      background: radial-gradient(circle at 34% 30%, #ede9fe 0%, #c4b5fd 26%, #8b5cf6 55%, #4c1d95 86%);
-      box-shadow: 0 0 18px rgba(139, 92, 246, .5), inset -12px -14px 22px rgba(30, 27, 75, .45);
-      opacity: .92; animation: shirtPlanetFloat 9s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-    .shirt-space .sp-planet::after {
-      content: ""; position: absolute; left: 50%; top: 50%; width: 102px; height: 26px;
-      border: 3px solid rgba(226, 232, 240, .72); border-left-color: rgba(226, 232, 240, .2); border-right-color: rgba(226, 232, 240, .88);
-      border-radius: 50%; transform: translate(-50%, -50%) rotate(-22deg);
-      box-shadow: 0 0 8px rgba(167, 139, 250, .35);
-    }
-    .shirt-space .sp-stars i {
-      position: absolute; border-radius: 50%; background: #6366f1;
-      box-shadow: 0 0 5px rgba(99, 102, 241, .7); opacity: .75;
-      animation: shirtSpTwinkle 3s ease-in-out infinite;
-    }
-    body[data-theme="dark"] .shirt-space .sp-stars i,
-    body.custom-dark .shirt-space .sp-stars i { background: #f1f5f9; box-shadow: 0 0 7px rgba(224, 242, 254, .95); }
-    .shirt-space .sp-stars i.big {
-      background: #818cf8; box-shadow: none; border-radius: 0;
-      clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
-    }
-    body[data-theme="dark"] .shirt-space .sp-stars i.big,
-    body.custom-dark .shirt-space .sp-stars i.big { background: #e0f2fe; }
-
-    .shirt-space .sp-shooters i {
-      position: absolute; width: 72px; height: 2px; border-radius: 99px;
-      background: linear-gradient(90deg, rgba(79, 70, 229, 0), #4f46e5);
-      filter: drop-shadow(0 0 4px rgba(99, 102, 241, .8));
-      opacity: 0; animation: shirtSpShoot 8s ease-in infinite; animation-delay: var(--dl, 0s);
-    }
-    body[data-theme="dark"] .shirt-space .sp-shooters i,
-    body.custom-dark .shirt-space .sp-shooters i { background: linear-gradient(90deg, rgba(224, 242, 254, 0), #e0f2fe); filter: drop-shadow(0 0 5px rgba(147, 197, 253, .95)); }
-    .shirt-space .sp-shooters i:nth-child(1) { top: 44px; right: 72px; --dl: 0s; }
-    .shirt-space .sp-shooters i:nth-child(2) { top: 150px; right: 120px; width: 52px; --dl: 3.2s; animation-duration: 11s; }
-    .shirt-space .sp-shooters i:nth-child(3) { top: 22px; right: 210px; width: 58px; --dl: 6.1s; animation-duration: 13s; }
-
-    /* Океан */
-    .shirt-ocean .oc-light { position: absolute; border-radius: 50%; filter: blur(56px); pointer-events: none; }
-    .shirt-ocean .oc-light.l1 { top: -20%; left: -22%; width: 76%; height: 36%; background: radial-gradient(circle, rgba(56, 189, 248, .5), transparent 68%); opacity: .36; }
-    .shirt-ocean .oc-light.l2 { bottom: 6%; right: -26%; width: 70%; height: 38%; background: radial-gradient(circle, rgba(45, 212, 191, .45), transparent 68%); opacity: .3; }
-    body[data-theme="dark"] .shirt-ocean .oc-light.l1,
-    body.custom-dark .shirt-ocean .oc-light.l1 { opacity: .28; }
-    body[data-theme="dark"] .shirt-ocean .oc-light.l2,
-    body.custom-dark .shirt-ocean .oc-light.l2 { opacity: .24; }
-
-    .shirt-ocean .oc-waves { position: absolute; left: 0; right: 0; bottom: 0; height: 78px; pointer-events: none; }
-    .shirt-ocean .oc-wave { position: absolute; left: 0; bottom: 0; width: 200%; display: block; will-change: transform; }
-    .shirt-ocean .oc-wave svg { display: block; width: 100%; height: 100%; }
-    .shirt-ocean .oc-wave path { fill: currentColor; }
-    .shirt-ocean .oc-wave.w1 { height: 74px; color: #7dd3fc; opacity: .34; animation: shirtOceanWave 14s linear infinite; }
-    .shirt-ocean .oc-wave.w2 { height: 56px; color: #38bdf8; opacity: .38; animation: shirtOceanWave 10s linear reverse infinite; }
-    .shirt-ocean .oc-wave.w3 { height: 42px; color: #0ea5e9; opacity: .42; animation: shirtOceanWave 7.5s linear infinite; }
-    body[data-theme="dark"] .shirt-ocean .oc-wave.w1,
-    body.custom-dark .shirt-ocean .oc-wave.w1 { color: #38bdf8; opacity: .3; }
-    body[data-theme="dark"] .shirt-ocean .oc-wave.w2,
-    body.custom-dark .shirt-ocean .oc-wave.w2 { color: #22d3ee; opacity: .34; }
-    body[data-theme="dark"] .shirt-ocean .oc-wave.w3,
-    body.custom-dark .shirt-ocean .oc-wave.w3 { color: #0ea5e9; opacity: .42; }
-
-    .shirt-ocean .oc-bubbles i {
-      position: absolute; bottom: -12px; width: var(--s, 8px); height: var(--s, 8px); border-radius: 50%;
-      border: 1.5px solid rgba(56, 189, 248, .72);
-      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .7), rgba(125, 211, 252, .08) 62%);
-      box-shadow: 0 0 6px rgba(56, 189, 248, .28);
-      opacity: 0; animation: shirtOceanBubble var(--dur, 8s) linear infinite; animation-delay: var(--dl, 0s);
-    }
-    body[data-theme="dark"] .shirt-ocean .oc-bubbles i,
-    body.custom-dark .shirt-ocean .oc-bubbles i { border-color: rgba(125, 211, 252, .8); box-shadow: 0 0 7px rgba(56, 189, 248, .45); }
 
     /* Осень */
     .shirt-autumn .au-glow { position: absolute; border-radius: 50%; filter: blur(56px); pointer-events: none; }
@@ -2374,30 +2233,6 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     }
     .shirt-autumn .au-leaves svg { width: 100%; height: 100%; display: block; fill: currentColor; filter: drop-shadow(0 2px 2px rgba(120, 53, 15, .28)); }
 
-    @keyframes shirtPlanetFloat {
-      0% { transform: translateY(0) rotate(-2deg); }
-      100% { transform: translateY(-4px) rotate(2deg); }
-    }
-    @keyframes shirtSpTwinkle {
-      0%, 100% { opacity: .22; transform: scale(.8); }
-      50% { opacity: 1; transform: scale(1.35); }
-    }
-    @keyframes shirtSpShoot {
-      0%, 84% { transform: translate3d(0, 0, 0) rotate(145deg); opacity: 0; }
-      86% { opacity: 1; }
-      96% { transform: translate3d(-220px, 154px, 0) rotate(145deg); opacity: .9; }
-      100% { transform: translate3d(-255px, 178px, 0) rotate(145deg); opacity: 0; }
-    }
-    @keyframes shirtOceanWave {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    @keyframes shirtOceanBubble {
-      0% { transform: translate3d(0, 0, 0) scale(.7); opacity: 0; }
-      12% { opacity: .85; }
-      55% { transform: translate3d(var(--dx, 12px), -34vh, 0) scale(1); opacity: .8; }
-      100% { transform: translate3d(calc(var(--dx, 12px) * -.6), -78vh, 0) scale(1.08); opacity: 0; }
-    }
     @keyframes shirtLeafFall {
       0% { transform: translate3d(0, -28px, 0) rotate(0deg) rotateY(0deg); opacity: 0; }
       8% { opacity: .95; }
@@ -2406,7 +2241,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
       100% { transform: translate3d(calc(var(--sw, 46px) * .35), 110vh, 0) rotate(var(--rot, 160deg)) rotateY(360deg); opacity: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .shirt-deco .au-leaves, .shirt-deco .oc-bubbles { display: none; }
+      .shirt-deco .au-leaves { display: none; }
     }
 
     /* ===== Новогодняя рубашка: снег, сугробы на блоках, ёлка, снеговик, подарки ===== */
