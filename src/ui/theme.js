@@ -476,7 +476,7 @@ function buildShirtLayer() {
     spPetals += `<i style="left:${shirtRnd(1, 98)}%;--s:${shirtRnd(7, 15)}px;--sw:${shirtRnd(24, 70)}px;--dur:${shirtRnd(7, 13)}s;--dl:${(-shirtRnd(0, 13)).toFixed(2)}s;--c:${spPetalColors[i % spPetalColors.length]}"></i>`;
   }
   let spBlossoms = "";
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 8; i++) {
     spBlossoms += `<i style="left:${shirtRnd(3, 96)}%;--s:${shirtRnd(16, 30)}px;--sw:${shirtRnd(20, 62)}px;--dur:${shirtRnd(9, 16)}s;--dl:${(-shirtRnd(0, 15)).toFixed(2)}s">${SAKURA_BLOSSOM_SVG}</i>`;
   }
   let spPollen = "";
