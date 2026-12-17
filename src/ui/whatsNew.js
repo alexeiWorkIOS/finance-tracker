@@ -40,14 +40,14 @@ export function renderWhatsNew() {
   if (!list) return;
   const latest = UPDATES[0];
   const sub = document.querySelector(".whats-new-sheet .wn-sub");
-  if (sub) sub.textContent = latest.name ? latest.name + " — коротко о главном." : "Коротко о главном в этом обновлении.";
+  if (sub) sub.textContent = latest.items.length + " изменений · " + latest.date;
   list.innerHTML = "";
-  latest.items.forEach(it => {
+  latest.items.forEach((it, i) => {
     const row = document.createElement("div");
     row.className = "wn-item";
-    row.innerHTML = "<span class='wn-ico'>" + svgIcon(it.icon, 20) + "</span>" +
-      "<div><div class='wn-item-title'>" + esc(it.title) + "</div>" +
-      "<div class='wn-item-text'>" + esc(it.text) + "</div></div>";
+    row.innerHTML = "<span class='wn-ico wn-c" + (i + 1) + "'>" + svgIcon(it.icon, 16) + "</span>" +
+      "<div class='wn-item-body'><div class='wn-item-title'>" + esc(it.title) + "</div>" +
+      "<div class='wn-item-text'>" + esc(it.short || it.text) + "</div></div>";
     list.appendChild(row);
   });
 }
