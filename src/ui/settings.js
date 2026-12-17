@@ -13,11 +13,32 @@ const SETTINGS_VIEW_KEY = "settingsMenu";
 const settingsSheet = document.querySelector("#settings-overlay .settings-sheet");
 const settingsGroups = [...document.querySelectorAll("#settings-overlay .set-group")];
 const settingsViewButtons = [...document.querySelectorAll("#settings-view-seg .seg-btn")];
+const profileMenu = document.querySelector(".profile-menu");
+const PROFILE_MENU_ICONS = {
+  "menu-cats": { compact: "shapes", old: "folder-tree" },
+  "menu-updates": { compact: "megaphone", old: "lightbulb" }
+};
 let settingsView = localStorage.getItem(SETTINGS_VIEW_KEY) === "old" ? "old" : "compact";
 let lastCompactGroup = settingsGroups.find(group => group.open) || settingsGroups[0] || null;
 
 function setOnlySettingsGroupOpen(target) {
   settingsGroups.forEach(group => { group.open = group === target; });
+}
+
+function applyProfileMenuStyle(isOld) {
+  if (!profileMenu) return;
+  profileMenu.classList.toggle("profile-old", isOld);
+  Object.entries(PROFILE_MENU_ICONS).forEach(([id, names]) => {
+    const icon = document.querySelector("#" + id + " .menu-ico [data-icon]");
+    if (icon) icon.dataset.icon = isOld ? names.old : names.compact;
+  });
+  profileMenu.querySelectorAll(".menu-ico [data-icon]").forEach(icon => {
+    icon.dataset.iconSize = isOld ? "18" : "14";
+  });
+  profileMenu.querySelectorAll(".chev[data-icon]").forEach(icon => {
+    icon.dataset.iconSize = isOld ? "18" : "16";
+  });
+  if (typeof window.hydrateIcons === "function") window.hydrateIcons(profileMenu);
 }
 
 function applySettingsView(view, persist = true) {
@@ -30,6 +51,7 @@ function applySettingsView(view, persist = true) {
   if (persist) localStorage.setItem(SETTINGS_VIEW_KEY, view);
   const isOld = view === "old";
   settingsSheet.classList.toggle("settings-old", isOld);
+  applyProfileMenuStyle(isOld);
   settingsViewButtons.forEach(btn => {
     const active = btn.dataset.settingsView === view;
     btn.classList.toggle("sel", active);

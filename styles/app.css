@@ -1132,6 +1132,33 @@
     body[data-theme="dark"] .menu-row .ico-settings, body[data-theme="custom"].custom-dark .menu-row .ico-settings { background: linear-gradient(145deg, rgba(148,163,184,0.22), rgba(148,163,184,0.08)); }
     .profile-version { padding: 20px 0 6px; text-align: center; font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; letter-spacing: 0.2px; color: var(--muted); }
 
+    /* Старое меню профиля (включается вместе со старым меню настроек) */
+    .profile-menu.profile-old { padding: 4px 12px; }
+    .profile-menu.profile-old .menu-group { margin: 0; padding: 0; border: none; }
+    .profile-menu.profile-old .menu-group + .menu-group { margin-top: 0; padding-top: 0; border-top: none; }
+    .profile-menu.profile-old .menu-group-title { display: none; }
+    .profile-menu.profile-old .menu-row { gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: calc(15px * var(--fs, 1)); }
+    .profile-menu.profile-old .menu-group:last-child .menu-row:last-child { border-bottom: none; }
+    .profile-menu.profile-old .menu-row .menu-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--chip); box-shadow: none; }
+    .profile-menu.profile-old .menu-row .menu-ico svg { width: 18px; height: 18px; }
+    .profile-menu.profile-old .menu-row .chev { opacity: 1; }
+    .profile-menu.profile-old .menu-row .chev svg { width: 18px; height: 18px; }
+    .profile-menu.profile-old .menu-row .ico-cat { background: rgba(37, 99, 235, 0.14); }
+    .profile-menu.profile-old .menu-row .ico-goals { background: rgba(16, 185, 129, 0.14); }
+    .profile-menu.profile-old .menu-row .ico-faq { background: var(--brand-soft); color: var(--brand); }
+    .profile-menu.profile-old .menu-row .ico-updates { background: rgba(245, 158, 11, 0.16); }
+    .profile-menu.profile-old .menu-row .ico-suggest { background: rgba(99, 102, 241, 0.15); }
+    .profile-menu.profile-old .menu-row .ico-ideas { background: rgba(139, 92, 246, 0.15); }
+    .profile-menu.profile-old .menu-row .ico-sync { background: rgba(14, 165, 233, 0.15); }
+    .profile-menu.profile-old .menu-row .ico-settings { background: rgba(100, 116, 139, 0.16); }
+    .profile-menu.profile-old .menu-row .ico-logout { background: rgba(220, 38, 38, 0.13); }
+    .profile-menu.profile-old .menu-row .ico-premium { background: rgba(251, 191, 36, 0.18); }
+    .profile-menu.profile-old .menu-row:hover .menu-ico { transform: scale(1.05); }
+    .profile-menu.profile-old .menu-tail { gap: 8px; }
+    .profile-menu.profile-old .menu-badge { min-width: 19px; height: 19px; padding: 0 6px; font-size: calc(10px * var(--fs, 1)); }
+    .profile-menu.profile-old .menu-premium-tag,
+    .profile-menu.profile-old .menu-sync-tag { padding: 2px 8px; font-size: calc(10.5px * var(--fs, 1)); }
+
     /* Профиль: выбор аватара */
     .profile-edit-sheet { max-width: 420px; }
     .avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 2px; }
