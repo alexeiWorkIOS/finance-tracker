@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — меню профиля: 10 компактных вариантов</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1240px; }
+  h1 { font-size: 20px; letter-spacing: -.3px; margin: 0 0 5px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 20px; max-width: 880px; }
+  .lead b { color: #374151; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; align-items: start; }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+  .variant { background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; padding: 15px 15px 16px; }
+  .v-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .v-num { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: #d1fae5; color: #047857; font-size: 11px; font-weight: 800; }
+  .v-head h2 { font-size: 15px; margin: 0; letter-spacing: -.2px; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .v-desc { font-size: 11.5px; line-height: 1.5; color: #6b7280; margin: 0 0 12px; min-height: 50px; }
+  .v-desc b { color: #374151; }
+
+  .stage { background: #eef1f5; border: 1px solid #e3e7ed; border-radius: 22px; padding: 10px; display: flex; justify-content: center; }
+  .pmenu { width: 100%; max-width: 336px; color: #1f2937; }
+  .mi { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mi svg { display: block; }
+  .chev { margin-left: auto; color: #9ca3af; font-size: 16px; line-height: 1; flex-shrink: 0; }
+
+  .ic-cat { background: rgba(37, 99, 235, .14); color: #3b82f6; }
+  .ic-goals { background: rgba(16, 185, 129, .14); color: #059669; }
+  .ic-faq { background: rgba(4, 120, 87, .11); color: #047857; }
+  .ic-updates { background: rgba(245, 158, 11, .16); color: #d97706; }
+  .ic-suggest { background: rgba(99, 102, 241, .15); color: #6366f1; }
+  .ic-ideas { background: rgba(139, 92, 246, .15); color: #7c3aed; }
+  .ic-premium { background: rgba(251, 191, 36, .2); color: #d97706; }
+  .ic-sync { background: rgba(14, 165, 233, .15); color: #0284c7; }
+  .ic-settings { background: rgba(100, 116, 139, .16); color: #64748b; }
+  .ic-logout { background: rgba(220, 38, 38, .13); color: #dc2626; }
+
+  .tag-prem { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: rgba(251, 191, 36, .2); color: #b45309; font-size: 9px; font-weight: 800; white-space: nowrap; }
+  .tag-sync { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: rgba(16, 185, 129, .16); color: #047857; font-size: 9px; font-weight: 800; white-space: nowrap; }
+  .tag-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 999px; background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; font-size: 9px; font-weight: 800; }
+  .danger-txt { color: #dc2626; }
+
+  /* ── 1. Плотные строки ─────────────────────────────── */
+  .m1 .pm-card { background: #fff; border-radius: 16px; padding: 4px 12px 6px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 20px -14px rgba(15, 23, 42, .22); }
+  .m1 .grp + .grp { margin-top: 4px; padding-top: 4px; border-top: 1px solid #eef0f4; }
+  .m1 .grp-t { padding: 6px 2px 2px; font-size: 9px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #9ca3af; }
+  .m1 .row { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; font-weight: 600; }
+  .m1 .row .mi { width: 26px; height: 26px; border-radius: 8px; }
+  .m1 .row .mi svg { width: 14px; height: 14px; }
+  .m1 .tag-prem, .m1 .tag-sync { margin-left: auto; }
+  .m1 .tag-prem + .chev, .m1 .tag-sync + .chev { margin-left: 6px; }
+
+  /* ── 2. Плитки 2×N ─────────────────────────────────── */
+  .m2 .pm-card { background: #fff; border-radius: 16px; padding: 8px 9px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 20px -14px rgba(15, 23, 42, .22); }
+  .m2 .grp + .grp { margin-top: 5px; }
+  .m2 .grp-t { padding: 3px 3px 4px; font-size: 8.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #9ca3af; }
+  .m2 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .m2 .tile { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 7px 8px; border: 1px solid #e7eaef; border-radius: 10px; background: #f8fafc; font-size: 11.5px; font-weight: 700; }
+  .m2 .tile .mi { width: 22px; height: 22px; border-radius: 7px; }
+  .m2 .tile .mi svg { width: 12px; height: 12px; }
+  .m2 .tile span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: normal; line-height: 1.15; }
+  .m2 .tile.prem { background: #fffbf0; border-color: #fde8b8; }
+
+  /* ── 3. Чипы-пилюли ────────────────────────────────── */
+  .m3 .pm-card { background: #fff; border-radius: 16px; padding: 8px 10px 9px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 20px -14px rgba(15, 23, 42, .22); }
+  .m3 .grp + .grp { margin-top: 6px; }
+  .m3 .grp-t { padding: 2px 2px 4px; font-size: 8.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #9ca3af; }
+  .m3 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .m3 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px 5px 7px; border-radius: 999px; background: #eef1f5; color: #374151; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .m3 .chip .mi { width: 15px; height: 15px; border-radius: 5px; }
+  .m3 .chip .mi svg { width: 10px; height: 10px; }
+  .m3 .chip.prem { background: #fef3c7; color: #92400e; }
+  .m3 .chip.exit { background: #fee2e2; color: #b91c1c; }
+
+  /* ── 4. Иконки 4 колонки ───────────────────────────── */
+  .m4 .pm-card { background: #fff; border-radius: 16px; padding: 8px 8px 9px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 20px -14px rgba(15, 23, 42, .22); }
+  .m4 .grp + .grp { margin-top: 6px; padding-top: 6px; border-top: 1px solid #f0f2f5; }
+  .m4 .grp-t { padding: 0 3px 4px; font-size: 8.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #9ca3af; }
+  .m4 .icongrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 4px; }
+  .m4 .ig { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .m4 .ig .mi { width: 34px; height: 34px; border-radius: 11px; }
+  .m4 .ig .mi svg { width: 16px; height: 16px; }
+  .m4 .ig-l { font-size: 9px; font-weight: 700; line-height: 1.15; color: #4b5563; }
+
+  /* ── 5. Карточки групп ─────────────────────────────── */
+  .m5 .gcard { background: #fff; border-radius: 14px; padding: 6px 10px 4px; border: 1px solid #e8ebf0; border-left: 3px solid #3b82f6; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .m5 .gcard + .gcard { margin-top: 6px; }
+  .m5 .gcard.g2 { border-left-color: #8b5cf6; }
+  .m5 .gcard.g3 { border-left-color: #0ea5e9; }
+  .m5 .gcard-t { display: flex; align-items: center; gap: 5px; padding: 2px 0 3px; font-size: 8.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #9ca3af; }
+  .m5 .row { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-top: 1px dashed #eef0f4; font-size: 12.5px; font-weight: 600; }
+  .m5 .row .mi { width: 24px; height: 24px; border-radius: 8px; }
+  .m5 .row .mi svg { width: 13px; height: 13px; }
+  .m5 .tag-prem, .m5 .tag-sync { margin-left: auto; }
+  .m5 .tag-prem + .chev, .m5 .tag-sync + .chev { margin-left: 5px; }
+  .m5 .chev { font-size: 14px; }
+
+  /* ── 6. Ссылки в 2 колонки ─────────────────────────── */
+  .m6 .pm-card { background: #fff; border-radius: 16px; padding: 7px 11px 9px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 20px -14px rgba(15, 23, 42, .22); }
+  .m6 .grp + .grp { margin-top: 4px; padding-top: 4px; border-top: 1px solid #f0f2f5; }
+  .m6 .grp-t { padding: 3px 1px 2px; font-size: 8.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #9ca3af; }
+  .m6 .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+  .m6 .lnk { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 6px 0; font-size: 11.5px; font-weight: 700; color: #374151; }
+  .m6 .lnk .mi { color: #6b7280; }
+  .m6 .lnk .mi svg { width: 14px; height: 14px; }
+  .m6 .lnk .chev { font-size: 13px; margin-left: auto; }
+  .m6 .lnk span:last-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ── 7. Минимал без иконок ─────────────────────────── */
+  .m7 .pm-card { background: #fff; border-radius: 16px; padding: 6px 12px 8px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 20px -14px rgba(15, 23, 42, .22); }
+  .m7 .grp + .grp { margin-top: 4px; padding-top: 4px; border-top: 1px solid #f0f2f5; }
+  .m7 .grp-t { display: flex; align-items: center; gap: 6px; padding: 4px 0 1px; font-size: 8.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #9ca3af; }
+  .m7 .row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12.5px; font-weight: 600; color: #374151; }
+  .m7 .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: #9ca3af; }
+  .m7 .dot.blue { background: #3b82f6; } .m7 .dot.green { background: #10b981; }
+  .m7 .dot.brand { background: #047857; } .m7 .dot.amber { background: #f59e0b; }
+  .m7 .dot.indigo { background: #6366f1; } .m7 .dot.violet { background: #8b5cf6; }
+  .m7 .dot.gold { background: #eab308; } .m7 .dot.sky { background: #0ea5e9; }
+  .m7 .dot.slate { background: #64748b; } .m7 .dot.red { background: #dc2626; }
+  .m7 .chev { font-size: 13px; }
+
+  /* ── 8. Подпись группы слева ──────────────────────── */
+  .m8 .pm-card { background: #fff; border-radius: 16px; padding: 6px 11px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 20px -14px rgba(15, 23, 42, .22); }
+  .m8 .grow { display: flex; gap: 8px; padding: 6px 0; }
+  .m8 .grow + .grow { border-top: 1px solid #f0f2f5; }
+  .m8 .glabel { width: 50px; flex-shrink: 0; padding-top: 4px; font-size: 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #9ca3af; line-height: 1.3; }
+  .m8 .gitems { flex: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
+  .m8 .item { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 4px 0; font-size: 11px; font-weight: 700; color: #374151; }
+  .m8 .item .mi svg { width: 13px; height: 13px; }
+  .m8 .item span:last-child { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+
+  /* ── 9. Аккордеон ─────────────────────────────────── */
+  .m9 .pm-card { background: #fff; border-radius: 16px; padding: 7px 9px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 20px -14px rgba(15, 23, 42, .22); }
+  .m9 .acc-head { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 10px; background: #f4f6f9; font-size: 12px; font-weight: 800; }
+  .m9 .acc-head + .acc-list, .m9 .acc-list + .acc-head, .m9 .acc-head + .acc-head { margin-top: 4px; }
+  .m9 .acc-head .mi { width: 22px; height: 22px; border-radius: 7px; }
+  .m9 .acc-head .mi svg { width: 12px; height: 12px; }
+  .m9 .acc-head .acc-n { margin-left: auto; font-size: 10px; font-weight: 700; color: #9ca3af; }
+  .m9 .acc-head .chev { margin-left: 0; transform: rotate(90deg); }
+  .m9 .acc-head.open { background: #fff; border: 1px solid #e5e9f0; box-shadow: 0 2px 6px rgba(15, 23, 42, .05); }
+  .m9 .acc-list { padding: 2px 9px 3px; }
+  .m9 .row { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 12px; font-weight: 600; color: #374151; }
+  .m9 .row + .row { border-top: 1px dashed #eef0f4; }
+  .m9 .row .mi { width: 22px; height: 22px; border-radius: 7px; }
+  .m9 .row .mi svg { width: 12px; height: 12px; }
+
+  /* ── 10. Три колонки-группы ────────────────────────── */
+  .m10 .pm-card { display: grid; grid-template-columns: 0.86fr 1fr 1fr; gap: 5px; }
+  .m10 .col { background: #fff; border-radius: 14px; padding: 6px 5px 7px; text-align: center; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 16px -12px rgba(15, 23, 42, .22); min-width: 0; }
+  .m10 .col-t { padding: 1px 0 5px; font-size: 7.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #9ca3af; white-space: nowrap; }
+  .m10 .it { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px 1px; }
+  .m10 .it + .it { border-top: 1px dashed #f0f2f5; }
+  .m10 .it .mi { width: 26px; height: 26px; border-radius: 9px; }
+  .m10 .it .mi svg { width: 13px; height: 13px; }
+  .m10 .it-l { font-size: 9px; font-weight: 700; line-height: 1.15; color: #4b5563; }
+  .m10 .it-l.danger-txt { color: #dc2626; }
+</style>
+</head>
+<body>
+  <h1>Меню профиля — 10 компактных вариантов</h1>
+  <p class="lead">Сейчас меню занимает <b>высокую карточку</b> (~58 px на строку, 11 пунктов + 3 группы). Ниже — 10 способов сделать его компактнее: от плотных строк до плиток, чипов и колонок. Все группы и пункты сохранены: <b>Мои данные</b> (Категории, Цели), <b>Помощь</b> (FAQ, Что нового, Сообщить об ошибке, Идеи), <b>Аккаунт</b> (Премиум, Синхронизация, Настройки, Выйти).</p>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <section class="variant m1">
+      <div class="v-head"><span class="v-num">1</span><h2>Плотные строки</h2><span class="v-tag">Классика</span></div>
+      <p class="v-desc">Минимальная правка текущего меню: строка <b>38 px</b> вместо 58, иконки 26 px, без разделителей между пунктами внутри группы — только тонкая линия между группами. Высота ≈ 490 px.</p>
+      <div class="stage"><div class="pmenu pm-card">
+        <div class="grp">
+          <div class="grp-t">Мои данные</div>
+          <div class="row"><span class="mi ic-cat" data-icon="folder-tree" data-icon-size="14"></span>Категории<span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-goals" data-icon="target" data-icon-size="14"></span>Цели<span class="chev">›</span></div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Помощь</div>
+          <div class="row"><span class="mi ic-faq" data-icon="book-open" data-icon-size="14"></span>FAQ<span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-updates" data-icon="lightbulb" data-icon-size="14"></span>Что нового<span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-suggest" data-icon="bug" data-icon-size="14"></span>Сообщить об ошибке<span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-ideas" data-icon="sparkles" data-icon-size="14"></span>Идеи<span class="chev">›</span></div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Аккаунт</div>
+          <div class="row"><span class="mi ic-premium" data-icon="crown" data-icon-size="14"></span>Премиум<span class="tag-prem">Активен</span><span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-sync" data-icon="cloud" data-icon-size="14"></span>Синхронизация<span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-settings" data-icon="settings" data-icon-size="14"></span>Настройки<span class="chev">›</span></div>
+          <div class="row danger-txt"><span class="mi ic-logout" data-icon="log-out" data-icon-size="14"></span>Выйти<span class="chev">›</span></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="variant m2">
+      <div class="v-head"><span class="v-num">2</span><h2>Плитки 2×N</h2><span class="v-tag">Сетка</span></div>
+      <p class="v-desc">Каждая группа — сетка из двух колонок с мягкими плитками: иконка 22 px, подпись в одну строку. Пять рядов вместо одиннадцати, высота ≈ 300 px.</p>
+      <div class="stage"><div class="pmenu pm-card">
+        <div class="grp">
+          <div class="grp-t">Мои данные</div>
+          <div class="tiles">
+            <div class="tile"><span class="mi ic-cat" data-icon="folder-tree" data-icon-size="12"></span><span>Категории</span></div>
+            <div class="tile"><span class="mi ic-goals" data-icon="target" data-icon-size="12"></span><span>Цели</span></div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Помощь</div>
+          <div class="tiles">
+            <div class="tile"><span class="mi ic-faq" data-icon="book-open" data-icon-size="12"></span><span>FAQ</span></div>
+            <div class="tile"><span class="mi ic-updates" data-icon="lightbulb" data-icon-size="12"></span><span>Что нового</span></div>
+            <div class="tile"><span class="mi ic-suggest" data-icon="bug" data-icon-size="12"></span><span>Сообщить об ошибке</span></div>
+            <div class="tile"><span class="mi ic-ideas" data-icon="sparkles" data-icon-size="12"></span><span>Идеи</span></div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Аккаунт</div>
+          <div class="tiles">
+            <div class="tile prem"><span class="mi ic-premium" data-icon="crown" data-icon-size="12"></span><span>Премиум</span></div>
+            <div class="tile"><span class="mi ic-sync" data-icon="cloud" data-icon-size="12"></span><span>Синхронизация</span></div>
+            <div class="tile"><span class="mi ic-settings" data-icon="settings" data-icon-size="12"></span><span>Настройки</span></div>
+            <div class="tile"><span class="mi ic-logout" data-icon="log-out" data-icon-size="12"></span><span class="danger-txt">Выйти</span></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="variant m3">
+      <div class="v-head"><span class="v-num">3</span><h2>Чипы-пилюли</h2><span class="v-tag">Чипы</span></div>
+      <p class="v-desc">Самый компактный поток: пункты — небольшие пилюли с иконкой, переносятся по ширине. Группы остаются читаемыми, высота ≈ 230 px.</p>
+      <div class="stage"><div class="pmenu pm-card">
+        <div class="grp">
+          <div class="grp-t">Мои данные</div>
+          <div class="chips">
+            <span class="chip"><span class="mi ic-cat" data-icon="folder-tree" data-icon-size="10"></span>Категории</span>
+            <span class="chip"><span class="mi ic-goals" data-icon="target" data-icon-size="10"></span>Цели</span>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Помощь</div>
+          <div class="chips">
+            <span class="chip"><span class="mi ic-faq" data-icon="book-open" data-icon-size="10"></span>FAQ</span>
+            <span class="chip"><span class="mi ic-updates" data-icon="lightbulb" data-icon-size="10"></span>Что нового</span>
+            <span class="chip"><span class="mi ic-suggest" data-icon="bug" data-icon-size="10"></span>Сообщить об ошибке</span>
+            <span class="chip"><span class="mi ic-ideas" data-icon="sparkles" data-icon-size="10"></span>Идеи</span>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Аккаунт</div>
+          <div class="chips">
+            <span class="chip prem"><span class="mi" data-icon="crown" data-icon-size="10"></span>Премиум</span>
+            <span class="chip"><span class="mi ic-sync" data-icon="cloud" data-icon-size="10"></span>Синхронизация</span>
+            <span class="chip"><span class="mi ic-settings" data-icon="settings" data-icon-size="10"></span>Настройки</span>
+            <span class="chip exit"><span class="mi" data-icon="log-out" data-icon-size="10"></span>Выйти</span>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="variant m4">
+      <div class="v-head"><span class="v-num">4</span><h2>Иконки в 4 колонки</h2><span class="v-tag">Лаунчер</span></div>
+      <p class="v-desc">Как экран приложений: в каждой группе ряд крупных цветных иконок 34 px с подписью снизу. Все три группы помещаются в три ряда, высота ≈ 240 px.</p>
+      <div class="stage"><div class="pmenu pm-card">
+        <div class="grp">
+          <div class="grp-t">Мои данные</div>
+          <div class="icongrid">
+            <div class="ig"><span class="mi ic-cat" data-icon="folder-tree" data-icon-size="16"></span><span class="ig-l">Категории</span></div>
+            <div class="ig"><span class="mi ic-goals" data-icon="target" data-icon-size="16"></span><span class="ig-l">Цели</span></div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Помощь</div>
+          <div class="icongrid">
+            <div class="ig"><span class="mi ic-faq" data-icon="book-open" data-icon-size="16"></span><span class="ig-l">FAQ</span></div>
+            <div class="ig"><span class="mi ic-updates" data-icon="lightbulb" data-icon-size="16"></span><span class="ig-l">Что нового</span></div>
+            <div class="ig"><span class="mi ic-suggest" data-icon="bug" data-icon-size="16"></span><span class="ig-l">Сообщить об ошибке</span></div>
+            <div class="ig"><span class="mi ic-ideas" data-icon="sparkles" data-icon-size="16"></span><span class="ig-l">Идеи</span></div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Аккаунт</div>
+          <div class="icongrid">
+            <div class="ig"><span class="mi ic-premium" data-icon="crown" data-icon-size="16"></span><span class="ig-l">Премиум</span></div>
+            <div class="ig"><span class="mi ic-sync" data-icon="cloud" data-icon-size="16"></span><span class="ig-l">Синхронизация</span></div>
+            <div class="ig"><span class="mi ic-settings" data-icon="settings" data-icon-size="16"></span><span class="ig-l">Настройки</span></div>
+            <div class="ig"><span class="mi ic-logout" data-icon="log-out" data-icon-size="16"></span><span class="ig-l danger-txt">Выйти</span></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="variant m5">
+      <div class="v-head"><span class="v-num">5</span><h2>Карточки групп</h2><span class="v-tag">Карточки</span></div>
+      <p class="v-desc">Три отдельные мини-карточки с цветной полосой слева, каждая со своим заголовком. Строки 32 px, иконки 24 px, пунктирные разделители. Высота ≈ 430 px.</p>
+      <div class="stage"><div class="pmenu">
+        <div class="gcard g1">
+          <div class="gcard-t"><span data-icon="folder" data-icon-size="10"></span>Мои данные</div>
+          <div class="row"><span class="mi ic-cat" data-icon="folder-tree" data-icon-size="13"></span>Категории<span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-goals" data-icon="target" data-icon-size="13"></span>Цели<span class="chev">›</span></div>
+        </div>
+        <div class="gcard g2">
+          <div class="gcard-t"><span data-icon="message-square" data-icon-size="10"></span>Помощь</div>
+          <div class="row"><span class="mi ic-faq" data-icon="book-open" data-icon-size="13"></span>FAQ<span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-updates" data-icon="lightbulb" data-icon-size="13"></span>Что нового<span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-suggest" data-icon="bug" data-icon-size="13"></span>Сообщить об ошибке<span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-ideas" data-icon="sparkles" data-icon-size="13"></span>Идеи<span class="chev">›</span></div>
+        </div>
+        <div class="gcard g3">
+          <div class="gcard-t"><span data-icon="user" data-icon-size="10"></span>Аккаунт</div>
+          <div class="row"><span class="mi ic-premium" data-icon="crown" data-icon-size="13"></span>Премиум<span class="tag-prem">Активен</span><span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-sync" data-icon="cloud" data-icon-size="13"></span>Синхронизация<span class="tag-sync">Активна</span><span class="chev">›</span></div>
+          <div class="row"><span class="mi ic-settings" data-icon="settings" data-icon-size="13"></span>Настройки<span class="chev">›</span></div>
+          <div class="row danger-txt"><span class="mi ic-logout" data-icon="log-out" data-icon-size="13"></span>Выйти<span class="chev">›</span></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="variant m6">
+      <div class="v-head"><span class="v-num">6</span><h2>Ссылки в две колонки</h2><span class="v-tag">2 колонки</span></div>
+      <p class="v-desc">Без плиток и фонов: внутри каждой группы пункты выстроены в две колонки, только маленькая иконка 14 px, подпись и стрелка. Высота ≈ 230 px.</p>
+      <div class="stage"><div class="pmenu pm-card">
+        <div class="grp">
+          <div class="grp-t">Мои данные</div>
+          <div class="cols">
+            <div class="lnk"><span class="mi" data-icon="folder-tree" data-icon-size="14"></span><span>Категории</span><span class="chev">›</span></div>
+            <div class="lnk"><span class="mi" data-icon="target" data-icon-size="14"></span><span>Цели</span><span class="chev">›</span></div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Помощь</div>
+          <div class="cols">
+            <div class="lnk"><span class="mi" data-icon="book-open" data-icon-size="14"></span><span>FAQ</span><span class="chev">›</span></div>
+            <div class="lnk"><span class="mi" data-icon="lightbulb" data-icon-size="14"></span><span>Что нового</span><span class="chev">›</span></div>
+            <div class="lnk"><span class="mi" data-icon="bug" data-icon-size="14"></span><span>Сообщить об ошибке</span><span class="chev">›</span></div>
+            <div class="lnk"><span class="mi" data-icon="sparkles" data-icon-size="14"></span><span>Идеи</span><span class="chev">›</span></div>
+          </div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Аккаунт</div>
+          <div class="cols">
+            <div class="lnk"><span class="mi" data-icon="crown" data-icon-size="14"></span><span>Премиум</span><span class="chev">›</span></div>
+            <div class="lnk"><span class="mi" data-icon="cloud" data-icon-size="14"></span><span>Синхронизация</span><span class="chev">›</span></div>
+            <div class="lnk"><span class="mi" data-icon="settings" data-icon-size="14"></span><span>Настройки</span><span class="chev">›</span></div>
+            <div class="lnk danger-txt"><span class="mi" data-icon="log-out" data-icon-size="14"></span><span>Выйти</span><span class="chev">›</span></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="variant m7">
+      <div class="v-head"><span class="v-num">7</span><h2>Минимал с точками</h2><span class="v-tag">Без иконок</span></div>
+      <p class="v-desc">Только текст и цветные точки-маркеры: никаких крупных иконок, строки 28 px, группы — тонкие подписи с линиями. Самый спокойный вид, высота ≈ 360 px.</p>
+      <div class="stage"><div class="pmenu pm-card">
+        <div class="grp">
+          <div class="grp-t">Мои данные</div>
+          <div class="row"><span class="dot blue"></span>Категории<span class="chev">›</span></div>
+          <div class="row"><span class="dot green"></span>Цели<span class="chev">›</span></div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Помощь</div>
+          <div class="row"><span class="dot brand"></span>FAQ<span class="chev">›</span></div>
+          <div class="row"><span class="dot amber"></span>Что нового<span class="chev">›</span></div>
+          <div class="row"><span class="dot indigo"></span>Сообщить об ошибке<span class="chev">›</span></div>
+          <div class="row"><span class="dot violet"></span>Идеи<span class="chev">›</span></div>
+        </div>
+        <div class="grp">
+          <div class="grp-t">Аккаунт</div>
+          <div class="row"><span class="dot gold"></span>Премиум<span class="chev">›</span></div>
+          <div class="row"><span class="dot sky"></span>Синхронизация<span class="chev">›</span></div>
+          <div class="row"><span class="dot slate"></span>Настройки<span class="chev">›</span></div>
+          <div class="row danger-txt"><span class="dot red"></span>Выйти<span class="chev">›</span></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="variant m8">
+      <div class="v-head"><span class="v-num">8</span><h2>Подпись группы слева</h2><span class="v-tag">Таблица</span></div>
+      <p class="v-desc">Компактная «таблица»: слева узкая колонка с названием группы, справа — пункты в две колонки с иконками 13 px. Высота ≈ 210 px.</p>
+      <div class="stage"><div class="pmenu pm-card">
+        <div class="grow">
+          <div class="glabel">Мои данные</div>
+          <div class="gitems">
+            <div class="item"><span class="mi" style="color:#3b82f6" data-icon="folder-tree" data-icon-size="13"></span><span>Категории</span></div>
+            <div class="item"><span class="mi" style="color:#059669" data-icon="target" data-icon-size="13"></span><span>Цели</span></div>
+          </div>
+        </div>
+        <div class="grow">
+          <div class="glabel">Помощь</div>
+          <div class="gitems">
+            <div class="item"><span class="mi" style="color:#047857" data-icon="book-open" data-icon-size="13"></span><span>FAQ</span></div>
+            <div class="item"><span class="mi" style="color:#d97706" data-icon="lightbulb" data-icon-size="13"></span><span>Что нового</span></div>
+            <div class="item"><span class="mi" style="color:#6366f1" data-icon="bug" data-icon-size="13"></span><span>Сообщить об ошибке</span></div>
+            <div class="item"><span class="mi" style="color:#7c3aed" data-icon="sparkles" data-icon-size="13"></span><span>Идеи</span></div>
+          </div>
+        </div>
+        <div class="grow">
+          <div class="glabel">Аккаунт</div>
+          <div class="gitems">
+            <div class="item"><span class="mi" style="color:#d97706" data-icon="crown" data-icon-size="13"></span><span>Премиум</span></div>
+            <div class="item"><span class="mi" style="color:#0284c7" data-icon="cloud" data-icon-size="13"></span><span>Синхронизация</span></div>
+            <div class="item"><span class="mi" style="color:#64748b" data-icon="settings" data-icon-size="13"></span><span>Настройки</span></div>
+            <div class="item danger-txt"><span class="mi" style="color:#dc2626" data-icon="log-out" data-icon-size="13"></span><span>Выйти</span></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 9 -->
+    <section class="variant m9">
+      <div class="v-head"><span class="v-num">9</span><h2>Сворачиваемые группы</h2><span class="v-tag">Аккордеон</span></div>
+      <p class="v-desc">По умолчанию видны только три компактные плашки групп с количеством пунктов; нужная группа раскрывается по нажатию. На превью раскрыта «Помощь». Высота ≈ 250 px.</p>
+      <div class="stage"><div class="pmenu pm-card">
+        <div class="acc-head"><span class="mi ic-cat" data-icon="folder-tree" data-icon-size="12"></span>Мои данные<span class="acc-n">2</span><span class="chev">›</span></div>
+        <div class="acc-head open"><span class="mi ic-faq" data-icon="book-open" data-icon-size="12"></span>Помощь<span class="acc-n">4</span><span class="chev">›</span></div>
+        <div class="acc-list">
+          <div class="row"><span class="mi ic-faq" data-icon="book-open" data-icon-size="12"></span>FAQ</div>
+          <div class="row"><span class="mi ic-updates" data-icon="lightbulb" data-icon-size="12"></span>Что нового</div>
+          <div class="row"><span class="mi ic-suggest" data-icon="bug" data-icon-size="12"></span>Сообщить об ошибке</div>
+          <div class="row"><span class="mi ic-ideas" data-icon="sparkles" data-icon-size="12"></span>Идеи</div>
+        </div>
+        <div class="acc-head"><span class="mi ic-premium" data-icon="crown" data-icon-size="12"></span>Аккаунт<span class="acc-n">4</span><span class="chev">›</span></div>
+      </div></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="variant m10">
+      <div class="v-head"><span class="v-num">10</span><h2>Три колонки-группы</h2><span class="v-tag">Колонки</span></div>
+      <p class="v-desc">Три группы стоят рядом в отдельных узких колонках: иконка 26 px и подпись под ней. Компактно по высоте (≈ 230 px) и сразу видно все разделы.</p>
+      <div class="stage"><div class="pmenu pm-card">
+        <div class="col">
+          <div class="col-t">Мои данные</div>
+          <div class="it"><span class="mi ic-cat" data-icon="folder-tree" data-icon-size="13"></span><span class="it-l">Категории</span></div>
+          <div class="it"><span class="mi ic-goals" data-icon="target" data-icon-size="13"></span><span class="it-l">Цели</span></div>
+        </div>
+        <div class="col">
+          <div class="col-t">Помощь</div>
+          <div class="it"><span class="mi ic-faq" data-icon="book-open" data-icon-size="13"></span><span class="it-l">FAQ</span></div>
+          <div class="it"><span class="mi ic-updates" data-icon="lightbulb" data-icon-size="13"></span><span class="it-l">Что нового</span></div>
+          <div class="it"><span class="mi ic-suggest" data-icon="bug" data-icon-size="13"></span><span class="it-l">Сообщить об ошибке</span></div>
+          <div class="it"><span class="mi ic-ideas" data-icon="sparkles" data-icon-size="13"></span><span class="it-l">Идеи</span></div>
+        </div>
+        <div class="col">
+          <div class="col-t">Аккаунт</div>
+          <div class="it"><span class="mi ic-premium" data-icon="crown" data-icon-size="13"></span><span class="it-l">Премиум</span></div>
+          <div class="it"><span class="mi ic-sync" data-icon="cloud" data-icon-size="13"></span><span class="it-l">Синхронизация</span></div>
+          <div class="it"><span class="mi ic-settings" data-icon="settings" data-icon-size="13"></span><span class="it-l">Настройки</span></div>
+          <div class="it"><span class="mi ic-logout" data-icon="log-out" data-icon-size="13"></span><span class="it-l danger-txt">Выйти</span></div>
+        </div>
+      </div></div>
+    </section>
+
+  </div>
+
+  <script src="icons/icons.js?v=20261215b"></script>
+</body>
+</html>

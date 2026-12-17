@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — окно обновления: 10 компактных вариантов</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 20px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1180px; }
+  h1 { font-size: 20px; letter-spacing: -.2px; margin: 0 0 5px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 16px; max-width: 900px; }
+  .lead b { color: #374151; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; align-items: start; }
+  .v { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 13px 13px 14px; }
+  .v-head { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
+  .v-num { width: 22px; height: 22px; flex-shrink: 0; display: grid; place-items: center; border-radius: 7px; background: #d1fae5; color: #047857; font-size: 10.5px; font-weight: 800; }
+  .v-head h2 { font-size: 13.5px; margin: 0; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 8.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .v-desc { font-size: 11px; line-height: 1.45; color: #6b7280; margin: 0 0 9px; min-height: 48px; }
+  .v-desc b { color: #374151; }
+
+  .stage { background: #eef1f5; border: 1px solid #e3e7ed; border-radius: 16px; padding: 9px; display: flex; justify-content: center; }
+  .screen { width: 100%; max-width: 318px; height: 292px; border-radius: 18px; position: relative; overflow: hidden; background: #f3f4f6; box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .35); }
+
+  /* подложка — главная */
+  .home { position: absolute; inset: 0; padding: 10px 11px; }
+  .h-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .h-brand { font-size: 14px; font-weight: 800; color: #0f766e; }
+  .h-ico { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid #e5e7eb; }
+  .h-bal { background: linear-gradient(135deg, #1d4ed8, #0e7490); border-radius: 14px; padding: 10px 12px; color: #fff; margin-bottom: 8px; }
+  .h-bal small { font-size: 9.5px; opacity: .85; }
+  .h-bal b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.3px; margin-top: 2px; }
+  .h-row { display: flex; align-items: center; gap: 7px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 7px 9px; margin-bottom: 6px; }
+  .h-row i { width: 18px; height: 18px; border-radius: 6px; background: #ecfdf5; display: block; }
+  .h-row span { font-size: 10px; font-weight: 600; flex: 1; }
+  .h-row em { font-size: 10px; font-weight: 800; font-style: normal; }
+
+  /* затемнение и позиции */
+  .ovl { position: absolute; inset: 0; background: rgba(15, 23, 42, .46); display: flex; padding: 10px; }
+  .pos-c { align-items: center; justify-content: center; }
+  .pos-b { align-items: flex-end; justify-content: center; }
+  .pos-t { align-items: flex-start; justify-content: center; }
+  .box { background: #fff; width: 100%; color: #111827; box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .45); }
+
+  .btn-p { background: #047857; color: #fff; border: none; border-radius: 10px; font-size: 10.5px; font-weight: 800; padding: 8px 12px; cursor: pointer; flex: 1; }
+  .btn-g { background: #f9fafb; color: #4b5563; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 10.5px; font-weight: 700; padding: 8px 12px; cursor: pointer; flex: 1; }
+  .x { width: 24px; height: 24px; border-radius: 50%; border: none; background: #f3f4f6; color: #6b7280; font-size: 12px; line-height: 1; display: grid; place-items: center; flex-shrink: 0; cursor: pointer; }
+  .e { width: 24px; height: 24px; border-radius: 8px; background: #ecfdf5; display: grid; place-items: center; font-size: 12px; flex-shrink: 0; }
+  .badge { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 6px; background: #047857; color: #fff; font-size: 9px; font-weight: 800; white-space: nowrap; }
+  .ln { display: flex; align-items: center; gap: 8px; }
+  .ln .t { flex: 1; min-width: 0; font-size: 10.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ln .t b { font-weight: 700; }
+  .ln .t span { color: #6b7280; }
+
+  /* 1. нижняя шторка, 3 строки */
+  .p1 { border-radius: 18px 18px 18px 18px; padding: 7px 12px 11px; }
+  .p1 .grab { width: 34px; height: 4px; border-radius: 99px; background: #d1d5db; margin: 0 auto 7px; }
+  .p1 .hd { display: flex; align-items: center; gap: 6px; margin-bottom: 1px; }
+  .p1 .hd b { font-size: 12.5px; }
+  .p1 .hd .x { margin-left: auto; }
+  .p1 .sub { font-size: 9.5px; color: #6b7280; margin-bottom: 5px; }
+  .p1 .ln { padding: 5px 0; border-top: 1px solid #f1f5f9; }
+  .p1 .ft { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding-top: 7px; border-top: 1px dashed #e5e7eb; }
+  .p1 .more { font-size: 10.5px; font-weight: 800; color: #047857; }
+  .p1 .later { font-size: 10px; color: #6b7280; }
+
+  /* 2. мини-окно по центру */
+  .p2 { max-width: 232px; border-radius: 18px; padding: 13px 13px 11px; text-align: center; }
+  .p2 .ic { width: 38px; height: 38px; border-radius: 12px; margin: 0 auto 6px; background: linear-gradient(135deg, #059669, #0ea5e9); display: grid; place-items: center; font-size: 18px; }
+  .p2 h3 { margin: 0 0 2px; font-size: 13px; font-weight: 800; }
+  .p2 .sub { font-size: 9.5px; color: #6b7280; margin-bottom: 7px; }
+  .p2 ul { list-style: none; margin: 0 0 9px; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+  .p2 li { font-size: 10px; line-height: 1.3; color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p2 li::before { content: "•"; color: #059669; font-weight: 800; margin-right: 5px; }
+  .p2 .btns { display: flex; gap: 6px; }
+
+  /* 3. тост сверху */
+  .p3 { max-width: 288px; border-radius: 14px; padding: 7px 8px 7px 9px; display: flex; align-items: center; gap: 7px; }
+  .p3 .e { width: 28px; height: 28px; border-radius: 9px; font-size: 13px; }
+  .p3 .tx { flex: 1; min-width: 0; line-height: 1.2; }
+  .p3 .tx b { display: block; font-size: 10.5px; }
+  .p3 .tx span { font-size: 9px; color: #6b7280; }
+  .p3 .go { border: none; background: #047857; color: #fff; border-radius: 8px; font-size: 9.5px; font-weight: 800; padding: 6px 8px; white-space: nowrap; }
+  .p3 .x { width: 20px; height: 20px; font-size: 11px; }
+
+  /* 4. баннер снизу */
+  .p4 { max-width: 292px; border-radius: 16px; padding: 10px 11px 10px; margin-bottom: 2px; }
+  .p4 .hd { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+  .p4 .hd b { font-size: 12px; }
+  .p4 .hd .x { margin-left: auto; width: 22px; height: 22px; }
+  .p4 .sub { font-size: 9.5px; color: #6b7280; margin-bottom: 6px; }
+  .p4 .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .p4 .chip { font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: #f3f4f6; color: #374151; }
+  .p4 .chip.m { background: #ecfdf5; color: #047857; }
+  .p4 .btns { display: flex; gap: 6px; }
+  .p4 .btn-p, .p4 .btn-g { padding: 7px 10px; }
+
+  /* 5. полоса под шапкой */
+  .p5 { max-width: 296px; border-radius: 12px; padding: 6px 8px; display: flex; align-items: center; gap: 6px; }
+  .p5 .e { width: 24px; height: 24px; border-radius: 8px; font-size: 11px; }
+  .p5 .tx { flex: 1; min-width: 0; font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p5 .tx span { color: #6b7280; font-weight: 600; }
+  .p5 .more { font-size: 9.5px; font-weight: 800; color: #047857; white-space: nowrap; }
+  .p5 .x { width: 20px; height: 20px; font-size: 11px; }
+
+  /* 6. шторка с плитками-чипсами */
+  .p6 { border-radius: 18px; padding: 8px 11px 11px; }
+  .p6 .grab { width: 34px; height: 4px; border-radius: 99px; background: #d1d5db; margin: 0 auto 7px; }
+  .p6 .hd { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .p6 .hd b { font-size: 12.5px; }
+  .p6 .hd .x { margin-left: auto; }
+  .p6 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px; }
+  .p6 .cell { display: flex; align-items: center; gap: 5px; background: #f8fafc; border: 1px solid #eef2f6; border-radius: 9px; padding: 4px 6px; min-width: 0; }
+  .p6 .cell i { font-style: normal; font-size: 11px; }
+  .p6 .cell span { font-size: 9.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p6 .ft { display: flex; align-items: center; gap: 6px; }
+  .p6 .rate { display: flex; align-items: center; gap: 3px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 3px 6px; font-size: 10px; color: #6b7280; font-weight: 700; }
+  .p6 .btn-p { padding: 7px 10px; }
+
+  /* 7. окно-карусель */
+  .p7 { max-width: 232px; border-radius: 18px; padding: 11px 13px 12px; text-align: center; position: relative; }
+  .p7 .x { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; }
+  .p7 .top { font-size: 9px; font-weight: 800; color: #6b7280; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 6px; }
+  .p7 .ic { width: 44px; height: 44px; border-radius: 14px; margin: 0 auto 6px; background: #ecfdf5; display: grid; place-items: center; font-size: 22px; }
+  .p7 h3 { margin: 0 0 3px; font-size: 13px; font-weight: 800; }
+  .p7 p { margin: 0 0 8px; font-size: 10px; line-height: 1.4; color: #6b7280; }
+  .p7 .dots { display: flex; justify-content: center; gap: 4px; margin-bottom: 9px; }
+  .p7 .dots i { width: 5px; height: 5px; border-radius: 50%; background: #d1d5db; display: block; }
+  .p7 .dots i.on { background: #047857; width: 14px; border-radius: 99px; }
+
+  /* 8. свёрнутая карточка снизу */
+  .p8 { max-width: 292px; border-radius: 16px; padding: 9px 10px; margin-bottom: 2px; }
+  .p8 .hd { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .p8 .hd b { font-size: 11.5px; }
+  .p8 .hd .x { margin-left: auto; width: 22px; height: 22px; }
+  .p8 .sub { font-size: 9.5px; color: #6b7280; line-height: 1.35; margin-bottom: 7px; padding-right: 4px; }
+  .p8 .open { display: flex; align-items: center; justify-content: center; gap: 4px; background: #ecfdf5; color: #047857; border: none; border-radius: 10px; font-size: 10.5px; font-weight: 800; padding: 7px; width: 100%; }
+
+  /* 9. полоса обновления внизу */
+  .p9 { max-width: 296px; border-radius: 14px; padding: 8px 9px; display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+  .p9 .e { width: 28px; height: 28px; border-radius: 9px; font-size: 14px; }
+  .p9 .tx { flex: 1; min-width: 0; line-height: 1.2; }
+  .p9 .tx b { display: block; font-size: 10.5px; }
+  .p9 .tx span { font-size: 9px; color: #6b7280; }
+  .p9 .go { border: none; background: #047857; color: #fff; border-radius: 8px; font-size: 9.5px; font-weight: 800; padding: 6px 9px; white-space: nowrap; }
+  .p9 .later { border: none; background: #f3f4f6; color: #4b5563; border-radius: 8px; font-size: 9.5px; font-weight: 700; padding: 6px 7px; white-space: nowrap; }
+
+  /* 10. шторка с вкладками */
+  .p10 { border-radius: 18px; padding: 8px 11px 11px; }
+  .p10 .grab { width: 34px; height: 4px; border-radius: 99px; background: #d1d5db; margin: 0 auto 7px; }
+  .p10 .hd { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .p10 .hd b { font-size: 12.5px; }
+  .p10 .hd .x { margin-left: auto; }
+  .p10 .tabs { display: flex; gap: 4px; background: #f3f4f6; border-radius: 10px; padding: 3px; margin-bottom: 7px; }
+  .p10 .tab { flex: 1; text-align: center; font-size: 9.5px; font-weight: 800; color: #6b7280; padding: 4px 0; border-radius: 8px; }
+  .p10 .tab.on { background: #fff; color: #047857; box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
+  .p10 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+  .p10 .tile { background: #f8fafc; border: 1px solid #eef2f6; border-radius: 10px; padding: 7px 8px; display: flex; align-items: center; gap: 6px; }
+  .p10 .tile i { font-style: normal; font-size: 13px; }
+  .p10 .tile span { font-size: 9.5px; font-weight: 700; line-height: 1.15; }
+</style>
+</head>
+<body>
+  <h1>Окно обновления — 10 компактных вариантов</h1>
+  <p class="lead">Как показать новое обновление <b>v0.0.17</b> без большого экрана «Что нового». Показаны на примере настоящих пунктов: рамки аватара, оформление имени, флаг страны, меню профиля, идеи, компактное меню, «Сегодня» и «Неделя», иконка MC Classic. Скажи номер — сделаю в приложении.</p>
+
+  <div class="grid">
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">1</span><h2>Нижняя шторка, 3 строки</h2><span class="v-tag">шторка</span></div>
+      <p class="v-desc">Снизу небольшая шторка: заголовок и версия, <b>3 главных пункта</b> в одну строку и ссылка «Показать все 8». Высота ~210 px.</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-b">
+          <div class="box p1">
+            <div class="grab"></div>
+            <div class="hd"><b>Что нового</b><span class="badge">v0.0.17</span><button class="x">×</button></div>
+            <div class="sub">8 изменений · 17 декабря</div>
+            <div class="ln"><span class="e">👑</span><span class="t"><b>Рамки аватара</b> <span>— за серию дней</span></span></div>
+            <div class="ln"><span class="e">🎨</span><span class="t"><b>Оформление имени</b> <span>— 8 стилей</span></span></div>
+            <div class="ln"><span class="e">🏳️</span><span class="t"><b>Флаг страны</b> <span>— 10 вариантов</span></span></div>
+            <div class="ft"><span class="more">Показать все 8 ›</span><span class="later">Позже</span></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">2</span><h2>Мини-окно по центру</h2><span class="v-tag">диалог</span></div>
+      <p class="v-desc">Маленькое окно в центре: иконка, версия, <b>3 пункта</b> списком и две кнопки «Позже» / «Смотреть». Высота ~175 px.</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-c">
+          <div class="box p2">
+            <div class="ic">✨</div>
+            <h3>Обновление v0.0.17</h3>
+            <div class="sub">8 изменений · 17 декабря</div>
+            <ul>
+              <li>Рамки аватара за серию дней</li>
+              <li>Оформление имени — 8 стилей</li>
+              <li>Флаг страны в профиле</li>
+            </ul>
+            <div class="btns"><button class="btn-g">Позже</button><button class="btn-p">Смотреть</button></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">3</span><h2>Тост сверху</h2><span class="v-tag">уведомление</span></div>
+      <p class="v-desc">Сверху небольшая плашка-уведомление: иконка, версия и кнопка «Смотреть». Высота ~44 px, не мешает работе.</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-t">
+          <div class="box p3">
+            <span class="e">✨</span>
+            <span class="tx"><b>Обновление v0.0.17</b><span>8 изменений</span></span>
+            <button class="go">Смотреть</button>
+            <button class="x">×</button>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">4</span><h2>Баннер снизу с чипсами</h2><span class="v-tag">баннер</span></div>
+      <p class="v-desc">Карточка над нижним краем: заголовок, <b>чипсы с темами</b> («Рамки», «Имя», «Флаг», «Календарь», +4) и кнопки «Позже» / «Открыть».</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-b">
+          <div class="box p4">
+            <div class="hd"><b>Обновление готово</b><button class="x">×</button></div>
+            <div class="sub">v0.0.17 · 8 изменений · 17 декабря</div>
+            <div class="chips"><span class="chip">👑 Рамки</span><span class="chip">🎨 Имя</span><span class="chip">🏳️ Флаг</span><span class="chip">📅 Календарь</span><span class="chip m">+4</span></div>
+            <div class="btns"><button class="btn-g">Позже</button><button class="btn-p">Открыть</button></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">5</span><h2>Полоса под шапкой</h2><span class="v-tag">полоса</span></div>
+      <p class="v-desc">Тонкая строка наверху экрана: «Доступно обновление v0.0.17» и ссылка «Что нового». Высота ~36 px.</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-t">
+          <div class="box p5">
+            <span class="e">🔔</span>
+            <span class="tx">Доступно обновление <span>v0.0.17</span></span>
+            <span class="more">Что нового ›</span>
+            <button class="x">×</button>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">6</span><h2>Шторка с плитками-чипсами</h2><span class="v-tag">плитки 2×4</span></div>
+      <p class="v-desc">Снизу шторка, где все <b>8 пунктов — компактные плитки</b> в две колонки: эмодзи и название. Внизу оценка и кнопка «Понятно».</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-b">
+          <div class="box p6">
+            <div class="grab"></div>
+            <div class="hd"><b>Что нового</b><span class="badge">v0.0.17</span><button class="x">×</button></div>
+            <div class="grid2">
+              <span class="cell"><i>👑</i><span>Рамки аватара</span></span>
+              <span class="cell"><i>🎨</i><span>Имя</span></span>
+              <span class="cell"><i>🏳️</i><span>Флаг страны</span></span>
+              <span class="cell"><i>🗂️</i><span>Меню профиля</span></span>
+              <span class="cell"><i>💡</i><span>Идеи</span></span>
+              <span class="cell"><i>📐</i><span>Компактное меню</span></span>
+              <span class="cell"><i>📅</i><span>Сегодня и Неделя</span></span>
+              <span class="cell"><i>📱</i><span>Иконка MC</span></span>
+            </div>
+            <div class="ft"><span class="rate">👍 12 · 👎</span><button class="btn-p">Понятно</button></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">7</span><h2>Окно-карусель</h2><span class="v-tag">по одному</span></div>
+      <p class="v-desc">По центру окно, где пункты листаются по одному: большая иконка, название, одно описание, точки 1 из 8 и кнопка «Далее».</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-c">
+          <div class="box p7">
+            <button class="x">×</button>
+            <div class="top">Что нового · v0.0.17</div>
+            <div class="ic">👑</div>
+            <h3>Рамки аватара</h3>
+            <p>За серию дней открываются «Искра», «Пламя», «Сияние» и «Легенда».</p>
+            <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <button class="btn-p" style="width:100%">Далее</button>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">8</span><h2>Свёрнутая карточка снизу</h2><span class="v-tag">самый низкий</span></div>
+      <p class="v-desc">Внизу маленькая карточка: версия, одна строка о новом и кнопка «Показать». Раскрывается по нажатию. Высота ~72 px.</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-b">
+          <div class="box p8">
+            <div class="hd"><b>Что нового</b><span class="badge">v0.0.17</span><button class="x">×</button></div>
+            <div class="sub">8 пунктов: рамки аватара, имя, флаг страны и ещё 5</div>
+            <button class="open">Показать ▾</button>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">9</span><h2>Полоса «Доступно обновление»</h2><span class="v-tag">обновить</span></div>
+      <p class="v-desc">Внизу полоса для самого обновления: «Доступно обновление v0.0.17» и две кнопки «Обновить» / «Позже». Высота ~46 px.</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-b">
+          <div class="box p9">
+            <span class="e">🔄</span>
+            <span class="tx"><b>Доступно обновление</b><span>v0.0.17 · 8 изменений</span></span>
+            <button class="later">Позже</button>
+            <button class="go">Обновить</button>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="v">
+      <div class="v-head"><span class="v-num">10</span><h2>Шторка с вкладками</h2><span class="v-tag">вкладки</span></div>
+      <p class="v-desc">Снизу шторка с переключателем «Главное / Все 8». Сейчас открыто «Главное»: <b>4 плитки 2×2</b> и кнопка «Понятно».</p>
+      <div class="stage"><div class="screen">
+        <div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>
+        <div class="ovl pos-b">
+          <div class="box p10">
+            <div class="grab"></div>
+            <div class="hd"><b>Что нового</b><span class="badge">v0.0.17</span><button class="x">×</button></div>
+            <div class="tabs"><span class="tab on">Главное</span><span class="tab">Все 8</span></div>
+            <div class="grid2">
+              <div class="tile"><i>👑</i><span>Рамки аватара</span></div>
+              <div class="tile"><i>🎨</i><span>Оформление имени</span></div>
+              <div class="tile"><i>🏳️</i><span>Флаг страны</span></div>
+              <div class="tile"><i>📅</i><span>Сегодня и Неделя</span></div>
+            </div>
+            <button class="btn-p" style="width:100%">Понятно</button>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+  </div>
+</body>
+</html>

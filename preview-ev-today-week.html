@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макет: «Сегодня» на главной и недельный вид</title>
+<style>
+  :root {
+    --bg: #f3f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280;
+    --line: #e5e7eb; --soft: #f9fafb; --chip: #e5e7eb;
+    --accent: #2563eb; --accent-soft: #eff6ff;
+    --green: #16a34a; --red: #dc2626;
+    --r-sm: 10px; --r-md: 14px; --r-lg: 18px;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 24px; background: #e9edf3; color: #1f2937; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .lead { font-size: 13px; color: #4b5563; margin: 0 0 20px; }
+  .frames { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .frame-wrap { width: 375px; max-width: 100%; }
+  .frame-cap { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: #111827; }
+  .frame-cap span { display: block; font-weight: 500; font-size: 11.5px; color: #6b7280; margin-top: 2px; }
+  .phone { width: 100%; background: var(--bg); padding: 16px; border-radius: 28px; border: 1px solid #d7dce3; box-shadow: 0 10px 30px -18px rgba(15, 23, 42, .35); }
+  .card { background: var(--surface); padding: 16px; border-radius: var(--r-lg); box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 10px 26px -12px rgba(15,23,42,0.16); margin-bottom: 14px; }
+  .mock-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: #9ca3af; font-weight: 700; margin: 0 0 8px; }
+  .ico { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ico svg { display: block; }
+
+  /* --- Лента «Календарь» на главной --- */
+  .events-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 2px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(99, 102, 241, 0.13), transparent 78%); border-radius: var(--r-md); color: var(--text); text-align: left; }
+  .events-strip-ico { width: 34px; height: 34px; border-radius: var(--r-sm); flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #4338ca, #6366f1); color: #fff; box-shadow: 0 4px 10px rgba(67, 56, 202, 0.28); }
+  .events-strip-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .events-strip-title { font-size: 13.5px; font-weight: 700; }
+  .events-strip-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .events-strip-sub b { color: var(--accent); font-weight: 700; }
+  .events-strip .chev { color: #6366f1; flex-shrink: 0; display: flex; }
+  .ev-count { flex-shrink: 0; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #6366f1; color: #fff; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* --- «Скоро» --- */
+  .ev-soon-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .ev-soon-sub { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .ev-soon-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 0; border: none; border-bottom: 1px dashed var(--line); background: none; color: inherit; text-align: left; }
+  .ev-soon-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .ev-soon-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); flex-shrink: 0; line-height: 1; }
+  .ev-soon-date b { font-size: 15px; }
+  .ev-soon-date span { font-size: 9.5px; text-transform: uppercase; margin-top: 2px; }
+  .ev-row-ico { width: 32px; height: 32px; border-radius: var(--r-sm); flex-shrink: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+  .ev-row-ico.sm { width: 30px; height: 30px; }
+  .ev-soon-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ev-row-title { font-size: 13.5px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev-row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ev-soon-when { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .ev-soon-when.over { color: #ef4444; }
+  .soon-sep { border-top: 1px dashed var(--line); margin: 6px 0 10px; }
+  .today-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+  .today-head .t { font-size: 13.5px; font-weight: 700; }
+  .today-head .d { font-size: 11.5px; color: var(--muted); }
+  .today-none { font-size: 12px; color: var(--muted); padding: 6px 0 8px; }
+
+  /* --- Календарь: шапка --- */
+  .ev-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .ev-month { font-size: 15px; font-weight: 700; text-align: center; flex: 1; }
+  .ev-nav-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); color: var(--text); display: grid; place-items: center; flex-shrink: 0; }
+  .ev-nav-btn.add { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ev-view-switch { display: flex; gap: 4px; padding: 3px; background: var(--soft); border-radius: 999px; margin-bottom: 12px; }
+  .ev-seg-btn { flex: 1; border: none; background: none; color: var(--muted); font-size: 12.5px; font-weight: 600; padding: 6px 6px; border-radius: 999px; text-align: center; }
+  .ev-seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
+
+  /* --- Неделя --- */
+  .ev-week-range { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); margin: -4px 0 10px; }
+  .ev-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .ev-wday { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 66px; padding: 6px 1px 6px; border: 1px solid transparent; border-radius: 12px; background: var(--soft); color: var(--text); cursor: pointer; }
+  .ev-wday .wname { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); }
+  .ev-wday .wnum { font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .ev-wday .wdots { display: flex; gap: 2.5px; min-height: 5px; align-items: center; }
+  .ev-wday .wdots i { width: 5px; height: 5px; border-radius: 50%; display: block; }
+  .ev-wday.has-ev { background: var(--surface); border-color: var(--line); }
+  .ev-wday.overdue { border-color: rgba(239, 68, 68, 0.55); }
+  .ev-wday.sel { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 12px -4px rgba(37, 99, 235, .55); }
+  .ev-wday.sel .wname { color: rgba(255, 255, 255, .82); }
+  .ev-wday.sel .wdots i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .85); }
+  .ev-week-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .ev-week-nav .r { flex: 1; text-align: center; font-size: 13.5px; font-weight: 700; }
+  .ev-day-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 4px; font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .ev-day-nav { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); color: var(--text); display: grid; place-items: center; flex-shrink: 0; }
+  .ev-day-title { flex: 1; text-align: center; font-size: 13px; }
+  .ev-day-list { display: flex; flex-direction: column; }
+  .ev-row { display: flex; align-items: center; gap: 4px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .ev-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .ev-row-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: none; background: none; padding: 0; margin: 0; color: inherit; text-align: left; }
+  .ev-row-main { flex: 1; min-width: 0; }
+  .ev-row-sum { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .ev-row-sum.exp { color: var(--red); }
+  .ev-row-sum.inc { color: var(--green); }
+  .ev-done-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--soft); color: var(--muted); display: grid; place-items: center; flex-shrink: 0; }
+  .ev-done-btn.on { background: #10b981; border-color: #10b981; color: #fff; }
+  .ev-done-btn.on + .x { display: none; }
+  .ev-month-sum { font-size: 11.5px; color: var(--muted); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .ev-filter { display: flex; flex-wrap: wrap; gap: 6px 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .ev-fbtn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--soft); color: var(--muted); font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; }
+  .ev-fbtn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ev-fbtn i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+  .ev-fbtn.active i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .8); }
+  .ev-empty { font-size: 12px; color: var(--muted); padding: 14px 0 8px; text-align: center; }
+  .note { font-size: 12px; color: #4b5563; line-height: 1.45; margin: 10px 0 0; }
+  .note b { color: #111827; }
+</style>
+</head>
+<body>
+<h1>Макет для телефона: «Сегодня» и вид «Неделя»</h1>
+<p class="lead">Это статичный макет без логики. Данные примерные: среда, 16 декабря 2026.</p>
+
+<div class="frames">
+
+  <!-- 1. Главная -->
+  <div class="frame-wrap">
+    <p class="frame-cap">1. Главная — лента «Календарь»<span>Так лента выглядит, когда сегодня есть события.</span></p>
+    <div class="phone">
+      <div class="card">
+        <p class="mock-label">Было раньше</p>
+        <div class="events-strip">
+          <span class="events-strip-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <span class="events-strip-text">
+            <span class="events-strip-title">Календарь</span>
+            <span class="events-strip-sub">Квартплата · сегодня</span>
+          </span>
+          <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <p class="mock-label" style="margin-top:16px">Строка «Сегодня»</p>
+        <div class="events-strip">
+          <span class="events-strip-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <span class="events-strip-text">
+            <span class="events-strip-title">Календарь</span>
+            <span class="events-strip-sub"><b>Сегодня: 2 события</b> · Квартплата, День рождения Ани</span>
+          </span>
+          <span class="ev-count">2</span>
+          <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <p class="mock-label" style="margin-top:16px">Если сегодня событий нет</p>
+        <div class="events-strip">
+          <span class="events-strip-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <span class="events-strip-text">
+            <span class="events-strip-title">Календарь</span>
+            <span class="events-strip-sub">Сегодня событий нет · завтра: ОСАГО</span>
+          </span>
+          <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <p class="note"><b>Что меняется:</b> вторая строка ленты показывает число событий на сегодня и их названия. Справа — синий кружок с числом.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Календарь: неделя -->
+  <div class="frame-wrap">
+    <p class="frame-cap">2. Календарь событий — вид «Неделя»<span>Компактная сетка на 7 дней и список выбранного дня.</span></p>
+    <div class="phone">
+      <div class="card">
+        <div class="ev-nav">
+          <span class="ev-nav-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+          <div class="ev-month">Декабрь 2026</div>
+          <span class="ev-nav-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          <span class="ev-nav-btn add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        </div>
+
+        <div class="ev-view-switch">
+          <span class="ev-seg-btn">Календарь</span>
+          <span class="ev-seg-btn active">Неделя</span>
+          <span class="ev-seg-btn">Список</span>
+        </div>
+
+        <div class="ev-week-nav">
+          <span class="ev-day-nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+          <span class="r">14 – 20 декабря</span>
+          <span class="ev-day-nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+        </div>
+
+        <div class="ev-week">
+          <div class="ev-wday has-ev" style="--c:#8b5cf6">
+            <span class="wname">Пн</span><span class="wnum">14</span>
+            <span class="wdots"><i style="background:#8b5cf6"></i></span>
+          </div>
+          <div class="ev-wday">
+            <span class="wname">Вт</span><span class="wnum">15</span>
+            <span class="wdots"></span>
+          </div>
+          <div class="ev-wday has-ev sel" style="--c:#2563eb">
+            <span class="wname">Ср</span><span class="wnum">16</span>
+            <span class="wdots"><i style="background:#8b5cf6"></i><i style="background:#ec4899"></i></span>
+          </div>
+          <div class="ev-wday has-ev" style="--c:#f97316">
+            <span class="wname">Чт</span><span class="wnum">17</span>
+            <span class="wdots"><i style="background:#f97316"></i></span>
+          </div>
+          <div class="ev-wday">
+            <span class="wname">Пт</span><span class="wnum">18</span>
+            <span class="wdots"></span>
+          </div>
+          <div class="ev-wday has-ev" style="--c:#10b981">
+            <span class="wname">Сб</span><span class="wnum">19</span>
+            <span class="wdots"><i style="background:#10b981"></i></span>
+          </div>
+          <div class="ev-wday has-ev" style="--c:#ef4444">
+            <span class="wname">Вс</span><span class="wnum">20</span>
+            <span class="wdots"><i style="background:#8b5cf6"></i><i style="background:#ef4444"></i></span>
+          </div>
+        </div>
+
+        <div class="ev-day-head">
+          <span class="ev-day-nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+          <span class="ev-day-title">Сегодня, среда, 16 декабря</span>
+          <span class="ev-day-nav"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+        </div>
+        <div class="ev-day-list">
+          <div class="ev-row" style="--c:#8b5cf6">
+            <div class="ev-row-open">
+              <span class="ev-row-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <div class="ev-row-main">
+                <div class="ev-row-title">Квартплата</div>
+                <div class="ev-row-sub">Каждый месяц, 16 числа · Карта</div>
+              </div>
+              <span class="ev-row-sum exp">−8 500 ₽</span>
+            </div>
+            <span class="ev-done-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          </div>
+          <div class="ev-row" style="--c:#ec4899">
+            <div class="ev-row-open">
+              <span class="ev-row-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8H4v8"/><path d="M2 13h20v-2l-2-4H4l-2 4z"/><path d="M12 7V4M9 4h6"/></svg></span>
+              <div class="ev-row-main">
+                <div class="ev-row-title">День рождения Ани</div>
+                <div class="ev-row-sub">День рождения · Каждый год</div>
+              </div>
+            </div>
+            <span class="ev-done-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          </div>
+        </div>
+
+        <div class="ev-filter">
+          <span class="ev-fbtn active">Все</span>
+          <span class="ev-fbtn"><i style="background:#f59e0b"></i>Праздники</span>
+          <span class="ev-fbtn"><i style="background:#8b5cf6"></i>Регулярные платежи</span>
+          <span class="ev-fbtn"><i style="background:#f97316"></i>Машина</span>
+          <span class="ev-fbtn"><i style="background:#10b981"></i>Питомцы</span>
+          <span class="ev-fbtn"><i style="background:#ef4444"></i>Долги</span>
+          <span class="ev-fbtn"><i style="background:#ec4899"></i>День рождения</span>
+          <span class="ev-fbtn"><i style="background:#3b82f6"></i>Свои события</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Календарь: Скоро + Сегодня -->
+  <div class="frame-wrap">
+    <p class="frame-cap">3. Календарь — блок «Сегодня» над «Скоро»<span>В календаре сегодняшние дела идут отдельной строкой сверху.</span></p>
+    <div class="phone">
+      <div class="card" style="margin-bottom:0">
+        <div class="today-head">
+          <span class="t">Сегодня</span>
+          <span class="d">среда, 16 декабря</span>
+        </div>
+        <div class="ev-soon-row" style="--c:#8b5cf6">
+          <span class="ev-row-ico sm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="ev-soon-main">
+            <span class="ev-row-title">Квартплата</span>
+            <span class="ev-row-sub">Каждый месяц, 16 числа · Карта</span>
+          </span>
+          <span class="ev-soon-when" style="color:#dc2626">−8 500 ₽</span>
+        </div>
+        <div class="ev-soon-row" style="--c:#ec4899">
+          <span class="ev-row-ico sm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8H4v8"/><path d="M2 13h20v-2l-2-4H4l-2 4z"/><path d="M12 7V4M9 4h6"/></svg></span>
+          <span class="ev-soon-main">
+            <span class="ev-row-title">День рождения Ани</span>
+            <span class="ev-row-sub">День рождения · Каждый год</span>
+          </span>
+          <span class="ev-soon-when">сегодня</span>
+        </div>
+
+        <div class="soon-sep"></div>
+
+        <div class="ev-soon-head"><span>Скоро</span><span class="ev-soon-sub">ближайшие события</span></div>
+        <div class="ev-soon-row" style="--c:#f97316">
+          <span class="ev-soon-date"><b>17</b><span>дек</span></span>
+          <span class="ev-row-ico sm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1-6h10l1 6M7 11V7h10v4"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/></svg></span>
+          <span class="ev-soon-main">
+            <span class="ev-row-title">ОСАГО</span>
+            <span class="ev-row-sub">Машина · Kia Rio · А123ВС</span>
+          </span>
+          <span class="ev-soon-when">завтра</span>
+        </div>
+        <div class="ev-soon-row" style="--c:#10b981">
+          <span class="ev-soon-date"><b>19</b><span>дек</span></span>
+          <span class="ev-row-ico sm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="8" r="2"/><path d="M12 11c-2.5 0-4 1.6-4 3.5 0 1.4 1 2.3 2.3 2.3.9 0 1.3-.4 1.7-.4s.8.4 1.7.4c1.3 0 2.3-.9 2.3-2.3 0-1.9-1.5-3.5-4-3.5z"/></svg></span>
+          <span class="ev-soon-main">
+            <span class="ev-row-title">Вакцинация</span>
+            <span class="ev-row-sub">Питомцы · Барсик</span>
+          </span>
+          <span class="ev-soon-when">через 3 дн.</span>
+        </div>
+        <div class="ev-soon-row" style="--c:#ef4444">
+          <span class="ev-soon-date"><b>20</b><span>дек</span></span>
+          <span class="ev-row-ico sm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="ev-soon-main">
+            <span class="ev-row-title">Интернет</span>
+            <span class="ev-row-sub">Каждый месяц, 20 числа · Карта</span>
+          </span>
+          <span class="ev-soon-when">через 4 дн.</span>
+        </div>
+        <p class="note"><b>Если сегодня событий нет:</b> вместо списка одна строка «На сегодня событий нет».</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — вариант 5 «Стекло»: 3 компактные версии</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 24px 16px 48px; background: #e9edf2; color: #1f2937; max-width: 1240px; }
+  h1 { font-size: 21px; letter-spacing: -.3px; margin: 0 0 5px; }
+  h1 span { color: #059669; }
+  .lead { font-size: 12.5px; line-height: 1.55; color: #6b7280; margin: 0 0 18px; max-width: 880px; }
+  .lead b { color: #374151; }
+
+  /* ── оригинал для сравнения ──────────────────────────── */
+  .reference { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; padding: 14px 18px; border-radius: 18px; background: #fff; border: 1px solid #e5e7eb; }
+  .ref-copy { flex: 1; min-width: 200px; }
+  .ref-copy h2 { font-size: 14px; margin: 0 0 4px; }
+  .ref-copy p { font-size: 11.5px; line-height: 1.5; color: #6b7280; margin: 0; }
+  .ref-copy .h-chip { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 9px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; font-size: 10px; font-weight: 800; color: #475569; font-variant-numeric: tabular-nums; }
+  .ref-copy .h-chip i { width: 5px; height: 5px; border-radius: 50%; background: #94a3b8; }
+  .ref-stage { width: 316px; max-width: 100%; }
+
+  /* ── сетка ───────────────────────────────────────────── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+  .variant { background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; padding: 15px 15px 16px; }
+  .v-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .v-num { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: #d1fae5; color: #047857; font-size: 11px; font-weight: 800; }
+  .v-head h2 { font-size: 14.5px; margin: 0; letter-spacing: -.2px; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .v-desc { font-size: 11.5px; line-height: 1.5; color: #6b7280; margin: 0 0 12px; min-height: 68px; }
+  .v-desc b { color: #374151; }
+
+  /* ── телефон ─────────────────────────────────────────── */
+  .phone {
+    width: 340px; max-width: 100%; margin: 0 auto; padding: 12px 12px 14px;
+    border-radius: 28px; background: #f3f4f6; border: 1px solid #e5e7eb;
+    box-shadow: 0 18px 34px -22px rgba(15, 23, 42, .45);
+  }
+  .p-top { display: flex; align-items: center; justify-content: space-between; padding: 1px 2px 9px; }
+  .p-brand { font-size: 15px; font-weight: 800; letter-spacing: -.3px; color: #047857; display: flex; align-items: center; gap: 4px; }
+  .p-brand small { font-size: 6.5px; font-weight: 800; letter-spacing: .05em; color: #047857; background: #d1fae5; border-radius: 4px; padding: 1px 3px; }
+  .p-actions { display: flex; gap: 6px; }
+  .p-icon { width: 27px; height: 27px; border-radius: 50%; border: 1px solid #e5e7eb; background: #fff; display: grid; place-items: center; color: #6b7280; }
+  .p-icon svg { width: 13px; height: 13px; }
+  .p-balance {
+    position: relative; overflow: hidden; border-radius: 18px; padding: 13px 14px 12px;
+    background:
+      radial-gradient(300px 160px at 0% -20%, rgba(37, 99, 235, .11), transparent 65%),
+      radial-gradient(260px 150px at 100% 120%, rgba(16, 185, 129, .13), transparent 65%),
+      #fff;
+    border: 1px solid #e5e7eb; box-shadow: 0 2px 5px rgba(15, 23, 42, .05);
+  }
+  .p-bal-title { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: #6b7280; }
+  .p-bal-title svg { width: 13px; height: 13px; }
+  .p-bal-sum { text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -.7px; margin: 3px 0 9px; color: #1f2937; }
+  .p-stats { display: flex; gap: 6px; }
+  .p-stat { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 999px; padding: 6px 7px; font-size: 10px; font-weight: 700; }
+  .p-stat svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .p-stat b { font-weight: 800; }
+  .p-stat.inc { background: rgba(22, 163, 74, .13); color: #15803d; }
+  .p-stat.exp { background: rgba(220, 38, 38, .12); color: #dc2626; }
+  .p-add { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; margin-top: 10px; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .65); }
+  .p-add span { font-size: 16px; line-height: 1; font-weight: 600; }
+  .p-strip { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 14px; background: #fff; border: 1px solid #e5e7eb; }
+  .p-strip-ico { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(135deg, #0e7490, #22d3ee); color: #fff; }
+  .p-strip-ico svg { width: 14px; height: 14px; }
+  .p-strip-t { display: flex; flex-direction: column; min-width: 0; }
+  .p-strip-t b { font-size: 11px; color: #1f2937; }
+  .p-strip-t small { font-size: 9px; color: #6b7280; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-chev { margin-left: auto; color: #6b7280; font-size: 15px; line-height: 1; }
+
+  /* ── общий стиль «стекла» ────────────────────────────── */
+  .gl {
+    position: relative; overflow: hidden; color: #eafff7;
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgba(251, 191, 36, .20), transparent 55%),
+      radial-gradient(90% 130% at 0% 100%, rgba(52, 211, 153, .28), transparent 60%),
+      linear-gradient(140deg, #0f172a, #06251c);
+    border: 1px solid rgba(110, 231, 183, .26);
+    box-shadow: 0 12px 26px -16px rgba(2, 44, 34, .8), inset 0 1px 0 rgba(255, 255, 255, .07);
+  }
+  .gl::before { content: ""; position: absolute; right: -24px; top: -30px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef3c7, #fbbf24 45%, #b45309 100%); opacity: .2; pointer-events: none; }
+  .gl > * { position: relative; z-index: 1; }
+  .gl-coin { flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(150deg, #fef3c7, #fbbf24 52%, #d97706); color: #78350f; font-weight: 900; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 6px rgba(0, 0, 0, .4); }
+  .gl-title { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a7f3d0; white-space: nowrap; }
+  .gl-time { color: #94a3b8; white-space: nowrap; }
+  .gl-big { font-weight: 800; color: #f0fdfa; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .gl-big small { font-weight: 700; color: #6ee7b7; letter-spacing: 0; }
+  .gl-spark { flex-shrink: 0; display: block; }
+  .gl-muted { color: #94a3b8; }
+  .gl-em { font-style: normal; font-weight: 800; color: #6ee7b7; margin-right: 1px; }
+  .gl-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .gl-link { margin-left: auto; font-weight: 700; color: #a7f3d0; white-space: nowrap; }
+
+  /* ── оригинал (вариант 5) ────────────────────────────── */
+  .gl-o { margin-top: 10px; padding: 11px 12px 10px; border-radius: 18px; }
+  .ref-stage .gl-o { margin-top: 0; }
+  .gl-o .gl-head { display: flex; align-items: center; gap: 6px; }
+  .gl-o .gl-coin { width: 18px; height: 18px; font-size: 8.5px; }
+  .gl-o .gl-title { font-size: 9.5px; }
+  .gl-o .gl-time { margin-left: auto; font-size: 7.5px; }
+  .gl-o .gl-main { display: flex; align-items: flex-end; gap: 8px; margin-top: 1px; }
+  .gl-o .gl-big { font-size: 26px; letter-spacing: -.9px; line-height: 1.05; }
+  .gl-o .gl-big small { margin-right: 2px; font-size: 12px; }
+  .gl-o .gl-cap { margin-bottom: 3px; font-size: 8px; color: #94a3b8; white-space: nowrap; }
+  .gl-o .gl-spark { width: 78px; height: 32px; margin-left: auto; opacity: .95; }
+  .gl-o .gl-row { display: flex; align-items: center; gap: 7px; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 10px; font-weight: 700; color: #cbd5e1; }
+  .gl-o .gl-row span + span::before { content: "·"; margin-right: 7px; color: #475569; }
+  .gl-o .gl-link { font-size: 8.5px; }
+
+  /* ── A. плотное стекло (2 строки + низ) ──────────────── */
+  .gl-a { margin-top: 10px; padding: 8px 10px 8px; border-radius: 15px; }
+  .gl-a .gl-head { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+  .gl-a .gl-coin { width: 17px; height: 17px; font-size: 8px; }
+  .gl-a .gl-title { font-size: 8.5px; }
+  .gl-a .gl-time { margin-left: auto; font-size: 7.5px; }
+  .gl-a .gl-main { display: flex; align-items: center; gap: 8px; }
+  .gl-a .gl-big { font-size: 22px; letter-spacing: -.7px; line-height: 1; }
+  .gl-a .gl-big small { margin-right: 2px; font-size: 11px; }
+  .gl-a .gl-spark { width: 62px; height: 23px; margin-left: auto; opacity: .95; }
+  .gl-a .gl-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 9px; font-weight: 700; color: #cbd5e1; }
+  .gl-a .gl-row span + span::before { content: "·"; margin-right: 6px; color: #475569; }
+  .gl-a .gl-link { font-size: 8px; }
+
+  /* ── B. две строки без заголовка ─────────────────────── */
+  .gl-b { margin-top: 10px; padding: 8px 10px 7px; border-radius: 15px; }
+  .gl-b .gl-top { display: flex; align-items: center; gap: 8px; }
+  .gl-b .gl-coin { width: 22px; height: 22px; font-size: 9.5px; }
+  .gl-b .gl-big { font-size: 21px; letter-spacing: -.7px; line-height: 1; }
+  .gl-b .gl-big small { margin-right: 2px; font-size: 10px; }
+  .gl-b .gl-cap { font-size: 7.5px; color: #94a3b8; white-space: nowrap; margin-left: 1px; }
+  .gl-b .gl-spark { width: 54px; height: 22px; margin-left: auto; opacity: .95; }
+  .gl-b .gl-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 9px; font-weight: 700; color: #cbd5e1; }
+  .gl-b .gl-row span + span::before { content: "·"; margin-right: 6px; color: #475569; }
+  .gl-b .gl-link { font-size: 8px; }
+
+  /* ── C. одна строка-капсула ──────────────────────────── */
+  .gl-c { display: flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 10px; padding: 9px 10px 9px 9px; border-radius: 999px; }
+  .gl-c .gl-coin { width: 19px; height: 19px; font-size: 8.5px; }
+  .gl-c .gl-big { font-size: 14px; letter-spacing: -.3px; line-height: 1; }
+  .gl-c .gl-big small { margin-right: 1px; font-size: 8.5px; }
+  .gl-c .gl-spark { width: 34px; height: 15px; }
+  .gl-c .gl-sep { width: 1px; height: 13px; flex-shrink: 0; background: rgba(255, 255, 255, .14); }
+  .gl-c .gl-mini { font-size: 8.5px; font-weight: 700; color: #cbd5e1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .gl-c::before { width: 70px; height: 70px; right: -18px; top: -30px; opacity: .12; }
+  .gl-c .gl-chev { margin-left: auto; flex-shrink: 0; color: #cbd5e1; font-size: 12px; line-height: 1; }
+
+  .footnote { margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid #e5e7eb; font-size: 11.5px; line-height: 1.55; color: #6b7280; }
+  .footnote b { color: #374151; }
+  @media (max-width: 460px) {
+    .grid { grid-template-columns: 1fr; }
+    .variant { padding: 13px 10px 14px; }
+    .phone { width: 100%; }
+    .ref-stage { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <h1>Вариант 5 «Стекло» — <span>3 компактные версии</span></h1>
+  <p class="lead">Та же тёмная стеклянная карточка с золотой монетой и спарклайном, но ниже по высоте. Сверху — оригинал для сравнения, ниже три версии разной степени компактности: от «чуть плотнее» до одной строки-капсулы. Высота в бейджах измеряется по факту.</p>
+
+  <div class="reference">
+    <div class="ref-copy">
+      <h2>Оригинал — вариант 5 «Стекло»</h2>
+      <p>Заголовок, время, крупный доллар со спарклайном и нижняя строка с евро и белорусским рублём.</p>
+      <span class="h-chip" id="ref-height"><i></i>высота — px</span>
+    </div>
+    <div class="ref-stage" id="ref-stage"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="footnote"><b>Что дальше:</b> выбери букву A / B / C — внедрю выбранную компактную версию вместо простой строки курсов на главном экране и обновлю <b>index.html</b>, <b>styles/app.css</b> и <b>src/ui/rates.js</b>.</div>
+
+<script>
+  const ico = {
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
+    landmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="m12 3 8 5H4z"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>',
+    pie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>'
+  };
+
+  let sparkId = 0;
+  function spark() {
+    const id = "sg" + (++sparkId);
+    return `<svg class="gl-spark" viewBox="2 2 76 26" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs>
+      <path d="M3 26 L14 22 L24 24 L36 15 L48 18 L60 9 L74 5" fill="none" stroke="url(#${id})" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="74" cy="5" r="2.4" fill="#fbbf24"/>
+    </svg>`;
+  }
+
+  const blocks = {
+    o: `<div class="gl gl-o">
+      <div class="gl-head"><span class="gl-title">Курсы валют</span><span class="gl-time">17 дек · 12:40</span></div>
+      <div class="gl-main"><b class="gl-big"><small>$</small>83,21</b><span class="gl-cap">за 1 $</span>${spark()}</div>
+      <div class="gl-row"><span><em class="gl-em">€</em>89,45</span><span><em class="gl-em">Br</em>27,44</span><span class="gl-link">Все курсы ›</span></div>
+    </div>`,
+
+    a: `<div class="gl gl-a">
+      <div class="gl-head"><span class="gl-coin">₽</span><span class="gl-title">Курсы валют</span><span class="gl-time">17 дек · 12:40</span></div>
+      <div class="gl-main"><b class="gl-big"><small>$</small>83,21</b>${spark()}</div>
+      <div class="gl-row"><span><em class="gl-em">€</em>89,45</span><span><em class="gl-em">Br</em>27,44</span><span class="gl-link">Все курсы ›</span></div>
+    </div>`,
+
+    b: `<div class="gl gl-b">
+      <div class="gl-top"><span class="gl-coin">₽</span><b class="gl-big"><small>$</small>83,21</b><span class="gl-cap">за 1 $</span>${spark()}</div>
+      <div class="gl-row"><span><em class="gl-em">€</em>89,45</span><span><em class="gl-em">Br</em>27,44</span><span class="gl-link">Курсы ›</span></div>
+    </div>`,
+
+    c: `<div class="gl gl-c">
+      <span class="gl-coin">₽</span>
+      <b class="gl-big"><small>$</small>83,21</b>
+      ${spark()}
+      <span class="gl-sep"></span>
+      <span class="gl-mini"><em class="gl-em">€</em>89,45</span>
+      <span class="gl-mini"><em class="gl-em">Br</em>27,44</span>
+      <span class="gl-chev">›</span>
+    </div>`
+  };
+
+  const variants = [
+    { n: "A", key: "a", name: "Плотное стекло", dark: false,
+      desc: "Всё то же, что в оригинале: заголовок, время, крупный доллар со спарклайном и строка евро / белорусского рубля. <b>Плюс:</b> меньше отступы и кегли — минус примерно четверть высоты без потери смысла." },
+    { n: "B", key: "b", name: "Две строки", dark: false,
+      desc: "Убрана шапка с заголовком и временем: сверху монета, курс доллара с подписью и график, снизу — евро, белорусский рубль и ссылка «Курсы ›». <b>Плюс:</b> заметно ниже, при этом крупный доллар и график на месте." },
+    { n: "C", key: "c", name: "Одна строка", dark: false,
+      desc: "Компактная капсула в одну линию: монета, доллар с мини-графиком, евро и белорусский рубль. <b>Плюс:</b> высота как у обычной кнопки, не разрывает главный экран. <b>Минус:</b> нет заголовка и времени." }
+  ];
+
+  function phone(block) {
+    return `<div class="phone">
+      <div class="p-top">
+        <span class="p-brand">MyCash<small>BETA</small></span>
+        <span class="p-actions"><span class="p-icon">${ico.user}</span><span class="p-icon">${ico.bell}</span></span>
+      </div>
+      <div class="p-balance">
+        <div class="p-bal-title">${ico.landmark} Общий баланс</div>
+        <div class="p-bal-sum">42 500,00 ₽</div>
+        <div class="p-stats">
+          <span class="p-stat inc">${ico.up}Приход <b>+12 000</b></span>
+          <span class="p-stat exp">${ico.down}Расход <b>−4 300</b></span>
+        </div>
+      </div>
+      ${block}
+      <div class="p-add"><span>+</span> Добавить операцию</div>
+      <div class="p-strip">
+        <span class="p-strip-ico">${ico.pie}</span>
+        <span class="p-strip-t"><b>Анализ трат</b><small>На что уходит больше всего</small></span>
+        <span class="p-chev">›</span>
+      </div>
+    </div>`;
+  }
+
+  // оригинал
+  const refStage = document.getElementById("ref-stage");
+  refStage.innerHTML = blocks.o;
+  const refH = refStage.querySelector(".gl-o").offsetHeight;
+  document.getElementById("ref-height").innerHTML = `<i></i>высота ${refH} px`;
+
+  const grid = document.getElementById("grid");
+  variants.forEach(v => {
+    const sec = document.createElement("section");
+    sec.className = "variant";
+    sec.innerHTML = `
+      <div class="v-head"><span class="v-num">${v.n}</span><h2>${v.name}</h2><span class="v-tag" data-tag></span></div>
+      <p class="v-desc">${v.desc}</p>
+      ${phone(blocks[v.key])}`;
+    grid.appendChild(sec);
+    const h = sec.querySelector(".gl").offsetHeight;
+    const saved = refH - h;
+    sec.querySelector("[data-tag]").textContent = `${h} px · −${saved} px`;
+  });
+</script>
+</body>
+</html>

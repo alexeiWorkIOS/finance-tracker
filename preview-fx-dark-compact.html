@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — тёмные плашки курсов компактно</title>
+<style>
+  :root {
+    --bg: #f3f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280;
+    --line: #e5e7eb; --soft: #f9fafb; --brand: #0f766e; --accent: #2563eb;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 20px 16px 48px; background: var(--bg); color: var(--text); max-width: 1180px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .lead { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0 0 18px; max-width: 800px; }
+  .lead b { color: var(--text); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 22px 24px; align-items: start; }
+  .demo-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; }
+  .demo-head h2 { font-size: 14px; margin: 0; }
+  .demo-head span { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .demo-desc { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 0 0 10px; min-height: 34px; }
+  .demo-desc b { color: var(--text); }
+
+  /* рамка телефона */
+  .phone { width: 340px; max-width: 100%; margin: 0 auto; padding: 12px 12px 14px; border-radius: 26px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 14px 30px -18px rgba(15, 23, 42, .35); position: relative; overflow: hidden; }
+  .p-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 8px; }
+  .p-brand { font-size: 15px; font-weight: 800; letter-spacing: -.2px; color: var(--brand); }
+  .p-brand small { font-size: 8px; vertical-align: super; color: var(--muted); margin-left: 2px; }
+  .p-actions { display: flex; gap: 6px; }
+  .p-icon { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+  .bal { background: linear-gradient(135deg, #1d4ed8, #0e7490); border: none; color: #fff; padding: 12px 15px; border-radius: 18px; margin-bottom: 10px; }
+  .bal-title { font-size: 10.5px; opacity: .85; }
+  .bal-sum { font-size: 22px; font-weight: 800; letter-spacing: -.4px; margin-top: 3px; }
+  .cap { font-size: 10.5px; color: var(--muted); margin: 0 2px 6px; display: flex; justify-content: space-between; }
+  .cap b { color: var(--text); font-weight: 700; }
+
+  /* общая тёмная основа */
+  .dk { border-radius: 16px; color: #fff; background: radial-gradient(120% 90% at 100% 0%, #1d3a6e 0%, #0f172a 55%, #0b1222 100%); box-shadow: 0 10px 20px -14px rgba(15, 23, 42, .7); font-variant-numeric: tabular-nums; }
+  .dk .up { color: #4ade80; }
+  .dk .down { color: #f87171; }
+  .cbadge { display: inline-grid; place-items: center; border-radius: 50%; font-weight: 800; color: #052e16; flex-shrink: 0; }
+
+  /* 1. тонкая тёмная карточка, две строки */
+  .d1 { padding: 8px 12px 9px; }
+  .d1-top { display: flex; justify-content: space-between; font-size: 9.5px; color: rgba(255, 255, 255, .55); margin-bottom: 6px; }
+  .d1-top b { color: #fff; font-weight: 700; font-size: 10px; }
+  .d1-row { display: flex; align-items: center; }
+  .d1-item { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .d1-item + .d1-item { border-left: 1px solid rgba(255, 255, 255, .12); }
+  .d1-item .cbadge { width: 16px; height: 16px; font-size: 8.5px; }
+  .d1-item .chg { font-size: 8.5px; font-weight: 700; }
+
+  /* 2. плотные стеклянные плитки */
+  .d2 { padding: 7px; }
+  .d2-row { display: flex; gap: 5px; }
+  .d2-tile { flex: 1; min-width: 0; padding: 7px 7px 6px; border-radius: 11px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .11); }
+  .d2-top { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
+  .d2-top .cbadge { width: 15px; height: 15px; font-size: 8px; }
+  .d2-code { font-size: 8px; font-weight: 800; letter-spacing: .07em; color: rgba(255, 255, 255, .58); }
+  .d2-val { font-size: 13.5px; font-weight: 800; letter-spacing: -.2px; white-space: nowrap; }
+  .d2-val small { font-size: 9px; font-weight: 700; color: rgba(255, 255, 255, .55); }
+  .d2-chg { margin-top: 1px; font-size: 8.5px; font-weight: 800; }
+
+  /* 3. капсула с чипсами */
+  .d3 { display: flex; align-items: center; gap: 5px; padding: 6px 8px 6px 6px; border-radius: 999px; }
+  .d3-chip { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 4px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .11); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .d3-chip .cbadge { width: 14px; height: 14px; font-size: 8px; }
+  .d3-chip .chg { font-size: 8px; font-weight: 800; }
+  .d3-chev { color: rgba(255, 255, 255, .55); font-size: 14px; flex-shrink: 0; padding-right: 2px; }
+
+  /* 4. одна строка: заголовок и курсы */
+  .d4 { display: flex; align-items: center; gap: 8px; padding: 9px 11px; }
+  .d4-ico { width: 26px; height: 26px; border-radius: 9px; flex-shrink: 0; display: grid; place-items: center; background: rgba(96, 165, 250, .2); color: #93c5fd; font-size: 12px; border: 1px solid rgba(147, 197, 253, .22); }
+  .d4-title { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .d4-title small { display: block; font-size: 8.5px; font-weight: 600; color: rgba(255, 255, 255, .5); margin-top: 1px; }
+  .d4-vals { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; }
+  .d4-v { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .d4-v small { font-size: 8px; font-weight: 800; }
+  .d4-chev { color: rgba(255, 255, 255, .5); font-size: 13px; flex-shrink: 0; }
+
+  .note { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 18px; }
+  .note b { color: var(--text); }
+</style>
+</head>
+<body>
+  <h1>Тёмная плашка курсов — 4 компактных варианта</h1>
+  <p class="lead">Развитие варианта 4 из прошлого макета. Блок стал ниже, но тёмная карточка и синее свечение остались. Курсы к рублю: <b>$ 83,21 · € 89,45 · BYN 27,44</b>. Стрелки и проценты — примерные. Нажатие открывает подробную карточку курсов.</p>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <section>
+      <div class="demo-head"><h2>1. Тонкая карточка, две строки</h2><span>высота ~58 px</span></div>
+      <p class="demo-desc">Сверху мелко «Курсы валют» и время. Ниже три курса в одну линию с цветными кружками и стрелками. <b>Плюс:</b> заголовок и все курсы видны сразу.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><div class="p-actions"><span class="p-icon">🔔</span><span class="p-icon">👤</span></div></div>
+        <div class="bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">128 450,00 ₽</div></div>
+        <div class="dk d1">
+          <div class="d1-top"><b>Курсы валют</b><span>обновлено 12:40</span></div>
+          <div class="d1-row">
+            <span class="d1-item"><span class="cbadge" style="background:#4ade80">$</span>83,21 <span class="chg up">▲</span></span>
+            <span class="d1-item"><span class="cbadge" style="background:#60a5fa">€</span>89,45 <span class="chg down">▼</span></span>
+            <span class="d1-item"><span class="cbadge" style="background:#c4b5fd">Br</span>27,44 <span class="chg up">▲</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section>
+      <div class="demo-head"><h2>2. Плотные стеклянные плитки</h2><span>высота ~56 px</span></div>
+      <p class="demo-desc">Те же три плитки, но меньше: без отдельного заголовка внутри, код валюты и курс в одной строке. Заголовок снаружи, как подпись. <b>Плюс:</b> меньше всего изменений от варианта 4.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><div class="p-actions"><span class="p-icon">🔔</span><span class="p-icon">👤</span></div></div>
+        <div class="bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">128 450,00 ₽</div></div>
+        <div class="cap"><b>Курсы валют</b><span>обновлено 12:40</span></div>
+        <div class="dk d2">
+          <div class="d2-row">
+            <div class="d2-tile">
+              <div class="d2-top"><span class="cbadge" style="background:#4ade80">$</span><span class="d2-code">USD</span></div>
+              <div class="d2-val">83,21 <small>₽</small></div>
+              <div class="d2-chg up">▲ 0,18%</div>
+            </div>
+            <div class="d2-tile">
+              <div class="d2-top"><span class="cbadge" style="background:#60a5fa">€</span><span class="d2-code">EUR</span></div>
+              <div class="d2-val">89,45 <small>₽</small></div>
+              <div class="d2-chg down">▼ 0,24%</div>
+            </div>
+            <div class="d2-tile">
+              <div class="d2-top"><span class="cbadge" style="background:#c4b5fd">Br</span><span class="d2-code">BYN</span></div>
+              <div class="d2-val">27,44 <small>₽</small></div>
+              <div class="d2-chg up">▲ 0,05%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section>
+      <div class="demo-head"><h2>3. Капсула с чипсами</h2><span>высота ~36 px</span></div>
+      <p class="demo-desc">Одна тёмная капсула, внутри три чипса-пилюли. У каждого значок, курс и стрелка. Справа шеврон. <b>Плюс:</b> самый низкий блок.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><div class="p-actions"><span class="p-icon">🔔</span><span class="p-icon">👤</span></div></div>
+        <div class="bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">128 450,00 ₽</div></div>
+        <div class="dk d3">
+          <span class="d3-chip"><span class="cbadge" style="background:#4ade80">$</span>83,21 <span class="chg up">▲</span></span>
+          <span class="d3-chip"><span class="cbadge" style="background:#60a5fa">€</span>89,45 <span class="chg down">▼</span></span>
+          <span class="d3-chip"><span class="cbadge" style="background:#c4b5fd">Br</span>27,44 <span class="chg up">▲</span></span>
+          <span class="d3-chev">›</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section>
+      <div class="demo-head"><h2>4. Одна строка: заголовок и курсы</h2><span>высота ~44 px</span></div>
+      <p class="demo-desc">Слева иконка и «Курсы валют» с временем обновления. Справа три курса со стрелками в столбик. <b>Плюс:</b> похоже на другие строки главной, но тёмная.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><div class="p-actions"><span class="p-icon">🔔</span><span class="p-icon">👤</span></div></div>
+        <div class="bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">128 450,00 ₽</div></div>
+        <div class="dk d4">
+          <span class="d4-ico">◎</span>
+          <span class="d4-title">Курсы валют<small>обновлено 12:40</small></span>
+          <span class="d4-vals">
+            <span class="d4-v">83,21 <small class="up">▲</small></span>
+            <span class="d4-v">89,45 <small class="down">▼</small></span>
+            <span class="d4-v">27,44 <small class="up">▲</small></span>
+          </span>
+          <span class="d4-chev">›</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="note"><b>Сейчас в приложении:</b> узкая светлая строка «Курсы валют» с курсами в одну линию. Выбери номер — сделаю его в приложении.</p>
+</body>
+</html>

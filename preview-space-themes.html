@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — 5 космических тем</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1180px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 16px; max-width: 880px; }
+  .lead b { color: #374151; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .card-head h2 { font-size: 14.5px; margin: 0; }
+  .card-head > span { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+  .swatches { margin-left: auto; display: flex; gap: 4px; }
+  .swatches i { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .1); display: block; }
+  .card-desc { font-size: 11.5px; line-height: 1.45; color: #6b7280; margin: 0 0 4px; min-height: 50px; }
+  .card-desc b { color: #374151; }
+
+  /* Мобильный макет приложения */
+  .phone {
+    --p-bg: #f3f4f6; --p-surface: #ffffff; --p-text: #1f2937; --p-muted: #6b7280;
+    --p-line: #e5e7eb; --p-chip: #e5e7eb; --p-soft: #f9fafb; --p-accent: #2563eb;
+    --p-btn: #2563eb; --p-on-btn: #ffffff; --p-up: #16a34a; --p-down: #dc2626;
+    position: relative; isolation: isolate; overflow: hidden;
+    width: 100%; max-width: 286px; margin: 2px auto 4px;
+    border-radius: 28px; border: 1px solid #d7dde5; background: var(--p-bg); color: var(--p-text);
+    padding: 11px 10px 13px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .phone .fx, .phone .fx-fg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+  .phone .fx { z-index: 0; }
+  .phone .fx-fg { z-index: 4; }
+  .phone > *:not(.fx):not(.fx-fg) { position: relative; z-index: 1; }
+
+  .pbar { display: flex; align-items: center; justify-content: space-between; padding: 1px 2px; }
+  .brandx { font-size: 14px; font-weight: 800; color: var(--p-accent); }
+  .brandx small { font-size: 7px; background: color-mix(in srgb, var(--p-accent) 16%, transparent); color: var(--p-accent); border-radius: 4px; padding: 1px 4px; margin-left: 3px; vertical-align: middle; }
+  .picons { display: flex; gap: 5px; }
+  .picons i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--p-line); background: var(--p-surface); display: grid; place-items: center; font-style: normal; font-size: 10px; color: var(--p-muted); }
+  .ptabs { display: flex; background: var(--p-chip); padding: 3px; border-radius: 12px; }
+  .ptabs span { flex: 1; text-align: center; font-size: 9.5px; font-weight: 600; color: var(--p-muted); padding: 6px 1px; border-radius: 9px; }
+  .ptabs .on { background: var(--p-surface); color: var(--p-accent); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+  .pbal { background: var(--p-surface); border-radius: 16px; padding: 11px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 22px -14px rgba(15, 23, 42, .22); }
+  .pbal-title { text-align: center; font-size: 10px; color: var(--p-muted); font-weight: 600; }
+  .pbal-sum { text-align: center; font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin: 3px 0 8px; }
+  .pslide { border-radius: 14px; padding: 10px 12px; color: #fff; display: flex; flex-direction: column; gap: 2px; position: relative; overflow: hidden; box-shadow: 0 6px 14px -6px rgba(15, 23, 42, .35); background: linear-gradient(135deg, #1e3a8a, #4338ca 48%, #6366f1); }
+  .pslide::after { content: ""; position: absolute; width: 86px; height: 86px; border-radius: 50%; background: rgba(255, 255, 255, .13); top: -40px; right: -20px; }
+  .pslide b { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, .88); position: relative; z-index: 1; }
+  .pslide span { font-size: 17px; font-weight: 800; letter-spacing: -.3px; position: relative; z-index: 1; }
+  .pslide small { font-size: 8.5px; font-weight: 600; color: #c7d2fe; position: relative; z-index: 1; }
+  .pdots { display: flex; justify-content: center; gap: 5px; margin: 7px 0 4px; }
+  .pdots i { width: 5px; height: 5px; border-radius: 99px; background: var(--p-line); }
+  .pdots .on { width: 14px; background: var(--p-accent); }
+  .pstats { display: flex; gap: 6px; }
+  .pstats span { flex: 1; text-align: center; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 5px 3px; white-space: nowrap; }
+  .pstats span:first-child { background: color-mix(in srgb, var(--p-up) 14%, transparent); color: var(--p-up); }
+  .pstats span:last-child { background: color-mix(in srgb, var(--p-down) 14%, transparent); color: var(--p-down); }
+  .padd { height: 32px; border-radius: 11px; background: var(--p-btn); color: var(--p-on-btn); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .precent { background: var(--p-surface); border-radius: 14px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .prow { display: flex; align-items: center; gap: 7px; padding: 3px 0; }
+  .prow > div { display: flex; flex-direction: column; min-width: 0; }
+  .prow b { font-size: 10px; }
+  .prow small { font-size: 8px; color: var(--p-muted); }
+  .prow > span { margin-left: auto; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .pico { width: 23px; height: 23px; border-radius: 8px; display: grid; place-items: center; font-style: normal; font-size: 9px; color: #fff; flex-shrink: 0; }
+  .pico.g { background: #16a34a; } .pico.b { background: #2563eb; }
+  .pos { color: var(--p-up); } .neg { color: var(--p-down); }
+
+  .footnote { margin-top: 18px; font-size: 11.5px; line-height: 1.5; color: #6b7280; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 11px 13px; }
+  .footnote b { color: #374151; }
+
+  /* ===== Общие эффекты космических тем ===== */
+  .stars { position: absolute; inset: 0; pointer-events: none; }
+  .stars i {
+    position: absolute; border-radius: 50%; background: var(--star, #fff);
+    box-shadow: 0 0 5px var(--star-glow, rgba(255, 255, 255, .8));
+    opacity: .7; animation: starTw 3s ease-in-out infinite;
+  }
+  .stars i.big {
+    background: var(--star-big, var(--star, #fff)); box-shadow: none; border-radius: 0;
+    clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+  }
+  .shoot {
+    position: absolute; width: 56px; height: 2px; border-radius: 99px;
+    background: linear-gradient(90deg, transparent, var(--shoot, #c4b5fd));
+    filter: drop-shadow(0 0 4px var(--shoot, #c4b5fd));
+    opacity: 0; animation: shootMove 9s ease-in infinite; animation-delay: var(--dl, 0s);
+  }
+  .dust { position: absolute; inset: 0; pointer-events: none; }
+  .dust i {
+    position: absolute; bottom: -8px; width: var(--s, 3px); height: var(--s, 3px); border-radius: 50%;
+    background: var(--dc, #fb923c); box-shadow: 0 0 6px var(--dc, #fb923c);
+    opacity: 0; animation: dustRise var(--dur, 8s) linear infinite; animation-delay: var(--dl, 0s);
+  }
+
+  @keyframes starTw { 0%, 100% { opacity: .22; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.32); } }
+  @keyframes shootMove {
+    0%, 82% { transform: translate3d(0, 0, 0) rotate(145deg); opacity: 0; }
+    85% { opacity: 1; }
+    96% { transform: translate3d(-170px, 119px, 0) rotate(145deg); opacity: .85; }
+    100% { transform: translate3d(-200px, 140px, 0) rotate(145deg); opacity: 0; }
+  }
+  @keyframes dustRise {
+    0% { transform: translate3d(0, 0, 0) scale(.7); opacity: 0; }
+    14% { opacity: .9; }
+    70% { opacity: .65; }
+    100% { transform: translate3d(var(--dx, 12px), -320px, 0) scale(1.05); opacity: 0; }
+  }
+  @keyframes planetFloat { 0% { transform: translateY(0) rotate(-2deg); } 100% { transform: translateY(5px) rotate(2deg); } }
+  @keyframes moonFloat { 0% { transform: translateY(0); } 100% { transform: translateY(4px); } }
+  @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes nebDrift { 0% { transform: translate3d(-4%, 0, 0) scale(1); } 100% { transform: translate3d(5%, 3px, 0) scale(1.12); } }
+  @keyframes aurSway {
+    0% { transform: translate3d(-4%, 0, 0) rotate(-3deg) scaleY(.9); }
+    50% { transform: translate3d(3%, 3px, 0) rotate(2deg) scaleY(1.12); }
+    100% { transform: translate3d(6%, -2px, 0) rotate(-1deg) scaleY(.96); }
+  }
+
+  /* ===== 1. Туманность ===== */
+  .phone.t1 {
+    --p-bg: #09061c; --p-surface: rgba(24, 18, 58, .84); --p-text: #f4f1ff; --p-muted: #aba3d6;
+    --p-line: rgba(167, 139, 250, .22); --p-chip: rgba(124, 58, 237, .22); --p-soft: rgba(255, 255, 255, .06);
+    --p-accent: #c4b5fd; --p-btn: linear-gradient(135deg, #7c3aed, #4f46e5 52%, #0891b2); --p-on-btn: #fff;
+    --p-up: #86efac; --p-down: #fda4af;
+    --star: #e9d5ff; --star-glow: rgba(196, 181, 253, .8); --star-big: #e0f2fe; --shoot: #e9d5ff;
+    border-color: #2f255e; background: #09061c;
+  }
+  .t1 .pbal, .t1 .precent { backdrop-filter: blur(9px); box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .78), inset 0 0 0 1px rgba(167, 139, 250, .13); }
+  .t1 .pslide { background: linear-gradient(135deg, #4c1d95, #1e40af 55%, #0e7490); box-shadow: 0 8px 18px -8px rgba(76, 29, 149, .85); }
+  .t1 .pslide::after { background: radial-gradient(circle, rgba(196, 181, 253, .4), transparent 68%); }
+  .t1 .pslide small { color: #c4b5fd; }
+  .t1 .padd { box-shadow: 0 10px 20px -12px rgba(124, 58, 237, .85); }
+  .t1 .pico.g { background: linear-gradient(135deg, #059669, #34d399); }
+  .t1 .pico.b { background: linear-gradient(135deg, #4f46e5, #38bdf8); }
+  .t1 .neb { position: absolute; border-radius: 50%; filter: blur(22px); }
+  .t1 .neb.n1 { top: -18%; left: -24%; width: 100%; height: 42%; background: radial-gradient(ellipse, rgba(124, 58, 237, .68), transparent 68%); animation: nebDrift 12s ease-in-out infinite alternate; }
+  .t1 .neb.n2 { top: 8%; right: -34%; width: 86%; height: 38%; background: radial-gradient(ellipse, rgba(6, 182, 212, .55), transparent 68%); animation: nebDrift 15s ease-in-out -4s infinite alternate-reverse; }
+  .t1 .neb.n3 { bottom: -22%; left: -18%; width: 96%; height: 44%; background: radial-gradient(ellipse, rgba(219, 39, 119, .46), transparent 68%); animation: nebDrift 17s ease-in-out -8s infinite alternate; }
+
+  /* ===== 2. Лунная ночь ===== */
+  .phone.t2 {
+    --p-bg: #060b1b; --p-surface: rgba(19, 31, 59, .85); --p-text: #eef5ff; --p-muted: #93a6ca;
+    --p-line: rgba(147, 197, 253, .18); --p-chip: rgba(59, 130, 246, .17); --p-soft: rgba(255, 255, 255, .05);
+    --p-accent: #bfdbfe; --p-btn: linear-gradient(135deg, #1d4ed8, #3b82f6 52%, #7dd3fc); --p-on-btn: #fff;
+    --p-up: #86efac; --p-down: #fda4af;
+    --star: #e0f2fe; --star-glow: rgba(191, 219, 254, .85); --star-big: #ffffff; --shoot: #dbeafe;
+    border-color: #1f3158; background: linear-gradient(165deg, #080f24 0%, #0a1734 46%, #060c1e 100%);
+  }
+  .t2 .pbal, .t2 .precent { backdrop-filter: blur(9px); box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .72), inset 0 0 0 1px rgba(147, 197, 253, .12); }
+  .t2 .pslide { background: linear-gradient(135deg, #1e3a8a, #1d4ed8 48%, #0e7490); box-shadow: 0 8px 18px -8px rgba(29, 78, 216, .75); }
+  .t2 .pslide small { color: #bfdbfe; }
+  .t2 .padd { box-shadow: 0 10px 20px -12px rgba(59, 130, 246, .82); }
+  .t2 .pico.g { background: linear-gradient(135deg, #0f766e, #34d399); }
+  .t2 .pico.b { background: linear-gradient(135deg, #1d4ed8, #7dd3fc); }
+  .t2 .moon-wrap { position: absolute; top: -16px; right: -14px; width: 112px; height: 112px; }
+  .t2 .moon {
+    position: absolute; top: 18px; right: 18px; width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 32%, #ffffff 0%, #dbeafe 26%, #93c5fd 54%, #3b82f6 82%, #1e3a8a 100%);
+    box-shadow: 0 0 28px 7px rgba(147, 197, 253, .42), inset -10px -10px 18px rgba(30, 58, 138, .45);
+    animation: moonFloat 9s ease-in-out infinite alternate;
+  }
+  .t2 .moon::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 64%, rgba(30, 64, 175, .34) 0 9%, transparent 10%),
+      radial-gradient(circle at 66% 42%, rgba(30, 64, 175, .3) 0 8%, transparent 9%),
+      radial-gradient(circle at 52% 78%, rgba(30, 64, 175, .28) 0 6%, transparent 7%),
+      radial-gradient(circle at 24% 30%, rgba(255, 255, 255, .35) 0 7%, transparent 8%);
+  }
+  .t2 .orbit-ring { position: absolute; left: 4px; top: 4px; width: 104px; height: 104px; border-radius: 50%; border: 1px solid rgba(191, 219, 254, .16); }
+  .t2 .orbit-ring::before {
+    content: ""; position: absolute; inset: -2px; border-radius: 50%;
+    border: 2px solid transparent; border-top-color: rgba(191, 219, 254, .65);
+    animation: orbitSpin 13s linear infinite;
+  }
+  .t2 .dust i { --dc: #bfdbfe; }
+
+  /* ===== 3. Красная планета ===== */
+  .phone.t3 {
+    --p-bg: #170a0a; --p-surface: rgba(46, 24, 21, .86); --p-text: #fdf1ea; --p-muted: #c69d90;
+    --p-line: rgba(251, 146, 60, .18); --p-chip: rgba(249, 115, 22, .16); --p-soft: rgba(255, 255, 255, .05);
+    --p-accent: #fdba74; --p-btn: linear-gradient(135deg, #dc2626, #ea580c 48%, #f97316); --p-on-btn: #fff;
+    --p-up: #86efac; --p-down: #fca5a5;
+    --star: #fed7aa; --star-glow: rgba(253, 186, 116, .75); --star-big: #fef3c7; --shoot: #fdba74;
+    border-color: #4a2119; background: linear-gradient(170deg, #1c0a08 0%, #2a0f0c 50%, #120606 100%);
+  }
+  .t3 .pbal, .t3 .precent { backdrop-filter: blur(9px); box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .75), inset 0 0 0 1px rgba(251, 146, 60, .14); }
+  .t3 .pslide { background: linear-gradient(135deg, #7c2d12, #c2410c 52%, #f59e0b); box-shadow: 0 8px 18px -8px rgba(194, 65, 12, .82); }
+  .t3 .pslide::after { background: radial-gradient(circle, rgba(254, 215, 170, .38), transparent 68%); }
+  .t3 .pslide small { color: #fed7aa; }
+  .t3 .padd { box-shadow: 0 10px 20px -12px rgba(249, 115, 22, .82); }
+  .t3 .pico.g { background: linear-gradient(135deg, #b45309, #fbbf24); }
+  .t3 .pico.b { background: linear-gradient(135deg, #b91c1c, #fb923c); }
+  .t3 .mars-wrap { position: absolute; top: 4px; right: -34px; width: 120px; height: 120px; }
+  .t3 .mars-ring {
+    position: absolute; left: -24px; top: 42px; width: 152px; height: 58px; border-radius: 50%;
+    border: 1.5px solid rgba(253, 186, 116, .34); transform: rotate(-20deg);
+    box-shadow: 0 0 10px rgba(249, 115, 22, .18);
+  }
+  .t3 .mars {
+    position: absolute; top: 14px; right: 8px; width: 92px; height: 92px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fde68a 0%, #fdba74 18%, #f97316 42%, #c2410c 68%, #7c2d12 92%);
+    box-shadow: 0 0 26px rgba(249, 115, 22, .48), inset -14px -14px 24px rgba(67, 20, 7, .55);
+    animation: planetFloat 10s ease-in-out infinite alternate;
+  }
+  .t3 .mars::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background:
+      radial-gradient(circle at 62% 34%, rgba(124, 45, 18, .38) 0 8%, transparent 9%),
+      radial-gradient(circle at 36% 62%, rgba(124, 45, 18, .34) 0 11%, transparent 12%),
+      radial-gradient(circle at 70% 68%, rgba(124, 45, 18, .3) 0 6%, transparent 7%),
+      radial-gradient(circle at 28% 36%, rgba(254, 215, 170, .28) 0 7%, transparent 8%);
+  }
+  .t3 .dust i { --dc: #fb923c; }
+
+  /* ===== 4. Аврора ===== */
+  .phone.t4 {
+    --p-bg: #06131c; --p-surface: rgba(12, 34, 50, .86); --p-text: #e8fcff; --p-muted: #8bb4c6;
+    --p-line: rgba(94, 234, 212, .18); --p-chip: rgba(20, 184, 166, .16); --p-soft: rgba(255, 255, 255, .05);
+    --p-accent: #5eead4; --p-btn: linear-gradient(135deg, #0f766e, #0d9488 48%, #0891b2); --p-on-btn: #fff;
+    --p-up: #6ee7b7; --p-down: #fda4af;
+    --star: #ccfbf1; --star-glow: rgba(153, 246, 228, .8); --star-big: #f0fdfa;
+    border-color: #13414a; background: linear-gradient(170deg, #04101a 0%, #072033 52%, #04101a 100%);
+  }
+  .t4 .pbal, .t4 .precent { backdrop-filter: blur(9px); box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .74), inset 0 0 0 1px rgba(94, 234, 212, .12); }
+  .t4 .pslide { background: linear-gradient(135deg, #115e59, #0e7490 52%, #1d4ed8); box-shadow: 0 8px 18px -8px rgba(13, 148, 136, .8); }
+  .t4 .pslide small { color: #99f6e4; }
+  .t4 .padd { box-shadow: 0 10px 20px -12px rgba(13, 148, 136, .85); }
+  .t4 .pico.g { background: linear-gradient(135deg, #047857, #34d399); }
+  .t4 .pico.b { background: linear-gradient(135deg, #0e7490, #38bdf8); }
+  .t4 .aur { position: absolute; border-radius: 50%; filter: blur(20px); }
+  .t4 .aur.a1 {
+    top: -20%; left: -24%; width: 110%; height: 40%;
+    background: linear-gradient(100deg, transparent 2%, rgba(45, 212, 191, .78) 28%, rgba(52, 211, 153, .66) 52%, rgba(167, 139, 250, .65) 78%, transparent 98%);
+    opacity: .55; animation: aurSway 9s ease-in-out infinite alternate;
+  }
+  .t4 .aur.a2 {
+    top: -8%; right: -28%; width: 100%; height: 30%;
+    background: linear-gradient(90deg, transparent 4%, rgba(56, 189, 248, .58) 35%, rgba(192, 132, 252, .55) 62%, transparent 95%);
+    opacity: .45; animation: aurSway 12s ease-in-out -4s infinite alternate-reverse;
+  }
+  .t4 .mountains {
+    position: absolute; left: -6%; right: -6%; bottom: -1px; height: 58px;
+    background: linear-gradient(to top, rgba(3, 16, 26, .96), rgba(7, 32, 44, .6));
+    clip-path: polygon(0 100%, 0 72%, 12% 54%, 23% 68%, 36% 34%, 48% 64%, 60% 42%, 72% 66%, 84% 48%, 100% 70%, 100% 100%);
+    opacity: .8;
+  }
+  .t4 .dust i { --dc: #5eead4; }
+
+  /* ===== 5. Светлая орбита ===== */
+  .phone.t5 {
+    --p-bg: #eef1ff; --p-surface: rgba(255, 255, 255, .86); --p-text: #1e1b4b; --p-muted: #696d9c;
+    --p-line: rgba(99, 102, 241, .16); --p-chip: rgba(99, 102, 241, .1); --p-soft: rgba(255, 255, 255, .55);
+    --p-accent: #4f46e5; --p-btn: linear-gradient(135deg, #4f46e5, #6366f1 52%, #0ea5e9); --p-on-btn: #fff;
+    --p-up: #16a34a; --p-down: #dc2626;
+    --star: #818cf8; --star-glow: rgba(129, 140, 248, .55); --star-big: #6366f1; --shoot: #6366f1;
+    border-color: #d5d9fb; background: linear-gradient(165deg, #f3f5ff 0%, #e9edff 48%, #f6f1ff 100%);
+  }
+  .t5 .pbal, .t5 .precent { backdrop-filter: blur(8px); box-shadow: 0 1px 2px rgba(49, 46, 129, .05), 0 12px 26px -16px rgba(79, 70, 229, .35); }
+  .t5 .ptabs .on { box-shadow: 0 2px 6px -2px rgba(79, 70, 229, .25); }
+  .t5 .pslide { background: linear-gradient(135deg, #312e81, #4338ca 50%, #0ea5e9); box-shadow: 0 8px 18px -8px rgba(67, 56, 202, .55); }
+  .t5 .pslide small { color: #c7d2fe; }
+  .t5 .padd { box-shadow: 0 10px 20px -12px rgba(79, 70, 229, .65); }
+  .t5 .pico.g { background: linear-gradient(135deg, #059669, #34d399); }
+  .t5 .pico.b { background: linear-gradient(135deg, #4f46e5, #38bdf8); }
+  .t5 .soft-glow {
+    position: absolute; top: -18%; right: -24%; width: 86%; height: 40%; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(129, 140, 248, .35), rgba(186, 230, 253, .22) 45%, transparent 70%);
+    filter: blur(18px); opacity: .7;
+  }
+  .t5 .light-planet {
+    position: absolute; top: 16px; right: 18px; width: 48px; height: 48px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #ffffff 0%, #c7d2fe 24%, #818cf8 58%, #4f46e5 88%);
+    box-shadow: 0 8px 20px -6px rgba(79, 70, 229, .42), inset -6px -6px 12px rgba(49, 46, 129, .22);
+    animation: planetFloat 9s ease-in-out infinite alternate;
+  }
+  .t5 .light-planet::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 84px; height: 21px;
+    border: 2px solid rgba(129, 140, 248, .55); border-left-color: rgba(129, 140, 248, .14); border-right-color: rgba(79, 70, 229, .75);
+    border-radius: 50%; transform: translate(-50%, -50%) rotate(-22deg);
+    box-shadow: 0 0 7px rgba(99, 102, 241, .25);
+  }
+  .t5 .orbit-system { position: absolute; top: -78px; right: -72px; width: 226px; height: 226px; }
+  .t5 .orbit-system .ring { position: absolute; border-radius: 50%; border: 1.5px solid rgba(99, 102, 241, .15); }
+  .t5 .orbit-system .r1 { inset: 0; }
+  .t5 .orbit-system .r2 { inset: 28px; border-color: rgba(99, 102, 241, .12); }
+  .t5 .orbit-system .r3 { inset: 56px; border-color: rgba(14, 165, 233, .14); }
+  .t5 .orbit-system .spin { position: absolute; inset: 0; animation: orbitSpin 18s linear infinite; }
+  .t5 .orbit-system .sat {
+    position: absolute; top: -4px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%;
+    background: linear-gradient(135deg, #a5b4fc, #4f46e5); box-shadow: 0 0 8px rgba(79, 70, 229, .55);
+  }
+  .t5 .dust i { --dc: #818cf8; }
+</style>
+</head>
+<body>
+  <h1>MyCash — 5 космических тем</h1>
+  <p class="lead">Пять полноценных тем в космическом стиле: меняются цвета фона, карточек, вкладок, кнопок, карты счёта и акцентов, а также добавляются эффекты — звёзды, метеоры, планеты, сияние, орбиты. Экран и данные на всех вариантах одинаковые, отличается только оформление. Скажите номер — подключу выбранную тему в «Настройки → Оформление».</p>
+  <div class="grid" id="grid"></div>
+  <div class="footnote"><b>Что дальше:</b> выберите номер понравившейся темы (или скажите, что объединить из разных вариантов) — добавлю её в приложение как готовую тему с эффектами. Если захотите, эффекты можно будет включать отдельно, как рубашку.</div>
+
+<script>
+  const rnd = (min, max) => +(min + Math.random() * (max - min)).toFixed(2);
+
+  function starsHTML(n, bigEvery) {
+    let s = "";
+    for (let i = 0; i < n; i++) {
+      const big = bigEvery && i % bigEvery === 0;
+      const sz = big ? rnd(7, 10) : rnd(2, 3.6);
+      s += `<i class="${big ? "big" : ""}" style="left:${rnd(3, 97)}%;top:${rnd(3, 92)}%;width:${sz}px;height:${sz}px;animation-delay:${rnd(0, 3)}s;animation-duration:${rnd(2.2, 4.6)}s"></i>`;
+    }
+    return `<div class="stars">${s}</div>`;
+  }
+
+  function dustHTML(n) {
+    let s = "";
+    for (let i = 4; i < 4 + n; i++) {
+      s += `<i style="left:${rnd(6, 94)}%;--s:${rnd(3, 5.5)}px;--dx:${rnd(-18, 22)}px;--dur:${rnd(7, 12)}s;--dl:${(-rnd(0, 11)).toFixed(2)}s"></i>`;
+    }
+    return `<div class="dust">${s}</div>`;
+  }
+
+  const phoneContent = `
+    <div class="pbar"><div class="brandx">MyCash <small>BETA</small></div><div class="picons"><i>◎</i><i>◐</i></div></div>
+    <div class="ptabs"><span class="on">Общий</span><span>Карта</span><span>Наличка</span><span>Копилка</span></div>
+    <div class="pbal">
+      <div class="pbal-title">Общий баланс</div>
+      <div class="pbal-sum">12 345,67 ₽</div>
+      <div class="pslide"><b>Карта</b><span>8 240,00 ₽</span><small>+1 200,00 · −340,00</small></div>
+      <div class="pdots"><i class="on"></i><i></i><i></i></div>
+      <div class="pstats"><span>↑ Приход 3 200</span><span>↓ Расход 1 480</span></div>
+    </div>
+    <div class="padd">＋ Добавить операцию</div>
+    <div class="precent">
+      <div class="prow"><i class="pico g">◆</i><div><b>Продукты</b><small>Сегодня, 14:20</small></div><span class="neg">−420,00 ₽</span></div>
+      <div class="prow"><i class="pico b">◆</i><div><b>Зарплата</b><small>Вчера, 09:00</small></div><span class="pos">+1 200,00 ₽</span></div>
+    </div>`;
+
+  const variants = [
+    {
+      title: "Туманность",
+      tag: "тёмная · неон",
+      desc: "Глубокий фиолетово-синий космос, переливающиеся туманности, мерцающие звёзды и падающие метеоры. Карточки полупрозрачные, с мягким неоновым свечением, кнопка — фиолетово-бирюзовый градиент.",
+      palette: ["#09061c", "#7c3aed", "#06b6d4", "#c4b5fd"],
+      fx: `<span class="neb n1"></span><span class="neb n2"></span><span class="neb n3"></span>${starsHTML(20, 5)}`,
+      fg: `<span class="shoot" style="top:34px;right:52px;--dl:0s"></span><span class="shoot" style="top:120px;right:88px;width:42px;--dl:4.2s"></span>`
+    },
+    {
+      title: "Лунная ночь",
+      tag: "тёмная · серебро",
+      desc: "Полуночно-синее небо, большая луна с кратерами и светящимся ореолом в углу, тонкая вращающаяся орбита и серебристые звёзды. Спокойная холодная палитра с голубыми акцентами.",
+      palette: ["#060b1b", "#1d4ed8", "#bfdbfe", "#7dd3fc"],
+      fx: `<div class="moon-wrap"><span class="orbit-ring"></span><span class="moon"></span></div>${starsHTML(18, 6)}`,
+      fg: `${dustHTML(8)}<span class="shoot" style="top:96px;right:120px;width:44px;--dl:5.5s"></span>`
+    },
+    {
+      title: "Красная планета",
+      tag: "тёмная · марс",
+      desc: "Тёмный космос в бордово-ржавых тонах, большая планета Марс с кратерами и кольцом, медленно плывущие искры и тёплые звёзды. Карта счёта — огненный градиент, акценты — янтарные.",
+      palette: ["#170a0a", "#c2410c", "#f97316", "#fdba74"],
+      fx: `<div class="mars-wrap"><span class="mars-ring"></span><span class="mars"></span></div>${starsHTML(16, 7)}`,
+      fg: `${dustHTML(10)}`
+    },
+    {
+      title: "Аврора",
+      tag: "тёмная · сияние",
+      desc: "Полярная ночь, переливающиеся ленты северного сияния в бирюзовых, зелёных и сиреневых тонах, звёзды, силуэт гор внизу и лёгкие ледяные частицы. Акценты — мятно-бирюзовые.",
+      palette: ["#06131c", "#0d9488", "#5eead4", "#38bdf8"],
+      fx: `<span class="aur a1"></span><span class="aur a2"></span><span class="mountains"></span>${starsHTML(20, 6)}`,
+      fg: `${dustHTML(9)}`
+    },
+    {
+      title: "Светлая орбита",
+      tag: "светлая · лаванда",
+      desc: "Светлая космическая тема: нежно-лавандовый фон, белые «стеклянные» карточки, планета с кольцом, вращающиеся орбиты со спутником, сиреневые звёзды и комета. Акценты — индиго и голубой.",
+      palette: ["#eef1ff", "#4f46e5", "#0ea5e9", "#a5b4fc"],
+      fx: `<span class="soft-glow"></span><div class="orbit-system"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="spin"><i class="sat"></i></span></div><span class="light-planet"></span>${starsHTML(18, 4)}`,
+      fg: `<span class="shoot" style="top:52px;right:70px;--dl:1.5s"></span><span class="shoot" style="top:150px;right:110px;width:40px;--dl:6s"></span>`
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  variants.forEach((v, i) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-head">
+        <h2>${i + 1}. ${v.title}</h2>
+        <span>${v.tag}</span>
+        <div class="swatches">${v.palette.map(c => `<i style="background:${c}"></i>`).join("")}</div>
+      </div>
+      <p class="card-desc">${v.desc}</p>
+      <div class="phone t${i + 1}">
+        <div class="fx" aria-hidden="true">${v.fx}</div>
+        <div class="fx-fg" aria-hidden="true">${v.fg}</div>
+        ${phoneContent}
+      </div>`;
+    grid.appendChild(card);
+  });
+</script>
+</body>
+</html>

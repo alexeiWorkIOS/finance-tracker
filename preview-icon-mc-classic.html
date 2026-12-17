@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — новая иконка MC Classic</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 24px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 900px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { font-size: 12.5px; color: #6b7280; margin: 0 0 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-bottom: 18px; }
+  .box { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 14px; text-align: center; }
+  .box img { display: block; margin: 0 auto; filter: drop-shadow(0 8px 14px rgba(15,23,42,.18)); }
+  .box span { display: block; margin-top: 8px; font-size: 10.5px; font-weight: 700; color: #6b7280; }
+  .dark { background: #0f172a; border-color: #1e293b; }
+  .dark span { color: #94a3b8; }
+  .circle-mask { width: 160px; height: 160px; border-radius: 50%; overflow: hidden; margin: 0 auto; box-shadow: 0 8px 14px rgba(15,23,42,.2); }
+  .circle-mask img { width: 160px; height: 160px; }
+  .squircle-mask { width: 160px; height: 160px; border-radius: 44px; overflow: hidden; margin: 0 auto; box-shadow: 0 8px 14px rgba(15,23,42,.2); }
+  .squircle-mask img { width: 160px; height: 160px; }
+</style>
+</head>
+<body>
+  <h1>MyCash — новая иконка «MC Classic»</h1>
+  <p>Проверка файлов после замены: favicon.svg, PNG всех размеров и maskable-иконка под круглую/скруглённую маску.</p>
+  <div class="row">
+    <div class="box"><img src="icons/favicon-512.png" width="180" height="180" alt=""><span>favicon-512 / icon-512</span></div>
+    <div class="box dark"><img src="icons/icon-192.png" width="180" height="180" alt=""><span>icon-192 на тёмном</span></div>
+    <div class="box"><img src="icons/favicon-180.png" width="120" height="120" alt=""><span>apple-touch 180</span></div>
+    <div class="box"><img src="icons/favicon-32.png" width="64" height="64" alt=""><span>favicon-32</span></div>
+  </div>
+  <div class="row">
+    <div class="box"><div class="circle-mask"><img src="icons/icon-maskable-512.png" alt=""></div><span>maskable · круглая маска</span></div>
+    <div class="box"><div class="squircle-mask"><img src="icons/icon-maskable-512.png" alt=""></div><span>maskable · скруглённая маска</span></div>
+    <div class="box dark"><img src="icons/favicon-32.png" width="32" height="32" alt=""><span>32 px на тёмном</span></div>
+    <div class="box dark"><img src="icons/favicon-32.png" width="22" height="22" alt=""><span>22 px</span></div>
+  </div>
+</body>
+</html>

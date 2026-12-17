@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash+ — 10 вариантов логотипа в шапке</title>
+<style>
+  :root {
+    --bg: #f3f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280;
+    --line: #e5e7eb; --field: #fff; --chip: #e5e7eb; --soft: #f9fafb;
+    --brand: #047857; --brand-soft: #d1fae5;
+    --accent: #2563eb; --red: #dc2626;
+    --r-xs: 8px; --r-sm: 10px; --r-md: 14px; --r-lg: 18px;
+  }
+  body[data-theme="dark"] {
+    --bg: #0f172a; --surface: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #334155; --field: #0f172a; --chip: #334155; --soft: #243044;
+    --brand: #34d399; --brand-soft: rgba(52, 211, 153, 0.16);
+    --accent: #60a5fa; --red: #f87171;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 52px; background: var(--bg); color: var(--text); max-width: 1320px; }
+  body[data-theme="dark"] { color-scheme: dark; }
+
+  .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
+  .page-head-main { min-width: 0; max-width: 860px; }
+  h1 { font-size: 21px; line-height: 1.2; letter-spacing: -0.3px; margin: 0 0 6px; }
+  h1 .plus { color: var(--brand); }
+  .lead { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .theme-switch { display: inline-flex; gap: 4px; background: var(--surface); padding: 4px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 8px 20px -12px rgba(15,23,42,.25); flex-shrink: 0; }
+  .theme-switch button { border: none; background: none; color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .theme-switch button.active { background: var(--chip); color: var(--text); }
+  .theme-switch svg { display: block; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; align-items: stretch; }
+  .variant { min-width: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 24px -16px rgba(15,23,42,.22); }
+  body[data-theme="dark"] .variant { box-shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 28px -16px rgba(0,0,0,.7); }
+  .variant-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; min-width: 0; }
+  .v-num { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--r-xs); background: var(--brand-soft); color: var(--brand); font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
+  .variant h2 { font-size: 14px; line-height: 1.25; margin: 0; letter-spacing: -0.15px; min-width: 0; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 7px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+  .v-desc { margin: 0 0 11px; font-size: 11.5px; line-height: 1.45; color: var(--muted); min-height: 50px; }
+
+  /* ===== мини-экран приложения: шапка как на главной ===== */
+  .phone { width: 100%; margin-top: auto; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 15px 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 18px -13px rgba(15,23,42,.22); }
+  body[data-theme="dark"] .phone { box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 10px 22px -14px rgba(0,0,0,.8); }
+  .top-bar.main-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 0 10px; min-height: 36px; }
+  .beta-badge { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px 4px 6px; border: none; border-radius: 999px; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; line-height: 1; white-space: nowrap; box-shadow: 0 4px 10px -2px rgba(220,38,38,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+  .beta-badge svg { width: 13px; height: 13px; display: block; flex-shrink: 0; }
+  .top-actions { justify-self: end; display: flex; align-items: center; gap: 8px; transform: translateY(5px); }
+  .header-icon-btn { width: 26px; height: 26px; flex-shrink: 0; padding: 0; border: none; background: none; border-radius: var(--r-xs); color: var(--text); display: grid; place-items: center; }
+  .header-icon-btn svg { width: 16px; height: 16px; display: block; }
+
+  .brand { position: relative; top: -5px; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
+  .wm { display: inline-block; line-height: 1; }
+
+  .tabs-preview { display: flex; align-items: center; gap: 5px; overflow: hidden; padding-top: 1px; opacity: .86; -webkit-mask-image: linear-gradient(90deg, #000 76%, transparent); mask-image: linear-gradient(90deg, #000 76%, transparent); }
+  .tabs-preview .tab { padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .tabs-preview .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.1); }
+  body[data-theme="dark"] .tabs-preview .tab.active { box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+
+  /* ===== 01. Классика+ ===== */
+  .logo-1 { gap: 4px; }
+  .logo-1 .wm { font-size: 27px; font-weight: 800; letter-spacing: -.4px; }
+  .logo-1 .m { background: linear-gradient(160deg, #f43f5e 0%, #dc2626 48%, #b91c1c 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 5px rgba(220,38,38,.3)); }
+  .logo-1 .rest { background: linear-gradient(100deg, #047857 0%, #059669 26%, #34d399 45%, #047857 70%, #059669 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 6px rgba(16,185,129,.22)); }
+  .logo-1 .plus-circle { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 800; line-height: 1; color: #fff; background: linear-gradient(145deg, #34d399, #047857); box-shadow: 0 4px 10px rgba(5,150,105,.32), inset 0 1px 0 rgba(255,255,255,.35); }
+  body[data-theme="dark"] .logo-1 .rest { background-image: linear-gradient(100deg, #34d399 0%, #6ee7b7 22%, #d1fae5 45%, #34d399 68%, #6ee7b7 100%); filter: drop-shadow(0 2px 8px rgba(52,211,153,.3)); }
+  body[data-theme="dark"] .logo-1 .plus-circle { background: linear-gradient(145deg, #6ee7b7, #059669); color: #06281f; }
+
+  /* ===== 02. Золотой плюс ===== */
+  .logo-2 { gap: 1px; }
+  .logo-2 .wm { font-size: 27px; font-weight: 800; letter-spacing: -.4px; }
+  .logo-2 .m { background: linear-gradient(160deg, #f43f5e 0%, #dc2626 48%, #b91c1c 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 5px rgba(220,38,38,.3)); }
+  .logo-2 .rest { background: linear-gradient(100deg, #047857 0%, #059669 26%, #34d399 45%, #047857 70%, #059669 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 6px rgba(16,185,129,.22)); }
+  .logo-2 .plus-glyph { font-size: 29px; font-weight: 800; line-height: 1; margin: -1px 0 0 -1px; background: linear-gradient(155deg, #fde68a 0%, #fbbf24 38%, #f59e0b 62%, #b45309 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 6px rgba(217,119,6,.38)); }
+  body[data-theme="dark"] .logo-2 .rest { background-image: linear-gradient(100deg, #34d399 0%, #6ee7b7 22%, #d1fae5 45%, #34d399 68%, #6ee7b7 100%); filter: drop-shadow(0 2px 8px rgba(52,211,153,.3)); }
+  body[data-theme="dark"] .logo-2 .plus-glyph { background-image: linear-gradient(155deg, #fef3c7 0%, #fde68a 35%, #fbbf24 62%, #f59e0b 100%); }
+
+  /* ===== 03. Монета Plus ===== */
+  .logo-3 { gap: 6px; }
+  .coin { position: relative; width: 27px; height: 27px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 32% 25%, #fef3c7 0%, #fbbf24 40%, #d97706 74%, #92400e 100%); box-shadow: 0 4px 10px rgba(180,83,9,.32), inset 0 1px 0 rgba(255,255,255,.55); }
+  .coin::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; border: 1px solid rgba(120,53,15,.35); }
+  .coin b { position: relative; font-size: 17px; font-weight: 900; line-height: 1; color: #78350f; transform: translateY(-1px); text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+  .logo-3 .wm { font-size: 23px; font-weight: 800; letter-spacing: -.35px; color: var(--text); }
+  .logo-3 .plus { margin-left: -1px; font-weight: 900; background: linear-gradient(160deg, #d97706, #b45309 55%, #92400e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  body[data-theme="dark"] .logo-3 .plus { background-image: linear-gradient(160deg, #fde68a, #fbbf24 55%, #f59e0b); }
+
+  /* ===== 04. Щит Plus ===== */
+  .logo-4 { gap: 6px; }
+  .shield-ico { width: 27px; height: 27px; display: block; flex-shrink: 0; filter: drop-shadow(0 4px 8px rgba(5,150,105,.3)); }
+  .logo-4 .wm { font-size: 23px; font-weight: 800; letter-spacing: -.35px; background: linear-gradient(100deg, #0f766e 0%, #0891b2 48%, #047857 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 6px rgba(8,145,178,.18)); }
+  body[data-theme="dark"] .logo-4 .wm { background-image: linear-gradient(100deg, #5eead4 0%, #7dd3fc 50%, #6ee7b7 100%); filter: drop-shadow(0 2px 8px rgba(125,211,252,.25)); }
+
+  /* ===== 05. Монограмма M+ ===== */
+  .logo-5 { gap: 6px; }
+  .mono-mark { position: relative; width: 28px; height: 28px; flex-shrink: 0; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 1px; background: linear-gradient(145deg, #292524, #0c0a09 65%); border: 1px solid rgba(251,191,36,.5); box-shadow: 0 4px 10px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.14); }
+  .mono-mark b { font-size: 16px; font-weight: 900; line-height: 1; transform: translateY(-1px); background: linear-gradient(160deg, #fde68a, #f59e0b 60%, #b45309); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  .mono-mark i { font-style: normal; font-size: 11px; font-weight: 900; line-height: 1; color: #fbbf24; transform: translateY(-4px); margin-left: -1px; }
+  .logo-5 .wm { font-size: 23px; font-weight: 800; letter-spacing: -.35px; background: linear-gradient(100deg, #78350f 0%, #b45309 42%, #d97706 70%, #92400e 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 5px rgba(180,83,9,.18)); }
+  body[data-theme="dark"] .logo-5 .wm { background-image: linear-gradient(100deg, #fde68a 0%, #fbbf24 42%, #f59e0b 70%, #fde68a 100%); filter: drop-shadow(0 2px 7px rgba(251,191,36,.3)); }
+
+  /* ===== 06. Неон Plus ===== */
+  .logo-6 { gap: 5px; }
+  .neon-mark { width: 27px; height: 27px; flex-shrink: 0; border-radius: 9px; display: grid; place-items: center; font-size: 19px; font-weight: 800; line-height: 1; color: #22d3ee; background: radial-gradient(circle at 30% 20%, #1e3a8a, #0b1220 70%); border: 1px solid rgba(56,189,248,.55); box-shadow: 0 0 14px rgba(56,189,248,.4), inset 0 0 10px rgba(56,189,248,.18); text-shadow: 0 0 8px rgba(34,211,238,.9); transform: translateY(-1px); }
+  .logo-6 .wm { font-size: 23px; font-weight: 800; letter-spacing: -.35px; background: linear-gradient(100deg, #1d4ed8 0%, #0284c7 40%, #7c3aed 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 6px rgba(37,99,235,.22)); }
+  body[data-theme="dark"] .logo-6 .wm { background-image: linear-gradient(100deg, #60a5fa 0%, #22d3ee 45%, #c4b5fd 100%); filter: drop-shadow(0 2px 8px rgba(56,189,248,.35)); }
+
+  /* ===== 07. Корона Plus ===== */
+  .logo-7 { gap: 4px; }
+  .crown-badge { width: 25px; height: 25px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; color: #1c1917; background: linear-gradient(145deg, #fde68a, #f59e0b 55%, #b45309); box-shadow: 0 4px 10px rgba(180,83,9,.32), inset 0 1px 0 rgba(255,255,255,.5); }
+  .crown-badge svg { display: block; }
+  .logo-7 .wm { font-size: 23px; font-weight: 800; letter-spacing: -.4px; }
+  .logo-7 .m { background: linear-gradient(160deg, #f43f5e 0%, #dc2626 48%, #b91c1c 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 5px rgba(220,38,38,.3)); }
+  .logo-7 .rest { background: linear-gradient(100deg, #047857 0%, #059669 26%, #34d399 45%, #047857 70%, #059669 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 6px rgba(16,185,129,.22)); }
+  .logo-7 .plus-glyph { font-size: 25px; font-weight: 800; line-height: 1; margin-left: -1px; background: linear-gradient(155deg, #fde68a 0%, #fbbf24 38%, #f59e0b 62%, #b45309 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 6px rgba(217,119,6,.35)); }
+  body[data-theme="dark"] .logo-7 .rest { background-image: linear-gradient(100deg, #34d399 0%, #6ee7b7 22%, #d1fae5 45%, #34d399 68%, #6ee7b7 100%); filter: drop-shadow(0 2px 8px rgba(52,211,153,.3)); }
+  body[data-theme="dark"] .logo-7 .plus-glyph { background-image: linear-gradient(155deg, #fef3c7 0%, #fde68a 35%, #fbbf24 62%, #f59e0b 100%); }
+
+  /* ===== 08. Сияние ===== */
+  .logo-8 { gap: 3px; }
+  .logo-8 .wm { font-size: 25px; font-weight: 800; letter-spacing: -.4px; }
+  .logo-8 .m { background: linear-gradient(160deg, #f43f5e 0%, #dc2626 48%, #b91c1c 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 5px rgba(220,38,38,.3)); }
+  .logo-8 .rest { background: linear-gradient(100deg, #047857 0%, #059669 26%, #34d399 45%, #047857 70%, #059669 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 2px 6px rgba(16,185,129,.22)); }
+  .spark-wrap { position: relative; display: flex; align-items: center; margin-left: -1px; }
+  .spark-ico { width: 19px; height: 19px; display: block; filter: drop-shadow(0 2px 5px rgba(217,119,6,.32)); }
+  .spark-wrap::after { content: "✦"; position: absolute; right: -4px; top: -5px; font-size: 7px; line-height: 1; color: #34d399; }
+  body[data-theme="dark"] .logo-8 .rest { background-image: linear-gradient(100deg, #34d399 0%, #6ee7b7 22%, #d1fae5 45%, #34d399 68%, #6ee7b7 100%); filter: drop-shadow(0 2px 8px rgba(52,211,153,.3)); }
+
+  /* ===== 09. Стекло ===== */
+  .logo-9 { top: -3px; }
+  .glass-pill { display: inline-flex; align-items: center; gap: 1px; padding: 5px 7px 5px 11px; border-radius: 999px; background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.55)); border: 1px solid rgba(15,23,42,.09); box-shadow: 0 4px 12px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.9); backdrop-filter: blur(10px); }
+  .glass-pill .my { font-size: 20px; font-weight: 600; line-height: 1; letter-spacing: -.3px; color: var(--muted); }
+  .glass-pill .cash { font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: -.4px; color: var(--text); }
+  .glass-pill .plus-mini { width: 19px; height: 19px; flex-shrink: 0; margin-left: 5px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 800; line-height: 1; color: #fff; background: linear-gradient(145deg, #34d399, #047857); box-shadow: 0 3px 7px rgba(5,150,105,.3); }
+  body[data-theme="dark"] .glass-pill { background: linear-gradient(135deg, rgba(51,65,85,.8), rgba(30,41,59,.55)); border-color: rgba(148,163,184,.24); box-shadow: 0 4px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.09); }
+  body[data-theme="dark"] .glass-pill .plus-mini { background: linear-gradient(145deg, #6ee7b7, #059669); color: #06281f; }
+
+  /* ===== 10. Минимал ===== */
+  .logo-10 { gap: 2px; }
+  .logo-10 .wm { font-size: 24px; letter-spacing: -.5px; }
+  .logo-10 .my { font-weight: 500; color: var(--muted); }
+  .logo-10 .cash { font-weight: 800; color: var(--text); }
+  .logo-10 .plus-min { font-size: 26px; font-weight: 700; line-height: 1; margin-left: 1px; color: var(--brand); }
+
+  .foot { margin: 22px auto 0; max-width: 860px; color: var(--muted); font-size: 11.5px; line-height: 1.5; text-align: center; }
+  .foot b { color: var(--text); }
+</style>
+</head>
+<body data-theme="light">
+
+  <div class="page-head">
+    <div class="page-head-main">
+      <h1>MyCash<span class="plus">+</span> — 10 вариантов логотипа в шапке</h1>
+      <p class="lead">Каждый вариант показан в настоящей шапке главного экрана: бета-бейдж слева, логотип по центру, кнопки профиля, скрытия сумм и уведомлений справа. Переключите тему, чтобы проверить, как логотип читается на светлом и тёмном фоне.</p>
+    </div>
+    <div class="theme-switch" role="group" aria-label="Тема">
+      <button type="button" id="theme-light" class="active"><span data-icon="sun" data-icon-size="14"></span>Светлая</button>
+      <button type="button" id="theme-dark"><span data-icon="moon" data-icon-size="14"></span>Тёмная</button>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- 01 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">01</span><h2>Классика+</h2><span class="v-tag">минимальные изменения</span></div>
+      <p class="v-desc">Текущий словесный знак MyCash и изумрудный круг с плюсом. Бренд легко узнать, а плюс сразу отделяет подписку.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-1"><span class="wm"><span class="m">M</span><span class="rest">yCash</span></span><span class="plus-circle" aria-hidden="true">+</span></div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">02</span><h2>Золотой плюс</h2><span class="v-tag">премиальный акцент</span></div>
+      <p class="v-desc">Тот же узнаваемый MyCash, но плюс — крупный, золотой, с тёплым свечением. Намёк на премиум без смены привычных цветов.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-2"><span class="wm"><span class="m">M</span><span class="rest">yCash</span></span><span class="plus-glyph" aria-hidden="true">+</span></div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">03</span><h2>Монета Plus</h2><span class="v-tag">финансовая метафора</span></div>
+      <p class="v-desc">Золотая монета с плюсом заменяет значок и работает как эмблема. Словесный знак MyCash+ — спокойный, под цвет темы.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-3"><span class="coin" aria-hidden="true"><b>+</b></span><span class="wm">MyCash<span class="plus">+</span></span></div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">04</span><h2>Щит Plus</h2><span class="v-tag">надёжность</span></div>
+      <p class="v-desc">Изумрудно-синий щит с плюсом: подписка как защита и порядок в финансах. Слово MyCash+ — в бирюзово-синем градиенте.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-4">
+            <svg class="shield-ico" viewBox="0 0 28 28" aria-hidden="true">
+              <defs><linearGradient id="sh4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".5" stop-color="#059669"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs>
+              <path d="M14 1.8 24.2 5.6v7.1c0 6.3-4.1 10.8-10.2 13.2C7.9 23.5 3.8 19 3.8 12.7V5.6L14 1.8Z" fill="url(#sh4)"/>
+              <path d="M14 1.8 24.2 5.6v7.1c0 6.3-4.1 10.8-10.2 13.2C7.9 23.5 3.8 19 3.8 12.7V5.6L14 1.8Z" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/>
+              <path d="M14 8.5v10M9 13.5h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <span class="wm">MyCash+</span>
+          </div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">05</span><h2>Монограмма M+</h2><span class="v-tag">премиум-класс</span></div>
+      <p class="v-desc">Графитовая плашка с золотой монограммой M+ и тёплым бронзово-золотым словом MyCash+. Перекликается с экраном Премиум.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-5"><span class="mono-mark" aria-hidden="true"><b>M</b><i>+</i></span><span class="wm">MyCash+</span></div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">06</span><h2>Неон Plus</h2><span class="v-tag">техно и контраст</span></div>
+      <p class="v-desc">Тёмный чип с неоновым плюсом и сине-фиолетовый градиент слова. Заметно выделяется в шапке в обеих темах.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-6"><span class="neon-mark" aria-hidden="true">+</span><span class="wm">MyCash+</span></div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">07</span><h2>Корона Plus</h2><span class="v-tag">статус</span></div>
+      <p class="v-desc">Золотая корона в фирменной плашке и классический зелёный MyCash+. Прямое указание на премиум-статус без перегруза.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-7"><span class="crown-badge" aria-hidden="true"><span data-icon="crown" data-icon-size="16"></span></span><span class="wm"><span class="m">M</span><span class="rest">yCash</span></span><span class="plus-glyph" aria-hidden="true">+</span></div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">08</span><h2>Сияние</h2><span class="v-tag">лёгкость и магия</span></div>
+      <p class="v-desc">Вместо плюса — четырёхлучевая искра с маленькой искоркой. Мягко намекает на особый статус без лишнего золота.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-8">
+            <span class="wm"><span class="m">M</span><span class="rest">yCash</span></span>
+            <span class="spark-wrap" aria-hidden="true">
+              <svg class="spark-ico" viewBox="0 0 24 24">
+                <defs><linearGradient id="sp8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+                <path d="M12 1.7c.9 5.8 4.5 9.4 10.3 10.3-5.8.9-9.4 4.5-10.3 10.3C11.1 16.5 7.5 12.9 1.7 12 7.5 11.1 11.1 7.5 12 1.7Z" fill="url(#sp8)"/>
+              </svg>
+            </span>
+          </div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+    <!-- 09 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">09</span><h2>Стекло</h2><span class="v-tag">современное приложение</span></div>
+      <p class="v-desc">Слово MyCash+ в полупрозрачной пилюле: My легче, Cash жирнее, плюс — в изумрудном кружке. Аккуратно и дорого.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-9"><span class="glass-pill"><span class="my">My</span><span class="cash">Cash</span><span class="plus-mini" aria-hidden="true">+</span></span></div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="variant">
+      <div class="variant-head"><span class="v-num">10</span><h2>Минимал</h2><span class="v-tag">чистая типографика</span></div>
+      <p class="v-desc">Без иконок и градиентов: My — легче, Cash — жирнее, плюс — фирменного цвета. Максимально спокойный и универсальный вариант.</p>
+      <div class="phone">
+        <div class="top-bar main-top">
+          <button class="beta-badge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Важно</span></button>
+          <div class="brand logo-10"><span class="wm"><span class="my">My</span><span class="cash">Cash</span></span><span class="plus-min" aria-hidden="true">+</span></div>
+          <div class="top-actions">
+            <button class="header-icon-btn" type="button" aria-label="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
+            <button class="header-icon-btn" type="button" aria-label="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
+          </div>
+        </div>
+        <div class="tabs-preview"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="foot"><b>Дальше:</b> выбранный вариант перенесу в шапку приложения и при необходимости добавлю компактную версию для узких экранов. Пока это макет — код приложения не менял.</p>
+
+  <script src="icons/icons.js"></script>
+  <script>
+    if (window.hydrateIcons) window.hydrateIcons();
+
+    function setTheme(name) {
+      document.body.dataset.theme = name;
+      document.getElementById("theme-light").classList.toggle("active", name === "light");
+      document.getElementById("theme-dark").classList.toggle("active", name === "dark");
+    }
+    document.getElementById("theme-light").onclick = function () { setTheme("light"); };
+    document.getElementById("theme-dark").onclick = function () { setTheme("dark"); };
+  </script>
+</body>
+</html>

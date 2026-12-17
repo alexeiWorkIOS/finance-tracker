@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — 10 вариантов иконки приложения</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 52px; background: #e9edf2; color: #1f2937; max-width: 1180px; }
+  h1 { font-size: 20px; letter-spacing: -.2px; margin: 0 0 5px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 18px; max-width: 820px; }
+  .lead b { color: #374151; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+  .card-head { display: flex; align-items: baseline; gap: 8px; }
+  .card-head .num { width: 22px; height: 22px; flex-shrink: 0; display: grid; place-items: center; border-radius: 7px; background: #d1fae5; color: #047857; font-size: 10.5px; font-weight: 800; align-self: center; }
+  .card-head h2 { font-size: 14.5px; margin: 0; }
+  .card-head .tag { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+  .card-desc { font-size: 11.5px; line-height: 1.45; color: #6b7280; margin: 0 0 2px; min-height: 34px; }
+
+  .showcase { display: flex; align-items: center; gap: 16px; padding: 13px; border-radius: 16px; background: #f3f5f8; border: 1px solid #e8ecf1; }
+  .icon-big { width: 112px; height: 112px; flex-shrink: 0; filter: drop-shadow(0 10px 16px rgba(15, 23, 42, .18)); }
+  .icon-big svg { display: block; width: 100%; height: 100%; }
+  .sizes { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+  .size-row { display: flex; align-items: center; gap: 10px; }
+  .size-row .ico { flex-shrink: 0; display: block; filter: drop-shadow(0 3px 5px rgba(15, 23, 42, .16)); }
+  .size-row .ico svg { display: block; width: 100%; height: 100%; }
+  .size-row span { font-size: 10px; font-weight: 700; color: #94a3b8; }
+  .dark-strip { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 8px 12px; border-radius: 12px; background: #0f172a; }
+  .dark-strip .ico { width: 38px; height: 38px; flex-shrink: 0; }
+  .dark-strip .ico svg { display: block; width: 100%; height: 100%; }
+  .dark-strip span { font-size: 10.5px; color: #94a3b8; line-height: 1.35; }
+  .dark-strip b { color: #e2e8f0; display: block; font-size: 11px; }
+
+  .footnote { margin-top: 18px; font-size: 11.5px; line-height: 1.5; color: #6b7280; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 11px 13px; }
+  .footnote b { color: #374151; }
+</style>
+</head>
+<body>
+  <h1>MyCash — 10 вариантов иконки приложения</h1>
+  <p class="lead">Квадратные адаптивные иконки <b>512×512</b> в стиле нынешнего бренда: тёмный графит, мятно-изумрудные акценты и золотая монета. На каждой карточке иконка показана крупно и в реальных размерах <b>48 / 32 / 22 px</b>, а внизу — на тёмной плашке. Скажи номер — подготовлю <b>favicon.svg, icon-192, icon-512, maskable-512 и apple-touch-icon</b>.</p>
+  <div class="grid" id="grid"></div>
+  <div class="footnote"><b>Что дальше:</b> выбери номер (или сочетание деталей из разных вариантов) — соберу финальную иконку, обновлю файлы в <b>icons/</b>, <b>manifest.json</b> и <b>index.html</b>. Можно также сделать отдельную монохромную версию для уведомлений Android.</div>
+
+<script>
+  const icons = [
+    {
+      title: "MC Classic",
+      tag: "тёмная · монограмма",
+      desc: "Обновлённая классика: графитовый фон с изумрудным свечением, крупная монограмма MC мятным градиентом и золотая монета с плюсом.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i1bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#131d24"/><stop offset=".52" stop-color="#0c1715"/><stop offset="1" stop-color="#06251c"/></linearGradient>
+          <radialGradient id="i1glow" cx=".82" cy=".12" r=".72"><stop offset="0" stop-color="#34d399" stop-opacity=".46"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+          <linearGradient id="i1mc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d1fae5"/><stop offset=".5" stop-color="#6ee7b7"/><stop offset="1" stop-color="#10b981"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i1bg)"/>
+        <rect width="512" height="512" rx="116" fill="url(#i1glow)"/>
+        <rect x="7" y="7" width="498" height="498" rx="110" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="4"/>
+        <text x="256" y="342" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="218" font-weight="800" letter-spacing="-16" fill="url(#i1mc)">MC</text>
+        <circle cx="394" cy="112" r="36" fill="#fbbf24" stroke="#f59e0b" stroke-width="6"/>
+        <path d="M380 112h28M394 98v28" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      title: "Кошелёк",
+      tag: "градиент · изумруд",
+      desc: "Сочный изумрудный градиент, белый бумажник с мятной картой внутри, золотая застёжка и монетка сверху. Дружелюбно и понятно с первого взгляда.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i2bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".45" stop-color="#10b981"/><stop offset="1" stop-color="#047857"/></linearGradient>
+          <linearGradient id="i2body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6fff7"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i2bg)"/>
+        <circle cx="430" cy="86" r="176" fill="#fff" opacity=".08"/>
+        <rect x="140" y="130" width="244" height="132" rx="42" fill="#6ee7b7" transform="rotate(-6 262 196)"/>
+        <rect x="104" y="178" width="304" height="206" rx="56" fill="url(#i2body)"/>
+        <rect x="104" y="178" width="304" height="206" rx="56" fill="none" stroke="#d1fae5" stroke-width="5"/>
+        <rect x="308" y="240" width="100" height="84" rx="32" fill="#0f766e"/>
+        <circle cx="358" cy="282" r="21" fill="#fbbf24"/>
+        <circle cx="358" cy="282" r="8" fill="#b45309" opacity=".55"/>
+        <circle cx="138" cy="128" r="27" fill="#fde68a"/>
+        <path d="M138 115v26M125 128h26" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      title: "Золотая монета",
+      tag: "тёмная · монета",
+      desc: "Тёмно-синий фон и большая золотая монета с тиснёной буквой M, бликами и мятной искрой. Классическая финансовая метафора, хорошо читается в маленьком размере.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i3bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1729"/><stop offset=".55" stop-color="#14233d"/><stop offset="1" stop-color="#0a1322"/></linearGradient>
+          <radialGradient id="i3glow" cx=".22" cy=".12" r=".7"><stop offset="0" stop-color="#fbbf24" stop-opacity=".28"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+          <linearGradient id="i3coin" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".4" stop-color="#fbbf24"/><stop offset="1" stop-color="#c2710c"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i3bg)"/>
+        <rect width="512" height="512" rx="116" fill="url(#i3glow)"/>
+        <circle cx="256" cy="262" r="154" fill="#78350f" opacity=".45"/>
+        <circle cx="256" cy="256" r="152" fill="url(#i3coin)"/>
+        <circle cx="256" cy="256" r="126" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="9"/>
+        <text x="256" y="318" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="164" font-weight="900" fill="#1e293b" opacity=".84">M</text>
+        <path d="M122 214a152 152 0 0 1 88-88" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="392" cy="128" r="21" fill="#6ee7b7"/>
+      </svg>`
+    },
+    {
+      title: "Рост графика",
+      tag: "тёмная · биржа",
+      desc: "Тёмный графитово-изумрудный фон, столбцы роста и яркая восходящая стрелка с золотым наконечником. Сразу считывается как инвестиции и рост накоплений.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i4bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1724"/><stop offset=".55" stop-color="#0b2c2b"/><stop offset="1" stop-color="#06231e"/></linearGradient>
+          <radialGradient id="i4glow" cx=".82" cy=".14" r=".65"><stop offset="0" stop-color="#34d399" stop-opacity=".32"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i4bg)"/>
+        <rect width="512" height="512" rx="116" fill="url(#i4glow)"/>
+        <rect x="118" y="302" width="56" height="112" rx="20" fill="#34d399" opacity=".24"/>
+        <rect x="204" y="258" width="56" height="156" rx="20" fill="#34d399" opacity=".34"/>
+        <rect x="290" y="212" width="56" height="202" rx="20" fill="#34d399" opacity=".46"/>
+        <rect x="376" y="164" width="56" height="250" rx="20" fill="#6ee7b7" opacity=".32"/>
+        <path d="M112 372 L204 280 L266 322 L378 196" fill="none" stroke="#eafff7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="406,166 394,228 344,184" fill="#fbbf24"/>
+        <circle cx="140" cy="148" r="17" fill="#fbbf24" opacity=".92"/>
+      </svg>`
+    },
+    {
+      title: "Карта с плюсом",
+      tag: "градиент · финтех",
+      desc: "Бирюзово-синий градиент, белая банковская карта под лёгким наклоном, золотой чип, цветные круги платёжной системы и крупный мятный плюс в углу.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i5bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset=".5" stop-color="#0e7490"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+          <linearGradient id="i5card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dff3ff"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i5bg)"/>
+        <circle cx="84" cy="82" r="160" fill="#fff" opacity=".07"/>
+        <g transform="rotate(-9 256 266)">
+          <rect x="78" y="164" width="356" height="220" rx="46" fill="#062c3a" opacity=".35"/>
+          <rect x="78" y="158" width="356" height="220" rx="46" fill="url(#i5card)"/>
+          <rect x="78" y="158" width="356" height="220" rx="46" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="4"/>
+          <rect x="126" y="210" width="68" height="52" rx="12" fill="#fbbf24"/>
+          <path d="M148 210v52M172 210v52M126 236h68" stroke="#d97706" stroke-width="4" opacity=".55"/>
+          <rect x="126" y="304" width="136" height="20" rx="10" fill="#64748b" opacity=".42"/>
+          <circle cx="346" cy="332" r="23" fill="#f472b6" opacity=".9"/>
+          <circle cx="380" cy="332" r="23" fill="#fbbf24" opacity=".92"/>
+        </g>
+        <circle cx="394" cy="144" r="74" fill="#34d399" stroke="#065f46" stroke-width="10"/>
+        <path d="M358 144h72M394 108v72" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      title: "Лента M",
+      tag: "яркая · буква M",
+      desc: "Ярко-изумрудный фон и крупная бело-мятная буква M из мягкой ленты с округлыми краями. Минималистично, узнаваемо и отлично масштабируется до 22 пикселей.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i6bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#059669"/><stop offset=".5" stop-color="#10b981"/><stop offset="1" stop-color="#047857"/></linearGradient>
+          <linearGradient id="i6m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d1fae5"/></linearGradient>
+          <radialGradient id="i6glow" cx=".5" cy=".2" r=".7"><stop offset="0" stop-color="#a7f3d0" stop-opacity=".35"/><stop offset="1" stop-color="#a7f3d0" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i6bg)"/>
+        <rect width="512" height="512" rx="116" fill="url(#i6glow)"/>
+        <path d="M104 374 V186 Q104 154 134 154 Q152 154 166 172 L256 294 L346 172 Q360 154 378 154 Q408 154 408 186 V374" fill="none" stroke="#034e3a" stroke-opacity=".28" stroke-width="60" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 8)"/>
+        <path d="M104 374 V186 Q104 154 134 154 Q152 154 166 172 L256 294 L346 172 Q360 154 378 154 Q408 154 408 186 V374" fill="none" stroke="url(#i6m)" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="396" cy="112" r="25" fill="#fbbf24"/>
+      </svg>`
+    },
+    {
+      title: "Стопка монет",
+      tag: "тёмная · накопления",
+      desc: "Три золотые монеты друг на друге на глубоком изумрудном фоне, тиснёный знак на верхней монете и искры. Прямая ассоциация с копилкой и накоплениями.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i7bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06382c"/><stop offset=".55" stop-color="#065f46"/><stop offset="1" stop-color="#052e23"/></linearGradient>
+          <radialGradient id="i7glow" cx=".5" cy=".18" r=".68"><stop offset="0" stop-color="#6ee7b7" stop-opacity=".32"/><stop offset="1" stop-color="#6ee7b7" stop-opacity="0"/></radialGradient>
+          <linearGradient id="i7coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i7bg)"/>
+        <rect width="512" height="512" rx="116" fill="url(#i7glow)"/>
+        <ellipse cx="256" cy="372" rx="122" ry="43" fill="#a16207"/>
+        <rect x="134" y="338" width="244" height="34" fill="#ca8a04"/>
+        <ellipse cx="256" cy="338" rx="122" ry="43" fill="url(#i7coin)"/>
+        <ellipse cx="256" cy="324" rx="122" ry="43" fill="#a16207"/>
+        <rect x="134" y="290" width="244" height="34" fill="#ca8a04"/>
+        <ellipse cx="256" cy="290" rx="122" ry="43" fill="url(#i7coin)"/>
+        <ellipse cx="256" cy="276" rx="122" ry="43" fill="#a16207"/>
+        <rect x="134" y="242" width="244" height="34" fill="#d18b06"/>
+        <ellipse cx="256" cy="242" rx="122" ry="43" fill="url(#i7coin)"/>
+        <ellipse cx="256" cy="242" rx="90" ry="29" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="6"/>
+        <text x="256" y="264" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="74" font-weight="800" fill="#78350f" opacity=".8">₽</text>
+        <circle cx="392" cy="142" r="18" fill="#fff" opacity=".85"/>
+        <path d="M392 126v32M376 142h32" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="118" cy="186" r="10" fill="#6ee7b7" opacity=".8"/>
+      </svg>`
+    },
+    {
+      title: "Рубль",
+      tag: "светлая · знак ₽",
+      desc: "Светлая мятная иконка с крупным тёмно-зелёным знаком рубля и золотой монетой. Локально, свежо и хорошо выделяется среди тёмных иконок на экране телефона.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i8bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0fdf4"/><stop offset=".5" stop-color="#a7f3d0"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+          <linearGradient id="i8glyph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#065f46"/><stop offset="1" stop-color="#022c22"/></linearGradient>
+          <linearGradient id="i8coin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i8bg)"/>
+        <rect x="7" y="7" width="498" height="498" rx="110" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4"/>
+        <circle cx="404" cy="118" r="150" fill="#fff" opacity=".28"/>
+        <text x="238" y="368" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="318" font-weight="800" fill="#064e3b" opacity=".18" transform="translate(6 10)">₽</text>
+        <text x="238" y="368" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="318" font-weight="800" fill="url(#i8glyph)">₽</text>
+        <circle cx="392" cy="138" r="48" fill="url(#i8coin)" stroke="#fff" stroke-opacity=".5" stroke-width="6"/>
+        <circle cx="392" cy="138" r="31" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5"/>
+        <path d="M392 122v32M378 138h28" stroke="#92400e" stroke-width="7" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      title: "Стеклянный шар",
+      tag: "тёмная · 3D-глянец",
+      desc: "Глубокий сине-зелёный фон и объёмный мятный шар с бликом, внутри — белая буква M. Современно и «дорого», перекликается с космическими темами приложения.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i9bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071a24"/><stop offset=".55" stop-color="#0a2f36"/><stop offset="1" stop-color="#05141d"/></linearGradient>
+          <radialGradient id="i9glow" cx=".5" cy=".48" r=".6"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".28"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>
+          <radialGradient id="i9orb" cx=".34" cy=".28" r=".78"><stop offset="0" stop-color="#f0fdfa"/><stop offset=".24" stop-color="#99f6e4"/><stop offset=".55" stop-color="#2dd4bf"/><stop offset=".82" stop-color="#0f766e"/><stop offset="1" stop-color="#064e3b"/></radialGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i9bg)"/>
+        <rect width="512" height="512" rx="116" fill="url(#i9glow)"/>
+        <circle cx="256" cy="256" r="170" fill="none" stroke="#5eead4" stroke-opacity=".22" stroke-width="8"/>
+        <circle cx="256" cy="256" r="152" fill="url(#i9orb)"/>
+        <ellipse cx="198" cy="182" rx="74" ry="36" fill="#fff" opacity=".34" transform="rotate(-28 198 182)"/>
+        <text x="256" y="326" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="164" font-weight="900" fill="#042f2e" opacity=".32" transform="translate(0 8)">M</text>
+        <text x="256" y="326" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="164" font-weight="900" fill="#ffffff" opacity=".94">M</text>
+        <path d="M402 116l7 18 18 7-18 7-7 18-7-18-18-7 18-7z" fill="#fbbf24"/>
+      </svg>`
+    },
+    {
+      title: "Неон",
+      tag: "тёмная · минимал",
+      desc: "Почти чёрный фон, тонкая неоновая рамка и светящаяся мятная буква M контуром. Самый лаконичный вариант, хорошо смотрится на тёмных экранах и в стиле киберпанк.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="i10bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c0f14"/><stop offset=".55" stop-color="#08090d"/><stop offset="1" stop-color="#071510"/></linearGradient>
+          <radialGradient id="i10glow" cx=".5" cy=".52" r=".6"><stop offset="0" stop-color="#34d399" stop-opacity=".22"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+          <filter id="i10blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#i10bg)"/>
+        <rect width="512" height="512" rx="116" fill="url(#i10glow)"/>
+        <rect x="14" y="14" width="484" height="484" rx="102" fill="none" stroke="#5eead4" stroke-opacity=".32" stroke-width="6"/>
+        <path d="M112 366 V204 Q112 170 142 170 Q160 170 176 192 L256 292 L336 192 Q352 170 370 170 Q400 170 400 204 V366" fill="none" stroke="#34d399" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" opacity=".7" filter="url(#i10blur)"/>
+        <path d="M112 366 V204 Q112 170 142 170 Q160 170 176 192 L256 292 L336 192 Q352 170 370 170 Q400 170 400 204 V366" fill="none" stroke="#a7f3d0" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="396" cy="122" r="19" fill="#fbbf24"/>
+        <path d="M96 392h320" stroke="#5eead4" stroke-opacity=".28" stroke-width="6" stroke-linecap="round"/>
+      </svg>`
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  icons.forEach((it, i) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-head"><span class="num">${i + 1}</span><h2>${it.title}</h2><span class="tag">${it.tag}</span></div>
+      <p class="card-desc">${it.desc}</p>
+      <div class="showcase">
+        <div class="icon-big">${it.svg}</div>
+        <div class="sizes">
+          <div class="size-row"><span class="ico" style="width:48px;height:48px">${it.svg}</span><span>48 px</span></div>
+          <div class="size-row"><span class="ico" style="width:32px;height:32px">${it.svg}</span><span>32 px</span></div>
+          <div class="size-row"><span class="ico" style="width:22px;height:22px">${it.svg}</span><span>22 px</span></div>
+        </div>
+      </div>
+      <div class="dark-strip">
+        <span class="ico">${it.svg}</span>
+        <span><b>На тёмной плашке</b>Проверка, как иконка смотрится на экране телефона</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+</script>
+</body>
+</html>

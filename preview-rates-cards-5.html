@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — курсы валют: 5 вариантов плашки</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 24px 16px 48px; background: #e9edf2; color: #1f2937; max-width: 1240px; }
+  h1 { font-size: 21px; letter-spacing: -.3px; margin: 0 0 5px; }
+  h1 span { color: #059669; }
+  .lead { font-size: 12.5px; line-height: 1.55; color: #6b7280; margin: 0 0 20px; max-width: 860px; }
+  .lead b { color: #374151; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; align-items: start; }
+  .variant { background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; padding: 15px 15px 16px; }
+  .v-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .v-num { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: #d1fae5; color: #047857; font-size: 11px; font-weight: 800; }
+  .v-head h2 { font-size: 15px; margin: 0; letter-spacing: -.2px; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .v-desc { font-size: 11.5px; line-height: 1.5; color: #6b7280; margin: 0 0 12px; min-height: 50px; }
+  .v-desc b { color: #374151; }
+
+  /* ── телефон ─────────────────────────────────────────── */
+  .phone {
+    width: 340px; max-width: 100%; margin: 0 auto; padding: 12px 12px 14px;
+    border-radius: 28px; background: var(--bg); border: 1px solid var(--line);
+    box-shadow: 0 18px 34px -22px rgba(15, 23, 42, .45);
+    --bg: #f3f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280;
+    --line: #e5e7eb; --soft: #f9fafb;
+    --mint: #10b981; --mint-deep: #047857; --mint-soft: #d1fae5;
+    --gold: #fbbf24; --gold-deep: #b45309;
+  }
+  .phone.dark, .dark-box {
+    --bg: #0b1220; --surface: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+    --line: #334155; --soft: #243044;
+    --mint: #34d399; --mint-deep: #6ee7b7; --mint-soft: rgba(52, 211, 153, .16);
+    --gold: #fbbf24; --gold-deep: #fcd34d;
+  }
+  .p-top { display: flex; align-items: center; justify-content: space-between; padding: 1px 2px 9px; }
+  .p-brand { font-size: 15px; font-weight: 800; letter-spacing: -.3px; color: var(--mint-deep); display: flex; align-items: center; gap: 4px; }
+  .p-brand small { font-size: 6.5px; font-weight: 800; letter-spacing: .05em; color: var(--mint-deep); background: var(--mint-soft); border-radius: 4px; padding: 1px 3px; }
+  .p-actions { display: flex; gap: 6px; }
+  .p-icon { width: 27px; height: 27px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--muted); }
+  .p-icon svg { width: 13px; height: 13px; }
+
+  .p-balance {
+    position: relative; overflow: hidden; border-radius: 18px; padding: 13px 14px 12px;
+    background:
+      radial-gradient(300px 160px at 0% -20%, rgba(37, 99, 235, .11), transparent 65%),
+      radial-gradient(260px 150px at 100% 120%, rgba(16, 185, 129, .13), transparent 65%),
+      var(--surface);
+    border: 1px solid var(--line); box-shadow: 0 2px 5px rgba(15, 23, 42, .05);
+  }
+  .p-bal-title { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .p-bal-title svg { width: 13px; height: 13px; }
+  .p-bal-sum { text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -.7px; margin: 3px 0 9px; color: var(--text); }
+  .p-stats { display: flex; gap: 6px; }
+  .p-stat { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 999px; padding: 6px 7px; font-size: 10px; font-weight: 700; }
+  .p-stat svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .p-stat b { font-weight: 800; }
+  .p-stat.inc { background: rgba(22, 163, 74, .13); color: #15803d; }
+  .p-stat.exp { background: rgba(220, 38, 38, .12); color: #dc2626; }
+  .phone.dark .p-stat.inc { background: rgba(74, 222, 128, .14); color: #4ade80; }
+  .phone.dark .p-stat.exp { background: rgba(248, 113, 113, .14); color: #f87171; }
+
+  .p-add { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; margin-top: 10px; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .65); }
+  .p-add span { font-size: 16px; line-height: 1; font-weight: 600; }
+  .p-strip { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .p-strip-ico { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(135deg, #0e7490, #22d3ee); color: #fff; }
+  .p-strip-ico svg { width: 14px; height: 14px; }
+  .p-strip-t { display: flex; flex-direction: column; min-width: 0; }
+  .p-strip-t b { font-size: 11px; color: var(--text); }
+  .p-strip-t small { font-size: 9px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-chev { margin-left: auto; color: var(--muted); font-size: 15px; line-height: 1; }
+
+  /* ── 1. Графит ───────────────────────────────────────── */
+  .fx-g {
+    position: relative; overflow: hidden; margin-top: 10px; padding: 11px 12px 12px; border-radius: 16px;
+    background:
+      radial-gradient(130% 150% at 92% -20%, rgba(52, 211, 153, .38), transparent 55%),
+      linear-gradient(145deg, #151c23 0%, #0c1715 55%, #07241c 100%);
+    border: 1px solid rgba(110, 231, 183, .22);
+    box-shadow: 0 10px 22px -14px rgba(4, 47, 46, .7), inset 0 1px 0 rgba(255, 255, 255, .06);
+  }
+  .fx-g::after { content: ""; position: absolute; right: -26px; top: -34px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle, rgba(251, 191, 36, .28), transparent 68%); pointer-events: none; }
+  .fx-g-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+  .fx-g-coin { width: 21px; height: 21px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(150deg, #fef3c7, #fbbf24 52%, #d97706); color: #78350f; font-size: 10px; font-weight: 900; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 6px rgba(0, 0, 0, .4); }
+  .fx-g-title { font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: #a7f3d0; }
+  .fx-g-live { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #6ee7b7; }
+  .fx-g-live i { width: 5px; height: 5px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .18); }
+  .fx-g-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .fx-g-item { padding: 6px 8px 7px; border-radius: 10px; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .07); }
+  .fx-g-code { display: flex; align-items: center; gap: 4px; font-size: 8px; font-weight: 800; letter-spacing: .06em; color: #94a3b8; }
+  .fx-g-code b { font-size: 11px; color: #6ee7b7; letter-spacing: 0; }
+  .fx-g-val { display: block; margin-top: 1px; font-size: 14.5px; font-weight: 800; letter-spacing: -.3px; color: #f0fdfa; font-variant-numeric: tabular-nums; }
+  .fx-g-val small { margin-left: 2px; font-size: 8px; font-weight: 600; color: #94a3b8; letter-spacing: 0; }
+
+  /* ── 2. Мята ─────────────────────────────────────────── */
+  .fx-m {
+    position: relative; overflow: hidden; margin-top: 10px; padding: 11px 12px 10px; border-radius: 16px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #d1fae5 62%, #a7f3d0 100%);
+    border: 1px solid rgba(16, 185, 129, .28); color: #064e3b;
+  }
+  .fx-m::after { content: ""; position: absolute; right: -32px; top: -44px; width: 126px; height: 126px; border-radius: 50%; background: radial-gradient(circle, rgba(251, 191, 36, .38), transparent 68%); pointer-events: none; }
+  .fx-m-head { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+  .fx-m-title { font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #047857; }
+  .fx-m-date { margin-left: auto; font-size: 8px; font-weight: 700; color: #0f766e; opacity: .8; }
+  .fx-m-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .fx-m-item { padding: 0 8px; border-left: 1px solid rgba(4, 120, 87, .16); }
+  .fx-m-item:first-child { padding-left: 0; border-left: none; }
+  .fx-m-item:last-child { padding-right: 0; }
+  .fx-m-name { display: flex; align-items: center; gap: 4px; font-size: 8px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #0f766e; white-space: nowrap; }
+  .fx-m-name b { width: 15px; height: 15px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .75); color: #047857; font-size: 8.5px; box-shadow: 0 1px 2px rgba(4, 120, 87, .14); }
+  .fx-m-val { display: block; margin-top: 3px; font-size: 16px; font-weight: 800; letter-spacing: -.5px; color: #022c22; font-variant-numeric: tabular-nums; }
+  .fx-m-val small { margin-left: 1px; font-size: 8px; font-weight: 700; color: #0f766e; letter-spacing: 0; }
+  .phone.dark .fx-m, .dark-box .fx-m {
+    background: linear-gradient(135deg, rgba(6, 78, 59, .55) 0%, rgba(4, 120, 87, .32) 62%, rgba(6, 95, 70, .5) 100%);
+    border-color: rgba(52, 211, 153, .26); color: #d1fae5;
+  }
+  .phone.dark .fx-m::after, .dark-box .fx-m::after { background: radial-gradient(circle, rgba(251, 191, 36, .26), transparent 68%); }
+  .phone.dark .fx-m-title, .dark-box .fx-m-title { color: #6ee7b7; }
+  .phone.dark .fx-m-date, .dark-box .fx-m-date { color: #a7f3d0; }
+  .phone.dark .fx-m-item, .dark-box .fx-m-item { border-left-color: rgba(167, 243, 208, .18); }
+  .phone.dark .fx-m-name, .dark-box .fx-m-name { color: #a7f3d0; }
+  .phone.dark .fx-m-name b, .dark-box .fx-m-name b { background: rgba(255, 255, 255, .1); color: #d1fae5; }
+  .phone.dark .fx-m-val, .dark-box .fx-m-val { color: #f0fdfa; }
+  .phone.dark .fx-m-val small, .dark-box .fx-m-val small { color: #a7f3d0; }
+
+  /* ── 3. Три карточки ─────────────────────────────────── */
+  .fx-t { margin-top: 10px; }
+  .fx-t-head { display: flex; align-items: baseline; gap: 6px; margin: 0 2px 6px; }
+  .fx-t-head b { font-size: 10.5px; font-weight: 800; color: var(--text); }
+  .fx-t-head span { margin-left: auto; font-size: 8px; color: var(--muted); }
+  .fx-t-row { display: flex; gap: 6px; }
+  .fx-t-tile { position: relative; overflow: hidden; flex: 1; min-width: 0; padding: 8px 8px 7px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
+  .fx-t-tile::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--tone); }
+  .fx-t-tile.usd { --tone: #16a34a; --tone-soft: #dcfce7; --tone-ink: #15803d; }
+  .fx-t-tile.eur { --tone: #2563eb; --tone-soft: #dbeafe; --tone-ink: #1d4ed8; }
+  .fx-t-tile.byn { --tone: #7c3aed; --tone-soft: #ede9fe; --tone-ink: #6d28d9; }
+  .fx-t-top { display: flex; align-items: center; gap: 4px; }
+  .fx-t-badge { width: 16px; height: 16px; flex-shrink: 0; display: grid; place-items: center; border-radius: 5px; background: var(--tone-soft); color: var(--tone-ink); font-size: 8px; font-weight: 800; }
+  .fx-t-code { font-size: 8px; font-weight: 800; letter-spacing: .04em; color: var(--muted); }
+  .fx-t-val { display: block; margin-top: 4px; font-size: 14.5px; font-weight: 800; letter-spacing: -.35px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .fx-t-sub { display: block; margin-top: 1px; font-size: 7.5px; color: var(--muted); }
+  .phone.dark .fx-t-tile.usd, .dark-box .fx-t-tile.usd { --tone: #4ade80; --tone-soft: rgba(74, 222, 128, .16); --tone-ink: #4ade80; }
+  .phone.dark .fx-t-tile.eur, .dark-box .fx-t-tile.eur { --tone: #60a5fa; --tone-soft: rgba(96, 165, 250, .16); --tone-ink: #60a5fa; }
+  .phone.dark .fx-t-tile.byn, .dark-box .fx-t-tile.byn { --tone: #a78bfa; --tone-soft: rgba(167, 139, 250, .18); --tone-ink: #a78bfa; }
+
+  /* ── 4. Капсула ──────────────────────────────────────── */
+  .fx-p {
+    display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 8px 10px 8px 8px; border-radius: 999px;
+    background: linear-gradient(115deg, rgba(20, 184, 166, .15), rgba(16, 185, 129, .05) 55%, var(--surface));
+    border: 1px solid rgba(13, 148, 136, .32); box-shadow: 0 3px 10px -5px rgba(13, 148, 136, .4);
+  }
+  .fx-p-coin { width: 22px; height: 22px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(150deg, #fef3c7, #fbbf24 52%, #d97706); color: #78350f; font-size: 10px; font-weight: 900; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 5px rgba(180, 83, 9, .35); }
+  .fx-p-title { font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--mint-deep); }
+  .fx-p-vals { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fx-p-vals i { width: 1px; height: 10px; background: var(--line); }
+  .fx-p-vals em { font-style: normal; font-weight: 800; color: var(--mint-deep); margin-right: 1px; }
+  .fx-p-live { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .16); }
+  .fx-p-chev { flex-shrink: 0; color: var(--muted); font-size: 14px; line-height: 1; }
+  .phone.dark .fx-p, .dark-box .fx-p { background: linear-gradient(115deg, rgba(52, 211, 153, .16), rgba(52, 211, 153, .04) 55%, var(--surface)); border-color: rgba(52, 211, 153, .3); }
+
+  /* ── 5. Стекло ───────────────────────────────────────── */
+  .fx-gl {
+    position: relative; overflow: hidden; margin-top: 10px; padding: 11px 12px 10px; border-radius: 18px; color: #eafff7;
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgba(251, 191, 36, .20), transparent 55%),
+      radial-gradient(90% 130% at 0% 100%, rgba(52, 211, 153, .28), transparent 60%),
+      linear-gradient(140deg, #0f172a, #06251c);
+    border: 1px solid rgba(110, 231, 183, .26);
+    box-shadow: 0 12px 26px -16px rgba(2, 44, 34, .8), inset 0 1px 0 rgba(255, 255, 255, .07);
+  }
+  .fx-gl::before { content: ""; position: absolute; right: -24px; top: -30px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef3c7, #fbbf24 45%, #b45309 100%); opacity: .2; pointer-events: none; }
+  .fx-gl-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; }
+  .fx-gl-title { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #a7f3d0; }
+  .fx-gl-time { margin-left: auto; font-size: 7.5px; color: #94a3b8; }
+  .fx-gl-main { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 8px; margin-top: 1px; }
+  .fx-gl-main b { font-size: 26px; font-weight: 800; letter-spacing: -.9px; line-height: 1.05; color: #f0fdfa; font-variant-numeric: tabular-nums; }
+  .fx-gl-main b small { margin-right: 2px; font-size: 12px; font-weight: 700; letter-spacing: 0; color: #6ee7b7; }
+  .fx-gl-main > span { margin-bottom: 3px; font-size: 8px; color: #94a3b8; }
+  .fx-gl-spark { width: 78px; height: 32px; margin-left: auto; opacity: .95; }
+  .fx-gl-row { position: relative; z-index: 1; display: flex; align-items: center; gap: 7px; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 10px; font-weight: 700; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+  .fx-gl-row em { font-style: normal; font-weight: 800; color: #6ee7b7; margin-right: 1px; }
+  .fx-gl-row span + span::before { content: "·"; margin-right: 7px; color: #475569; }
+  .fx-gl-link { margin-left: auto; font-size: 8.5px; font-weight: 700; color: #a7f3d0; }
+  .fx-gl-link::before { content: none !important; }
+
+  /* ── тёмный превью-блок ──────────────────────────────── */
+  .dark-box { width: 340px; max-width: 100%; margin: 10px auto 0; padding: 10px 12px 12px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line); }
+  .dark-box .db-label { display: flex; align-items: center; gap: 5px; margin-bottom: 2px; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #64748b; }
+  .dark-box .db-label i { width: 5px; height: 5px; border-radius: 50%; background: #334155; }
+  .dark-box .fx-t { margin-top: 7px; }
+  .theme-note { display: flex; align-items: center; justify-content: center; gap: 6px; width: 340px; max-width: 100%; margin: 10px auto 0; padding: 9px 12px; border-radius: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; font-size: 9.5px; font-weight: 600; color: #64748b; text-align: center; }
+  .theme-note i { width: 6px; height: 6px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+
+  .footnote { margin-top: 20px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid #e5e7eb; font-size: 11.5px; line-height: 1.55; color: #6b7280; }
+  .footnote b { color: #374151; }
+  @media (max-width: 460px) {
+    .grid { grid-template-columns: 1fr; }
+    .variant { padding: 13px 10px 14px; }
+    .phone { width: 100%; }
+    .dark-box, .theme-note { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <h1>Курсы валют — <span>5 вариантов плашки</span></h1>
+  <p class="lead">Пять вариантов блока с курсами на главном экране. Сейчас там простая строка «Курсы валют». Все макеты показаны в контексте: под карточкой баланса, над кнопкой «Добавить операцию». Курсы к рублю: <b>$ 83,21 · € 89,45 · Br 27,44</b>. Для вариантов 2–4 ниже показан тот же блок в тёмной теме.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="footnote">
+    <b>Что дальше:</b> выбери номер — внедрю плашку в главный экран, обновлю <b>styles/app.css</b> и <b>src/ui/rates.js</b>, подниму версии в <b>index.html</b>. Стрелки изменения и мини-график на макетах демонстрационные: если нужны, добавлю хранение предыдущего курса, чтобы показывать реальное изменение за день. Значения курсов тоже демонстрационные — в приложении они приходят с open.er-api.com.
+  </div>
+
+<script>
+  const ico = {
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
+    landmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="m12 3 8 5H4z"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>',
+    pie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>'
+  };
+
+  const blocks = {
+    g: `<div class="fx-g">
+      <div class="fx-g-head">
+        <span class="fx-g-coin">₽</span>
+        <span class="fx-g-title">Курсы валют</span>
+        <span class="fx-g-live"><i></i>онлайн</span>
+      </div>
+      <div class="fx-g-grid">
+        <div class="fx-g-item"><span class="fx-g-code"><b>$</b>USD</span><span class="fx-g-val">83,21<small>₽</small></span></div>
+        <div class="fx-g-item"><span class="fx-g-code"><b>€</b>EUR</span><span class="fx-g-val">89,45<small>₽</small></span></div>
+        <div class="fx-g-item"><span class="fx-g-code"><b>Br</b>BYN</span><span class="fx-g-val">27,44<small>₽</small></span></div>
+      </div>
+    </div>`,
+
+    m: `<div class="fx-m">
+      <div class="fx-m-head"><span class="fx-m-title">Курсы валют</span><span class="fx-m-date">17 дек · 12:40</span></div>
+      <div class="fx-m-grid">
+        <div class="fx-m-item"><span class="fx-m-name"><b>$</b>Доллар</span><span class="fx-m-val">83,21<small>₽</small></span></div>
+        <div class="fx-m-item"><span class="fx-m-name"><b>€</b>Евро</span><span class="fx-m-val">89,45<small>₽</small></span></div>
+        <div class="fx-m-item"><span class="fx-m-name"><b>Br</b>Бел. руб.</span><span class="fx-m-val">27,44<small>₽</small></span></div>
+      </div>
+    </div>`,
+
+    t: `<div class="fx-t">
+      <div class="fx-t-head"><b>Курсы валют</b><span>обновлено 12:40</span></div>
+      <div class="fx-t-row">
+        <div class="fx-t-tile usd"><div class="fx-t-top"><span class="fx-t-badge">$</span><span class="fx-t-code">USD</span></div><span class="fx-t-val">83,21</span><span class="fx-t-sub">за 1 $</span></div>
+        <div class="fx-t-tile eur"><div class="fx-t-top"><span class="fx-t-badge">€</span><span class="fx-t-code">EUR</span></div><span class="fx-t-val">89,45</span><span class="fx-t-sub">за 1 €</span></div>
+        <div class="fx-t-tile byn"><div class="fx-t-top"><span class="fx-t-badge">Br</span><span class="fx-t-code">BYN</span></div><span class="fx-t-val">27,44</span><span class="fx-t-sub">за 1 Br</span></div>
+      </div>
+    </div>`,
+
+    p: `<div class="fx-p">
+      <span class="fx-p-coin">₽</span>
+      <span class="fx-p-title">Курсы</span>
+      <span class="fx-p-vals"><span><em>$</em>83,21</span><i></i><span><em>€</em>89,45</span><i></i><span><em>Br</em>27,44</span></span>
+      <span class="fx-p-live"></span>
+      <span class="fx-p-chev">›</span>
+    </div>`,
+
+    gl: `<div class="fx-gl">
+      <div class="fx-gl-head"><span class="fx-gl-title">Курсы валют</span><span class="fx-gl-time">17 дек · 12:40</span></div>
+      <div class="fx-gl-main">
+        <b><small>$</small>83,21</b>
+        <span>за 1 $</span>
+        <svg class="fx-gl-spark" viewBox="0 0 78 32" aria-hidden="true">
+          <defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#fbbf24"/></linearGradient></defs>
+          <path d="M2 26 L14 22 L24 24 L36 15 L48 18 L60 9 L76 5" fill="none" stroke="url(#sparkGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="76" cy="5" r="2.6" fill="#fbbf24"/>
+        </svg>
+      </div>
+      <div class="fx-gl-row"><span><em>€</em>89,45</span><span><em>Br</em>27,44</span><span class="fx-gl-link">Все курсы ›</span></div>
+    </div>`
+  };
+
+  const variants = [
+    { n: 1, key: "g", name: "Графит", tag: "фирменный стиль", dark: false,
+      desc: "Тёмная графитовая карточка с мятным свечением, золотой монетой и тремя курсами. <b>Плюс:</b> сразу узнаётся бренд MyCash, выглядит дорого. <b>Минус:</b> тёмное пятно на светлой главной — но именно оно и цепляет взгляд." },
+    { n: 2, key: "m", name: "Мята", tag: "светлая · воздух", dark: true,
+      desc: "Светлая мятная панель с крупными цифрами и тонкими разделителями. <b>Плюс:</b> свежо, легко и не спорит с балансом. <b>Минус:</b> меньше контраста, чем у тёмной карточки." },
+    { n: 3, key: "t", name: "Три карточки", tag: "наглядно", dark: true,
+      desc: "Три отдельные плитки с цветными акцентами валют. <b>Плюс:</b> курсы видно по отдельности, легко добавить изменение за день. <b>Минус:</b> занимает чуть больше высоты." },
+    { n: 4, key: "p", name: "Капсула", tag: "компактно", dark: true,
+      desc: "Строка-пилюля в один ряд: монета, три курса, зелёная точка и стрелка. <b>Плюс:</b> минимум места, не разрывает главный экран. <b>Минус:</b> мелкие цифры и нет названий валют." },
+    { n: 5, key: "gl", name: "Стекло", tag: "премиум · график", dark: false,
+      desc: "Стеклянная карточка с золотой монетой, крупным курсом доллара и мини-графиком. <b>Плюс:</b> самый живой и премиальный вид, отлично смотрится в тёмной теме. <b>Минус:</b> графика требует реальных данных." }
+  ];
+
+  function phone(block, dark) {
+    return `<div class="phone${dark ? " dark" : ""}">
+      <div class="p-top">
+        <span class="p-brand">MyCash<small>BETA</small></span>
+        <span class="p-actions"><span class="p-icon">${ico.user}</span><span class="p-icon">${ico.bell}</span></span>
+      </div>
+      <div class="p-balance">
+        <div class="p-bal-title">${ico.landmark} Общий баланс</div>
+        <div class="p-bal-sum">42 500,00 ₽</div>
+        <div class="p-stats">
+          <span class="p-stat inc">${ico.up}Приход <b>+12 000</b></span>
+          <span class="p-stat exp">${ico.down}Расход <b>−4 300</b></span>
+        </div>
+      </div>
+      ${block}
+      <div class="p-add"><span>+</span> Добавить операцию</div>
+      <div class="p-strip">
+        <span class="p-strip-ico">${ico.pie}</span>
+        <span class="p-strip-t"><b>Анализ трат</b><small>На что уходит больше всего</small></span>
+        <span class="p-chev">›</span>
+      </div>
+    </div>`;
+  }
+
+  const grid = document.getElementById("grid");
+  variants.forEach(v => {
+    const sec = document.createElement("section");
+    sec.className = "variant";
+    const darkPart = v.dark
+      ? `<div class="dark-box"><div class="db-label"><i></i>тёмная тема</div>${blocks[v.key]}</div>`
+      : `<div class="theme-note"><i></i>Одинаково выглядит в светлой и тёмной теме</div>`;
+    sec.innerHTML = `
+      <div class="v-head"><span class="v-num">${v.n}</span><h2>${v.name}</h2><span class="v-tag">${v.tag}</span></div>
+      <p class="v-desc">${v.desc}</p>
+      ${phone(blocks[v.key], false)}
+      ${darkPart}`;
+    grid.appendChild(sec);
+  });
+</script>
+</body>
+</html>

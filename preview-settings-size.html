@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — размер интерфейса и шрифта в настройках</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 20px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1120px; }
+  h1 { font-size: 20px; letter-spacing: -.2px; margin: 0 0 5px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 18px; max-width: 860px; }
+  .lead b { color: #374151; }
+  .row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .col-title { font-size: 12px; font-weight: 800; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 8px; }
+
+  /* ── лист настроек ── */
+  .sheet { width: 400px; max-width: 100%; background: #ffffff; border-radius: 18px; box-shadow: 0 14px 34px -18px rgba(15, 23, 42, .4); overflow: hidden; color: #111827; }
+  .sheet-head { display: flex; align-items: center; gap: 9px; padding: 13px 14px 11px; border-bottom: 1px solid #e5e7eb; font-size: 16px; font-weight: 800; }
+  .head-ico { width: 31px; height: 31px; border-radius: 9px; background: #d1fae5; color: #047857; display: grid; place-items: center; }
+  .sheet-body { padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
+  .grp { border: 1px solid #e5e7eb; border-radius: 12px; background: #f1f5f9; overflow: hidden; }
+  .grp-head { display: flex; align-items: center; gap: 9px; padding: 9px 11px; font-size: 13.5px; font-weight: 700; }
+  .grp-head .g-ico { width: 28px; height: 28px; border-radius: 8px; background: #e2e8f0; color: #64748b; display: grid; place-items: center; flex-shrink: 0; }
+  .grp-head .g-title { flex: 1; }
+  .grp-head .g-val { color: #6b7280; font-size: 11px; font-weight: 600; }
+  .grp.open { background: #fff; border-color: #d1d5db; }
+  .grp.open .grp-head .g-ico { background: #d1fae5; color: #047857; }
+  .grp-body { padding: 2px 11px 12px; }
+  .chev { color: #94a3b8; font-size: 14px; line-height: 1; transition: transform .18s ease; }
+  .grp.open .chev { transform: rotate(90deg); }
+
+  .set-sub { font-size: 11px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; margin: 9px 0 6px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 50px; padding: 6px 4px; border-radius: 10px; border: 2px solid #e5e7eb; background: #f1f5f9; color: #111827; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .seg-btn.sel { border-color: #047857; background: #ecfdf5; color: #065f46; font-weight: 800; }
+  .seg-btn .aa { font-weight: 800; line-height: 1; }
+  .seg-btn .bars { display: flex; align-items: flex-end; gap: 2px; height: 15px; }
+  .seg-btn .bars i { display: block; width: 5px; background: currentColor; border-radius: 2px; opacity: .55; }
+  .seg-btn.sel .bars i { opacity: .95; }
+  .hint { font-size: 11px; line-height: 1.45; color: #6b7280; margin-top: 9px; }
+  .preview-box { margin-top: 9px; border: 1px dashed #d1d5db; border-radius: 10px; padding: 8px 10px; background: #f8fafc; }
+  .preview-box b { display: block; font-size: 13px; }
+  .preview-box span { display: block; font-size: 11.5px; color: #6b7280; margin-top: 1px; }
+
+  /* ── экраны-примеры ── */
+  .screens { display: flex; gap: 14px; flex-wrap: wrap; }
+  .sc-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .sc-cap { font-size: 11px; font-weight: 700; color: #6b7280; }
+  .phone { width: 196px; height: 360px; border-radius: 20px; overflow: hidden; position: relative; background: #f3f4f6; border: 1px solid #dfe3e9; box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .35); }
+  .zoom { position: absolute; left: 0; top: 0; width: 196px; min-height: 360px; padding: 10px 11px; }
+  .z88 { zoom: .88; width: 223px; }
+  .z100 { zoom: 1; }
+  .z115 { zoom: 1.15; width: 170px; }
+  .p-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .p-brand { font-size: 15px; font-weight: 800; color: #0f766e; }
+  .p-brand small { font-size: 7px; vertical-align: super; color: #94a3b8; }
+  .p-ico { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 1px solid #e5e7eb; }
+  .p-bal { background: linear-gradient(135deg, #1d4ed8, #0e7490); border-radius: 14px; padding: 10px 12px; color: #fff; margin-bottom: 8px; }
+  .p-bal small { font-size: 10.5px; opacity: .85; }
+  .p-bal > b { display: block; font-size: 22px; font-weight: 800; letter-spacing: -.3px; margin: 3px 0 8px; }
+  .p-pills { display: flex; flex-direction: column; gap: 4px; }
+  .p-pills span { font-size: 10px; background: rgba(255,255,255,.16); border-radius: 999px; padding: 4px 9px; display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
+  .p-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin: 10px 2px 5px; }
+  .p-row { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 11px; padding: 7px 9px; margin-bottom: 5px; }
+  .p-row i { width: 22px; height: 22px; border-radius: 7px; background: #ecfdf5; display: block; flex-shrink: 0; }
+  .p-row div { flex: 1; min-width: 0; }
+  .p-row b { display: block; font-size: 12px; }
+  .p-row small { display: block; font-size: 10px; color: #6b7280; }
+  .p-row em { font-style: normal; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .p-row em.red { color: #dc2626; }
+  .p-row em.green { color: #059669; }
+  .p-add { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; padding: 10px; border-radius: 12px; background: linear-gradient(135deg, #047857, #10b981); color: #fff; font-size: 14px; font-weight: 800; }
+
+  .note { font-size: 11.5px; line-height: 1.5; color: #6b7280; margin-top: 14px; max-width: 760px; }
+  .note b { color: #374151; }
+</style>
+</head>
+<body>
+  <h1>Размер интерфейса и шрифта в настройках</h1>
+  <p class="lead">Новая группа <b>«Размер»</b> в настройках. Размер интерфейса меняет всю вёрстку (отступы, кнопки, карточки), размер шрифта — только текст. Справа — как выглядит главный экран на каждом уровне.</p>
+
+  <div class="row">
+    <div>
+      <div class="col-title">Настройки — новая группа «Размер»</div>
+      <div class="sheet">
+        <div class="sheet-head">
+          <span class="head-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          <span>Настройки</span>
+        </div>
+        <div class="sheet-body">
+          <div class="grp">
+            <div class="grp-head">
+              <span class="g-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.9-.7-1.5-.7-2.3 0-.8.7-1.2 1.5-1.2H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="9" r="1"/></svg></span>
+              <span class="g-title">Оформление</span>
+              <span class="g-val">MyCash style</span>
+              <span class="chev">›</span>
+            </div>
+          </div>
+
+          <div class="grp open">
+            <div class="grp-head">
+              <span class="g-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></span>
+              <span class="g-title">Размер</span>
+              <span class="g-val">Обычный · Обычный</span>
+              <span class="chev">›</span>
+            </div>
+            <div class="grp-body">
+              <div class="set-sub">Размер интерфейса</div>
+              <div class="seg">
+                <button class="seg-btn" type="button">
+                  <span class="bars"><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span>
+                  Компактный
+                </button>
+                <button class="seg-btn sel" type="button">
+                  <span class="bars"><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span>
+                  Обычный
+                </button>
+                <button class="seg-btn" type="button">
+                  <span class="bars"><i style="height:10px"></i><i style="height:13px"></i><i style="height:16px"></i></span>
+                  Крупный
+                </button>
+              </div>
+              <div class="set-sub">Размер шрифта</div>
+              <div class="seg">
+                <button class="seg-btn" type="button"><span class="aa" style="font-size:13px">Aa</span>Мелкий</button>
+                <button class="seg-btn sel" type="button"><span class="aa" style="font-size:16px">Aa</span>Обычный</button>
+                <button class="seg-btn" type="button"><span class="aa" style="font-size:19px">Aa</span>Крупный</button>
+              </div>
+              <div class="preview-box">
+                <b>Общий баланс: 128 450 ₽</b>
+                <span>Так будет выглядеть текст в приложении.</span>
+              </div>
+              <div class="hint">Размер интерфейса меняет отступы, кнопки и карточки. Размер шрифта меняет только текст. Настройка сохраняется на устройстве.</div>
+            </div>
+          </div>
+
+          <div class="grp">
+            <div class="grp-head">
+              <span class="g-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v6H4zM4 13h7v6H4zM13 13h7v6h-7z"/></svg></span>
+              <span class="g-title">Главный экран</span>
+              <span class="chev">›</span>
+            </div>
+          </div>
+          <div class="grp">
+            <div class="grp-head">
+              <span class="g-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+              <span class="g-title">Напоминания</span>
+              <span class="chev">›</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="col-title">Как выглядит главный экран</div>
+      <div class="screens" id="screens"></div>
+    </div>
+  </div>
+
+  <p class="note"><b>Что происходит при выборе:</b> экран сразу перерисовывается в новом размере, без перезапуска. Настройки не зависят от темы и работают со всеми 13 темами. В готовой версии — 3 уровня интерфейса (90% / 100% / 115%) и 3 уровня шрифта (90% / 100% / 115%).</p>
+
+<script>
+  const HOME = `
+    <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><span class="p-ico"></span></div>
+    <div class="p-bal"><small>Общий баланс</small><b>128 450 ₽</b>
+      <div class="p-pills"><span>Доход <b>+85 000 ₽</b></span><span>Расход <b>−32 100 ₽</b></span></div>
+    </div>
+    <div class="p-title">Счета</div>
+    <div class="p-row"><i></i><div><b>Карта</b><small>Основной счёт</small></div><em>96 200 ₽</em></div>
+    <div class="p-row"><i style="background:#eff6ff"></i><div><b>Наличка</b><small>Кошелёк</small></div><em>12 250 ₽</em></div>
+    <div class="p-row"><i style="background:#fef3c7"></i><div><b>Копилка</b><small>Цель: отпуск</small></div><em>20 000 ₽</em></div>
+    <div class="p-title">Последние операции</div>
+    <div class="p-row"><i style="background:#fef2f2"></i><div><b>Продукты</b><small>Сегодня, 14:20</small></div><em class="red">−1 250 ₽</em></div>
+    <div class="p-row"><i style="background:#ecfdf5"></i><div><b>Зарплата</b><small>15 декабря</small></div><em class="green">+85 000 ₽</em></div>
+    <div class="p-add">＋ Добавить операцию</div>`;
+
+  const sizes = [
+    { z: "z88", cap: "Компактный · 90%", scale: 0.9, hint: "Влезает больше" },
+    { z: "z100", cap: "Обычный · 100%", scale: 1, hint: "Как сейчас" },
+    { z: "z115", cap: "Крупный · 115%", scale: 1.15, hint: "Текст больше" }
+  ];
+  document.getElementById("screens").innerHTML = sizes.map(s => `
+    <div class="sc-wrap">
+      <div class="phone"><div class="zoom ${s.z}">${HOME}</div></div>
+      <div class="sc-cap">${s.cap}</div>
+      <div class="sc-cap" style="font-weight:500;color:#94a3b8">${s.hint}</div>
+    </div>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — курсы валют в стиле «Приход / Расход»: 5 вариантов</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 24px 16px 48px; background: #e9edf2; color: #1f2937; max-width: 1240px; }
+  h1 { font-size: 21px; letter-spacing: -.3px; margin: 0 0 5px; }
+  h1 span { color: #059669; }
+  .lead { font-size: 12.5px; line-height: 1.55; color: #6b7280; margin: 0 0 20px; max-width: 880px; }
+  .lead b { color: #374151; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; align-items: start; }
+  .variant { background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; padding: 15px 15px 16px; }
+  .v-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .v-num { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: #d1fae5; color: #047857; font-size: 11px; font-weight: 800; }
+  .v-head h2 { font-size: 15px; margin: 0; letter-spacing: -.2px; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  .v-desc { font-size: 11.5px; line-height: 1.5; color: #6b7280; margin: 0 0 12px; min-height: 68px; }
+  .v-desc b { color: #374151; }
+
+  /* ── тема для мокапов ────────────────────────────────── */
+  .phone, .dark-box {
+    --bg: #f3f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280; --line: #e5e7eb; --soft: #f9fafb;
+    --green: #16a34a; --red: #dc2626; --mint: #10b981; --mint-deep: #047857;
+    --usd-ink: #15803d; --usd-bg: rgba(22, 163, 74, .13);
+    --eur-ink: #2563eb; --eur-bg: rgba(37, 99, 235, .11);
+    --byn-ink: #7c3aed; --byn-bg: rgba(124, 58, 237, .11);
+  }
+  .phone.dark, .dark-box {
+    --bg: #0f172a; --surface: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155; --soft: #243044;
+    --green: #4ade80; --red: #f87171; --mint: #34d399; --mint-deep: #6ee7b7;
+    --usd-ink: #4ade80; --usd-bg: rgba(74, 222, 128, .14);
+    --eur-ink: #60a5fa; --eur-bg: rgba(96, 165, 250, .15);
+    --byn-ink: #a78bfa; --byn-bg: rgba(167, 139, 250, .16);
+  }
+
+  /* ── телефон ─────────────────────────────────────────── */
+  .phone {
+    width: 340px; max-width: 100%; margin: 0 auto; padding: 12px 12px 14px;
+    border-radius: 28px; background: var(--bg); border: 1px solid var(--line);
+    box-shadow: 0 18px 34px -22px rgba(15, 23, 42, .45);
+  }
+  .p-top { display: flex; align-items: center; justify-content: space-between; padding: 1px 2px 9px; }
+  .p-brand { font-size: 15px; font-weight: 800; letter-spacing: -.3px; color: var(--mint-deep); display: flex; align-items: center; gap: 4px; }
+  .p-brand small { font-size: 6.5px; font-weight: 800; letter-spacing: .05em; color: var(--mint-deep); background: color-mix(in srgb, var(--mint) 16%, transparent); border-radius: 4px; padding: 1px 3px; }
+  .p-actions { display: flex; gap: 6px; }
+  .p-icon { width: 27px; height: 27px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--muted); }
+  .p-icon svg { width: 13px; height: 13px; }
+
+  .p-balance {
+    position: relative; overflow: hidden; border-radius: 18px; padding: 13px 14px 12px;
+    background:
+      radial-gradient(300px 160px at 0% -20%, rgba(37, 99, 235, .11), transparent 65%),
+      radial-gradient(260px 150px at 100% 120%, rgba(16, 185, 129, .13), transparent 65%),
+      var(--surface);
+    border: 1px solid var(--line); box-shadow: 0 2px 5px rgba(15, 23, 42, .05);
+  }
+  .phone.dark .p-balance {
+    background:
+      radial-gradient(300px 160px at 0% -20%, rgba(59, 130, 246, .18), transparent 65%),
+      radial-gradient(260px 150px at 100% 120%, rgba(16, 185, 129, .16), transparent 65%),
+      var(--surface);
+  }
+  .p-bal-title { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .p-bal-title svg { width: 13px; height: 13px; }
+  .p-bal-sum { text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -.7px; margin: 3px 0 9px; color: var(--text); }
+  .p-stats { display: flex; gap: 6px; }
+  .p-stat { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 999px; padding: 7px 6px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .p-stat svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .p-stat b { font-weight: 800; }
+  .p-stat.inc { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+  .p-stat.exp { background: color-mix(in srgb, var(--red) 13%, transparent); color: var(--red); }
+
+  .p-add { display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; margin-top: 10px; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: 0 6px 14px -8px rgba(37, 99, 235, .65); }
+  .p-add span { font-size: 16px; line-height: 1; font-weight: 600; }
+  .p-strip { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .p-strip-ico { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(135deg, #0e7490, #22d3ee); color: #fff; }
+  .p-strip-ico svg { width: 14px; height: 14px; }
+  .p-strip-t { display: flex; flex-direction: column; min-width: 0; }
+  .p-strip-t b { font-size: 11px; color: var(--text); }
+  .p-strip-t small { font-size: 9px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-chev { margin-left: auto; color: var(--muted); font-size: 15px; line-height: 1; }
+
+  /* ── 1. Три пилюли ───────────────────────────────────── */
+  .p1 { display: flex; gap: 6px; margin-top: 10px; }
+  .p1-pill { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 9px 5px; border-radius: 999px; font-size: 12.5px; font-weight: 800; letter-spacing: -.1px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .p1-pill.usd { background: var(--usd-bg); color: var(--usd-ink); }
+  .p1-pill.eur { background: var(--eur-bg); color: var(--eur-ink); }
+  .p1-pill.byn { background: var(--byn-bg); color: var(--byn-ink); }
+  .p1-sym { font-size: 13px; font-weight: 800; }
+
+  /* ── 2. Внутри баланса ───────────────────────────────── */
+  .p2 { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); }
+  .p2-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .p2-head .p2-time { margin-left: auto; font-size: 8px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+  .p2-row { display: flex; gap: 5px; }
+  .p2-pill { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 4px; border-radius: 999px; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .p2-pill.usd { background: var(--usd-bg); color: var(--usd-ink); }
+  .p2-pill.eur { background: var(--eur-bg); color: var(--eur-ink); }
+  .p2-pill.byn { background: var(--byn-bg); color: var(--byn-ink); }
+  .p2-sym { font-size: 12px; font-weight: 800; }
+  .dark-box .p2 { margin-top: 0; padding-top: 0; border-top: none; }
+
+  /* ── 3. Рост / падение (как Приход / Расход) ─────────── */
+  .p3 { display: flex; gap: 6px; margin-top: 10px; }
+  .p3-pill { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 8px 4px; border-radius: 999px; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .p3-pill.up { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+  .p3-pill.down { background: color-mix(in srgb, var(--red) 13%, transparent); color: var(--red); }
+  .p3-sym { font-size: 12px; font-weight: 800; }
+  .p3-arrow { font-size: 7px; line-height: 1; margin-left: 1px; }
+  .p3-delta { font-size: 8px; font-weight: 800; opacity: .88; }
+
+  /* ── 4. Одна капсула с сегментами ────────────────────── */
+  .p4 { display: flex; align-items: center; margin-top: 10px; padding: 4px; border-radius: 999px; background: linear-gradient(120deg, rgba(16, 185, 129, .13), rgba(16, 185, 129, .05) 55%, var(--surface)); border: 1px solid rgba(13, 148, 136, .24); box-shadow: 0 2px 8px -5px rgba(13, 148, 136, .35); }
+  .p4-seg { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 4px; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+  .p4-seg em { font-style: normal; font-weight: 800; font-size: 12px; margin-right: 1px; }
+  .p4-seg.usd em { color: var(--usd-ink); }
+  .p4-seg.eur em { color: var(--eur-ink); }
+  .p4-seg.byn em { color: var(--byn-ink); }
+  .p4-seg + .p4-seg { border-left: 1px solid var(--line); }
+  .phone.dark .p4, .dark-box .p4 { background: linear-gradient(120deg, rgba(52, 211, 153, .16), rgba(52, 211, 153, .05) 55%, var(--surface)); border-color: rgba(52, 211, 153, .25); }
+
+  /* ── 5. Двухстрочные пилюли ──────────────────────────── */
+  .p5 { display: flex; gap: 6px; margin-top: 10px; }
+  .p5-pill { flex: 1; min-width: 0; padding: 7px 9px 8px; border-radius: 16px; }
+  .p5-pill.usd { background: var(--usd-bg); }
+  .p5-pill.eur { background: var(--eur-bg); }
+  .p5-pill.byn { background: var(--byn-bg); }
+  .p5-top { display: flex; align-items: center; gap: 4px; font-size: 8px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+  .p5-pill.usd .p5-top, .p5-pill.usd .p5-val { color: var(--usd-ink); }
+  .p5-pill.eur .p5-top, .p5-pill.eur .p5-val { color: var(--eur-ink); }
+  .p5-pill.byn .p5-top, .p5-pill.byn .p5-val { color: var(--byn-ink); }
+  .p5-ico { width: 15px; height: 15px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .55); font-size: 8px; font-weight: 800; text-transform: none; letter-spacing: 0; }
+  .phone.dark .p5-ico, .dark-box .p5-ico { background: rgba(255, 255, 255, .09); }
+  .p5-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .p5-val { display: block; margin-top: 3px; font-size: 15px; font-weight: 800; letter-spacing: -.3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .p5-val small { margin-left: 1px; font-size: 8.5px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+
+  /* ── тёмный превью-блок ──────────────────────────────── */
+  .dark-box { width: 340px; max-width: 100%; margin: 10px auto 0; padding: 10px 12px 12px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line); }
+  .dark-box .db-label { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #64748b; }
+  .dark-box .db-label i { width: 5px; height: 5px; border-radius: 50%; background: #334155; }
+  .dark-box .p1, .dark-box .p3, .dark-box .p4, .dark-box .p5 { margin-top: 0; }
+
+  .footnote { margin-top: 20px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid #e5e7eb; font-size: 11.5px; line-height: 1.55; color: #6b7280; }
+  .footnote b { color: #374151; }
+  @media (max-width: 460px) {
+    .grid { grid-template-columns: 1fr; }
+    .variant { padding: 13px 10px 14px; }
+    .phone { width: 100%; }
+    .dark-box { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <h1>Курсы валют в стиле <span>«Приход / Расход»</span> — 5 вариантов</h1>
+  <p class="lead">Пять плашек курсов, собранных в том же языке, что зелёная и красная пилюли «Приход / Расход» в карточке баланса: скруглённые формы, мягкие цветные заливки, жирные цифры и иконка-символ валюты. Каждый вариант показан на главной в светлой теме и отдельно в тёмной. Курсы к рублю: <b>$ 83,21 · € 89,45 · Br 27,44</b>.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="footnote">
+    <b>Что дальше:</b> выбери номер — внедрю плашку вместо простой строки курсов на главном экране, обновлю <b>index.html</b>, <b>styles/app.css</b> и <b>src/ui/rates.js</b>. Значения на макетах демонстрационные; в приложении они приходят с open.er-api.com. Для варианта 3 (зелёный / красный по изменению) добавлю сохранение предыдущего курса, чтобы стрелки и проценты были настоящими.
+  </div>
+
+<script>
+  const ico = {
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
+    landmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="m12 3 8 5H4z"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>',
+    pie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>'
+  };
+
+  const blocks = {
+    p1: `<div class="p1">
+      <div class="p1-pill usd"><span class="p1-sym">$</span>83,21</div>
+      <div class="p1-pill eur"><span class="p1-sym">€</span>89,45</div>
+      <div class="p1-pill byn"><span class="p1-sym">Br</span>27,44</div>
+    </div>`,
+
+    p2: `<div class="p2">
+      <div class="p2-head"><span>Курсы валют</span><span class="p2-time">17 дек · 12:40</span></div>
+      <div class="p2-row">
+        <div class="p2-pill usd"><span class="p2-sym">$</span>83,21</div>
+        <div class="p2-pill eur"><span class="p2-sym">€</span>89,45</div>
+        <div class="p2-pill byn"><span class="p2-sym">Br</span>27,44</div>
+      </div>
+    </div>`,
+
+    p3: `<div class="p3">
+      <div class="p3-pill up"><span class="p3-sym">$</span>83,21<span class="p3-arrow">▲</span><span class="p3-delta">+0,24</span></div>
+      <div class="p3-pill down"><span class="p3-sym">€</span>89,45<span class="p3-arrow">▼</span><span class="p3-delta">−0,31</span></div>
+      <div class="p3-pill up"><span class="p3-sym">Br</span>27,44<span class="p3-arrow">▲</span><span class="p3-delta">+0,06</span></div>
+    </div>`,
+
+    p4: `<div class="p4">
+      <div class="p4-seg usd"><em>$</em>83,21</div>
+      <div class="p4-seg eur"><em>€</em>89,45</div>
+      <div class="p4-seg byn"><em>Br</em>27,44</div>
+    </div>`,
+
+    p5: `<div class="p5">
+      <div class="p5-pill usd"><span class="p5-top"><span class="p5-ico">$</span><span class="p5-name">Доллар</span></span><b class="p5-val">83,21<small>₽</small></b></div>
+      <div class="p5-pill eur"><span class="p5-top"><span class="p5-ico">€</span><span class="p5-name">Евро</span></span><b class="p5-val">89,45<small>₽</small></b></div>
+      <div class="p5-pill byn"><span class="p5-top"><span class="p5-ico">Br</span><span class="p5-name">Бел. руб.</span></span><b class="p5-val">27,44<small>₽</small></b></div>
+    </div>`
+  };
+
+  const variants = [
+    { n: 1, key: "p1", name: "Три пилюли", tag: "как Приход / Расход",
+      desc: "Ряд из трёх мягких пилюль в том же стиле, что «Приход / Расход»: скруглённые, с лёгкой цветной заливкой и жирными цифрами. Доллар — зелёный, евро — синий, белорусский рубль — фиолетовый. <b>Плюс:</b> компактно и сразу в ритме приложения." },
+    { n: 2, key: "p2", name: "Внутри баланса", tag: "без отдельного блока",
+      desc: "Те же пилюли, но внутри карточки баланса — под «Приходом / Расходом», за тонким разделителем, с подписью «Курсы валют» и временем. <b>Плюс:</b> не занимает отдельного места на главной и выглядит родной частью карточки." },
+    { n: 3, key: "p3", name: "Рост / падение", tag: "зелёный · красный",
+      desc: "Пилюли окрашены как «Приход / Расход»: зелёные, если валюта выросла, красные — если упала, со стрелкой и изменением. <b>Плюс:</b> курс читается с одного взгляда. <b>Нюанс:</b> нужно хранить прошлый курс, чтобы изменение было настоящим." },
+    { n: 4, key: "p4", name: "Одна капсула", tag: "сегменты",
+      desc: "Одна общая пилюля с тремя сегментами и разделителями, мягкая мятная заливка в духе «Прихода / Расхода». <b>Плюс:</b> минимум высоты, все три курса на виду, цельный аккуратный блок." },
+    { n: 5, key: "p5", name: "Двухстрочные пилюли", tag: "с подписями",
+      desc: "Три мягкие пилюли с символом и названием валюты сверху и крупным курсом снизу. <b>Плюс:</b> больше информации, чем в одну строку, при этом тот же скруглённый стиль и цветовые акценты." }
+  ];
+
+  function phone(block, inside) {
+    return `<div class="phone">
+      <div class="p-top">
+        <span class="p-brand">MyCash<small>BETA</small></span>
+        <span class="p-actions"><span class="p-icon">${ico.user}</span><span class="p-icon">${ico.bell}</span></span>
+      </div>
+      <div class="p-balance">
+        <div class="p-bal-title">${ico.landmark} Общий баланс</div>
+        <div class="p-bal-sum">42 500,00 ₽</div>
+        <div class="p-stats">
+          <span class="p-stat inc">${ico.up}Приход <b>+12 000</b></span>
+          <span class="p-stat exp">${ico.down}Расход <b>−4 300</b></span>
+        </div>
+        ${inside || ""}
+      </div>
+      ${inside ? "" : block}
+      <div class="p-add"><span>+</span> Добавить операцию</div>
+      <div class="p-strip">
+        <span class="p-strip-ico">${ico.pie}</span>
+        <span class="p-strip-t"><b>Анализ трат</b><small>На что уходит больше всего</small></span>
+        <span class="p-chev">›</span>
+      </div>
+    </div>`;
+  }
+
+  const grid = document.getElementById("grid");
+  variants.forEach(v => {
+    const sec = document.createElement("section");
+    sec.className = "variant";
+    const isInside = v.key === "p2";
+    sec.innerHTML = `
+      <div class="v-head"><span class="v-num">${v.n}</span><h2>${v.name}</h2><span class="v-tag">${v.tag}</span></div>
+      <p class="v-desc">${v.desc}</p>
+      ${phone(blocks[v.key], isInside ? blocks[v.key] : "")}
+      <div class="dark-box"><div class="db-label"><i></i>тёмная тема</div>${blocks[v.key]}</div>`;
+    grid.appendChild(sec);
+  });
+</script>
+</body>
+</html>

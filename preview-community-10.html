@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — блок «Зарегистрированные пользователи»: 10 компактных вариантов</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1180px; }
+  h1 { font-size: 20px; letter-spacing: -.3px; margin: 0 0 5px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 16px; max-width: 900px; }
+  .lead b { color: #374151; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; align-items: start; }
+  .variant { background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; padding: 14px 14px 15px; }
+  .v-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .v-num { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: #d1fae5; color: #047857; font-size: 11px; font-weight: 800; }
+  .v-head h2 { font-size: 14.5px; margin: 0; letter-spacing: -.2px; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .v-desc { font-size: 11.5px; line-height: 1.5; color: #6b7280; margin: 0 0 11px; min-height: 50px; }
+  .v-desc b { color: #374151; }
+
+  .stage { background: #eef1f5; border: 1px solid #e3e7ed; border-radius: 18px; padding: 11px; display: flex; justify-content: center; }
+  .mock { width: 100%; max-width: 380px; }
+
+  .mi { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mi svg { display: block; }
+  .card-shadow { box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 26px -12px rgba(15, 23, 42, .16); }
+
+  /* ── Сейчас ─────────────────────────────────────────── */
+  .now.card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; background: #fff; padding: 16px; border-radius: 18px; }
+  .now.card::after { content: ""; position: absolute; right: -50px; top: -70px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, #d1fae5, transparent 70%); pointer-events: none; }
+  .now.card > * { position: relative; z-index: 1; }
+  .now .ico { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #047857, #10b981); color: #fff; box-shadow: 0 6px 14px rgba(4, 120, 87, .28); }
+  .now .num { font-size: 22px; font-weight: 800; letter-spacing: -.4px; line-height: 1.1; background: linear-gradient(100deg, #047857, #2563eb); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .now .lbl { font-size: 11.5px; color: #6b7280; margin-top: 1px; }
+  .now-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; padding: 12px 14px; background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; }
+  .now-wrap .stage { flex: 1; border: none; padding: 0; background: transparent; justify-content: flex-start; }
+  .now-note { flex: 0 0 250px; font-size: 11.5px; line-height: 1.5; color: #6b7280; }
+  .now-note b { color: #374151; display: block; font-size: 12.5px; margin-bottom: 2px; }
+  @media (max-width: 640px) { .now-wrap { flex-direction: column; align-items: stretch; } .now-note { flex: none; } }
+
+  /* ── 1. Компактная строка ───────────────────────────── */
+  .m1 .cc { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: #fff; border-radius: 14px; position: relative; overflow: hidden; }
+  .m1 .cc::after { content: ""; position: absolute; right: -40px; top: -60px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, #d1fae5, transparent 70%); pointer-events: none; }
+  .m1 .cc > * { position: relative; z-index: 1; }
+  .m1 .ci { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #047857, #10b981); color: #fff; flex-shrink: 0; box-shadow: 0 4px 10px rgba(4, 120, 87, .24); }
+  .m1 .cn { font-size: 17px; font-weight: 800; letter-spacing: -.3px; line-height: 1.05; color: #047857; }
+  .m1 .cl { font-size: 10.5px; color: #6b7280; line-height: 1.25; }
+
+  /* ── 2. В одну строку ───────────────────────────────── */
+  .m2 .cc { display: flex; align-items: center; gap: 8px; padding: 7px 11px; background: #fff; border-radius: 12px; }
+  .m2 .ci { width: 24px; height: 24px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #047857, #10b981); color: #fff; flex-shrink: 0; }
+  .m2 .cn { font-size: 14px; font-weight: 800; color: #047857; letter-spacing: -.2px; }
+  .m2 .cl { font-size: 11.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── 3. Пилюля-чип ──────────────────────────────────── */
+  .m3 .wrap { display: flex; justify-content: flex-start; }
+  .m3 .cc { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border-radius: 999px; background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .m3 .ci { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #047857, #10b981); color: #fff; flex-shrink: 0; }
+  .m3 .cn { font-size: 13px; font-weight: 800; color: #047857; }
+  .m3 .cl { font-size: 11px; font-weight: 600; color: #065f46; }
+
+  /* ── 4. Счётчик справа ──────────────────────────────── */
+  .m4 .cc { display: flex; align-items: center; gap: 9px; padding: 8px 11px; background: #fff; border-radius: 12px; }
+  .m4 .ci { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #d1fae5; color: #047857; flex-shrink: 0; }
+  .m4 .cl { font-size: 11.5px; font-weight: 600; color: #4b5563; }
+  .m4 .cn { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; padding: 0 8px; border-radius: 999px; background: linear-gradient(135deg, #047857, #10b981); color: #fff; font-size: 12px; font-weight: 800; }
+
+  /* ── 5. С зелёной полосой ───────────────────────────── */
+  .m5 .cc { display: flex; align-items: center; gap: 8px; padding: 8px 11px 8px 10px; background: #fff; border-radius: 10px; border-left: 3px solid #10b981; }
+  .m5 .ci { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #ecfdf5; color: #047857; flex-shrink: 0; }
+  .m5 .cn { font-size: 14px; font-weight: 800; color: #047857; }
+  .m5 .cl { font-size: 10.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── 6. Стек аватаров ───────────────────────────────── */
+  .m6 .cc { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-radius: 12px; }
+  .m6 .avas { display: flex; align-items: center; flex-shrink: 0; }
+  .m6 .ava { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; color: #fff; margin-left: -8px; }
+  .m6 .ava:first-child { margin-left: 0; }
+  .m6 .ava.a1 { background: linear-gradient(135deg, #2563eb, #38bdf8); }
+  .m6 .ava.a2 { background: linear-gradient(135deg, #7c3aed, #c084fc); }
+  .m6 .ava.a3 { background: linear-gradient(135deg, #047857, #34d399); }
+  .m6 .cn { font-size: 14px; font-weight: 800; color: #047857; }
+  .m6 .cl { font-size: 11px; color: #6b7280; }
+
+  /* ── 7. Точка + число ───────────────────────────────── */
+  .m7 .cc { display: flex; align-items: center; gap: 7px; padding: 4px 2px; }
+  .m7 .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .18); flex-shrink: 0; }
+  .m7 .cn { font-size: 15px; font-weight: 800; color: #047857; letter-spacing: -.2px; }
+  .m7 .cl { font-size: 11.5px; color: #6b7280; }
+
+  /* ── 8. Плитка с числом ─────────────────────────────── */
+  .m8 .cc { display: inline-flex; align-items: center; gap: 9px; padding: 6px 10px 6px 6px; background: #fff; border-radius: 12px; }
+  .m8 .cn { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #047857, #10b981); color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -.2px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(4, 120, 87, .22); }
+  .m8 .cl { font-size: 10.5px; line-height: 1.25; color: #6b7280; }
+  .m8 .cl b { display: block; color: #1f2937; font-size: 11.5px; font-weight: 700; }
+
+  /* ── 9. Микро-бейдж сообщества ──────────────────────── */
+  .m9 .cc { display: flex; align-items: center; gap: 7px; padding: 6px 10px; background: #fff; border-radius: 10px; }
+  .m9 .cap { font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #9ca3af; }
+  .m9 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 5px; border-radius: 999px; background: #d1fae5; color: #047857; font-size: 11px; font-weight: 800; }
+  .m9 .cl { font-size: 11px; color: #6b7280; }
+
+  /* ── 10. Сегмент-счётчик ────────────────────────────── */
+  .m10 .wrap { display: flex; justify-content: flex-start; }
+  .m10 .cc { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; }
+  .m10 .ci { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #d1fae5; color: #047857; flex-shrink: 0; }
+  .m10 .sep { width: 1px; height: 18px; background: #e5e7eb; }
+  .m10 .cn { font-size: 14px; font-weight: 800; color: #1f2937; letter-spacing: -.2px; }
+  .m10 .cl { font-size: 10.5px; color: #6b7280; }
+</style>
+</head>
+<body>
+  <h1>«Зарегистрированные пользователи» — 10 компактных вариантов</h1>
+  <p class="lead">Сейчас блок в профиле — высокая карточка (~76 px): крупная иконка 44 px, число 22 px и длинная подпись в две строки. Ниже — 10 способов сделать его компактнее. Число и подпись те же: <b>10 зарегистрированных пользователей</b>.</p>
+
+  <div class="now-wrap">
+    <div class="stage"><div class="mock">
+      <div class="card card-shadow now">
+        <span class="ico"><span class="mi" data-icon="users" data-icon-size="22"></span></span>
+        <div>
+          <div class="num">10</div>
+          <div class="lbl">зарегистрированных пользователей</div>
+        </div>
+      </div>
+    </div></div>
+    <div class="now-note"><b>Сейчас — для сравнения</b>Высота карточки ≈ 76 px, иконка 44 px, число 22 px. Отступы 16 px, плюс декоративный зелёный круг справа.</div>
+  </div>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <section class="variant m1">
+      <div class="v-head"><span class="v-num">1</span><h2>Компактная строка</h2><span class="v-tag">Строка</span></div>
+      <p class="v-desc">Та же карточка, но меньше: иконка <b>30 px</b>, число <b>17 px</b>, подпись <b>10.5 px</b>, отступы 9/12. Высота ≈ 50 px.</p>
+      <div class="stage"><div class="mock">
+        <div class="cc card-shadow">
+          <span class="ci"><span class="mi" data-icon="users" data-icon-size="16"></span></span>
+          <div>
+            <div class="cn">10</div>
+            <div class="cl">зарегистрированных пользователей</div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="variant m2">
+      <div class="v-head"><span class="v-num">2</span><h2>В одну строку</h2><span class="v-tag">Одна линия</span></div>
+      <p class="v-desc">Иконка, число и подпись в одну строку: <b>24 px</b> иконка, число 14 px, подпись 11.5 px. Высота ≈ 38 px — вдвое ниже текущей.</p>
+      <div class="stage"><div class="mock">
+        <div class="cc card-shadow">
+          <span class="ci"><span class="mi" data-icon="users" data-icon-size="14"></span></span>
+          <span class="cn">10</span>
+          <span class="cl">зарегистрированных пользователей</span>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="variant m3">
+      <div class="v-head"><span class="v-num">3</span><h2>Пилюля-чип</h2><span class="v-tag">Чип</span></div>
+      <p class="v-desc">Маленькая зелёная пилюля по ширине текста: круглая иконка <b>24 px</b>, число 13 px, короткая подпись. Высота ≈ 34 px.</p>
+      <div class="stage"><div class="mock">
+        <div class="wrap">
+          <div class="cc">
+            <span class="ci"><span class="mi" data-icon="users" data-icon-size="13"></span></span>
+            <span class="cn">10</span>
+            <span class="cl">зарегистрированных пользователей</span>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="variant m4">
+      <div class="v-head"><span class="v-num">4</span><h2>Счётчик справа</h2><span class="v-tag">Строка</span></div>
+      <p class="v-desc">Строка-настройка: слева иконка и подпись, справа число в зелёном бейдже-пилюле. Иконка <b>22 px</b>, высота ≈ 38 px.</p>
+      <div class="stage"><div class="mock">
+        <div class="cc card-shadow">
+          <span class="ci"><span class="mi" data-icon="users" data-icon-size="13"></span></span>
+          <span class="cl">Зарегистрировано пользователей</span>
+          <span class="cn">10</span>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="variant m5">
+      <div class="v-head"><span class="v-num">5</span><h2>С зелёной полосой</h2><span class="v-tag">Акцент</span></div>
+      <p class="v-desc">Компактная строка с цветной полосой слева, как у карточек группы: иконка <b>22 px</b>, число и подпись в строку. Высота ≈ 38 px.</p>
+      <div class="stage"><div class="mock">
+        <div class="cc card-shadow">
+          <span class="ci"><span class="mi" data-icon="users" data-icon-size="13"></span></span>
+          <span class="cn">10</span>
+          <span class="cl">зарегистрированных пользователей</span>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="variant m6">
+      <div class="v-head"><span class="v-num">6</span><h2>Стек аватаров</h2><span class="v-tag">Люди</span></div>
+      <p class="v-desc">Три перекрывающихся кружка-аватара <b>24 px</b> + число и короткая подпись. Живее и компактнее: высота ≈ 40 px.</p>
+      <div class="stage"><div class="mock">
+        <div class="cc card-shadow">
+          <div class="avas">
+            <span class="ava a1"><span class="mi" data-icon="user" data-icon-size="12"></span></span>
+            <span class="ava a2"><span class="mi" data-icon="user" data-icon-size="12"></span></span>
+            <span class="ava a3"><span class="mi" data-icon="user" data-icon-size="12"></span></span>
+          </div>
+          <span class="cn">10</span>
+          <span class="cl">зарегистрированных пользователей</span>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="variant m7">
+      <div class="v-head"><span class="v-num">7</span><h2>Точка + число</h2><span class="v-tag">Минимал</span></div>
+      <p class="v-desc">Без карточки и иконки: зелёная точка-индикатор, число <b>15 px</b> и подпись. Высота ≈ 28 px — почти строка текста.</p>
+      <div class="stage"><div class="mock">
+        <div class="cc">
+          <span class="dot"></span>
+          <span class="cn">10</span>
+          <span class="cl">зарегистрированных пользователей</span>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="variant m8">
+      <div class="v-head"><span class="v-num">8</span><h2>Плитка с числом</h2><span class="v-tag">Плитка</span></div>
+      <p class="v-desc">Число в градиентном квадрате <b>32 px</b>, справа подпись в две строки. Занимает мало места по ширине — можно поставить рядом с другим блоком. Высота ≈ 44 px.</p>
+      <div class="stage"><div class="mock">
+        <div class="wrap" style="display:flex;justify-content:flex-start;">
+          <div class="cc card-shadow">
+            <span class="cn">10</span>
+            <span class="cl"><b>Пользователей</b>в MyCash</span>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 9 -->
+    <section class="variant m9">
+      <div class="v-head"><span class="v-num">9</span><h2>Микро-бейдж</h2><span class="v-tag">Бейдж</span></div>
+      <p class="v-desc">Тонкая строка как подпись раздела: «СООБЩЕСТВО» + зелёный бейдж с иконкой и числом + подпись. Иконка <b>11 px</b>, высота ≈ 30 px.</p>
+      <div class="stage"><div class="mock">
+        <div class="cc card-shadow">
+          <span class="cap">Сообщество</span>
+          <span class="badge"><span class="mi" data-icon="users" data-icon-size="11"></span>10</span>
+          <span class="cl">зарегистрированных пользователей</span>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="variant m10">
+      <div class="v-head"><span class="v-num">10</span><h2>Сегмент-счётчик</h2><span class="v-tag">Сегмент</span></div>
+      <p class="v-desc">Компактная плашка с разделителем: иконка <b>22 px</b>, вертикальная черта, число и подпись. Высота ≈ 36 px, по ширине — по тексту.</p>
+      <div class="stage"><div class="mock">
+        <div class="wrap">
+          <div class="cc">
+            <span class="ci"><span class="mi" data-icon="users" data-icon-size="13"></span></span>
+            <span class="sep"></span>
+            <span class="cn">10</span>
+            <span class="cl">зарегистрированных пользователей</span>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+  </div>
+
+  <script src="icons/icons.js?v=20261215b"></script>
+</body>
+</html>

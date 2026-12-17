@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — «Что нового»: 10 компактных вариантов</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1180px; }
+  h1 { font-size: 20px; letter-spacing: -.3px; margin: 0 0 5px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 16px; max-width: 920px; }
+  .lead b { color: #374151; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; align-items: start; }
+  .variant { background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; padding: 14px 14px 15px; }
+  .v-head { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .v-num { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: #d1fae5; color: #047857; font-size: 11px; font-weight: 800; }
+  .v-head h2 { font-size: 14.5px; margin: 0; letter-spacing: -.2px; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .v-desc { font-size: 11.5px; line-height: 1.5; color: #6b7280; margin: 0 0 11px; min-height: 52px; }
+  .v-desc b { color: #374151; }
+
+  .stage { background: #eef1f5; border: 1px solid #e3e7ed; border-radius: 18px; padding: 11px; display: flex; justify-content: center; }
+  .mock { width: 100%; max-width: 372px; }
+  .screen { color: #1f2937; }
+
+  /* ── Сейчас (для сравнения) ─────────────────────────── */
+  .now-wrap { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px; padding: 12px 14px; background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; }
+  .now-wrap .stage { flex: 0 0 396px; border: none; padding: 0; background: transparent; justify-content: flex-start; }
+  .now-note { flex: 1; padding-top: 4px; font-size: 11.5px; line-height: 1.55; color: #6b7280; }
+  .now-note b { color: #374151; display: block; font-size: 12.5px; margin-bottom: 3px; }
+  @media (max-width: 720px) { .now-wrap { flex-direction: column; } .now-wrap .stage { flex: none; width: 100%; } }
+  .intro-now { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+  .ino-ico { width: 44px; height: 44px; border-radius: 14px; background: #ecfdf5; color: #047857; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ino-ico svg { display: block; }
+  .ino-title { font-size: 15px; font-weight: 700; }
+  .ino-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .now-card { background: #fff; border: 1px solid #10b981; border-radius: 18px; padding: 14px 14px 6px; box-shadow: 0 8px 24px rgba(4,120,87,.12); }
+  .nhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .nbadge { font-size: 11px; font-weight: 800; letter-spacing: .3px; padding: 4px 8px; border-radius: 7px; background: #047857; color: #fff; }
+  .ndate { font-size: 12px; font-weight: 600; color: #6b7280; }
+  .nname { font-size: 15.5px; font-weight: 800; line-height: 1.3; margin: 4px 0 2px; color: #1f2937; }
+  .nitems { display: flex; flex-direction: column; }
+  .niton { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed #e5e7eb; }
+  .niton:first-child { border-top: none; }
+  .nit-ico { width: 38px; height: 38px; border-radius: 10px; background: #ecfdf5; color: #047857; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .nit-ico svg { display: block; }
+  .nit-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+  .nit-text { font-size: 12px; color: #6b7280; line-height: 1.45; margin-top: 2px; }
+  .nrate { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; padding: 10px 0 8px; border-top: 1px dashed #e5e7eb; }
+  .nrate-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #e5e7eb; background: #f9fafb; color: #9ca3af; display: flex; align-items: center; justify-content: center; }
+  .nrate-btn svg { display: block; }
+  .nrate-count { min-width: 34px; text-align: center; font-size: 14px; font-weight: 800; color: #6b7280; }
+
+  /* ── Общие элементы компактных вариантов ───────────── */
+  .intro-s { display: flex; align-items: center; gap: 7px; padding: 7px 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 11px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .intro-s-ico { width: 24px; height: 24px; border-radius: 8px; background: #ecfdf5; color: #047857; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .intro-s-ico svg { display: block; }
+  .intro-s-title { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .intro-s-sub { font-size: 10px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+  .vcard { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 20px -14px rgba(15,23,42,.18); }
+  .vhead { display: flex; align-items: center; gap: 6px; }
+  .vbadge { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 6px; background: #047857; color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .2px; line-height: 1.25; white-space: nowrap; }
+  .vname { font-size: 12.5px; font-weight: 800; color: #111827; }
+  .vdate { font-size: 10px; font-weight: 600; color: #6b7280; margin-left: auto; white-space: nowrap; }
+  .vitems { display: flex; flex-direction: column; }
+  .u-item { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-top: 1px solid #f1f5f9; }
+  .u-item:first-child { border-top: none; }
+  .u-ico { width: 24px; height: 24px; border-radius: 8px; background: #ecfdf5; color: #047857; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .u-ico svg { display: block; }
+  .u-body { min-width: 0; flex: 1; }
+  .u-title { font-size: 12px; font-weight: 700; line-height: 1.25; color: #111827; }
+  .u-text { font-size: 10.5px; line-height: 1.35; color: #6b7280; margin-top: 1px; }
+  .vrate { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 0 6px; border-top: 1px solid #f1f5f9; margin-top: 1px; }
+  .vrate-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #e5e7eb; background: #f9fafb; color: #9ca3af; display: flex; align-items: center; justify-content: center; }
+  .vrate-btn svg { display: block; }
+  .vrate-count { min-width: 16px; text-align: center; font-size: 11px; font-weight: 800; color: #6b7280; }
+
+  /* ── 1. Плотная карточка ────────────────────────────── */
+  .m1 .vcard { padding: 9px 12px 2px; border-color: #a7f3d0; }
+  .m1 .vhead { padding-bottom: 5px; }
+  .m1 .u-item { padding: 6px 0; }
+
+  /* ── 2. Строка на пункт ─────────────────────────────── */
+  .m2 .vcard { padding: 8px 10px 2px; }
+  .m2 .vhead { padding-bottom: 5px; }
+  .m2 .u-item { align-items: center; gap: 6px; padding: 5px 0; }
+  .m2 .u-ico { width: 20px; height: 20px; border-radius: 6px; margin-top: 0; }
+  .m2 .u-body { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; overflow: hidden; }
+  .m2 .u-title { font-size: 11.5px; flex-shrink: 0; }
+  .m2 .u-text { font-size: 10.5px; margin-top: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .m2 .u-text::before { content: "— "; color: #cbd5e1; }
+
+  /* ── 3. Две колонки ─────────────────────────────────── */
+  .m3 .vcard { padding: 8px 8px 2px; }
+  .m3 .vhead { padding: 0 3px 6px; }
+  .m3 .vitems { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .m3 .u-item { padding: 6px 7px; border-top: none; background: #f8fafc; border: 1px solid #eef2f7; border-radius: 9px; gap: 6px; }
+  .m3 .u-ico { width: 22px; height: 22px; border-radius: 7px; margin-top: 0; }
+  .m3 .u-title { font-size: 11px; line-height: 1.2; }
+  .m3 .u-text { font-size: 10px; line-height: 1.3; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .m3 .vrate { margin-top: 6px; }
+
+  /* ── 4. Сначала главное ─────────────────────────────── */
+  .m4 .vcard { padding: 9px 12px 2px; border-color: #a7f3d0; }
+  .m4 .vhead { padding-bottom: 5px; }
+  .m4 .u-item.extra { display: none; }
+  .m4 .vcard.expanded .u-item.extra { display: flex; }
+  .m4 .more { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; margin: 0; padding: 6px 8px; border: none; border-top: 1px dashed #e5e7eb; background: transparent; color: #047857; font: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .m4 .more-ico { display: flex; transition: transform .15s ease; }
+  .m4 .more-ico svg { display: block; }
+  .m4 .vcard.expanded .more-ico { transform: rotate(180deg); }
+
+  /* ── 5. Лента без рамки ─────────────────────────────── */
+  .m5 .vcard { border: none; background: transparent; box-shadow: none; border-radius: 0; padding: 0; }
+  .m5 .vhead { padding: 0 4px 4px; }
+  .m5 .u-item { align-items: center; gap: 7px; padding: 5px 4px; border-top: 1px solid #e2e8f0; }
+  .m5 .u-ico { width: 19px; height: 19px; border-radius: 50%; margin-top: 0; }
+  .m5 .u-body { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; overflow: hidden; }
+  .m5 .u-title { font-size: 11px; flex-shrink: 0; }
+  .m5 .u-text { font-size: 10px; margin-top: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .m5 .vrate { border-top: 1px solid #e2e8f0; margin-top: 2px; }
+
+  /* ── 6. Аккордеон ───────────────────────────────────── */
+  .m6 .vcard { padding: 9px 12px 2px; }
+  .m6 .vhead { padding-bottom: 4px; }
+  .m6 .u-item { align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
+  .m6 .u-item.open { align-items: flex-start; padding: 7px 0; }
+  .m6 .u-ico { width: 22px; height: 22px; margin-top: 0; }
+  .m6 .u-item.open .u-ico { margin-top: 1px; }
+  .m6 .u-item .u-title { font-size: 12px; }
+  .m6 .u-item:not(.open) .u-title { color: #374151; }
+  .m6 .u-item:not(.open) .u-text { display: none; }
+  .m6 .u-chev { display: flex; align-items: center; flex-shrink: 0; color: #9ca3af; transition: transform .15s ease, color .15s ease; }
+  .m6 .u-chev svg { display: block; }
+  .m6 .u-item.open .u-chev { transform: rotate(180deg); color: #047857; }
+
+  /* ── 7. Плитки 2×4 ──────────────────────────────────── */
+  .m7 .vcard { padding: 9px 9px 2px; }
+  .m7 .vhead { padding: 0 3px 6px; }
+  .m7 .vitems { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .m7 .u-item { border-top: none; padding: 7px 8px; gap: 7px; align-items: center; background: #f0fdf7; border: 1px solid #d1fae5; border-radius: 9px; }
+  .m7 .u-ico { width: 22px; height: 22px; border-radius: 7px; margin-top: 0; background: #fff; }
+  .m7 .u-title { font-size: 11px; line-height: 1.2; }
+  .m7 .u-text { display: none; }
+  .m7 .hint { font-size: 9.5px; color: #9ca3af; text-align: center; padding: 6px 0 2px; }
+  .m7 .vrate { margin-top: 2px; }
+
+  /* ── 8. Мини-сетка 4×2 ──────────────────────────────── */
+  .m8 .vcard { padding: 9px 8px 2px; }
+  .m8 .vhead { padding: 0 4px 6px; }
+  .m8 .vitems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .m8 .u-item { flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 5px 2px; border-top: none; }
+  .m8 .u-body { display: flex; justify-content: center; }
+  .m8 .u-ico { width: 28px; height: 28px; border-radius: 9px; margin-top: 0; background: #f0fdf7; border: 1px solid #d1fae5; }
+  .m8 .u-title { font-size: 8.5px; line-height: 1.2; color: #374151; }
+  .m8 .u-text { display: none; }
+  .m8 .hint { font-size: 9.5px; color: #9ca3af; text-align: center; padding: 5px 0 2px; }
+  .m8 .vrate { margin-top: 2px; }
+
+  /* ── 9. Шапка с оценкой ─────────────────────────────── */
+  .m9 .vcard { padding: 8px 10px 2px; border-left: 3px solid #10b981; }
+  .m9 .vhead { padding-bottom: 5px; gap: 5px; }
+  .m9 .vhead .vdate { margin-left: 0; }
+  .m9 .vrate-inline { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 800; color: #6b7280; }
+  .m9 .vri-ico { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #e5e7eb; background: #f9fafb; color: #9ca3af; display: inline-flex; align-items: center; justify-content: center; }
+  .m9 .vri-ico svg { display: block; }
+  .m9 .u-item { align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid #f3f4f6; }
+  .m9 .u-ico { width: 18px; height: 18px; background: transparent; border-radius: 0; margin-top: 0; }
+  .m9 .u-body { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; overflow: hidden; }
+  .m9 .u-title { font-size: 11px; flex-shrink: 0; }
+  .m9 .u-text { font-size: 10px; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+  /* ── 10. Список версий ──────────────────────────────── */
+  .m10 .vlist { padding: 0 10px; }
+  .m10 .vrow { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-top: 1px solid #f1f5f9; }
+  .m10 .vrow:first-child { border-top: none; }
+  .m10 .vrow.latest { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .m10 .vrow .vbadge { font-size: 9px; padding: 2px 5px; }
+  .m10 .vrow .vbadge.off { background: #ecfdf5; color: #047857; }
+  .m10 .vrow-body { flex: 1; min-width: 0; }
+  .m10 .vrow-title { font-size: 11px; font-weight: 800; color: #111827; line-height: 1.2; }
+  .m10 .vrow-sub { font-size: 9.5px; color: #6b7280; margin-top: 1px; }
+  .m10 .vchev { display: flex; color: #9ca3af; transition: transform .15s ease; }
+  .m10 .vchev svg { display: block; }
+  .m10 .vrow.latest.open .vchev { transform: rotate(180deg); color: #047857; }
+  .m10 .vpanel { display: none; border-top: 1px dashed #e5e7eb; padding: 4px 0 2px; }
+  .m10 .vrow.latest.open + .vpanel { display: block; }
+  .m10 .vpanel .u-item { padding: 5px 0; }
+  .m10 .vpanel .u-ico { width: 22px; height: 22px; border-radius: 7px; }
+  .m10 .vpanel .u-title { font-size: 11.5px; }
+  .m10 .vpanel .u-text { font-size: 10px; }
+  .m10 .vpanel .vrate { margin-top: 2px; }
+</style>
+</head>
+<body>
+  <h1>«Что нового» — 10 компактных вариантов</h1>
+  <p class="lead">Сейчас экран «Что нового» занимает много места: большая вступительная карточка, крупные иконки 38 px, двух-трёхстрочные описания у каждого пункта и большие кнопки оценки. Ниже — 10 способов сделать экран компактнее на примере текущего обновления <b>v0.0.17 (8 пунктов)</b>.</p>
+
+  <div class="now-wrap">
+    <div class="stage"><div class="mock"><div class="screen now" id="now-mock"></div></div></div>
+    <div class="now-note" id="now-note"><b>Сейчас — для сравнения</b>Вступительная карточка 44 px + карточка обновления с иконками 38 px, описаниями в 2–3 строки и крупной оценкой.</div>
+  </div>
+
+  <div class="grid">
+
+    <section class="variant m1">
+      <div class="v-head"><span class="v-num">1</span><h2>Плотная карточка</h2><span class="v-tag">Классика</span></div>
+      <p class="v-desc">Та же карточка и структура, но компактнее: компактная шапка, иконки <b>24 px</b>, отступы 6 px, заголовки 12 px и описания 10.5 px. Вступительная карточка заменена тонкой строкой.</p>
+      <div class="stage"><div class="mock" data-v="1"></div></div>
+    </section>
+
+    <section class="variant m2">
+      <div class="v-head"><span class="v-num">2</span><h2>Строка на пункт</h2><span class="v-tag">Одна линия</span></div>
+      <p class="v-desc">Каждый пункт — одна строка: иконка <b>20 px</b>, жирный заголовок и описание через тире с обрезкой многоточием. Высота строки ≈ 31 px.</p>
+      <div class="stage"><div class="mock" data-v="2"></div></div>
+    </section>
+
+    <section class="variant m3">
+      <div class="v-head"><span class="v-num">3</span><h2>Две колонки</h2><span class="v-tag">Сетка 2×4</span></div>
+      <p class="v-desc">Пункты раскладываются в две колонки мини-карточками: иконка <b>22 px</b>, заголовок 11 px, описание в две строки. Экономит почти половину высоты списка.</p>
+      <div class="stage"><div class="mock" data-v="3"></div></div>
+    </section>
+
+    <section class="variant m4">
+      <div class="v-head"><span class="v-num">4</span><h2>Сначала главное</h2><span class="v-tag">Сворачивается</span></div>
+      <p class="v-desc">Показываются только первые <b>3 пункта</b> с описаниями, остальные 5 скрыты за кнопкой «Показать все 8 пунктов». Экран сразу короткий, подробности — по желанию.</p>
+      <div class="stage"><div class="mock" data-v="4"></div></div>
+    </section>
+
+    <section class="variant m5">
+      <div class="v-head"><span class="v-num">5</span><h2>Лента без рамки</h2><span class="v-tag">Без карточки</span></div>
+      <p class="v-desc">Белая карточка убрана: пункты идут компактной лентой по 30 px прямо на фоне, иконки <b>19 px</b> в кружке, заголовок и описание в одну строку.</p>
+      <div class="stage"><div class="mock" data-v="5"></div></div>
+    </section>
+
+    <section class="variant m6">
+      <div class="v-head"><span class="v-num">6</span><h2>Аккордеон</h2><span class="v-tag">Раскрытие</span></div>
+      <p class="v-desc">Все 8 пунктов видны сразу как компактные строки по <b>32 px</b> с шевроном, и только один открыт с описанием. Остальные раскрываются нажатием.</p>
+      <div class="stage"><div class="mock" data-v="6"></div></div>
+    </section>
+
+    <section class="variant m7">
+      <div class="v-head"><span class="v-num">7</span><h2>Плитки 2×4</h2><span class="v-tag">Только названия</span></div>
+      <p class="v-desc">Восемь зелёных плиток в два столбца: иконка <b>22 px</b> и только название пункта. Описания открываются по нажатию — экран занимает меньше половины прежнего.</p>
+      <div class="stage"><div class="mock" data-v="7"></div></div>
+    </section>
+
+    <section class="variant m8">
+      <div class="v-head"><span class="v-num">8</span><h2>Мини-сетка 4×2</h2><span class="v-tag">Компакт</span></div>
+      <p class="v-desc">Четыре колонки по две плитки-иконки <b>28 px</b> с подписями 8.5 px. Самый компактный вид: весь блок умещается в две строки, подробности — по нажатию.</p>
+      <div class="stage"><div class="mock" data-v="8"></div></div>
+    </section>
+
+    <section class="variant m9">
+      <div class="v-head"><span class="v-num">9</span><h2>Шапка с оценкой</h2><span class="v-tag">Однострочники</span></div>
+      <p class="v-desc">Оценка переехала в шапку карточки — отдельная строка с кнопками больше не нужна. Пункты — плотные строки по <b>24 px</b>: иконка 18 px, заголовок и описание в одну строку, зелёная полоса слева.</p>
+      <div class="stage"><div class="mock" data-v="9"></div></div>
+    </section>
+
+    <section class="variant m10">
+      <div class="v-head"><span class="v-num">10</span><h2>Список версий</h2><span class="v-tag">Версии-строки</span></div>
+      <p class="v-desc">Каждая версия — компактная строка <b>44 px</b>: бейдж, число изменений и дата. Сначала видны только версии, а пункты текущей раскрываются нажатием — весь экран ≈ 230 px.</p>
+      <div class="stage"><div class="mock" data-v="10"></div></div>
+    </section>
+
+  </div>
+
+  <script>
+    const ITEMS = [
+      { icon: "crown", title: "Рамки аватара", text: "За серию дней открываются «Искра», «Пламя», «Сияние» и «Легенда», а с Премиумом — «Золото», «Неон», «Сакура» и «Космос». Рамка выбирается в профиле." },
+      { icon: "palette", title: "Оформление имени", text: "Восемь стилей имени: «Авто», «Изумруд», «Закат» и «Небо» — бесплатно, «Золото», «Неон», «Пламя» и «Радуга» — с Премиумом." },
+      { icon: "flag", title: "Флаг страны", text: "В профиле можно выбрать флаг: Россия, Беларусь, Казахстан, Украина, Польша, Германия, Франция, Италия, Испания или Турция." },
+      { icon: "shapes", title: "Меню профиля по группам", text: "Пункты собраны в три блока: «Мои данные», «Помощь» и «Аккаунт» — стало проще находить нужное." },
+      { icon: "lightbulb", title: "Идеи в обратной связи", text: "Теперь можно отправить не только ошибку, но и идею. Ответ администрации приходит личным уведомлением." },
+      { icon: "layout-dashboard", title: "Компактное меню профиля", text: "Плотные строки и новые цветные иконки: весь профиль занимает заметно меньше места." },
+      { icon: "calendar-days", title: "«Сегодня» и «Неделя»", text: "На главной появилась строка событий на сегодня, а в календаре — переключатель видов «Месяц / Неделя»." },
+      { icon: "smartphone", title: "Иконка MC Classic", text: "Приложение сменило иконку на MC Classic." }
+    ];
+
+    const intro = () => `<div class="intro-s"><span class="intro-s-ico" data-icon="lightbulb" data-icon-size="13"></span><span class="intro-s-title">Что нового в MyCash</span><span class="intro-s-sub">история улучшений</span></div>`;
+    const head = () => `<div class="vhead"><span class="vbadge">v0.0.17</span><span class="vname">MyCash</span><span class="vdate">17 декабря 2026</span></div>`;
+    const rate = () => `<div class="vrate"><span class="vrate-btn" data-icon="thumbs-up" data-icon-size="13"></span><span class="vrate-count">0</span><span class="vrate-btn" data-icon="thumbs-down" data-icon-size="13"></span></div>`;
+
+    function uItem(iconSize, extra, chev) {
+      return ITEMS.map((it, i) => {
+        const cls = typeof extra === "function" ? extra(it, i) : (extra || "");
+        return `<div class="u-item ${cls}"><span class="u-ico" data-icon="${it.icon}" data-icon-size="${iconSize}"></span><div class="u-body"><div class="u-title">${it.title}</div><div class="u-text">${it.text}</div></div>${chev ? `<span class="u-chev" data-icon="chevron-down" data-icon-size="12"></span>` : ""}</div>`;
+      }).join("");
+    }
+
+    function compact(v, body) {
+      return intro() + `<div class="vcard">${body}</div>`;
+    }
+
+    function build(v) {
+      switch (v) {
+        case 1:
+          return compact(v, head() + `<div class="vitems">${uItem(13)}</div>` + rate());
+        case 2:
+          return compact(v, head() + `<div class="vitems">${uItem(11)}</div>` + rate());
+        case 3:
+          return compact(v, head() + `<div class="vitems">${uItem(12)}</div>` + rate());
+        case 4:
+          return compact(v, head() + `<div class="vitems">${uItem(13, (it, i) => i > 2 ? "extra" : "")}</div>` +
+            `<button class="more" type="button"><span class="more-label">Показать все 8 пунктов</span><span class="more-ico" data-icon="chevron-down" data-icon-size="13"></span></button>` + rate());
+        case 5:
+          return compact(v, head() + `<div class="vitems">${uItem(11)}</div>` + rate());
+        case 6:
+          return compact(v, head() + `<div class="vitems">${uItem(12, (it, i) => i === 0 ? "open" : "", true)}</div>` + rate());
+        case 7:
+          return compact(v, head() + `<div class="vitems">${uItem(12)}</div><div class="hint">Описания — по нажатию на пункт</div>` + rate());
+        case 8:
+          return compact(v, head() + `<div class="vitems">${uItem(13)}</div><div class="hint">Описания — по нажатию на пункт</div>` + rate());
+        case 9:
+          return intro() + `<div class="vcard"><div class="vhead"><span class="vbadge">v0.0.17</span><span class="vname">MyCash</span><span class="vdate">17 дек</span><span class="vrate-inline"><span class="vri-ico" data-icon="thumbs-up" data-icon-size="11"></span>0<span class="vri-ico" data-icon="thumbs-down" data-icon-size="11"></span></span></div><div class="vitems">${uItem(11)}</div></div>`;
+        case 10: {
+          const rows = [
+            { badge: "v0.0.17", off: false, latest: true, sub: "8 изменений · 17 декабря" },
+            { badge: "v0.0.16", off: true, sub: "2 изменения · 14 декабря" },
+            { badge: "v0.0.15", off: true, sub: "2 изменения · 14 декабря" },
+            { badge: "v0.0.14", off: true, sub: "3 изменения · 14 декабря" }
+          ].map(r => `<div class="vrow${r.latest ? " latest" : ""}"><span class="vbadge${r.off ? " off" : ""}">${r.badge}</span><div class="vrow-body"><div class="vrow-title">MyCash</div><div class="vrow-sub">${r.sub}</div></div><span class="vchev" data-icon="chevron-down" data-icon-size="14"></span></div>` +
+            (r.latest ? `<div class="vpanel"><div class="vitems">${uItem(11)}</div>${rate()}</div>` : "")).join("");
+          return intro() + `<div class="vcard vlist">${rows}</div>`;
+        }
+      }
+      return "";
+    }
+
+    // Эталон «Сейчас»
+    document.getElementById("now-mock").innerHTML =
+      `<div class="intro-now"><span class="ino-ico" data-icon="lightbulb" data-icon-size="22"></span><div><div class="ino-title">Что нового в MyCash</div><div class="ino-sub">История функций и улучшений</div></div></div>` +
+      `<div class="now-card"><div class="nhead"><span class="nbadge">v0.0.17</span><span class="ndate">17 декабря 2026</span></div><div class="nname">MyCash</div>` +
+      `<div class="nitems">${ITEMS.map(it => `<div class="niton"><span class="nit-ico" data-icon="${it.icon}" data-icon-size="18"></span><div><div class="nit-title">${it.title}</div><div class="nit-text">${it.text}</div></div></div>`).join("")}</div>` +
+      `<div class="nrate"><span class="nrate-btn" data-icon="thumbs-up" data-icon-size="18"></span><span class="nrate-count">0</span><span class="nrate-btn" data-icon="thumbs-down" data-icon-size="18"></span></div></div>`;
+
+    document.querySelectorAll(".mock[data-v]").forEach(el => { el.innerHTML = `<div class="screen">${build(Number(el.dataset.v))}</div>`; });
+
+    // Демо-взаимодействие
+    document.addEventListener("click", e => {
+      const more = e.target.closest(".more");
+      if (more) {
+        const card = more.closest(".vcard");
+        const open = card.classList.toggle("expanded");
+        more.querySelector(".more-label").textContent = open ? "Свернуть до главного" : "Показать все 8 пунктов";
+      }
+      const acc = e.target.closest(".m6 .u-item");
+      if (acc) {
+        const wasOpen = acc.classList.contains("open");
+        acc.parentElement.querySelectorAll(".u-item.open").forEach(x => x.classList.remove("open"));
+        if (!wasOpen) acc.classList.add("open");
+      }
+      const vr = e.target.closest(".m10 .vrow.latest");
+      if (vr) vr.classList.toggle("open");
+    });
+  </script>
+  <script src="icons/icons.js?v=20261215b"></script>
+</body>
+</html>

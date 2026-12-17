@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — ещё 10 вариантов свайпа карт</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1200px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .lead { font-size: 12.5px; line-height: 1.45; color: #6b7280; margin: 0 0 14px; max-width: 780px; }
+  .hint-top { display: inline-block; font-size: 12px; color: #0f766e; background: #d1fae5; border-radius: 999px; padding: 4px 10px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .card-head { display: flex; align-items: baseline; gap: 8px; }
+  .card-head h2 { font-size: 13.5px; margin: 0; }
+  .card-head span { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+  .card-desc { font-size: 11.5px; line-height: 1.4; color: #6b7280; margin: 0; min-height: 32px; }
+  .open { display: block; text-align: center; text-decoration: none; font-size: 12px; font-weight: 700; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 8px; }
+  .open:hover { background: #d1fae5; }
+  .demo { text-decoration: none; display: block; }
+
+  .phone { width: 100%; border-radius: 24px; border: 1px solid #d7dde5; background: #eef1f5; padding: 10px; }
+  .bcard { background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 1px 3px rgba(15,23,42,.08); min-height: 196px; display: flex; flex-direction: column; justify-content: flex-start; }
+  .bhead { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #6b7280; margin-bottom: 8px; }
+  .bhead b { color: #1f2937; font-size: 15px; font-weight: 800; letter-spacing: -.2px; }
+  .bhead span { font-weight: 700; }
+
+  .track { display: flex; gap: 10px; }
+  .acc { flex: 0 0 100%; border-radius: 16px; padding: 12px 14px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 68px; box-shadow: 0 6px 14px -6px rgba(15,23,42,.35); position: relative; overflow: hidden; }
+  .acc::after { content: ""; position: absolute; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.13); top: -44px; right: -24px; }
+  .acc > * { position: relative; z-index: 1; }
+  .acc-name { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.88); }
+  .acc-sum { font-size: 19px; font-weight: 800; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; }
+  .acc-plus { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35); display: grid; place-items: center; font-size: 15px; line-height: 1; flex-shrink: 0; }
+  .a-card { background: linear-gradient(135deg, #1e3a8a 0%, #4338ca 48%, #6366f1 100%); }
+  .a-cash { background: linear-gradient(135deg, #064e3b 0%, #047857 48%, #10b981 100%); }
+  .a-sav { background: linear-gradient(135deg, #831843 0%, #9d174d 48%, #ec4899 100%); }
+
+  .viewport { overflow: hidden; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  .dots i { width: 7px; height: 7px; border-radius: 99px; background: #d1d5db; }
+  .dots i.on { width: 18px; background: #6366f1; }
+
+  /* 1. Веер карточек */
+  .n1 .fan { position: relative; height: 104px; margin-top: 4px; }
+  .n1 .fan .acc { position: absolute; left: 0; right: 0; top: 0; }
+  .n1 .fan .acc:nth-child(1) { z-index: 3; }
+  .n1 .fan .acc:nth-child(2) { z-index: 1; transform: rotate(-7deg) translate(-16px, 10px) scale(.92); opacity: .85; }
+  .n1 .fan .acc:nth-child(3) { z-index: 2; transform: rotate(7deg) translate(16px, 10px) scale(.92); opacity: .85; }
+
+  /* 2. Подсказка «Листайте» */
+  .n2 .hint-row { display: flex; justify-content: center; margin-top: 10px; }
+  .n2 .hint-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #6b7280; background: #f3f4f6; border-radius: 999px; padding: 5px 11px; }
+  .n2 .hint-pill b { animation: nudge 1.2s ease-in-out infinite; display: inline-block; color: #6366f1; }
+  @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+
+  /* 3. Чипы счетов вместо точек */
+  .n3 .chips { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+  .n3 .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 5px 9px; border-radius: 999px; background: #f3f4f6; color: #6b7280; }
+  .n3 .chip i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .n3 .chip.on { background: #eef2ff; color: #3730a3; box-shadow: inset 0 0 0 1px #c7d2fe; }
+  .n3 .chip .d-card { background: #6366f1; }
+  .n3 .chip .d-cash { background: #10b981; }
+  .n3 .chip .d-sav { background: #ec4899; }
+
+  /* 4. Кредитная карта */
+  .n4 .acc { min-height: 96px; padding: 14px 16px; }
+  .n4 .chip-sq { position: absolute; top: 14px; right: 18px; width: 24px; height: 18px; border-radius: 4px; background: linear-gradient(135deg, #fde68a, #f59e0b); opacity: .9; z-index: 1; }
+  .n4 .acc-number { font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,.75); margin-top: 8px; }
+  .n4 .acc-sum { font-size: 17px; }
+  .n4 .acc-plus { display: none; }
+  .n4 .dots i.on { background: #047857; }
+
+  /* 5. Затухание по краям */
+  .n5 .viewport { -webkit-mask-image: linear-gradient(to right, #000 55%, rgba(0,0,0,.15) 92%, transparent 100%); mask-image: linear-gradient(to right, #000 55%, rgba(0,0,0,.15) 92%, transparent 100%); }
+  .n5 .track { padding-right: 20px; }
+  .n5 .acc { flex: 0 0 86%; }
+
+  /* 6. Вертикальный свайп */
+  .n6 .v-row { display: flex; align-items: center; gap: 8px; }
+  .n6 .v-dots { display: flex; flex-direction: column; gap: 5px; padding: 4px; }
+  .n6 .v-dots i { width: 6px; height: 6px; border-radius: 99px; background: #d1d5db; }
+  .n6 .v-dots i.on { height: 18px; background: #6366f1; }
+  .n6 .v-hint { display: flex; justify-content: center; gap: 4px; margin-top: 8px; font-size: 11px; font-weight: 700; color: #9ca3af; }
+
+  /* 7. Полоса прогресса внутри карточки */
+  .n7 .acc { flex-direction: column; align-items: stretch; gap: 0; }
+  .n7 .acc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .n7 .prog { height: 3px; border-radius: 99px; background: rgba(255,255,255,.28); margin-top: 9px; overflow: hidden; }
+  .n7 .prog i { display: block; width: 33%; height: 100%; border-radius: 99px; background: #fff; }
+  .n7 .dots i.on { background: #6366f1; }
+
+  /* 8. Док со значками счетов */
+  .n8 .dock { display: inline-flex; align-items: center; gap: 8px; margin: 10px auto 0; padding: 5px 9px; border-radius: 999px; background: #f3f4f6; }
+  .n8 .dock span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; color: #fff; opacity: .5; }
+  .n8 .dock .dock-card { background: #6366f1; }
+  .n8 .dock .dock-cash { background: #10b981; }
+  .n8 .dock .dock-sav { background: #ec4899; }
+  .n8 .dock .on { opacity: 1; width: 30px; height: 30px; font-size: 13px; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #c7d2fe; }
+
+  /* 9. Наклон при свайпе */
+  .n9 .tilt-wrap { position: relative; padding-bottom: 10px; }
+  .n9 .tilt-wrap .acc { transform: rotate(-3deg) scale(.97); box-shadow: 0 16px 26px -10px rgba(30,58,138,.55); }
+  .n9 .tilt-arrow { position: absolute; right: 8px; top: -4px; font-size: 16px; color: #6366f1; font-weight: 800; }
+  .n9 .dots i.on { background: #6366f1; }
+
+  /* 10. Видны оба соседа */
+  .n10 .viewport { overflow: hidden; }
+  .n10 .track { align-items: center; gap: 6px; }
+  .n10 .acc { flex: 0 0 68%; }
+  .n10 .acc:nth-child(2) { margin-left: -46px; transform: scale(.84); opacity: .45; order: -1; }
+  .n10 .acc:nth-child(3) { margin-left: -46px; transform: scale(.84); opacity: .45; }
+  .n10 .track .acc:first-child { transform: scale(1); opacity: 1; order: 0; }
+
+  #single { display: none; }
+  body.single #gallery { display: none; }
+  body.single #single { display: block; }
+  .back { display: inline-block; font-size: 12.5px; font-weight: 700; color: #047857; text-decoration: none; margin-bottom: 12px; }
+  .big-phone { width: 380px; max-width: 100%; border-radius: 28px; border: 1px solid #d7dde5; background: #eef1f5; padding: 12px; box-shadow: 0 20px 40px -22px rgba(15,23,42,.45); }
+  .big-phone .bcard { padding: 14px; min-height: 230px; }
+  .big-phone .acc { min-height: 78px; }
+  .big-phone .acc-sum { font-size: 22px; }
+  .big-phone .acc-name { font-size: 12px; }
+  .big-phone .bhead b { font-size: 17px; }
+</style>
+</head>
+<body>
+
+<div id="gallery">
+  <h1>Ещё 10 вариантов свайпа карт на главном</h1>
+  <p class="lead">Новые идеи для ленты карт «Карта», «Наличка», «Копилка». Нажмите на карточку — вариант откроется крупно в новом окне.</p>
+  <div class="hint-top">Клик по варианту — откроется в новом окне</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div id="single">
+  <a class="back" href="preview-swipe-cards-10b.html">← Все 10 вариантов</a>
+  <h1 id="s-title"></h1>
+  <p class="lead" id="s-desc"></p>
+  <div id="s-phone"></div>
+</div>
+
+<script>
+const ACC = [
+  { cls: 'a-card', name: 'Карта', sum: '42 500,00 ₽' },
+  { cls: 'a-cash', name: 'Наличка', sum: '8 200,00 ₽' },
+  { cls: 'a-sav', name: 'Копилка', sum: '15 000,00 ₽' },
+];
+
+function acc(a) {
+  return '<div class="acc ' + a.cls + '"><div><div class="acc-name">' + a.name + '</div><div class="acc-sum">' + a.sum + '</div></div><span class="acc-plus">+</span></div>';
+}
+function accs() { return ACC.map(acc).join(''); }
+
+const variants = [
+  { id: 'n1', title: 'Веер карточек', tag: 'веер', desc: 'Три карточки лежат веером, активная сверху и прямо. Сразу видно все три счёта.' },
+  { id: 'n2', title: 'Подсказка «Листайте»', tag: 'подсказка', desc: 'Под карточкой маленькая подпись со стрелкой, которая подпрыгивает. Учит свайпу.' },
+  { id: 'n3', title: 'Чипы счетов', tag: 'названия', desc: 'Вместо точек — подписанные чипы «Карта · Наличка · Копилка». Активный подсвечен.' },
+  { id: 'n4', title: 'Кредитная карта', tag: 'красиво', desc: 'Карточка выше, с чипом и номером •••• 4821. Похожа на настоящую банковскую.' },
+  { id: 'n5', title: 'Затухание по краям', tag: 'мягко', desc: 'Край следующей карточки растворяется в белом фоне.' },
+  { id: 'n6', title: 'Вертикальный свайп', tag: 'вверх-вниз', desc: 'Карточки листаются вверх и вниз. Точки стоят столбиком справа.' },
+  { id: 'n7', title: 'Полоса прогресса', tag: 'прогресс', desc: 'Внизу внутри карточки тонкая полоса показывает, какая карта из трёх открыта.' },
+  { id: 'n8', title: 'Док со значками', tag: 'иконки', desc: 'Под карточкой плашка с тремя круглыми значками счетов. Активный крупнее.' },
+  { id: 'n9', title: 'Наклон при свайпе', tag: 'живо', desc: 'Карточка слегка наклоняется и приподнимается, будто её тянут пальцем.' },
+  { id: 'n10', title: 'Видны оба соседа', tag: 'карусель', desc: 'По краям видны и левая, и правая карточки, активная — по центру.' },
+];
+
+function carousel(v) {
+  const a = accs();
+  if (v.id === 'n1') return '<div class="n1"><div class="fan">' + a + '</div></div>';
+  if (v.id === 'n2') return '<div class="n2"><div class="viewport"><div class="track">' + a + '</div></div><div class="hint-row"><span class="hint-pill">Листайте <b>››</b></span></div></div>';
+  if (v.id === 'n3') return '<div class="n3"><div class="viewport"><div class="track">' + a + '</div></div><div class="chips"><span class="chip on"><i class="d-card"></i>Карта</span><span class="chip"><i class="d-cash"></i>Наличка</span><span class="chip"><i class="d-sav"></i>Копилка</span></div></div>';
+  if (v.id === 'n4') return '<div class="n4"><div class="viewport"><div class="track"><div class="acc a-card" style="flex-direction:column;align-items:flex-start;gap:0"><span class="chip-sq"></span><div class="acc-name">Карта</div><div class="acc-number">•••• 4821</div><div class="acc-sum">42 500,00 ₽</div></div>' + acc(ACC[1]) + acc(ACC[2]) + '</div></div><div class="dots"><i class="on"></i><i></i><i></i></div></div>';
+  if (v.id === 'n5') return '<div class="n5"><div class="viewport"><div class="track">' + a + '</div></div><div class="dots"><i class="on"></i><i></i><i></i></div></div>';
+  if (v.id === 'n6') return '<div class="n6"><div class="v-row"><div class="viewport" style="flex:1"><div class="track">' + a + '</div></div><div class="v-dots"><i class="on"></i><i></i><i></i></div></div><div class="v-hint">↑ листайте ↓</div></div>';
+  if (v.id === 'n7') return '<div class="n7"><div class="viewport"><div class="track"><div class="acc a-card"><div class="acc-top"><div><div class="acc-name">Карта</div><div class="acc-sum">42 500,00 ₽</div></div><span class="acc-plus">+</span></div><div class="prog"><i></i></div></div>' + acc(ACC[1]) + acc(ACC[2]) + '</div></div><div class="dots"><i class="on"></i><i></i><i></i></div></div>';
+  if (v.id === 'n8') return '<div class="n8"><div class="viewport"><div class="track">' + a + '</div></div><div style="text-align:center"><span class="dock"><span class="dock-card on">💳</span><span class="dock-cash">💵</span><span class="dock-sav">🐷</span></span></div></div>';
+  if (v.id === 'n9') return '<div class="n9"><div class="tilt-wrap"><span class="tilt-arrow">››</span><div class="acc a-card"><div><div class="acc-name">Карта</div><div class="acc-sum">42 500,00 ₽</div></div><span class="acc-plus">+</span></div></div><div class="dots"><i class="on"></i><i></i><i></i></div></div>';
+  if (v.id === 'n10') return '<div class="n10"><div class="viewport"><div class="track">' + a + '</div></div><div class="dots"><i class="on"></i><i></i><i></i></div></div>';
+  return '';
+}
+
+function phoneHtml(v) {
+  return '<div class="phone"><div class="bcard"><div class="bhead"><span>Общий баланс</span><b>65 700,00 ₽</b></div>' + carousel(v) + '</div></div>';
+}
+
+const grid = document.getElementById('grid');
+grid.innerHTML = variants.map(v =>
+  '<section class="card">'
+  + '<div class="card-head"><h2>' + v.title + '</h2><span>' + v.tag + '</span></div>'
+  + '<p class="card-desc">' + v.desc + '</p>'
+  + '<a class="demo" target="_blank" href="preview-swipe-cards-10b.html#' + v.id + '">' + phoneHtml(v) + '</a>'
+  + '<a class="open" target="_blank" href="preview-swipe-cards-10b.html#' + v.id + '">Открыть в новом окне ↗</a>'
+  + '</section>'
+).join('');
+
+function showFromHash() {
+  const id = location.hash.replace('#', '');
+  const v = variants.find(x => x.id === id);
+  if (!v) { document.body.classList.remove('single'); document.title = 'MyCash — ещё 10 вариантов свайпа карт'; return; }
+  document.body.classList.add('single');
+  document.title = 'MyCash — ' + v.title;
+  document.getElementById('s-title').textContent = v.title;
+  document.getElementById('s-desc').textContent = v.desc;
+  document.getElementById('s-phone').innerHTML = '<div class="big-phone"><div class="bcard"><div class="bhead"><span>Общий баланс</span><b>65 700,00 ₽</b></div>' + carousel(v) + '</div></div>';
+}
+window.addEventListener('hashchange', showFromHash);
+showFromHash();
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — 10 иконок приложения в стиле MyCash style (Аврора)</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 52px; background: #081521; color: #e2e8f0; max-width: 1180px; }
+  h1 { font-size: 20px; letter-spacing: -.2px; margin: 0 0 5px; color: #f8fafc; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #94a3b8; margin: 0 0 18px; max-width: 860px; }
+  .lead b { color: #e2e8f0; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .card { background: #0d2130; border: 1px solid rgba(94, 234, 212, .16); border-radius: 18px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+  .card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .card-head .num { width: 22px; height: 22px; flex-shrink: 0; display: grid; place-items: center; border-radius: 7px; background: rgba(94, 234, 212, .16); color: #5eead4; font-size: 10.5px; font-weight: 800; align-self: center; }
+  .card-head h2 { font-size: 14.5px; margin: 0; color: #f8fafc; }
+  .card-head .tag { font-size: 10px; font-weight: 700; color: #7dd3fc; text-transform: uppercase; letter-spacing: .05em; }
+  .card-desc { font-size: 11.5px; line-height: 1.45; color: #94a3b8; margin: 0 0 2px; min-height: 34px; }
+
+  .showcase { display: flex; align-items: center; gap: 16px; padding: 13px; border-radius: 16px; background: radial-gradient(120% 100% at 100% 0%, #12304a 0%, #0a1a28 70%); border: 1px solid rgba(94, 234, 212, .12); }
+  .icon-big { width: 112px; height: 112px; flex-shrink: 0; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .45)); }
+  .icon-big svg { display: block; width: 100%; height: 100%; }
+  .sizes { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+  .size-row { display: flex; align-items: center; gap: 10px; }
+  .size-row .ico { flex-shrink: 0; display: block; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .35)); }
+  .size-row .ico svg { display: block; width: 100%; height: 100%; }
+  .size-row span { font-size: 10px; font-weight: 700; color: #64748b; }
+  .light-strip { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 8px 12px; border-radius: 12px; background: #f3f4f6; }
+  .light-strip .ico { width: 38px; height: 38px; flex-shrink: 0; }
+  .light-strip .ico svg { display: block; width: 100%; height: 100%; }
+  .light-strip span { font-size: 10.5px; color: #6b7280; line-height: 1.35; }
+  .light-strip b { color: #1f2937; display: block; font-size: 11px; }
+
+  .footnote { margin-top: 18px; font-size: 11.5px; line-height: 1.5; color: #94a3b8; background: #0d2130; border: 1px solid rgba(94, 234, 212, .16); border-radius: 14px; padding: 11px 13px; }
+  .footnote b { color: #e2e8f0; }
+</style>
+</head>
+<body>
+  <h1>MyCash — 10 иконок приложения в стиле MyCash style (Аврора)</h1>
+  <p class="lead">Иконки <b>512×512</b> в тёмных тонах темы MyCash style: глубокий сине-зелёный фон, ленты северного сияния (бирюза → голубой → сиреневый) и звёзды. На карточке иконка показана крупно и в реальных размерах <b>48 / 32 / 22 px</b>, а внизу — на светлой плашке. Скажи номер — сделаю иконку для <b>favicon.svg, icon-192, icon-512, maskable-512 и apple-touch-icon</b>.</p>
+  <div class="grid" id="grid"></div>
+  <div class="footnote"><b>Что дальше:</b> выбери номер (или детали из разных вариантов) — соберу иконку и обновлю файлы в <b>icons/</b>, <b>manifest.json</b> и <b>index.html</b>.</div>
+
+<script>
+  const STARS = (p, list) => list.map(([x, y, r, o]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e0f2fe" opacity="${o || .9}"/>`).join("");
+
+  const icons = [
+    {
+      title: "Сияние и M",
+      tag: "ленты · монограмма",
+      desc: "Три ленты северного сияния на тёмном фоне, поверх них светлая буква M мятным градиентом. Главные черты темы в одной иконке.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a1bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06131c"/><stop offset=".6" stop-color="#0a1c2a"/><stop offset="1" stop-color="#0b1222"/></linearGradient>
+          <linearGradient id="a1rib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <linearGradient id="a1m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0fdfa"/><stop offset="1" stop-color="#5eead4"/></linearGradient>
+          <filter id="a1b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a1bg)"/>
+        <path d="M-10 168C96 60 190 50 270 96c66 38 118 96 252 30" fill="none" stroke="url(#a1rib)" stroke-width="46" stroke-linecap="round" opacity=".42" filter="url(#a1b)"/>
+        <path d="M-10 150C96 42 190 32 270 78c66 38 118 96 252 30" fill="none" stroke="url(#a1rib)" stroke-width="26" stroke-linecap="round"/>
+        <path d="M-10 208C104 122 196 122 286 164c68 32 132 74 236 20" fill="none" stroke="#34d399" stroke-width="14" stroke-linecap="round" opacity=".55"/>
+        ${STARS('a1', [[78, 300, 4], [420, 256, 3], [118, 386, 2.6], [392, 384, 4.5], [340, 106, 3], [172, 112, 2.4]])}
+        <path d="M124 398V214q0-22 20-22 12 0 22 16l70 98 70-98q10-16 22-16 20 0 20 22v184" fill="none" stroke="url(#a1m)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`
+    },
+    {
+      title: "Светящаяся M",
+      tag: "неон · сияние",
+      desc: "Одна крупная буква M с неоновым сиянием бирюза → голубой → сиреневый. Фон почти чёрный, звёзд немного.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a2bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05101a"/><stop offset="1" stop-color="#0a1c2a"/></linearGradient>
+          <linearGradient id="a2m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <filter id="a2b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a2bg)"/>
+        <circle cx="256" cy="256" r="190" fill="#38bdf8" opacity=".08" filter="url(#a2b)"/>
+        <path d="M116 376V172q0-20 18-20 11 0 20 14l102 146 102-146q9-14 20-14 18 0 18 20v204" fill="none" stroke="url(#a2m)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" opacity=".7" filter="url(#a2b)"/>
+        <path d="M116 376V172q0-20 18-20 11 0 20 14l102 146 102-146q9-14 20-14 18 0 18 20v204" fill="none" stroke="url(#a2m)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+        ${STARS('a2', [[92, 96, 4], [418, 128, 3], [402, 408, 4.5], [104, 398, 2.6], [426, 268, 2.4]])}
+      </svg>`
+    },
+    {
+      title: "Сияние и монета",
+      tag: "финансы · знак ₽",
+      desc: "Ленты сияния по верху, внизу стеклянная сфера с золотым знаком рубля и блик. Намекает на деньги и на стиль темы.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a3bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06131c"/><stop offset="1" stop-color="#0a1c2a"/></linearGradient>
+          <linearGradient id="a3rib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <linearGradient id="a3orb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2fe" stop-opacity=".22"/><stop offset="1" stop-color="#5eead4" stop-opacity=".1"/></linearGradient>
+          <linearGradient id="a3coin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a3bg)"/>
+        <path d="M-10 132C90 44 188 40 268 84c70 38 122 76 254 10" fill="none" stroke="url(#a3rib)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M-10 182C96 112 190 112 282 150c66 28 130 58 240 10" fill="none" stroke="#34d399" stroke-width="13" stroke-linecap="round" opacity=".55"/>
+        ${STARS('a3', [[86, 232, 3.4], [430, 208, 3], [396, 62, 2.6], [128, 62, 2.4]])}
+        <circle cx="256" cy="330" r="118" fill="url(#a3orb)" stroke="#99f6e4" stroke-opacity=".35" stroke-width="4"/>
+        <circle cx="256" cy="330" r="66" fill="url(#a3coin)" stroke="#d97706" stroke-width="5"/>
+        <path d="M238 366V294h24a25 25 0 0 1 0 50h-24M232 322h48M232 340h48" fill="none" stroke="#78350f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`
+    },
+    {
+      title: "Сияющий кошелёк",
+      tag: "кошелёк · стекло",
+      desc: "Белый бумажник со стеклянной картой внутри на фоне сияния. Понятная иконка финансов в цветах темы.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a4bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06131c"/><stop offset="1" stop-color="#0a1c2a"/></linearGradient>
+          <linearGradient id="a4rib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <linearGradient id="a4w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7fbf3"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a4bg)"/>
+        <path d="M-10 120C90 36 190 32 268 78c66 38 124 70 254 6" fill="none" stroke="url(#a4rib)" stroke-width="34" stroke-linecap="round" opacity=".85"/>
+        <path d="M-10 174C100 104 192 104 284 142c66 28 132 54 238 8" fill="none" stroke="#34d399" stroke-width="13" stroke-linecap="round" opacity=".55"/>
+        ${STARS('a4', [[96, 216, 3.4], [420, 200, 3], [410, 64, 2.6], [104, 64, 2.4]])}
+        <rect x="148" y="150" width="232" height="126" rx="36" fill="url(#a4rib)" transform="rotate(-7 264 213)"/>
+        <rect x="106" y="196" width="300" height="190" rx="48" fill="url(#a4w)"/>
+        <rect x="306" y="254" width="100" height="74" rx="28" fill="#0e7490"/>
+        <circle cx="336" cy="291" r="12" fill="#5eead4"/>
+      </svg>`
+    },
+    {
+      title: "Кольцо сияния",
+      tag: "минимал · кольцо",
+      desc: "Круглое кольцо-полярное сияние с лентами и звездой в центре. Просто, хорошо смотрится в маленьком размере.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a5bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05101a"/><stop offset="1" stop-color="#0a1c2a"/></linearGradient>
+          <linearGradient id="a5r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <filter id="a5b" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="14"/></filter>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a5bg)"/>
+        ${STARS('a5', [[96, 100, 4], [418, 112, 3], [404, 414, 3.6], [112, 402, 2.6], [430, 266, 2.4], [78, 258, 2.6]])}
+        <path d="M256 116a140 140 0 1 1-110 236" fill="none" stroke="url(#a5r)" stroke-width="38" stroke-linecap="round" opacity=".6" filter="url(#a5b)"/>
+        <path d="M256 116a140 140 0 1 1-110 236" fill="none" stroke="url(#a5r)" stroke-width="24" stroke-linecap="round"/>
+        <path d="M146 352a140 140 0 0 1-14-96" fill="none" stroke="#f0abfc" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+        <path d="M256 196l18 42 46 4-35 30 11 45-40-24-40 24 11-45-35-30 46-4z" fill="#fef3c7"/>
+      </svg>`
+    },
+    {
+      title: "Сияющий рост",
+      tag: "график · рост",
+      desc: "Столбики и восходящая линия в градиенте сияния, сверху звезда-цель. Иконка про рост денег.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a6bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06131c"/><stop offset="1" stop-color="#0a1c2a"/></linearGradient>
+          <linearGradient id="a6b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#5eead4"/></linearGradient>
+          <linearGradient id="a6l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <filter id="a6g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a6bg)"/>
+        <path d="M-10 110C92 34 190 34 266 78c68 38 124 56 256 2" fill="none" stroke="url(#a6l)" stroke-width="26" stroke-linecap="round" opacity=".5"/>
+        ${STARS('a6', [[96, 220, 3.4], [430, 194, 3], [408, 58, 2.6], [120, 58, 2.4]])}
+        <rect x="118" y="316" width="60" height="94" rx="16" fill="url(#a6b)" opacity=".75"/>
+        <rect x="204" y="268" width="60" height="142" rx="16" fill="url(#a6b)" opacity=".88"/>
+        <rect x="290" y="222" width="60" height="188" rx="16" fill="url(#a6b)"/>
+        <path d="M116 314l86-58 78 32 108-110" fill="none" stroke="url(#a6l)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity=".7" filter="url(#a6g)"/>
+        <path d="M116 314l86-58 78 32 108-110" fill="none" stroke="url(#a6l)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="392" cy="172" r="18" fill="#fef3c7"/>
+      </svg>`
+    },
+    {
+      title: "Закат сияния",
+      tag: "круг · ленты",
+      desc: "Большой светлый круг-солнце за тёмным горизонтом, над ним ленты сияния. Тёплый и спокойный вариант.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a7bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06131c"/><stop offset=".62" stop-color="#0a1c2a"/><stop offset="1" stop-color="#120d2e"/></linearGradient>
+          <linearGradient id="a7rib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <linearGradient id="a7sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#99f6e4"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a7bg)"/>
+        ${STARS('a7', [[92, 104, 4], [422, 122, 3.2], [408, 232, 2.6], [88, 226, 2.6], [266, 62, 2.4], [172, 70, 2]])}
+        <path d="M-10 196C92 130 190 130 268 166c64 30 126 50 254 6" fill="none" stroke="url(#a7rib)" stroke-width="30" stroke-linecap="round" opacity=".8"/>
+        <path d="M-10 252C98 200 198 204 286 232c64 22 126 34 238-2" fill="none" stroke="#34d399" stroke-width="13" stroke-linecap="round" opacity=".55"/>
+        <circle cx="256" cy="330" r="108" fill="url(#a7sun)"/>
+        <rect x="76" y="330" width="360" height="60" fill="#0b1a2c"/>
+        <path d="M92 330h328M126 358h260M164 386h184" stroke="#0b1a2c" stroke-width="18" stroke-linecap="round"/>
+        <path d="M110 424h292" stroke="#5eead4" stroke-opacity=".4" stroke-width="8" stroke-linecap="round"/>
+      </svg>`
+    },
+    {
+      title: "Стеклянная карта",
+      tag: "карта · стекло",
+      desc: "Полупрозрачная стеклянная карта с чипом и знаком MyCash, за ней сияние. Вариант для финансового приложения.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a8bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06131c"/><stop offset="1" stop-color="#0a1c2a"/></linearGradient>
+          <linearGradient id="a8rib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <linearGradient id="a8card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".26"/><stop offset="1" stop-color="#5eead4" stop-opacity=".1"/></linearGradient>
+          <filter id="a8b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a8bg)"/>
+        <path d="M-20 130C90 40 192 44 272 92c66 38 122 62 260 4" fill="none" stroke="url(#a8rib)" stroke-width="44" stroke-linecap="round" opacity=".55" filter="url(#a8b)"/>
+        <path d="M-20 130C90 40 192 44 272 92c66 38 122 62 260 4" fill="none" stroke="url(#a8rib)" stroke-width="26" stroke-linecap="round"/>
+        ${STARS('a8', [[96, 232, 3.4], [426, 210, 3], [404, 420, 3.6], [92, 406, 2.6]])}
+        <rect x="88" y="188" width="336" height="212" rx="34" fill="url(#a8card)" stroke="#99f6e4" stroke-opacity=".45" stroke-width="4"/>
+        <rect x="124" y="232" width="64" height="48" rx="10" fill="#fde68a" opacity=".9"/>
+        <path d="M124 256h64M146 232v48M166 232v48" stroke="#b45309" stroke-width="4" opacity=".7"/>
+        <path d="M124 336V300q0-9 8-9 5 0 8 6l16 22 16-22q3-6 8-6 8 0 8 9v36" fill="none" stroke="#f0fdfa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="368" cy="316" r="20" fill="#5eead4" opacity=".85"/>
+        <circle cx="338" cy="316" r="20" fill="#c084fc" opacity=".7"/>
+      </svg>`
+    },
+    {
+      title: "Волна M",
+      tag: "волны · буква",
+      desc: "Буква M из двух лент сияния, как две волны. Просто, ярко и легко повторить в SVG.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a9bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06131c"/><stop offset="1" stop-color="#0a1c2a"/></linearGradient>
+          <linearGradient id="a9w1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+          <linearGradient id="a9w2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <filter id="a9b" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="14"/></filter>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a9bg)"/>
+        ${STARS('a9', [[98, 116, 4], [420, 130, 3], [408, 400, 3.6], [100, 388, 2.6], [262, 78, 2.4]])}
+        <path d="M96 388C96 308 116 222 156 164c22-32 58-24 74 10l26 52" fill="none" stroke="url(#a9w1)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" opacity=".65" filter="url(#a9b)"/>
+        <path d="M256 226l26-52c16-34 52-42 74-10 40 58 60 144 60 224" fill="none" stroke="url(#a9w2)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" opacity=".65" filter="url(#a9b)"/>
+        <path d="M96 388C96 308 116 222 156 164c22-32 58-24 74 10l26 52" fill="none" stroke="url(#a9w1)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M256 226l26-52c16-34 52-42 74-10 40 58 60 144 60 224" fill="none" stroke="url(#a9w2)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`
+    },
+    {
+      title: "Монограмма MC",
+      tag: "MC · звёзды",
+      desc: "Крупные буквы MC градиентом сияния, за ними тёмный круг со свечением и россыпь звёзд. Ближе всего к нынешнему логотипу.",
+      svg: `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a10bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06131c"/><stop offset=".6" stop-color="#0a1c2a"/><stop offset="1" stop-color="#0c1226"/></linearGradient>
+          <linearGradient id="a10mc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+          <radialGradient id="a10gl" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#38bdf8" stop-opacity=".3"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#a10bg)"/>
+        <rect width="512" height="512" rx="116" fill="url(#a10gl)"/>
+        <path d="M-10 106C92 34 190 34 266 74c68 34 124 50 256 0" fill="none" stroke="#5eead4" stroke-width="18" stroke-linecap="round" opacity=".4"/>
+        <path d="M-10 146C100 86 196 88 284 122c62 24 126 36 238-2" fill="none" stroke="#c084fc" stroke-width="10" stroke-linecap="round" opacity=".35"/>
+        ${STARS('a10', [[90, 232, 4], [424, 220, 3.4], [408, 410, 4], [96, 396, 2.8], [436, 330, 2.6], [78, 314, 2.4]])}
+        <circle cx="256" cy="286" r="150" fill="none" stroke="#99f6e4" stroke-opacity=".2" stroke-width="4"/>
+        <text x="256" y="352" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="188" font-weight="800" letter-spacing="-10" fill="url(#a10mc)">MC</text>
+      </svg>`
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  icons.forEach((it, i) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-head"><span class="num">${i + 1}</span><h2>${it.title}</h2><span class="tag">${it.tag}</span></div>
+      <p class="card-desc">${it.desc}</p>
+      <div class="showcase">
+        <div class="icon-big">${it.svg}</div>
+        <div class="sizes">
+          <div class="size-row"><span class="ico" style="width:48px;height:48px">${it.svg}</span><span>48 px</span></div>
+          <div class="size-row"><span class="ico" style="width:32px;height:32px">${it.svg}</span><span>32 px</span></div>
+          <div class="size-row"><span class="ico" style="width:22px;height:22px">${it.svg}</span><span>22 px</span></div>
+        </div>
+      </div>
+      <div class="light-strip">
+        <span class="ico">${it.svg}</span>
+        <span><b>На светлой плашке</b>Проверка, как иконка смотрится на светлом экране</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+</script>
+</body>
+</html>

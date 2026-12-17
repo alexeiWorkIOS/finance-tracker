@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — рубашки для тем</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1180px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 16px; max-width: 860px; }
+  .lead b { color: #374151; }
+
+  .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 10px 12px; margin-bottom: 18px; }
+  .toolbar-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; }
+  .tseg { display: flex; background: #eef1f5; border-radius: 10px; padding: 3px; gap: 2px; }
+  .tseg button { border: none; background: transparent; font-size: 12px; font-weight: 700; color: #6b7280; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .tseg button.on { background: #fff; color: #2563eb; box-shadow: 0 1px 3px rgba(15, 23, 42, .14); }
+  .toolbar-hint { font-size: 11.5px; color: #6b7280; line-height: 1.35; margin-left: auto; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .card-head { display: flex; align-items: baseline; gap: 8px; }
+  .card-head h2 { font-size: 14.5px; margin: 0; }
+  .card-head span { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+  .card-desc { font-size: 11.5px; line-height: 1.45; color: #6b7280; margin: 0 0 4px; min-height: 50px; }
+  .card-desc b { color: #374151; }
+
+  /* Мобильный макет приложения */
+  .phone {
+    --p-bg: #f3f4f6; --p-surface: #ffffff; --p-text: #1f2937; --p-muted: #6b7280;
+    --p-line: #e5e7eb; --p-chip: #e5e7eb; --p-soft: #f9fafb; --p-accent: #2563eb;
+    --p-btn: #2563eb; --p-on-btn: #ffffff; --p-field: #ffffff;
+    position: relative; isolation: isolate; overflow: hidden;
+    width: 100%; max-width: 286px; margin: 2px auto 4px;
+    border-radius: 28px; border: 1px solid #d7dde5; background: var(--p-bg); color: var(--p-text);
+    padding: 11px 10px 13px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .phone[data-theme="dark"] {
+    --p-bg: #0f172a; --p-surface: #1e293b; --p-text: #f1f5f9; --p-muted: #94a3b8;
+    --p-line: #334155; --p-chip: #1e293b; --p-soft: #172033; --p-accent: #60a5fa;
+    --p-btn: #2563eb; --p-field: #0b1220; border-color: #334155;
+  }
+  .phone[data-theme="custom"] {
+    --p-bg: #eef2ff; --p-surface: #ffffff; --p-text: #1f2937; --p-muted: #6c7380;
+    --p-line: #d6dcee; --p-chip: #e0e4f7; --p-soft: #f5f6ff; --p-accent: #4f46e5;
+    --p-btn: #4f46e5; --p-field: #ffffff; border-color: #d6dcee;
+  }
+  .phone > *:not(.shirt-layer):not(.sakura-bg-layer) { position: relative; z-index: 1; }
+  .sakura-bg-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+  .sakura-bg-layer .sakura-top-branch { position: absolute; top: -3px; width: 42%; opacity: .94; filter: drop-shadow(0 3px 4px rgba(15, 23, 42, .12)); transform-origin: 92% 8%; animation: sakuraTopSway 8s ease-in-out infinite alternate; }
+  .sakura-bg-layer .sakura-top-branch svg { display: block; width: 100%; height: auto; }
+  .sakura-bg-layer .sakura-top-branch.right { right: -5px; }
+  .sakura-bg-layer .sakura-top-branch.left { left: -5px; transform: scaleX(-1); transform-origin: 8% 8%; animation-name: sakuraTopSwayLeft; }
+  @keyframes sakuraTopSway { 0% { transform: rotate(-1.2deg); } 100% { transform: rotate(1.2deg); } }
+  @keyframes sakuraTopSwayLeft { 0% { transform: scaleX(-1) rotate(-1.2deg); } 100% { transform: scaleX(-1) rotate(1.2deg); } }
+  .pbar { display: flex; align-items: center; justify-content: space-between; padding: 1px 2px; }
+  .brandx { font-size: 14px; font-weight: 800; color: var(--p-accent); }
+  .brandx small { font-size: 7px; background: rgba(37, 99, 235, .14); color: var(--p-accent); border-radius: 4px; padding: 1px 4px; margin-left: 3px; vertical-align: middle; }
+  .picons { display: flex; gap: 5px; }
+  .picons i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--p-line); background: var(--p-surface); display: grid; place-items: center; font-style: normal; font-size: 10px; color: var(--p-muted); }
+  .ptabs { display: flex; background: var(--p-chip); padding: 3px; border-radius: 12px; }
+  .ptabs span { flex: 1; text-align: center; font-size: 9.5px; font-weight: 600; color: var(--p-muted); padding: 6px 1px; border-radius: 9px; }
+  .ptabs .on { background: var(--p-surface); color: var(--p-accent); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+  .pbal { background: var(--p-surface); border-radius: 16px; padding: 11px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 22px -14px rgba(15, 23, 42, .22); }
+  .pbal-title { text-align: center; font-size: 10px; color: var(--p-muted); font-weight: 600; }
+  .pbal-sum { text-align: center; font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin: 3px 0 8px; }
+  .pslide { border-radius: 14px; padding: 10px 12px; color: #fff; display: flex; flex-direction: column; gap: 2px; position: relative; overflow: hidden; box-shadow: 0 6px 14px -6px rgba(15, 23, 42, .35); background: linear-gradient(135deg, #1e3a8a, #4338ca 48%, #6366f1); }
+  .pslide::after { content: ""; position: absolute; width: 86px; height: 86px; border-radius: 50%; background: rgba(255, 255, 255, .14); top: -40px; right: -20px; }
+  .pslide b { font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, .88); position: relative; z-index: 1; }
+  .pslide span { font-size: 17px; font-weight: 800; letter-spacing: -.3px; position: relative; z-index: 1; }
+  .pslide small { font-size: 8.5px; font-weight: 600; color: #c7d2fe; position: relative; z-index: 1; }
+  .pdots { display: flex; justify-content: center; gap: 5px; margin: 7px 0 4px; }
+  .pdots i { width: 5px; height: 5px; border-radius: 99px; background: var(--p-line); }
+  .pdots .on { width: 14px; background: var(--p-accent); }
+  .pstats { display: flex; gap: 6px; }
+  .pstats span { flex: 1; text-align: center; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 5px 3px; white-space: nowrap; }
+  .pstats span:first-child { background: rgba(22, 163, 74, .13); color: #16a34a; }
+  .pstats span:last-child { background: rgba(220, 38, 38, .13); color: #dc2626; }
+  .phone[data-theme="dark"] .pstats span:first-child { color: #4ade80; }
+  .phone[data-theme="dark"] .pstats span:last-child { color: #fb7185; }
+  .padd { height: 32px; border-radius: 11px; background: var(--p-btn); color: var(--p-on-btn); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .precent { background: var(--p-surface); border-radius: 14px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .prow { display: flex; align-items: center; gap: 7px; padding: 3px 0; }
+  .prow > div { display: flex; flex-direction: column; min-width: 0; }
+  .prow b { font-size: 10px; }
+  .prow small { font-size: 8px; color: var(--p-muted); }
+  .prow > span { margin-left: auto; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .pico { width: 23px; height: 23px; border-radius: 8px; display: grid; place-items: center; font-style: normal; font-size: 9px; color: #fff; flex-shrink: 0; }
+  .pico.g { background: #16a34a; } .pico.b { background: #2563eb; }
+  .pos { color: #16a34a; } .neg { color: #dc2626; }
+  .phone[data-theme="dark"] .pos { color: #4ade80; } .phone[data-theme="dark"] .neg { color: #fb7185; }
+
+  .footnote { margin-top: 18px; font-size: 11.5px; line-height: 1.5; color: #6b7280; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 11px 13px; }
+  .footnote b { color: #374151; }
+
+  /* ============================================================
+     РУБАШКИ — общий слой эффектов поверх темы, цвета темы не трогает
+     ============================================================ */
+  .shirt-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; border-radius: inherit; }
+
+  /* ---------- 1. АВРОРА ---------- */
+  .shirt-aurora .aur { position: absolute; border-radius: 50%; filter: blur(22px); opacity: .42; }
+  .shirt-aurora .aur.a1 {
+    top: -17%; left: -34%; width: 118%; height: 36%;
+    background: linear-gradient(100deg, transparent 4%, #2dd4bf 32%, #38bdf8 56%, #a78bfa 80%, transparent 98%);
+    animation: auroraSway 9s ease-in-out infinite alternate;
+  }
+  .shirt-aurora .aur.a2 {
+    top: -11%; right: -40%; width: 108%; height: 27%;
+    background: linear-gradient(90deg, transparent 5%, #a78bfa 35%, #ec4899 62%, transparent 96%);
+    opacity: .34; animation: auroraSway 12s ease-in-out -4s infinite alternate-reverse;
+  }
+  .shirt-aurora .aur.a3 {
+    bottom: -16%; left: -22%; width: 112%; height: 32%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(45, 212, 191, .62), rgba(59, 130, 246, .28) 48%, transparent 70%);
+    opacity: .36; animation: auroraDrift 14s ease-in-out infinite alternate;
+  }
+  .phone[data-theme="light"] .shirt-aurora .aur,
+  .phone[data-theme="custom"] .shirt-aurora .aur { opacity: .3; }
+  .phone[data-theme="light"] .shirt-aurora .aur.a2,
+  .phone[data-theme="custom"] .shirt-aurora .aur.a2 { opacity: .24; }
+  .phone[data-theme="dark"] .shirt-aurora .aur { opacity: .55; }
+
+  .shirt-aurora .sh-stars i {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    background: #38bdf8; box-shadow: 0 0 6px rgba(56, 189, 248, .9);
+    animation: starTwinkle 3s ease-in-out infinite;
+  }
+  .phone[data-theme="dark"] .shirt-aurora .sh-stars i { background: #e0f2fe; box-shadow: 0 0 7px rgba(224, 242, 254, .95); }
+
+  .shirt-aurora .sh-motes i {
+    position: absolute; bottom: -8px; width: var(--s, 4px); height: var(--s, 4px); border-radius: 50%;
+    background: #5eead4; box-shadow: 0 0 8px 2px rgba(45, 212, 191, .75);
+    opacity: 0; animation: moteRise var(--dur, 9s) linear infinite; animation-delay: var(--dl, 0s);
+  }
+  .shirt-aurora .sh-motes i.alt { background: #c4b5fd; box-shadow: 0 0 8px 2px rgba(167, 139, 250, .75); }
+
+  /* ---------- 2. САКУРА ---------- */
+  .shirt-sakura .sak-glow { position: absolute; border-radius: 50%; filter: blur(24px); pointer-events: none; }
+  .shirt-sakura .sak-glow.g1 { top: -14%; right: -26%; width: 78%; height: 34%; background: radial-gradient(circle, rgba(249, 168, 212, .55), transparent 68%); opacity: .55; }
+  .shirt-sakura .sak-glow.g2 { bottom: -15%; left: -28%; width: 82%; height: 32%; background: radial-gradient(circle, rgba(251, 207, 232, .6), transparent 68%); opacity: .5; }
+  .phone[data-theme="dark"] .shirt-sakura .sak-glow.g1 { opacity: .34; }
+  .phone[data-theme="dark"] .shirt-sakura .sak-glow.g2 { opacity: .28; }
+
+  .shirt-sakura .sak-branch { position: absolute; left: -6px; bottom: -6px; width: 58%; height: auto; transform-origin: 50% 50%; animation: branchSwayBL 7s ease-in-out infinite alternate; filter: drop-shadow(0 3px 4px rgba(15, 23, 42, .14)); }
+
+  .shirt-sakura .sh-petals i {
+    position: absolute; top: -16px; width: var(--s, 9px); height: calc(var(--s, 9px) * .82);
+    background: linear-gradient(135deg, #fce7f3 0%, #f9a8d4 45%, #f472b6 100%);
+    border-radius: 100% 0 100% 0; box-shadow: 0 1px 3px rgba(190, 24, 93, .18);
+    opacity: 0; animation: petalFall var(--dur, 8s) linear infinite; animation-delay: var(--dl, 0s);
+  }
+  .phone[data-theme="dark"] .shirt-sakura .sh-petals i { background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 50%, #db2777 100%); box-shadow: 0 0 6px rgba(244, 114, 182, .35); }
+
+  .shirt-sakura .sh-blooms i {
+    position: absolute; top: -18px; width: var(--s, 14px); height: var(--s, 14px);
+    opacity: 0; animation: blossomFallPx var(--dur, 12s) linear infinite; animation-delay: var(--dl, 0s);
+    filter: drop-shadow(0 2px 2px rgba(190, 24, 93, .2));
+  }
+  .shirt-sakura .sh-blooms svg { width: 100%; height: 100%; display: block; }
+  .shirt-sakura .sh-pollen i {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fde68a;
+    box-shadow: 0 0 6px rgba(253, 230, 138, .9); opacity: .3;
+    animation: pollenTwinkle 2.8s ease-in-out infinite;
+  }
+  @keyframes blossomFallPx {
+    0% { transform: translate3d(0, -18px, 0) rotate(0deg) scale(.85); opacity: 0; }
+    8% { opacity: .95; }
+    50% { transform: translate3d(var(--sw, 26px), 185px, 0) rotate(200deg); opacity: .9; }
+    100% { transform: translate3d(calc(var(--sw, 26px) * -.45), 430px, 0) rotate(430deg); opacity: 0; }
+  }
+  @keyframes pollenTwinkle {
+    0%, 100% { opacity: .18; transform: scale(.75); }
+    50% { opacity: .95; transform: scale(1.3); }
+  }
+
+  /* ---------- 3. НЕОН ---------- */
+  .shirt-neon .neon-top {
+    position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, #22d3ee, #a78bfa 50%, #f472b6);
+    box-shadow: 0 0 10px rgba(34, 211, 238, .8), 0 0 20px rgba(167, 139, 250, .55);
+    animation: neonPulse 3.2s ease-in-out infinite;
+  }
+  .shirt-neon .neon-edge { position: absolute; top: 12%; width: 2px; height: 52%; background: linear-gradient(to bottom, transparent, var(--ec), transparent); filter: drop-shadow(0 0 4px var(--ec)); opacity: .7; }
+  .shirt-neon .neon-edge.l { left: 0; --ec: #22d3ee; }
+  .shirt-neon .neon-edge.r { right: 0; --ec: #f472b6; }
+
+  .shirt-neon .neon-floor { position: absolute; left: -24%; right: -24%; bottom: 0; height: 38%; perspective: 90px; overflow: hidden; opacity: .85; }
+  .shirt-neon .neon-floor::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 1;
+    background: linear-gradient(90deg, transparent, #22d3ee 20%, #c084fc 50%, #f472b6 80%, transparent);
+    box-shadow: 0 0 10px #a78bfa, 0 0 22px rgba(34, 211, 238, .65);
+  }
+  .shirt-neon .neon-grid {
+    position: absolute; left: 0; right: 0; bottom: -12%; height: 190%;
+    transform-origin: 50% 100%; transform: rotateX(64deg);
+    background-image:
+      linear-gradient(rgba(34, 211, 238, .85) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(232, 121, 249, .7) 1.5px, transparent 1.5px);
+    background-size: 100% 22px, 26px 100%;
+    -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 20%, transparent 96%);
+    mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 20%, transparent 96%);
+    animation: gridMove 1.7s linear infinite;
+  }
+  .phone[data-theme="light"] .shirt-neon .neon-floor,
+  .phone[data-theme="custom"] .shirt-neon .neon-floor { opacity: .62; }
+
+  .shirt-neon .neon-sparks i {
+    position: absolute; bottom: -8px; width: var(--s, 4px); height: var(--s, 4px);
+    background: var(--c, #22d3ee); transform: rotate(45deg);
+    box-shadow: 0 0 8px 1px var(--c, #22d3ee);
+    opacity: 0; animation: sparkRise var(--dur, 7s) linear infinite; animation-delay: var(--dl, 0s);
+  }
+
+  @keyframes auroraSway {
+    0% { transform: translate3d(-4%, 0, 0) rotate(-3deg) scaleY(.9); }
+    50% { transform: translate3d(3%, 3px, 0) rotate(2deg) scaleY(1.12); }
+    100% { transform: translate3d(7%, -2px, 0) rotate(-1deg) scaleY(.96); }
+  }
+  @keyframes auroraDrift {
+    0% { transform: translate3d(-4%, 0, 0) scale(1); }
+    100% { transform: translate3d(5%, -4px, 0) scale(1.12); }
+  }
+  @keyframes starTwinkle {
+    0%, 100% { opacity: .25; transform: scale(.8); }
+    50% { opacity: 1; transform: scale(1.35); }
+  }
+  @keyframes moteRise {
+    0% { transform: translate3d(0, 0, 0); opacity: 0; }
+    12% { opacity: .9; }
+    75% { opacity: .6; }
+    100% { transform: translate3d(var(--dx, 18px), -420px, 0); opacity: 0; }
+  }
+  @keyframes branchSwayBL {
+    0% { transform: rotate(178.2deg); }
+    100% { transform: rotate(181.8deg); }
+  }
+  @keyframes petalFall {
+    0% { transform: translate3d(0, -16px, 0) rotate(0deg) rotateY(0deg); opacity: 0; }
+    9% { opacity: .95; }
+    50% { transform: translate3d(var(--sw, 26px), 185px, 0) rotate(190deg) rotateY(140deg); opacity: .9; }
+    100% { transform: translate3d(calc(var(--sw, 26px) * -.55), 430px, 0) rotate(420deg) rotateY(320deg); opacity: 0; }
+  }
+  @keyframes neonPulse {
+    0%, 100% { opacity: .65; }
+    50% { opacity: 1; }
+  }
+  @keyframes gridMove {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 0 22px, 0 0; }
+  }
+  @keyframes sparkRise {
+    0% { transform: translate3d(0, 0, 0) rotate(45deg) scale(.6); opacity: 0; }
+    15% { opacity: .95; }
+    70% { opacity: .7; }
+    100% { transform: translate3d(var(--dx, 10px), -310px, 0) rotate(225deg) scale(1.1); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shirt-layer *, .shirt-layer *::before, .shirt-layer *::after,
+    .sakura-bg-layer *, .sakura-bg-layer *::before, .sakura-bg-layer *::after { animation: none !important; }
+    .shirt-layer .sh-petals i, .shirt-layer .sh-motes i, .shirt-layer .neon-sparks i,
+    .shirt-layer .sh-blooms, .shirt-layer .sh-pollen { display: none; }
+  }
+</style>
+</head>
+<body>
+  <h1>MyCash — рубашки для тем</h1>
+  <p class="lead"><b>Рубашка</b> — это отдельный слой визуальных эффектов поверх приложения, как снег и гирлянда у новогодней темы. Рубашка <b>не меняет тему</b>: цвета фона, карточек, кнопок и текста остаются от выбранной темы. Ниже три варианта на одной и той же теме — переключайте тему сверху и смотрите, что эффект остаётся тем же.</p>
+
+  <div class="toolbar">
+    <span class="toolbar-label">Тема под рубашкой</span>
+    <div class="tseg" id="theme-switch">
+      <button class="on" data-th="light">Светлая</button>
+      <button data-th="dark">Тёмная</button>
+      <button data-th="custom">Своя</button>
+    </div>
+    <span class="toolbar-hint">Экран и данные одинаковые — меняется только тема, рубашки те же.</span>
+  </div>
+
+  <div class="grid">
+    <!-- 1. Аврора -->
+    <article class="card">
+      <div class="card-head"><h2>1. Аврора</h2><span>сияние</span></div>
+      <p class="card-desc">Мягкие волны северного сияния сверху и снизу, мерцающие звёзды и медленно всплывающие светящиеся частицы. Спокойный «живой» фон, хорошо смотрится и в светлой, и в тёмной теме.</p>
+      <div class="phone" data-theme="light">
+        <div class="shirt-layer shirt-aurora" aria-hidden="true">
+          <span class="aur a1"></span><span class="aur a2"></span><span class="aur a3"></span>
+          <div class="sh-stars" id="aurora-stars"></div>
+          <div class="sh-motes" id="aurora-motes"></div>
+        </div>
+        <div class="pbar"><div class="brandx">MyCash <small>BETA</small></div><div class="picons"><i>◎</i><i>◐</i></div></div>
+        <div class="ptabs"><span class="on">Общий</span><span>Карта</span><span>Наличка</span><span>Копилка</span></div>
+        <div class="pbal">
+          <div class="pbal-title">Общий баланс</div>
+          <div class="pbal-sum">12 345,67 ₽</div>
+          <div class="pslide"><b>Карта</b><span>8 240,00 ₽</span><small>+1 200,00 · −340,00</small></div>
+          <div class="pdots"><i class="on"></i><i></i><i></i></div>
+          <div class="pstats"><span>↑ Приход 3 200</span><span>↓ Расход 1 480</span></div>
+        </div>
+        <div class="padd">＋ Добавить операцию</div>
+        <div class="precent">
+          <div class="prow"><i class="pico g">◆</i><div><b>Продукты</b><small>Сегодня, 14:20</small></div><span class="neg">−420,00 ₽</span></div>
+          <div class="prow"><i class="pico b">◆</i><div><b>Зарплата</b><small>Вчера, 09:00</small></div><span class="pos">+1 200,00 ₽</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. Сакура -->
+    <article class="card">
+      <div class="card-head"><h2>2. Сакура</h2><span>ветки · цветки</span></div>
+      <p class="card-desc">Ветка в левом нижнем углу, две симметричные ветки сверху под шапкой, падающие лепестки, целые цветки сакуры и золотистые искорки пыльцы. Тёплое розовое свечение по краям — нежно и не мешает читать суммы.</p>
+      <div class="phone" data-theme="light">
+        <div class="sakura-bg-layer" aria-hidden="true">
+          <span class="sakura-top-branch left"></span><span class="sakura-top-branch right"></span>
+        </div>
+        <div class="shirt-layer shirt-sakura" aria-hidden="true">
+          <span class="sak-glow g1"></span><span class="sak-glow g2"></span>
+          <svg class="sak-branch" viewBox="0 0 200 140" aria-hidden="true">
+            <path d="M205 4 C176 10 156 26 136 32 C114 39 96 52 74 56" fill="none" stroke="#6b4a3a" stroke-width="5" stroke-linecap="round"/>
+            <path d="M152 23 C142 14 128 9 112 8" fill="none" stroke="#7c5643" stroke-width="3" stroke-linecap="round"/>
+            <path d="M118 39 C110 46 100 52 88 58" fill="none" stroke="#7c5643" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M170 14 C166 26 160 34 154 42" fill="none" stroke="#7c5643" stroke-width="2.5" stroke-linecap="round"/>
+            <g fill="#f9a8d4">
+              <g transform="translate(115 10)"><circle cx="0" cy="-7" r="6"/><circle cx="7" cy="-2" r="6"/><circle cx="4" cy="6" r="6"/><circle cx="-4" cy="6" r="6"/><circle cx="-7" cy="-2" r="6"/></g>
+              <g transform="translate(74 56)" fill="#fbcfe8"><circle cx="0" cy="-8" r="7"/><circle cx="8" cy="-2" r="7"/><circle cx="5" cy="7" r="7"/><circle cx="-5" cy="7" r="7"/><circle cx="-8" cy="-2" r="7"/></g>
+              <g transform="translate(140 36) scale(.85)" fill="#f472b6"><circle cx="0" cy="-7" r="6"/><circle cx="7" cy="-2" r="6"/><circle cx="4" cy="6" r="6"/><circle cx="-4" cy="6" r="6"/><circle cx="-7" cy="-2" r="6"/></g>
+              <g transform="translate(166 40) scale(.75)" fill="#fbcfe8"><circle cx="0" cy="-7" r="6"/><circle cx="7" cy="-2" r="6"/><circle cx="4" cy="6" r="6"/><circle cx="-4" cy="6" r="6"/><circle cx="-7" cy="-2" r="6"/></g>
+              <g transform="translate(96 48) scale(.62)" fill="#f9a8d4"><circle cx="0" cy="-7" r="6"/><circle cx="7" cy="-2" r="6"/><circle cx="4" cy="6" r="6"/><circle cx="-4" cy="6" r="6"/><circle cx="-7" cy="-2" r="6"/></g>
+            </g>
+            <g fill="#fde68a">
+              <circle cx="115" cy="10" r="3"/><circle cx="74" cy="56" r="3"/><circle cx="140" cy="36" r="2.6"/><circle cx="166" cy="40" r="2.4"/><circle cx="96" cy="48" r="2.2"/>
+            </g>
+          </svg>
+          <div class="sh-petals" id="sakura-petals"></div>
+          <div class="sh-blooms" id="sakura-blooms"></div>
+          <div class="sh-pollen" id="sakura-pollen"></div>
+        </div>
+        <div class="pbar"><div class="brandx">MyCash <small>BETA</small></div><div class="picons"><i>◎</i><i>◐</i></div></div>
+        <div class="ptabs"><span class="on">Общий</span><span>Карта</span><span>Наличка</span><span>Копилка</span></div>
+        <div class="pbal">
+          <div class="pbal-title">Общий баланс</div>
+          <div class="pbal-sum">12 345,67 ₽</div>
+          <div class="pslide"><b>Карта</b><span>8 240,00 ₽</span><small>+1 200,00 · −340,00</small></div>
+          <div class="pdots"><i class="on"></i><i></i><i></i></div>
+          <div class="pstats"><span>↑ Приход 3 200</span><span>↓ Расход 1 480</span></div>
+        </div>
+        <div class="padd">＋ Добавить операцию</div>
+        <div class="precent">
+          <div class="prow"><i class="pico g">◆</i><div><b>Продукты</b><small>Сегодня, 14:20</small></div><span class="neg">−420,00 ₽</span></div>
+          <div class="prow"><i class="pico b">◆</i><div><b>Зарплата</b><small>Вчера, 09:00</small></div><span class="pos">+1 200,00 ₽</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. Неон -->
+    <article class="card">
+      <div class="card-head"><h2>3. Неон</h2><span>ретро-волна</span></div>
+      <p class="card-desc">Уходящая в перспективу неоновая сетка снизу, светящаяся линия горизонта, тонкая неоновая рамка и всплывающие искры. Эффектно в тёмной теме, в светлой — аккуратный цветной акцент.</p>
+      <div class="phone" data-theme="light">
+        <div class="shirt-layer shirt-neon" aria-hidden="true">
+          <span class="neon-top"></span>
+          <span class="neon-edge l"></span><span class="neon-edge r"></span>
+          <div class="neon-floor"><div class="neon-grid"></div></div>
+          <div class="neon-sparks" id="neon-sparks"></div>
+        </div>
+        <div class="pbar"><div class="brandx">MyCash <small>BETA</small></div><div class="picons"><i>◎</i><i>◐</i></div></div>
+        <div class="ptabs"><span class="on">Общий</span><span>Карта</span><span>Наличка</span><span>Копилка</span></div>
+        <div class="pbal">
+          <div class="pbal-title">Общий баланс</div>
+          <div class="pbal-sum">12 345,67 ₽</div>
+          <div class="pslide"><b>Карта</b><span>8 240,00 ₽</span><small>+1 200,00 · −340,00</small></div>
+          <div class="pdots"><i class="on"></i><i></i><i></i></div>
+          <div class="pstats"><span>↑ Приход 3 200</span><span>↓ Расход 1 480</span></div>
+        </div>
+        <div class="padd">＋ Добавить операцию</div>
+        <div class="precent">
+          <div class="prow"><i class="pico g">◆</i><div><b>Продукты</b><small>Сегодня, 14:20</small></div><span class="neg">−420,00 ₽</span></div>
+          <div class="prow"><i class="pico b">◆</i><div><b>Зарплата</b><small>Вчера, 09:00</small></div><span class="pos">+1 200,00 ₽</span></div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="footnote"><b>Как это будет в приложении:</b> в «Настройках → Оформление» появится отдельный блок «Рубашки» с вариантами «Без рубашки», «Аврора», «Сакура», «Неон» (а снег с гирляндой можно будет включить как рубашку «Новогодняя» на любую тему). Выбранная рубашка сохраняется отдельно от темы и работает поверх любой из тем. Скажите, какие варианты оставляем или что поправить в эффектах.</div>
+
+<script>
+  // Переключатель темы на всех макетах сразу
+  document.getElementById("theme-switch").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-th]");
+    if (!btn) return;
+    document.querySelectorAll("#theme-switch button").forEach(b => b.classList.toggle("on", b === btn));
+    document.querySelectorAll(".phone").forEach(p => p.dataset.theme = btn.dataset.th);
+  });
+
+  const rnd = (min, max) => +(min + Math.random() * (max - min)).toFixed(2);
+
+  // Звёзды и частицы Авроры
+  const stars = document.getElementById("aurora-stars");
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement("i");
+    s.style.left = rnd(4, 94) + "%";
+    s.style.top = rnd(4, 88) + "%";
+    s.style.animationDelay = rnd(0, 3) + "s";
+    s.style.animationDuration = rnd(2.2, 4.4) + "s";
+    const sz = rnd(2, 3.6);
+    s.style.width = s.style.height = sz + "px";
+    stars.appendChild(s);
+  }
+  const motes = document.getElementById("aurora-motes");
+  for (let i = 0; i < 9; i++) {
+    const m = document.createElement("i");
+    m.style.left = rnd(5, 93) + "%";
+    m.style.setProperty("--s", rnd(3, 5.5) + "px");
+    m.style.setProperty("--dx", rnd(-22, 26) + "px");
+    m.style.setProperty("--dur", rnd(7, 12) + "s");
+    m.style.setProperty("--dl", (-rnd(0, 10)) + "s");
+    if (i % 2) m.classList.add("alt");
+    motes.appendChild(m);
+  }
+
+  // Верхние ветки Сакуры (под шапкой) — клонируем SVG ветки
+  const branchSrc = document.querySelector(".shirt-sakura .sak-branch");
+  if (branchSrc) {
+    document.querySelectorAll(".sakura-bg-layer .sakura-top-branch").forEach(el => {
+      el.innerHTML = branchSrc.outerHTML;
+    });
+  }
+
+  // Лепестки, цветки и пыльца Сакуры
+  const petals = document.getElementById("sakura-petals");
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement("i");
+    p.style.left = rnd(4, 95) + "%";
+    p.style.setProperty("--s", rnd(7, 12) + "px");
+    p.style.setProperty("--sw", rnd(16, 38) + "px");
+    p.style.setProperty("--dur", rnd(6.5, 11) + "s");
+    p.style.setProperty("--dl", (-rnd(0, 11)) + "s");
+    petals.appendChild(p);
+  }
+  const blossomSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(12 12.2)"><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#f472b6" transform="rotate(0)"/><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#fbcfe8" transform="rotate(72)"/><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#f9a8d4" transform="rotate(144)"/><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#fbcfe8" transform="rotate(216)"/><path d="M0-1.9C-3.1-4.3-2.9-8.4 0-10 2.9-8.4 3.1-4.3 0-1.9Z" fill="#f9a8d4" transform="rotate(288)"/><circle cx="0" cy="0" r="1.9" fill="#fde68a"/><circle cx="-.55" cy="-.45" r=".5" fill="#f59e0b" opacity=".6"/></g></svg>';
+  const blooms = document.getElementById("sakura-blooms");
+  for (let i = 0; i < 8; i++) {
+    const b = document.createElement("i");
+    b.style.left = rnd(5, 92) + "%";
+    b.style.setProperty("--s", rnd(11, 17) + "px");
+    b.style.setProperty("--sw", rnd(14, 30) + "px");
+    b.style.setProperty("--dur", rnd(8, 13) + "s");
+    b.style.setProperty("--dl", (-rnd(0, 12)) + "s");
+    b.innerHTML = blossomSvg;
+    blooms.appendChild(b);
+  }
+  const pollen = document.getElementById("sakura-pollen");
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement("i");
+    p.style.left = rnd(5, 94) + "%";
+    p.style.top = rnd(8, 88) + "%";
+    p.style.animationDelay = rnd(0, 3) + "s";
+    p.style.animationDuration = rnd(2.4, 4.8) + "s";
+    pollen.appendChild(p);
+  }
+
+  // Искры Неона
+  const sparks = document.getElementById("neon-sparks");
+  const sparkColors = ["#22d3ee", "#f472b6", "#a78bfa", "#facc15"];
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement("i");
+    s.style.left = rnd(6, 92) + "%";
+    s.style.setProperty("--s", rnd(3, 5.5) + "px");
+    s.style.setProperty("--dx", rnd(-14, 16) + "px");
+    s.style.setProperty("--c", sparkColors[i % sparkColors.length]);
+    s.style.setProperty("--dur", rnd(5.5, 9.5) + "s");
+    s.style.setProperty("--dl", (-rnd(0, 9)) + "s");
+    sparks.appendChild(s);
+  }
+</script>
+</body>
+</html>

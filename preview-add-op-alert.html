@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — 10 вариантов алерта «Добавить операцию»</title>
+<style>
+  :root { --bg: #eef1f5; --text: #1f2937; --muted: #6b7280; --line: #e5e7eb; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 48px; background: var(--bg); color: var(--text); max-width: 1320px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .lead { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0 0 20px; max-width: 820px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 26px 22px; align-items: start; }
+  .demo-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; }
+  .demo-head h2 { font-size: 14px; margin: 0; }
+  .demo-head span { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .demo-desc { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 0 0 10px; min-height: 52px; }
+  .demo-desc b { color: var(--text); }
+
+  .phone { position: relative; width: 336px; max-width: 100%; height: 460px; margin: 0 auto; border-radius: 28px; overflow: hidden; border: 1px solid #dbe1e8; box-shadow: 0 16px 34px -20px rgba(15, 23, 42, .45); background: #f3f4f6; }
+  .screen { position: absolute; inset: 0; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .s-head { display: flex; align-items: center; justify-content: space-between; }
+  .s-brand { font-weight: 800; font-size: 15px; color: #0f766e; letter-spacing: -.2px; }
+  .s-brand small { font-size: 8px; vertical-align: super; color: var(--muted); }
+  .s-tab { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .s-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+  .s-bal { background: linear-gradient(135deg, #1d4ed8, #0e7490); border: none; color: #fff; }
+  .s-bal small { font-size: 11px; opacity: .85; }
+  .s-bal b { display: block; font-size: 24px; font-weight: 800; margin: 4px 0 8px; letter-spacing: -.4px; }
+  .s-pills { display: flex; gap: 6px; }
+  .s-pill { flex: 1; font-size: 10px; background: rgba(255, 255, 255, .16); border-radius: 999px; padding: 4px 8px; display: flex; justify-content: space-between; }
+  .s-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 6px 2px; }
+  .s-row + .s-row { border-top: 1px solid #f0f2f5; }
+  .s-row span:first-child { color: var(--muted); }
+  .s-row b { font-weight: 700; }
+  .dim { position: absolute; inset: 0; background: rgba(15, 23, 42, .45); }
+
+  .alert { position: absolute; left: 18px; right: 18px; top: 50%; transform: translateY(-50%); background: #fff; color: #111827; border-radius: 20px; padding: 18px 16px 14px; box-shadow: 0 26px 50px -16px rgba(15, 23, 42, .55); text-align: center; }
+  .ico { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 10px; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+  .ico.ok { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #047857; }
+  .ico.err { background: #fee2e2; color: #dc2626; }
+  .ico.flat { background: #ecfdf5; color: #059669; }
+  .a-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
+  .a-text { font-size: 12.5px; color: #6b7280; line-height: 1.45; margin: 0 0 12px; }
+  .a-text b { color: #111827; }
+  .a-btns { display: flex; flex-direction: column; gap: 7px; }
+  .a-btns.row { flex-direction: row; }
+  .a-btn { flex: 1; border: none; border-radius: 13px; padding: 12px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .a-btn.primary { background: linear-gradient(135deg, #047857, #10b981); color: #fff; box-shadow: 0 10px 20px -8px rgba(5, 150, 105, .65); }
+  .a-btn.gray { background: #f3f4f6; color: #4b5563; }
+  .a-btn.ghost { background: transparent; color: #6b7280; padding: 8px; }
+  .a-btn.red { background: linear-gradient(135deg, #b91c1c, #ef4444); color: #fff; box-shadow: 0 10px 20px -8px rgba(239, 68, 68, .6); }
+  .a-btn.dark { background: #111827; color: #fff; }
+  .a-amount { font-size: 26px; font-weight: 800; letter-spacing: -.5px; margin: 2px 0 10px; }
+  .a-amount.exp { color: #dc2626; }
+  .a-amount.inc { color: #059669; }
+  .a-detail { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; padding: 4px 2px; }
+  .a-detail b { color: #111827; }
+  .a-divider { border-top: 1px solid #f0f2f5; margin: 8px 0; }
+  .x-abs { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; background: #f3f4f6; color: #6b7280; display: grid; place-items: center; font-size: 15px; }
+
+  /* 2. Большой круг успеха */
+  .m2 .ico { width: 68px; height: 68px; font-size: 32px; }
+  /* 3. Цветная шапка */
+  .m3 { padding: 0; overflow: hidden; text-align: center; }
+  .m3 .head { background: linear-gradient(135deg, #047857, #10b981); color: #fff; padding: 18px 16px 14px; }
+  .m3 .head .ico { background: rgba(255, 255, 255, .22); color: #fff; width: 46px; height: 46px; }
+  .m3 .head .a-title { color: #fff; margin: 0; }
+  .m3 .body { padding: 12px 16px 16px; }
+  /* 4. Тёмное стекло */
+  .m4 { background: rgba(17, 24, 39, .86); backdrop-filter: blur(14px); color: #f9fafb; border: 1px solid rgba(255, 255, 255, .12); }
+  .m4 .a-text { color: #9ca3af; }
+  .m4 .a-text b { color: #fff; }
+  .m4 .a-btn.gray { background: rgba(255, 255, 255, .1); color: #d1d5db; }
+  /* 5. Нижняя панель */
+  .m5 { top: auto; bottom: 14px; transform: none; border-radius: 20px; }
+  /* 6. Чек */
+  .m6 { border-radius: 16px; text-align: left; }
+  .m6 .a-top { text-align: center; }
+  .m6 .dash { border-top: 1.5px dashed #d1d5db; margin: 10px 0; }
+  /* 7. Без карточки, крупная галочка */
+  .m7 { background: transparent; box-shadow: none; color: #fff; padding: 0 22px; }
+  .m7 .ico { width: 78px; height: 78px; font-size: 38px; background: #fff; color: #059669; box-shadow: 0 0 0 10px rgba(16, 185, 129, .22), 0 20px 40px -10px rgba(0, 0, 0, .5); margin-bottom: 16px; }
+  .m7 .a-title { font-size: 21px; color: #fff; }
+  .m7 .a-text { color: rgba(255, 255, 255, .82); font-size: 13.5px; }
+  .m7 .a-text b { color: #fff; }
+  .m7 .a-btn.primary { background: #fff; color: #065f46; box-shadow: 0 12px 24px -10px rgba(0, 0, 0, .5); }
+  .m7 .a-btn.ghost { color: rgba(255, 255, 255, .85); }
+  /* 8. Полоса слева */
+  .m8 { text-align: left; padding-left: 22px; border-left: 5px solid #10b981; border-radius: 16px; }
+  .m8 .ico { margin: 0 0 8px; width: 40px; height: 40px; font-size: 19px; }
+  .m8.err { border-left-color: #ef4444; }
+  /* 9. Подтверждение */
+  .m9 .a-btns { margin-top: 4px; }
+  /* 10. Мини-алерт с иконкой в строке */
+  .m10 { display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 14px; }
+  .m10 .ico { margin: 0; width: 38px; height: 38px; font-size: 18px; flex-shrink: 0; }
+  .m10 .a-title { font-size: 14.5px; margin-bottom: 2px; }
+  .m10 .a-text { margin-bottom: 8px; }
+  .m10 .a-btns { flex-direction: row; justify-content: flex-end; }
+  .m10 .a-btn { flex: 0 0 auto; padding: 7px 14px; font-size: 12.5px; border-radius: 10px; }
+</style>
+</head>
+<body>
+  <h1>10 вариантов алерта для «Добавить операцию»</h1>
+  <p class="lead">Кастомные всплывающие окна после нажатия «Добавить»: успех, подтверждение и ошибка (например, не указана сумма).</p>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <section>
+      <div class="demo-head"><h2>1. Классический алерт</h2><span>успех</span></div>
+      <p class="demo-desc">Белая карточка по центру: зелёная галочка, заголовок, сумма и одна кнопка. <b>Плюс:</b> просто и понятно.</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim"></div>
+        <div class="alert m1">
+          <div class="ico ok">✓</div>
+          <div class="a-title">Операция добавлена</div>
+          <div class="a-text">Расход <b>1 250 ₽</b><br>Категория «Продукты» · Карта</div>
+          <div class="a-btns"><button class="a-btn primary">Понятно</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section>
+      <div class="demo-head"><h2>2. Крупная галочка</h2><span>успех</span></div>
+      <p class="demo-desc">Большой круг с галочкой и сумма по центру. <b>Плюс:</b> радостно и наглядно.</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim"></div>
+        <div class="alert m2">
+          <div class="ico ok">✓</div>
+          <div class="a-title">Готово!</div>
+          <div class="a-amount exp">−1 250 ₽</div>
+          <div class="a-text">Продукты · Карта</div>
+          <div class="a-btns row"><button class="a-btn gray">Изменить</button><button class="a-btn primary">Ок</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section>
+      <div class="demo-head"><h2>3. Зелёная шапка</h2><span>успех</span></div>
+      <p class="demo-desc">Верх окна — зелёная шапка с галочкой, низ — белый. <b>Плюс:</b> сочетается с кнопкой «Добавить операцию».</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim"></div>
+        <div class="alert m3">
+          <div class="head"><div class="ico">✓</div><div class="a-title">Операция добавлена</div></div>
+          <div class="body">
+            <div class="a-text">Расход <b>1 250 ₽</b> · Продукты · Карта</div>
+            <div class="a-btns"><button class="a-btn primary">Отлично</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section>
+      <div class="demo-head"><h2>4. Тёмное стекло</h2><span>тёмный</span></div>
+      <p class="demo-desc">Тёмная полупрозрачная карточка с зелёной галочкой. <b>Плюс:</b> современный вид. <b>Минус:</b> не подходит к светлой теме.</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim"></div>
+        <div class="alert m4">
+          <div class="ico ok">✓</div>
+          <div class="a-title">Операция добавлена</div>
+          <div class="a-text">Расход <b>1 250 ₽</b> · Продукты · Карта</div>
+          <div class="a-btns"><button class="a-btn primary">Понятно</button><button class="a-btn gray">Отменить</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section>
+      <div class="demo-head"><h2>5. Нижняя панель</h2><span>мягко</span></div>
+      <p class="demo-desc">Уведомление всплывает снизу и не мешает смотреть на баланс. <b>Плюс:</b> мало мешает. <b>Минус:</b> его легко не заметить.</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim"></div>
+        <div class="alert m5">
+          <div class="ico ok" style="width:42px;height:42px;font-size:20px">✓</div>
+          <div class="a-title">Операция добавлена</div>
+          <div class="a-text">Расход <b>1 250 ₽</b> · Продукты · Карта</div>
+          <div class="a-btns row"><button class="a-btn gray">Отменить</button><button class="a-btn primary">Ок</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section>
+      <div class="demo-head"><h2>6. Чек-подтверждение</h2><span>детали</span></div>
+      <p class="demo-desc">Окно в виде чека: сумма и строки с деталями операции. <b>Плюс:</b> видно всё, что записалось.</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim"></div>
+        <div class="alert m6">
+          <div class="a-top"><div class="ico ok" style="width:40px;height:40px;font-size:19px">✓</div><div class="a-title">Операция добавлена</div></div>
+          <div class="dash"></div>
+          <div class="a-amount exp" style="text-align:center">−1 250 ₽</div>
+          <div class="a-detail"><span>Тип</span><b>Расход</b></div>
+          <div class="a-detail"><span>Счёт</span><b>Карта</b></div>
+          <div class="a-detail"><span>Категория</span><b>Продукты</b></div>
+          <div class="dash"></div>
+          <div class="a-btns"><button class="a-btn primary">Хорошо</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section>
+      <div class="demo-head"><h2>7. Галочка на фоне</h2><span>смело</span></div>
+      <p class="demo-desc">Без белой карточки: только большой круг с галочкой и текст поверх затемнения. <b>Плюс:</b> очень заметно и красиво. <b>Минус:</b> нестандартно.</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim" style="background:rgba(6,78,59,.72)"></div>
+        <div class="alert m7">
+          <div class="ico">✓</div>
+          <div class="a-title">Добавлено!</div>
+          <div class="a-text">Расход <b>1 250 ₽</b><br>Продукты · Карта</div>
+          <div class="a-btns"><button class="a-btn primary">Понятно</button><button class="a-btn ghost">Отменить</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section>
+      <div class="demo-head"><h2>8. Полоса слева</h2><span>успех и ошибка</span></div>
+      <p class="demo-desc">Слева цветная полоса: зелёная у успеха, красная у ошибки. <b>Плюс:</b> один вид окна для всех случаев.</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim"></div>
+        <div class="alert m8">
+          <div class="ico ok">✓</div>
+          <div class="a-title">Операция добавлена</div>
+          <div class="a-text">Расход <b>1 250 ₽</b> · Продукты · Карта</div>
+          <div class="a-btns"><button class="a-btn primary">Ок</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section>
+      <div class="demo-head"><h2>9. Подтверждение</h2><span>перед записью</span></div>
+      <p class="demo-desc">Окно-вопрос перед добавлением: «Добавить расход 1 250 ₽?». <b>Плюс:</b> защита от случайного нажатия. <b>Минус:</b> лишний шаг.</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim"></div>
+        <div class="alert m9">
+          <div class="a-title">Добавить операцию?</div>
+          <div class="a-text">Расход <b>1 250 ₽</b><br>Продукты · Карта</div>
+          <div class="a-btns row"><button class="a-btn gray">Отмена</button><button class="a-btn primary">Добавить</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section>
+      <div class="demo-head"><h2>10. Компактный с ошибкой</h2><span>ошибка</span></div>
+      <p class="demo-desc">Маленькое окно в строку: красная иконка и текст ошибки, например «Укажите сумму». <b>Плюс:</b> не закрывает экран.</p>
+      <div class="phone">
+        <div class="screen"><div class="s-head"><span class="s-brand">MyCash<small>BETA</small></span><span class="s-tab">Общий</span></div><div class="s-card s-bal"><small>Общий баланс</small><b>42 500,00 ₽</b><div class="s-pills"><span class="s-pill">Приход <strong>+0</strong></span><span class="s-pill">Расход <strong>−0</strong></span></div></div></div>
+        <div class="dim"></div>
+        <div class="alert m10">
+          <div class="ico err">!</div>
+          <div style="flex:1">
+            <div class="a-title">Не указана сумма</div>
+            <div class="a-text">Введите сумму больше нуля, чтобы добавить операцию.</div>
+            <div class="a-btns"><button class="a-btn primary">Понятно</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

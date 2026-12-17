@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — плашки курсов валют</title>
+<style>
+  :root {
+    --bg: #f3f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280;
+    --line: #e5e7eb; --soft: #f9fafb; --brand: #0f766e; --accent: #2563eb;
+    --green: #16a34a; --red: #dc2626; --r-md: 14px; --r-lg: 18px;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 20px 16px 48px; background: var(--bg); color: var(--text); max-width: 1180px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .lead { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0 0 18px; max-width: 800px; }
+  .lead b { color: var(--text); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 22px 24px; align-items: start; }
+  .demo-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; }
+  .demo-head h2 { font-size: 14px; margin: 0; }
+  .demo-head span { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .demo-desc { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 0 0 10px; min-height: 34px; }
+  .demo-desc b { color: var(--text); }
+
+  /* рамка телефона */
+  .phone { width: 340px; max-width: 100%; margin: 0 auto; padding: 12px 12px 14px; border-radius: 26px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 14px 30px -18px rgba(15, 23, 42, .35); position: relative; overflow: hidden; }
+  .p-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 8px; }
+  .p-brand { font-size: 15px; font-weight: 800; letter-spacing: -.2px; color: var(--brand); }
+  .p-brand small { font-size: 8px; vertical-align: super; color: var(--muted); margin-left: 2px; }
+  .p-actions { display: flex; gap: 6px; }
+  .p-icon { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+  .bal { background: linear-gradient(135deg, #1d4ed8, #0e7490); border: none; color: #fff; padding: 12px 15px; border-radius: var(--r-lg); margin-bottom: 10px; }
+  .bal-title { font-size: 10.5px; opacity: .85; }
+  .bal-sum { font-size: 22px; font-weight: 800; letter-spacing: -.4px; margin-top: 3px; }
+  .fx-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 7px; }
+  .fx-head b { font-size: 12px; font-weight: 800; }
+  .fx-head small { font-size: 10px; color: var(--muted); }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+
+  /* 1. мягкие мини-карточки */
+  .v1 { display: flex; gap: 6px; }
+  .v1-tile { flex: 1; min-width: 0; padding: 9px 9px 8px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(160deg, var(--t1) 0%, #fff 58%); box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .v1-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .v1-badge { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; background: #fff; color: var(--t2); font-weight: 800; font-size: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
+  .v1-chg { font-size: 9px; font-weight: 800; }
+  .v1-code { font-size: 9px; font-weight: 800; letter-spacing: .06em; color: var(--muted); }
+  .v1-val { font-size: 15px; font-weight: 800; letter-spacing: -.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v1-val small { font-size: 10px; font-weight: 700; color: var(--muted); }
+
+  /* 2. цветные плитки */
+  .v2 { display: flex; gap: 6px; }
+  .v2-tile { flex: 1; min-width: 0; padding: 10px 10px 9px; border-radius: 15px; color: #fff; background: linear-gradient(145deg, var(--g1), var(--g2)); box-shadow: 0 8px 16px -10px var(--g1); }
+  .v2-top { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; }
+  .v2-badge { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .24); font-weight: 800; font-size: 11px; }
+  .v2-code { font-size: 9.5px; font-weight: 800; letter-spacing: .06em; opacity: .9; }
+  .v2-val { font-size: 15.5px; font-weight: 800; letter-spacing: -.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v2-chg { margin-top: 3px; font-size: 9px; font-weight: 700; opacity: .85; }
+
+  /* 3. одна карточка, три колонки */
+  .v3 { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 11px 12px 10px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .v3-cols { display: flex; margin-top: 9px; }
+  .v3-col { flex: 1; min-width: 0; text-align: center; padding: 2px 4px; }
+  .v3-col + .v3-col { border-left: 1px solid var(--line); }
+  .v3-badge { width: 28px; height: 28px; margin: 0 auto 5px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+  .v3-val { font-size: 15px; font-weight: 800; letter-spacing: -.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v3-lbl { font-size: 9.5px; color: var(--muted); font-weight: 700; margin-top: 1px; }
+  .v3-chg { display: inline-block; margin-top: 4px; font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+  .v3-chg.up { background: rgba(22, 163, 74, .12); }
+  .v3-chg.down { background: rgba(220, 38, 38, .1); }
+
+  /* 4. тёмная стеклянная */
+  .v4 { border-radius: 18px; padding: 12px 12px 12px; background: radial-gradient(120% 90% at 100% 0%, #1d3a6e 0%, #0f172a 55%, #0b1222 100%); color: #fff; box-shadow: 0 12px 24px -14px rgba(15, 23, 42, .7); }
+  .v4 .fx-head b { color: #fff; }
+  .v4 .fx-head small { color: rgba(255, 255, 255, .55); }
+  .v4-row { display: flex; gap: 6px; }
+  .v4-tile { flex: 1; min-width: 0; padding: 9px 9px 8px; border-radius: 12px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .11); }
+  .v4-top { display: flex; align-items: center; gap: 5px; margin-bottom: 7px; }
+  .v4-badge { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #052e16; }
+  .v4-code { font-size: 9px; font-weight: 800; letter-spacing: .07em; color: rgba(255, 255, 255, .6); }
+  .v4-val { font-size: 15px; font-weight: 800; letter-spacing: -.2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v4-chg { margin-top: 2px; font-size: 9px; font-weight: 800; }
+  .v4 .up { color: #4ade80; }
+  .v4 .down { color: #f87171; }
+
+  /* 5. список строк с пилюлями изменения */
+  .v5 { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 5px 13px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .v5-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+  .v5-row + .v5-row { border-top: 1px dashed var(--line); }
+  .v5-badge { width: 34px; height: 34px; flex-shrink: 0; border-radius: 11px; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+  .v5-name { flex: 1; min-width: 0; }
+  .v5-name b { display: block; font-size: 12.5px; font-weight: 700; }
+  .v5-name small { font-size: 10px; color: var(--muted); }
+  .v5-right { text-align: right; }
+  .v5-val { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v5-pill { display: inline-block; margin-top: 2px; font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px; }
+  .v5-pill.up { background: rgba(22, 163, 74, .12); }
+  .v5-pill.down { background: rgba(220, 38, 38, .1); }
+
+  .note { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 18px; }
+  .note b { color: var(--text); }
+</style>
+</head>
+<body>
+  <h1>Курсы валют — 5 вариантов плашек</h1>
+  <p class="lead">Все блоки показаны на главном экране под карточкой баланса. Курсы к рублю: <b>$ 83,21 · € 89,45 · BYN 27,44</b>. Стрелка и процент — изменение за день (цифры примерные). Нажатие на любую плитку открывает подробную карточку курсов.</p>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <section>
+      <div class="demo-head"><h2>1. Мягкие мини-карточки</h2><span>светлые · 3 плитки</span></div>
+      <p class="demo-desc">Три отдельные карточки с лёгким оттенком цвета валюты в углу. Символ валюты на белом кружке, изменение за день в углу. <b>Плюс:</b> аккуратно, легко читается.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><div class="p-actions"><span class="p-icon">🔔</span><span class="p-icon">👤</span></div></div>
+        <div class="bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">128 450,00 ₽</div></div>
+        <div class="fx-head"><b>Курсы валют</b><small>обновлено 12:40</small></div>
+        <div class="v1">
+          <div class="v1-tile" style="--t1:#dcfce7;--t2:#16a34a">
+            <div class="v1-top"><span class="v1-badge">$</span><span class="v1-chg up">▲ 0,18%</span></div>
+            <div class="v1-code">USD</div>
+            <div class="v1-val">83,21 <small>₽</small></div>
+          </div>
+          <div class="v1-tile" style="--t1:#dbeafe;--t2:#2563eb">
+            <div class="v1-top"><span class="v1-badge">€</span><span class="v1-chg down">▼ 0,24%</span></div>
+            <div class="v1-code">EUR</div>
+            <div class="v1-val">89,45 <small>₽</small></div>
+          </div>
+          <div class="v1-tile" style="--t1:#ede9fe;--t2:#7c3aed">
+            <div class="v1-top"><span class="v1-badge">Br</span><span class="v1-chg up">▲ 0,05%</span></div>
+            <div class="v1-code">BYN</div>
+            <div class="v1-val">27,44 <small>₽</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section>
+      <div class="demo-head"><h2>2. Цветные плитки</h2><span>яркие · 3 плитки</span></div>
+      <p class="demo-desc">Каждая валюта в своём цвете: зелёный, синий, фиолетовый. Белый текст и лёгкая тень. <b>Плюс:</b> сразу цепляет взгляд. <b>Минус:</b> много цвета рядом с балансом.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><div class="p-actions"><span class="p-icon">🔔</span><span class="p-icon">👤</span></div></div>
+        <div class="bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">128 450,00 ₽</div></div>
+        <div class="fx-head"><b>Курсы валют</b><small>обновлено 12:40</small></div>
+        <div class="v2">
+          <div class="v2-tile" style="--g1:#15803d;--g2:#22c55e">
+            <div class="v2-top"><span class="v2-badge">$</span><span class="v2-code">USD</span></div>
+            <div class="v2-val">83,21 ₽</div>
+            <div class="v2-chg">▲ 0,18% за день</div>
+          </div>
+          <div class="v2-tile" style="--g1:#1d4ed8;--g2:#3b82f6">
+            <div class="v2-top"><span class="v2-badge">€</span><span class="v2-code">EUR</span></div>
+            <div class="v2-val">89,45 ₽</div>
+            <div class="v2-chg">▼ 0,24% за день</div>
+          </div>
+          <div class="v2-tile" style="--g1:#6d28d9;--g2:#a78bfa">
+            <div class="v2-top"><span class="v2-badge">Br</span><span class="v2-code">BYN</span></div>
+            <div class="v2-val">27,44 ₽</div>
+            <div class="v2-chg">▲ 0,05% за день</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section>
+      <div class="demo-head"><h2>3. Одна карточка, три колонки</h2><span>спокойный</span></div>
+      <p class="demo-desc">Одна белая карточка. Внутри три колонки с тонкими разделителями и пилюлями изменения. <b>Плюс:</b> меньше всего шума, похоже на остальные блоки MyCash.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><div class="p-actions"><span class="p-icon">🔔</span><span class="p-icon">👤</span></div></div>
+        <div class="bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">128 450,00 ₽</div></div>
+        <div class="v3">
+          <div class="fx-head" style="margin:0;"><b>Курсы валют</b><small>обновлено 12:40</small></div>
+          <div class="v3-cols">
+            <div class="v3-col">
+              <div class="v3-badge" style="background:rgba(22,163,74,.13);color:#15803d">$</div>
+              <div class="v3-val">83,21 ₽</div>
+              <div class="v3-lbl">1 USD</div>
+              <span class="v3-chg up">▲ 0,18%</span>
+            </div>
+            <div class="v3-col">
+              <div class="v3-badge" style="background:rgba(37,99,235,.13);color:#2563eb">€</div>
+              <div class="v3-val">89,45 ₽</div>
+              <div class="v3-lbl">1 EUR</div>
+              <span class="v3-chg down">▼ 0,24%</span>
+            </div>
+            <div class="v3-col">
+              <div class="v3-badge" style="background:rgba(124,58,237,.13);color:#7c3aed;font-size:10px">Br</div>
+              <div class="v3-val">27,44 ₽</div>
+              <div class="v3-lbl">1 BYN</div>
+              <span class="v3-chg up">▲ 0,05%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section>
+      <div class="demo-head"><h2>4. Тёмная стеклянная</h2><span>контрастная</span></div>
+      <p class="demo-desc">Тёмная карточка с синим свечением в углу и полупрозрачными плитками. <b>Плюс:</b> выглядит дорого, хорошо выделяется на главной.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><div class="p-actions"><span class="p-icon">🔔</span><span class="p-icon">👤</span></div></div>
+        <div class="bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">128 450,00 ₽</div></div>
+        <div class="v4">
+          <div class="fx-head"><b>Курсы валют</b><small>обновлено 12:40</small></div>
+          <div class="v4-row">
+            <div class="v4-tile">
+              <div class="v4-top"><span class="v4-badge" style="background:#4ade80">$</span><span class="v4-code">USD</span></div>
+              <div class="v4-val">83,21 ₽</div>
+              <div class="v4-chg up">▲ 0,18%</div>
+            </div>
+            <div class="v4-tile">
+              <div class="v4-top"><span class="v4-badge" style="background:#60a5fa">€</span><span class="v4-code">EUR</span></div>
+              <div class="v4-val">89,45 ₽</div>
+              <div class="v4-chg down">▼ 0,24%</div>
+            </div>
+            <div class="v4-tile">
+              <div class="v4-top"><span class="v4-badge" style="background:#c4b5fd">Br</span><span class="v4-code">BYN</span></div>
+              <div class="v4-val">27,44 ₽</div>
+              <div class="v4-chg up">▲ 0,05%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section>
+      <div class="demo-head"><h2>5. Строки с пилюлями</h2><span>список · имена валют</span></div>
+      <p class="demo-desc">Три строки в одной карточке: значок валюты, название, курс крупно и пилюля изменения. <b>Плюс:</b> всё подписано словами. <b>Минус:</b> блок выше остальных.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span><div class="p-actions"><span class="p-icon">🔔</span><span class="p-icon">👤</span></div></div>
+        <div class="bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">128 450,00 ₽</div></div>
+        <div class="v5">
+          <div class="v5-row">
+            <span class="v5-badge" style="background:rgba(22,163,74,.13);color:#15803d">$</span>
+            <span class="v5-name"><b>Доллар</b><small>1 USD к рублю</small></span>
+            <span class="v5-right"><span class="v5-val">83,21 ₽</span><br><span class="v5-pill up">▲ 0,18%</span></span>
+          </div>
+          <div class="v5-row">
+            <span class="v5-badge" style="background:rgba(37,99,235,.13);color:#2563eb">€</span>
+            <span class="v5-name"><b>Евро</b><small>1 EUR к рублю</small></span>
+            <span class="v5-right"><span class="v5-val">89,45 ₽</span><br><span class="v5-pill down">▼ 0,24%</span></span>
+          </div>
+          <div class="v5-row">
+            <span class="v5-badge" style="background:rgba(124,58,237,.13);color:#7c3aed;font-size:10px">Br</span>
+            <span class="v5-name"><b>Белорусский рубль</b><small>1 BYN к рублю</small></span>
+            <span class="v5-right"><span class="v5-val">27,44 ₽</span><br><span class="v5-pill up">▲ 0,05%</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="note"><b>Сейчас в приложении:</b> одна узкая строка «Курсы валют» с курсами в одну линию. Нажатие открывает карточку с подробностями. Выбери номер — сделаю его в приложении.</p>
+</body>
+</html>

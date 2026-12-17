@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — 10 вариантов вида карт счетов</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1200px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .lead { font-size: 12.5px; line-height: 1.45; color: #6b7280; margin: 0 0 14px; max-width: 780px; }
+  .hint-top { display: inline-block; font-size: 12px; color: #0f766e; background: #d1fae5; border-radius: 999px; padding: 4px 10px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .card-head { display: flex; align-items: baseline; gap: 8px; }
+  .card-head h2 { font-size: 13.5px; margin: 0; }
+  .card-head span { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+  .card-desc { font-size: 11.5px; line-height: 1.4; color: #6b7280; margin: 0; min-height: 32px; }
+  .open { display: block; text-align: center; text-decoration: none; font-size: 12px; font-weight: 700; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 8px; }
+  .open:hover { background: #d1fae5; }
+  .demo { text-decoration: none; display: block; }
+
+  .phone { width: 100%; border-radius: 24px; border: 1px solid #d7dde5; background: #eef1f5; padding: 10px; }
+  .bcard { background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+  .bhead { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #6b7280; margin-bottom: 8px; }
+  .bhead b { color: #1f2937; font-size: 15px; font-weight: 800; letter-spacing: -.2px; }
+  .bhead span { font-weight: 700; }
+
+  .list { display: flex; flex-direction: column; gap: 9px; }
+
+  /* Базовые карты счетов и их палитры */
+  .k { --a: #6366f1; --b: #1e3a8a; --soft: #eef2ff; --ink: #3730a3;
+       --g: linear-gradient(135deg, #1e3a8a 0%, #4338ca 48%, #6366f1 100%);
+       position: relative; overflow: hidden; border-radius: 16px; padding: 12px 14px; color: #fff;
+       display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 66px;
+       box-shadow: 0 6px 14px -6px rgba(15,23,42,.35); background: var(--g); }
+  .k.cash { --a: #10b981; --b: #064e3b; --soft: #ecfdf5; --ink: #047857;
+       --g: linear-gradient(135deg, #064e3b 0%, #047857 48%, #10b981 100%); }
+  .k.sav { --a: #ec4899; --b: #831843; --soft: #fdf2f8; --ink: #be185d;
+       --g: linear-gradient(135deg, #831843 0%, #9d174d 48%, #ec4899 100%); }
+  .k > * { position: relative; z-index: 1; }
+  .k-name { font-size: 11px; font-weight: 700; color: rgba(255,255,255,.88); display: flex; align-items: center; gap: 6px; }
+  .k-ico { width: 22px; height: 22px; border-radius: 7px; background: rgba(255,255,255,.22); display: grid; place-items: center; font-size: 12px; }
+  .k-sum { font-size: 19px; font-weight: 800; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; }
+  .k-plus { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35); display: grid; place-items: center; font-size: 15px; line-height: 1; flex-shrink: 0; }
+
+  /* 1. Как сейчас */
+  .d1 .k::after { content: ""; position: absolute; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.13); top: -44px; right: -24px; }
+  .d1 .k::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 40%, rgba(255,255,255,0) 58%); }
+
+  /* 2. Меш-градиент */
+  .d2 .k { background: var(--g); }
+  .d2 .k::before { content: ""; position: absolute; inset: 0; background:
+      radial-gradient(circle at 88% 12%, rgba(255,255,255,.38), transparent 42%),
+      radial-gradient(circle at 12% 96%, rgba(255,255,255,.22), transparent 46%),
+      radial-gradient(circle at 60% 0%, rgba(0,0,0,.22), transparent 52%); }
+
+  /* 3. Стекло */
+  .d3 .demo-bg { border-radius: 16px; padding: 10px; background: linear-gradient(140deg, #c7d2fe, #a7f3d0 45%, #fbcfe8 100%); }
+  .d3 .k { background: linear-gradient(135deg, rgba(30,58,138,.42), rgba(99,102,241,.30)); border: 1px solid rgba(255,255,255,.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 8px 20px -10px rgba(15,23,42,.4); }
+  .d3 .k.cash { background: linear-gradient(135deg, rgba(6,78,59,.42), rgba(16,185,129,.30)); }
+  .d3 .k.sav { background: linear-gradient(135deg, rgba(131,24,67,.42), rgba(236,72,153,.30)); }
+
+  /* 4. Тёмный премиум */
+  .d4 .k { background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f172a 100%); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 10px 22px -10px rgba(15,23,42,.75); }
+  .d4 .k::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); }
+  .d4 .k-ico { background: var(--a); color: #fff; }
+  .d4 .k-sum { color: #fff; }
+  .d4 .k-name { color: rgba(255,255,255,.65); }
+  .d4 .k-plus { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: var(--a); }
+
+  /* 5. Градиентная рамка */
+  .d5 .k { background: linear-gradient(#111827, #1f2937) padding-box, var(--g) border-box; border: 2px solid transparent; }
+  .d5 .k-ico { background: var(--g); }
+
+  /* 6. Паттерн из полос */
+  .d6 .k { background: var(--g); }
+  .d6 .k::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(120deg, rgba(255,255,255,.14) 0 2px, transparent 2px 14px); opacity: .8; }
+
+  /* 7. Кредитная карта */
+  .d7 .k { flex-direction: column; align-items: stretch; gap: 0; min-height: 96px; padding: 13px 14px; }
+  .d7 .k-top { display: flex; align-items: center; justify-content: space-between; }
+  .d7 .k-name { color: rgba(255,255,255,.9); }
+  .d7 .k-brand { font-size: 10px; font-weight: 800; color: rgba(255,255,255,.8); letter-spacing: .04em; }
+  .d7 .k-chip { width: 24px; height: 18px; border-radius: 4px; background: linear-gradient(135deg, #fde68a, #f59e0b); margin-top: 7px; }
+  .d7 .k-num { font-size: 10.5px; letter-spacing: 2px; color: rgba(255,255,255,.75); margin-top: 5px; }
+  .d7 .k-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 5px; }
+  .d7 .k-sum { font-size: 17px; margin-top: 0; }
+  .d7 .k-plus { width: 22px; height: 22px; font-size: 13px; }
+
+  /* 8. Однотонный минимал */
+  .d8 .k { background: var(--a); box-shadow: 0 6px 14px -8px var(--b); }
+  .d8 .k::after { content: ""; position: absolute; right: -20px; bottom: -26px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.14); }
+  .d8 .k-ico { background: rgba(255,255,255,.25); }
+
+  /* 9. Неоновое свечение */
+  .d9 .demo-bg { border-radius: 16px; padding: 10px; background: #0b1220; }
+  .d9 .k { background: #0f172a; border: 1px solid var(--a); box-shadow: 0 0 18px -4px var(--a), inset 0 0 22px -14px var(--a); }
+  .d9 .k-name { color: rgba(255,255,255,.65); }
+  .d9 .k-ico { background: rgba(255,255,255,.07); color: var(--a); }
+  .d9 .k-sum { color: #fff; }
+  .d9 .k-plus { background: rgba(255,255,255,.07); border-color: var(--a); color: var(--a); }
+
+  /* 10. Светлая пастель */
+  .d10 .k { background: var(--soft); color: var(--ink); box-shadow: 0 4px 12px -8px rgba(15,23,42,.25); border: 1px solid rgba(15,23,42,.05); }
+  .d10 .k-name { color: #6b7280; }
+  .d10 .k-ico { background: var(--a); color: #fff; }
+  .d10 .k-sum { color: var(--ink); }
+  .d10 .k-plus { background: #fff; border-color: rgba(15,23,42,.1); color: var(--ink); }
+
+  #single { display: none; }
+  body.single #gallery { display: none; }
+  body.single #single { display: block; }
+  .back { display: inline-block; font-size: 12.5px; font-weight: 700; color: #047857; text-decoration: none; margin-bottom: 12px; }
+  .big-phone { width: 380px; max-width: 100%; border-radius: 28px; border: 1px solid #d7dde5; background: #eef1f5; padding: 12px; box-shadow: 0 20px 40px -22px rgba(15,23,42,.45); }
+  .big-phone .bcard { padding: 14px; }
+  .big-phone .k { min-height: 80px; padding: 14px 16px; }
+  .big-phone .k-sum { font-size: 22px; }
+  .big-phone .k-name { font-size: 12px; }
+  .big-phone .bhead b { font-size: 17px; }
+  .big-phone .d7 .k { min-height: 112px; }
+</style>
+</head>
+<body>
+
+<div id="gallery">
+  <h1>10 вариантов вида карт счетов</h1>
+  <p class="lead">Карточки «Карта», «Наличка» и «Копилка» в блоке баланса. Меняется цвет, фон, рамка и детали. Нажмите на вариант — откроется крупно в новом окне.</p>
+  <div class="hint-top">Клик по варианту — откроется в новом окне</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div id="single">
+  <a class="back" href="preview-card-designs-10.html">← Все 10 вариантов</a>
+  <h1 id="s-title"></h1>
+  <p class="lead" id="s-desc"></p>
+  <div id="s-phone"></div>
+</div>
+
+<script>
+const ACC = [
+  { cls: '', name: 'Карта', sum: '42 500,00 ₽', ico: '💳' },
+  { cls: 'cash', name: 'Наличка', sum: '8 200,00 ₽', ico: '💵' },
+  { cls: 'sav', name: 'Копилка', sum: '15 000,00 ₽', ico: '🐷' },
+];
+
+function card(a, v) {
+  if (v.id === 'd7') {
+    return '<div class="k ' + a.cls + '"><div class="k-top"><span class="k-name">' + a.name + '</span><span class="k-brand">MyCash</span></div><div class="k-chip"></div><div class="k-num">•••• 4821</div><div class="k-bottom"><div class="k-sum">' + a.sum + '</div><span class="k-plus">+</span></div></div>';
+  }
+  return '<div class="k ' + a.cls + '"><div><div class="k-name"><span class="k-ico">' + a.ico + '</span>' + a.name + '</div><div class="k-sum">' + a.sum + '</div></div><span class="k-plus">+</span></div>';
+}
+
+const variants = [
+  { id: 'd1', title: 'Как сейчас', tag: 'текущий', desc: 'Цветной градиент, круглый блик и диагональный свет.' },
+  { id: 'd2', title: 'Меш-градиент', tag: 'объём', desc: 'Несколько мягких цветовых пятен — карта выглядит глубже и богаче.' },
+  { id: 'd3', title: 'Стекло', tag: 'стекло', desc: 'Полупрозрачная карта с размытием на ярком фоне.' },
+  { id: 'd4', title: 'Тёмный премиум', tag: 'премиум', desc: 'Почти чёрная карта, тонкая светлая линия сверху, цветной значок счёта.' },
+  { id: 'd5', title: 'Градиентная рамка', tag: 'рамка', desc: 'Тёмная карта с тонкой цветной рамкой-градиентом по краю.' },
+  { id: 'd6', title: 'Паттерн из полос', tag: 'узор', desc: 'Диагональные полупрозрачные полосы поверх градиента.' },
+  { id: 'd7', title: 'Кредитная карта', tag: 'кредитка', desc: 'Чип, номер •••• 4821, название MyCash и сумма внизу.' },
+  { id: 'd8', title: 'Однотонный минимал', tag: 'просто', desc: 'Один чистый цвет и мягкое пятно справа внизу. Без градиента.' },
+  { id: 'd9', title: 'Неоновое свечение', tag: 'неон', desc: 'Тёмная карта с тонкой светящейся рамкой цвета счёта.' },
+  { id: 'd10', title: 'Светлая пастель', tag: 'светло', desc: 'Нежный светлый фон, тёмная сумма и цветной значок.' },
+];
+
+function listHtml(v) {
+  const cards = '<div class="list">' + ACC.map(a => card(a, v)).join('') + '</div>';
+  if (v.id === 'd3' || v.id === 'd9') return '<div class="demo-bg">' + cards + '</div>';
+  return cards;
+}
+
+function phoneHtml(v) {
+  return '<div class="phone"><div class="bcard"><div class="bhead"><span>Общий баланс</span><b>65 700,00 ₽</b></div>' + listHtml(v) + '</div></div>';
+}
+
+const grid = document.getElementById('grid');
+grid.innerHTML = variants.map(v =>
+  '<section class="card">'
+  + '<div class="card-head"><h2>' + v.title + '</h2><span>' + v.tag + '</span></div>'
+  + '<p class="card-desc">' + v.desc + '</p>'
+  + '<a class="demo" target="_blank" href="preview-card-designs-10.html#' + v.id + '">' + phoneHtml(v) + '</a>'
+  + '<a class="open" target="_blank" href="preview-card-designs-10.html#' + v.id + '">Открыть в новом окне ↗</a>'
+  + '</section>'
+).join('');
+
+function showFromHash() {
+  const id = location.hash.replace('#', '');
+  const v = variants.find(x => x.id === id);
+  if (!v) { document.body.classList.remove('single'); document.title = 'MyCash — 10 вариантов вида карт'; return; }
+  document.body.classList.add('single');
+  document.title = 'MyCash — ' + v.title;
+  document.getElementById('s-title').textContent = v.title;
+  document.getElementById('s-desc').textContent = v.desc;
+  document.getElementById('s-phone').innerHTML = '<div class="big-phone"><div class="bcard"><div class="bhead"><span>Общий баланс</span><b>65 700,00 ₽</b></div>' + listHtml(v) + '</div></div>';
+}
+window.addEventListener('hashchange', showFromHash);
+showFromHash();
+</script>
+</body>
+</html>

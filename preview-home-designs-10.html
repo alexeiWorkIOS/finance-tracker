@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — 10 вариантов дизайна главной</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 22px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1200px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .lead { font-size: 12.5px; line-height: 1.45; color: #6b7280; margin: 0 0 18px; max-width: 780px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .card-head { display: flex; align-items: baseline; gap: 8px; }
+  .card-head h2 { font-size: 13.5px; margin: 0; }
+  .card-head span { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
+  .card-desc { font-size: 11.5px; line-height: 1.4; color: #6b7280; margin: 0; min-height: 34px; }
+
+  /* Общая основа телефона */
+  .phone { border-radius: 24px; border: 1px solid #d7dde5; background: #eef1f5; padding: 10px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .pbar { display: flex; align-items: center; justify-content: space-between; }
+  .brandx { font-size: 14px; font-weight: 800; color: #047857; }
+  .brandx small { font-size: 7px; background: #d1fae5; color: #047857; border-radius: 4px; padding: 1px 4px; margin-left: 3px; vertical-align: middle; }
+  .picons { display: flex; gap: 5px; }
+  .picons i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #e5e7eb; background: #fff; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #6b7280; }
+  .ptabs { display: flex; background: #e5e7eb; padding: 3px; border-radius: 12px; }
+  .ptabs span { flex: 1; text-align: center; font-size: 10px; font-weight: 600; color: #6b7280; padding: 6px 2px; border-radius: 9px; }
+  .ptabs .on { background: #fff; color: #2563eb; box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+  .pbal { background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 22px -14px rgba(15,23,42,.2); }
+  .pbal-title { text-align: center; font-size: 10.5px; color: #6b7280; font-weight: 600; }
+  .pbal-sum { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: -.4px; margin: 3px 0 9px; }
+  .pslide { border-radius: 16px; padding: 11px 13px; color: #fff; display: flex; flex-direction: column; gap: 3px; position: relative; overflow: hidden; box-shadow: 0 6px 14px -6px rgba(15,23,42,.35); }
+  .pslide::after { content: ""; position: absolute; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.14); top: -42px; right: -22px; }
+  .pslide b { font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,.88); position: relative; z-index: 1; }
+  .pslide span { font-size: 18px; font-weight: 800; letter-spacing: -.3px; position: relative; z-index: 1; }
+  .pslide small { font-size: 9px; font-weight: 600; color: #bbf7d0; position: relative; z-index: 1; }
+  .pslide.a-card { background: linear-gradient(135deg, #1e3a8a, #4338ca 48%, #6366f1); }
+  .pslide.a-cash { background: linear-gradient(135deg, #064e3b, #047857 48%, #10b981); }
+  .a-cash small { color: #d1fae5; }
+  .pdots { display: flex; justify-content: center; gap: 5px; margin: 8px 0 4px; }
+  .pdots i { width: 6px; height: 6px; border-radius: 99px; background: #e5e7eb; }
+  .pdots .on { width: 16px; background: #2563eb; }
+  .pstats { display: flex; gap: 6px; }
+  .pstats span { flex: 1; text-align: center; font-size: 10px; font-weight: 700; border-radius: 999px; padding: 6px 4px; white-space: nowrap; }
+  .pstats span:first-child { background: #dcfce7; color: #16a34a; }
+  .pstats span:last-child { background: #fee2e2; color: #dc2626; }
+  .padd { height: 34px; border-radius: 12px; background: #2563eb; color: #fff; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; letter-spacing: .1px; }
+  .precent { background: #fff; border-radius: 16px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .prow { display: flex; align-items: center; gap: 7px; }
+  .pico { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-style: normal; font-size: 10px; color: #fff; flex-shrink: 0; }
+  .pico.g { background: #16a34a; } .pico.b { background: #2563eb; }
+  .prow div { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+  .prow b { font-size: 10.5px; font-weight: 700; }
+  .prow small { font-size: 8.5px; color: #6b7280; }
+  .prow > span { font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .neg { color: #dc2626; } .pos { color: #16a34a; }
+
+  /* 2. Мягкие объёмные тени */
+  .v2 .phone { background: #e8ecf2; }
+  .v2 .pbal, .v2 .precent { background: #f1f4f8; border: 1px solid rgba(255,255,255,.75); border-radius: 22px; box-shadow: 7px 7px 16px rgba(163,177,198,.45), -7px -7px 16px rgba(255,255,255,.95); }
+  .v2 .pbal-title { color: #0f766e; }
+  .v2 .ptabs { background: #e3e8ef; }
+  .v2 .ptabs .on { color: #0f766e; }
+  .v2 .pslide { border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 18px -10px #0f766e; }
+  .v2 .pslide.a-card { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+  .v2 .pslide.a-cash { background: linear-gradient(135deg, #115e59, #2dd4bf); }
+  .v2 .pdots .on { background: #0f766e; }
+  .v2 .padd { background: linear-gradient(135deg, #0f766e, #14b8a6); border-radius: 999px; }
+
+  /* 3. Стекло на градиенте */
+  .v3 .phone { background: linear-gradient(140deg, #7c3aed, #2563eb 48%, #06b6d4); border-color: rgba(255,255,255,.25); color: #fff; }
+  .v3 .brandx { color: #fff; }
+  .v3 .brandx small { background: rgba(255,255,255,.22); color: #fff; }
+  .v3 .picons i { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); color: #fff; }
+  .v3 .ptabs { background: rgba(255,255,255,.16); }
+  .v3 .ptabs span { color: rgba(255,255,255,.75); }
+  .v3 .ptabs .on { background: rgba(255,255,255,.28); color: #fff; box-shadow: none; }
+  .v3 .pbal, .v3 .precent { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.32); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 10px 24px -12px rgba(15,23,42,.5); border-radius: 20px; }
+  .v3 .pbal-title, .v3 .prow small { color: rgba(255,255,255,.75); }
+  .v3 .pbal-sum, .v3 .prow b { color: #fff; }
+  .v3 .pslide { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.4); box-shadow: none; border-radius: 14px; }
+  .v3 .pslide.a-card, .v3 .pslide.a-cash { background: rgba(255,255,255,.2); }
+  .v3 .pslide.a-cash { background: rgba(16,185,129,.32); }
+  .v3 .pslide small, .v3 .a-cash small { color: #d1fae5; }
+  .v3 .pdots i { background: rgba(255,255,255,.35); }
+  .v3 .pdots .on { background: #fff; }
+  .v3 .pstats span:first-child { background: rgba(74,222,128,.25); color: #bbf7d0; }
+  .v3 .pstats span:last-child { background: rgba(248,113,113,.25); color: #fecaca; }
+  .v3 .padd { background: rgba(255,255,255,.92); color: #1e3a8a; }
+  .v3 .pico.g { background: rgba(255,255,255,.3); } .v3 .pico.b { background: rgba(255,255,255,.3); }
+  .v3 .pos { color: #bbf7d0; } .v3 .neg { color: #fecaca; }
+
+  /* 4. Минимал чёрное/белое */
+  .v4 .phone { background: #fff; border-color: #111; }
+  .v4 .brandx { color: #111; letter-spacing: -.2px; }
+  .v4 .brandx small { background: #111; color: #fff; }
+  .v4 .picons i { border-color: #111; color: #111; border-radius: 6px; }
+  .v4 .ptabs { background: #fff; border: 1px solid #111; border-radius: 8px; }
+  .v4 .ptabs span { color: #111; border-radius: 5px; }
+  .v4 .ptabs .on { background: #111; color: #fff; box-shadow: none; }
+  .v4 .pbal, .v4 .precent { border: 1px solid #111; border-radius: 10px; box-shadow: none; }
+  .v4 .pbal-title { color: #111; }
+  .v4 .pbal-sum { letter-spacing: -.8px; }
+  .v4 .pslide { background: #fff; border: 1.5px solid #111; color: #111; box-shadow: none; border-radius: 8px; }
+  .v4 .pslide::after { display: none; }
+  .v4 .pslide b, .v4 .pslide span { color: #111; }
+  .v4 .pslide small { color: #555; }
+  .v4 .pslide.a-card, .v4 .pslide.a-cash { background: #111; }
+  .v4 .pslide.a-card b, .v4 .pslide.a-card span, .v4 .pslide.a-cash b, .v4 .pslide.a-cash span { color: #fff; }
+  .v4 .pslide.a-card small, .v4 .pslide.a-cash small { color: #d4d4d4; }
+  .v4 .pdots i { background: #d4d4d4; border-radius: 0; width: 10px; height: 2px; }
+  .v4 .pdots .on { background: #111; width: 18px; }
+  .v4 .pstats span { border-radius: 6px; background: #fff; border: 1px solid #111; color: #111; }
+  .v4 .padd { background: #111; border-radius: 8px; }
+  .v4 .pico { border-radius: 6px; background: #111; }
+  .v4 .prow small { color: #555; }
+
+  /* 5. Тёмный премиум */
+  .v5 .phone { background: #0f172a; border-color: #1e293b; color: #e2e8f0; }
+  .v5 .brandx { color: #fbbf24; }
+  .v5 .brandx small { background: rgba(251,191,36,.16); color: #fbbf24; }
+  .v5 .picons i { background: #1e293b; border-color: #334155; color: #94a3b8; }
+  .v5 .ptabs { background: #1e293b; }
+  .v5 .ptabs span { color: #94a3b8; }
+  .v5 .ptabs .on { background: #334155; color: #fbbf24; box-shadow: none; }
+  .v5 .pbal, .v5 .precent { background: #1e293b; border: 1px solid #334155; box-shadow: 0 10px 24px -12px #000; }
+  .v5 .pbal-title, .v5 .prow small { color: #94a3b8; }
+  .v5 .pbal-sum, .v5 .prow b { color: #f8fafc; }
+  .v5 .pslide { background: linear-gradient(135deg, #0b1220, #1e293b); border: 1px solid #fbbf24; box-shadow: 0 0 18px -6px rgba(251,191,36,.45); }
+  .v5 .pslide b { color: rgba(255,255,255,.7); }
+  .v5 .pslide small { color: #fcd34d; }
+  .v5 .pslide.a-cash { border-color: #34d399; box-shadow: 0 0 18px -6px rgba(52,211,153,.45); background: linear-gradient(135deg, #0b1220, #0f2a26); }
+  .v5 .a-cash small { color: #6ee7b7; }
+  .v5 .pdots i { background: #334155; }
+  .v5 .pdots .on { background: #fbbf24; }
+  .v5 .pstats span:first-child { background: rgba(52,211,153,.14); color: #34d399; }
+  .v5 .pstats span:last-child { background: rgba(248,113,113,.14); color: #f87171; }
+  .v5 .padd { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1c1917; }
+  .v5 .pico.g { background: #059669; } .v5 .pico.b { background: #d97706; }
+  .v5 .prow { border-bottom: 1px solid #334155; padding-bottom: 5px; }
+  .v5 .prow:last-child { border-bottom: none; padding-bottom: 0; }
+  .v5 .pos { color: #34d399; } .v5 .neg { color: #f87171; }
+
+  /* 6. Банковский строгий */
+  .v6 .phone { background: #f1f5f9; border-color: #cbd5e1; padding: 8px; gap: 8px; }
+  .v6 .pbar { padding: 4px 4px 0; }
+  .v6 .brandx { color: #0b2545; }
+  .v6 .brandx small { background: #0b2545; color: #fff; }
+  .v6 .picons i { border-radius: 8px; border-color: #94a3b8; color: #0b2545; }
+  .v6 .ptabs { background: transparent; padding: 0; border-bottom: 1px solid #cbd5e1; border-radius: 0; gap: 2px; }
+  .v6 .ptabs span { font-size: 10px; font-weight: 700; color: #64748b; border-radius: 0; padding: 7px 2px 6px; border-bottom: 2px solid transparent; }
+  .v6 .ptabs .on { background: transparent; color: #0b2545; border-bottom-color: #0b2545; box-shadow: none; }
+  .v6 .pbal { background: #0b2545; border-radius: 12px; color: #fff; padding: 14px 12px; box-shadow: 0 8px 18px -10px #0b2545; }
+  .v6 .pbal-title { color: rgba(255,255,255,.65); }
+  .v6 .pbal-sum { color: #fff; font-variant-numeric: tabular-nums; }
+  .v6 .pslide { background: #fff; color: #0b2545; border-radius: 8px; box-shadow: none; border-left: 3px solid #2563eb; }
+  .v6 .pslide::after { display: none; }
+  .v6 .pslide b { color: #64748b; }
+  .v6 .pslide span { color: #0b2545; font-variant-numeric: tabular-nums; }
+  .v6 .pslide small { color: #16a34a; font-variant-numeric: tabular-nums; }
+  .v6 .pslide.a-cash { background: #fff; border-left-color: #059669; }
+  .v6 .pdots i { background: rgba(255,255,255,.3); }
+  .v6 .pdots .on { background: #fff; }
+  .v6 .pstats span { border-radius: 6px; background: #1e3a5f; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+  .v6 .pstats span:first-child { color: #86efac; }
+  .v6 .pstats span:last-child { color: #fca5a5; }
+  .v6 .padd { background: #0b2545; border-radius: 10px; }
+  .v6 .precent { border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: none; }
+  .v6 .prow b { color: #0b2545; }
+  .v6 .pico.g { background: #059669; } .v6 .pico.b { background: #0b2545; }
+
+  /* 7. Яркая шапка-градиент */
+  .v7 .phone { background: linear-gradient(180deg, #6d28d9 0, #2563eb 150px, #f3f4f6 150px); border-color: transparent; padding: 12px 10px 10px; gap: 9px; }
+  .v7 .pbar { padding: 2px 2px 0; }
+  .v7 .brandx { color: #fff; }
+  .v7 .brandx small { background: rgba(255,255,255,.22); color: #fff; }
+  .v7 .picons i { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.35); color: #fff; }
+  .v7 .ptabs { background: rgba(255,255,255,.18); }
+  .v7 .ptabs span { color: rgba(255,255,255,.8); }
+  .v7 .ptabs .on { background: #fff; color: #6d28d9; box-shadow: none; }
+  .v7 .pbal { background: transparent; box-shadow: none; padding: 6px 2px 0; }
+  .v7 .pbal-title { color: rgba(255,255,255,.8); }
+  .v7 .pbal-sum { color: #fff; font-size: 25px; }
+  .v7 .pslide { background: #fff; color: #1f2937; box-shadow: 0 10px 22px -10px rgba(15,23,42,.45); border-radius: 18px; }
+  .v7 .pslide::after { display: none; }
+  .v7 .pslide b { color: #6b7280; }
+  .v7 .pslide span { color: #6d28d9; font-size: 19px; }
+  .v7 .pslide small { color: #16a34a; }
+  .v7 .pslide.a-card { border-left: 4px solid #6d28d9; }
+  .v7 .pslide.a-cash { background: #fff; border-left: 4px solid #10b981; }
+  .v7 .pslide.a-cash span { color: #047857; }
+  .v7 .a-cash small { color: #16a34a; }
+  .v7 .pdots i { background: rgba(255,255,255,.45); }
+  .v7 .pdots .on { background: #fff; }
+  .v7 .pstats span:first-child { background: rgba(255,255,255,.18); color: #bbf7d0; }
+  .v7 .pstats span:last-child { background: rgba(255,255,255,.18); color: #fecaca; }
+  .v7 .padd { background: linear-gradient(135deg, #6d28d9, #2563eb); border-radius: 999px; box-shadow: 0 8px 16px -8px #6d28d9; }
+  .v7 .precent { box-shadow: 0 8px 18px -12px rgba(15,23,42,.3); }
+  .v7 .pico.b { background: #6d28d9; }
+
+  /* 8. Пастель */
+  .v8 .phone { background: #fdf6f1; border-color: #f1e4d8; }
+  .v8 .brandx { color: #c2410c; }
+  .v8 .brandx small { background: #ffedd5; color: #c2410c; }
+  .v8 .picons i { background: #fff; border-color: #f1e4d8; color: #c2410c; }
+  .v8 .ptabs { background: #f5e9df; }
+  .v8 .ptabs span { color: #9a7b66; }
+  .v8 .ptabs .on { background: #fff; color: #c2410c; box-shadow: none; }
+  .v8 .pbal { background: #fff; border-radius: 22px; box-shadow: 0 6px 16px -10px rgba(194,65,12,.18); }
+  .v8 .pbal-title { color: #9a7b66; }
+  .v8 .pslide { background: #ecfdf5; color: #065f46; box-shadow: none; border-radius: 18px; }
+  .v8 .pslide::after { display: none; }
+  .v8 .pslide b { color: #047857; }
+  .v8 .pslide span { color: #065f46; }
+  .v8 .pslide small { color: #059669; }
+  .v8 .pslide.a-card { background: #f5f3ff; }
+  .v8 .pslide.a-card b { color: #7c3aed; }
+  .v8 .pslide.a-card span { color: #4c1d95; }
+  .v8 .pslide.a-card small { color: #8b5cf6; }
+  .v8 .pslide.a-cash { background: #ecfdf5; }
+  .v8 .pdots i { background: #f1e4d8; }
+  .v8 .pdots .on { background: #fb923c; }
+  .v8 .pstats span:first-child { background: #ecfdf5; color: #047857; }
+  .v8 .pstats span:last-child { background: #fff1f2; color: #e11d48; }
+  .v8 .padd { background: #fb923c; border-radius: 14px; }
+  .v8 .precent { box-shadow: 0 6px 16px -10px rgba(194,65,12,.18); border-radius: 22px; }
+  .v8 .pico.g { background: #10b981; } .v8 .pico.b { background: #8b5cf6; }
+
+  /* 9. Нео-брутализм */
+  .v9 .phone { background: #fef3c7; border: 2px solid #111; border-radius: 18px; }
+  .v9 .brandx { color: #111; font-weight: 900; text-transform: uppercase; letter-spacing: .02em; }
+  .v9 .brandx small { background: #111; color: #fde047; }
+  .v9 .picons i { background: #fff; border: 2px solid #111; color: #111; font-weight: 900; border-radius: 8px; }
+  .v9 .ptabs { background: #fff; border: 2px solid #111; border-radius: 10px; box-shadow: 3px 3px 0 #111; }
+  .v9 .ptabs span { color: #111; font-weight: 800; }
+  .v9 .ptabs .on { background: #111; color: #fde047; box-shadow: none; }
+  .v9 .pbal, .v9 .precent { background: #fff; border: 2px solid #111; border-radius: 12px; box-shadow: 4px 4px 0 #111; }
+  .v9 .pbal-title { color: #111; font-weight: 800; text-transform: uppercase; font-size: 9.5px; letter-spacing: .04em; }
+  .v9 .pbal-sum { color: #111; }
+  .v9 .pslide { background: #fde047; color: #111; border: 2px solid #111; border-radius: 10px; box-shadow: 3px 3px 0 #111; }
+  .v9 .pslide::after { display: none; }
+  .v9 .pslide b, .v9 .pslide span { color: #111; }
+  .v9 .pslide small { color: #7c2d12; }
+  .v9 .pslide.a-card { background: #fde047; }
+  .v9 .pslide.a-cash { background: #a7f3d0; }
+  .v9 .pdots { display: none; }
+  .v9 .pstats span { border: 2px solid #111; border-radius: 8px; background: #fff; color: #111; font-weight: 800; }
+  .v9 .padd { background: #111; color: #fde047; border-radius: 10px; font-weight: 800; box-shadow: 3px 3px 0 #fbbf24; }
+  .v9 .pico { border: 1.5px solid #111; border-radius: 6px; color: #fff; }
+  .v9 .prow small { color: #57534e; font-weight: 600; }
+  .v9 .pos { color: #15803d; } .v9 .neg { color: #b91c1c; }
+
+  /* 10. iOS-стиль */
+  .v10 .phone { background: #f2f2f7; border-color: #e5e5ea; border-radius: 36px; padding: 12px 10px; }
+  .v10 .pbar { padding: 2px 4px 0; }
+  .v10 .brandx { color: #1c1c1e; font-weight: 700; font-size: 15px; letter-spacing: -.2px; }
+  .v10 .brandx small { background: #e5e5ea; color: #6c6c70; }
+  .v10 .picons i { background: #fff; border-color: #e5e5ea; color: #007aff; }
+  .v10 .ptabs { background: #e3e3e8; padding: 2px; border-radius: 9px; }
+  .v10 .ptabs span { color: #3c3c43; font-weight: 500; border-radius: 7px; padding: 5px 2px; }
+  .v10 .ptabs .on { background: #fff; color: #1c1c1e; box-shadow: 0 1px 1px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+  .v10 .pbal, .v10 .precent { background: #fff; border-radius: 12px; box-shadow: none; border: none; padding: 12px; }
+  .v10 .pbal-title { font-size: 11px; font-weight: 600; color: #6c6c70; text-transform: uppercase; letter-spacing: .03em; }
+  .v10 .pbal-sum { font-size: 26px; letter-spacing: -.6px; }
+  .v10 .pslide { background: linear-gradient(135deg, #007aff, #5ac8fa); border-radius: 12px; box-shadow: none; }
+  .v10 .pslide::after { display: none; }
+  .v10 .pslide.a-card { background: linear-gradient(135deg, #007aff, #5ac8fa); }
+  .v10 .pslide.a-cash { background: linear-gradient(135deg, #34c759, #30d158); }
+  .v10 .pslide b { color: rgba(255,255,255,.85); font-weight: 600; }
+  .v10 .pslide small { color: rgba(255,255,255,.85); }
+  .v10 .pdots i { background: #c7c7cc; }
+  .v10 .pdots .on { background: #007aff; }
+  .v10 .pstats { gap: 0; background: #e9e9ee; border-radius: 9px; overflow: hidden; }
+  .v10 .pstats span { border-radius: 0; background: transparent; font-weight: 600; }
+  .v10 .pstats span:first-child { color: #34c759; }
+  .v10 .pstats span:last-child { color: #ff3b30; }
+  .v10 .padd { background: #007aff; border-radius: 12px; font-weight: 600; }
+  .v10 .precent { padding: 6px 12px; }
+  .v10 .prow { padding: 4px 0; border-bottom: .5px solid #e5e5ea; }
+  .v10 .prow:last-child { border-bottom: none; }
+  .v10 .pico.g { background: #34c759; } .v10 .pico.b { background: #007aff; }
+</style>
+</head>
+<body>
+  <h1>MyCash — 10 вариантов дизайна главной</h1>
+  <p class="lead">В каждом варианте показана одна и та же главная: шапка, вкладки, блок баланса с картой счёта и точками, кнопка «Добавить операцию» и две последние операции. Данные одинаковые, отличается только оформление. Скажите номер варианта или что взять из разных — соберу выбранное в приложение.</p>
+  <div class="grid" id="grid"></div>
+
+  <template id="phone-tpl">
+    <div class="phone">
+      <div class="pbar">
+        <div class="brandx">MyCash <small>BETA</small></div>
+        <div class="picons"><i>◎</i><i>◐</i></div>
+      </div>
+      <div class="ptabs"><span class="on">Общий</span><span>Карта</span><span>Наличка</span><span>Копилка</span></div>
+      <div class="pbal">
+        <div class="pbal-title">Общий баланс</div>
+        <div class="pbal-sum">12 345,67 ₽</div>
+        <div class="pslide a-card"><b>Карта</b><span>8 240,00 ₽</span><small>+1 200,00 · −340,00</small></div>
+        <div class="pdots"><i class="on"></i><i></i><i></i></div>
+        <div class="pstats"><span>↑ Приход 3 200</span><span>↓ Расход 1 480</span></div>
+      </div>
+      <div class="padd">＋ Добавить операцию</div>
+      <div class="precent">
+        <div class="prow"><i class="pico g">◆</i><div><b>Продукты</b><small>Сегодня, 14:20</small></div><span class="neg">−420,00 ₽</span></div>
+        <div class="prow"><i class="pico b">◆</i><div><b>Зарплата</b><small>Вчера, 09:00</small></div><span class="pos">+1 200,00 ₽</span></div>
+      </div>
+    </div>
+  </template>
+
+<script>
+  const variants = [
+    ["Как сейчас", "базовый", "Белые карточки с мягкой тенью, цветная карта счёта, синяя кнопка. Привычно, ничего не меняем."],
+    ["Мягкие объёмные тени", "soft", "Панели как будто выдавлены из фона, крупные скругления, бирюзовый акцент. Спокойно и дружелюбно."],
+    ["Стекло на градиенте", "glass", "Яркий градиентный фон и полупрозрачные размытые панели. Современно, но текст менее контрастный."],
+    ["Минимал чёрное и белое", "mono", "Тонкие чёрные рамки, без теней и цветных заливок, один акцент. Строго и быстро."],
+    ["Тёмный премиум", "dark", "Тёмный фон, золотой акцент, карта с лёгким свечением. Хорошо для тёмной темы."],
+    ["Банковский строгий", "bank", "Тёмно-синий блок баланса, вкладки-подчёркивания, ровные числа. Серьёзно и надёжно."],
+    ["Яркая шапка-градиент", "grad", "Фиолетово-синяя шапка, белые карточки поверх неё. Заметно и живо."],
+    ["Пастель", "pastel", "Тёплый светлый фон, мятные и сиреневые карточки без теней. Нежно и легко."],
+    ["Нео-брутализм", "brutal", "Толстые чёрные рамки, жёлтые акценты, жёсткие тени. Смело и необычно."],
+    ["iOS-стиль", "ios", "Серый фон, белые группы, вкладки-сегменты, синий системный акцент. Знакомо владельцам iPhone."]
+  ];
+  const grid = document.getElementById("grid");
+  const tpl = document.getElementById("phone-tpl");
+  variants.forEach(([title, tag, desc], i) => {
+    const card = document.createElement("article");
+    card.className = "card";
+    const head = document.createElement("div");
+    head.className = "card-head";
+    const h2 = document.createElement("h2");
+    h2.textContent = (i + 1) + ". " + title;
+    const sp = document.createElement("span");
+    sp.textContent = tag;
+    head.append(h2, sp);
+    const p = document.createElement("p");
+    p.className = "card-desc";
+    p.textContent = desc;
+    const demo = document.createElement("div");
+    demo.className = "demo v" + (i + 1);
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    demo.appendChild(node);
+    card.append(head, p, demo);
+    grid.appendChild(card);
+  });
+</script>
+</body>
+</html>

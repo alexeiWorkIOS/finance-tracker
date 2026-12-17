@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — 5 способов красиво выделить кнопку «Добавить операцию»</title>
+<style>
+  :root {
+    --bg: #f3f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280;
+    --line: #e5e7eb; --brand: #0f766e; --r-md: 14px; --r-lg: 18px;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 20px 16px 48px; background: var(--bg); color: var(--text); max-width: 1180px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  .lead { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0 0 18px; max-width: 800px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 22px 24px; align-items: start; }
+  .demo-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px; }
+  .demo-head h2 { font-size: 14px; margin: 0; }
+  .demo-head span { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .demo-desc { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 0 0 10px; min-height: 34px; }
+  .demo-desc b { color: var(--text); }
+
+  .phone { width: 340px; max-width: 100%; margin: 0 auto; padding: 12px 12px 14px; border-radius: 26px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 14px 30px -18px rgba(15, 23, 42, .35); }
+  .p-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 8px; }
+  .p-brand { font-size: 15px; font-weight: 800; letter-spacing: -.2px; color: var(--brand); }
+  .p-brand small { font-size: 8px; vertical-align: super; color: var(--muted); margin-left: 2px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .tab { flex: 1; text-align: center; font-size: 10.5px; font-weight: 700; color: var(--muted); padding: 5px 2px; border-radius: 8px; }
+  .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(15, 23, 42, .08); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .bal { background: linear-gradient(135deg, #1d4ed8, #0e7490); border: none; color: #fff; padding: 14px 16px; }
+  .bal-title { font-size: 11px; opacity: .85; }
+  .bal-sum { font-size: 26px; font-weight: 800; letter-spacing: -.5px; margin: 4px 0 10px; }
+  .bal-pills { display: flex; gap: 6px; }
+  .pill { flex: 1; font-size: 10px; background: rgba(255, 255, 255, .16); border-radius: 999px; padding: 5px 8px; display: flex; justify-content: space-between; }
+  .fx { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin-top: 10px; padding: 8px 10px 9px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(20, 184, 166, .12), transparent 78%); border-radius: var(--r-md); text-align: center; }
+  .fx-t { font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+  .fx-s { font-size: 13px; color: var(--muted); }
+  .fx-s b { color: var(--text); font-weight: 800; }
+  .plus { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: 16px; font-weight: 700; line-height: 1; }
+  .btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 13px 16px; border: none; border-radius: var(--r-md); color: #fff; font-size: 15px; font-weight: 800; overflow: hidden; cursor: pointer; }
+  .btn .plus { background: rgba(255, 255, 255, .22); color: #fff; position: relative; z-index: 1; }
+  .btn span { position: relative; z-index: 1; }
+
+  /* 1. Свечение и блик */
+  .v1 { background: linear-gradient(135deg, #047857, #10b981); box-shadow: 0 10px 24px -6px rgba(16, 185, 129, .75), 0 0 0 3px rgba(16, 185, 129, .14); }
+  .v1::after { content: ""; position: absolute; top: 0; left: -60%; width: 45%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-20deg); animation: shine 2.8s ease-in-out infinite; }
+  @keyframes shine { 0% { left: -60%; } 55%, 100% { left: 130%; } }
+
+  /* 2. Сине-фиолетовый градиент */
+  .v2 { background: linear-gradient(135deg, #2563eb, #7c3aed); box-shadow: 0 10px 24px -6px rgba(99, 102, 241, .7), 0 0 0 3px rgba(99, 102, 241, .14); }
+  .v2::after { content: ""; position: absolute; top: 0; left: -60%; width: 45%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent); transform: skewX(-20deg); animation: shine 3.2s ease-in-out infinite; }
+
+  /* 3. Изумрудный неон с пульсацией */
+  .v3 { background: linear-gradient(135deg, #064e3b, #059669); box-shadow: 0 0 0 1px rgba(52, 211, 153, .45) inset, 0 8px 22px -6px rgba(5, 150, 105, .8); animation: pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(52, 211, 153, .45) inset, 0 8px 22px -6px rgba(5, 150, 105, .8), 0 0 0 0 rgba(16, 185, 129, .45); } 50% { box-shadow: 0 0 0 1px rgba(52, 211, 153, .45) inset, 0 8px 22px -6px rgba(5, 150, 105, .8), 0 0 0 7px rgba(16, 185, 129, 0); } }
+
+  /* 4. Объёмная 3D с нижней гранью */
+  .v4 { background: linear-gradient(180deg, #10b981, #047857); box-shadow: 0 5px 0 #065f46, 0 12px 22px -8px rgba(5, 150, 105, .65); margin-bottom: 4px; }
+  .v4:active { transform: translateY(3px); box-shadow: 0 2px 0 #065f46, 0 6px 12px -8px rgba(5, 150, 105, .65); }
+
+  /* 5. Градиентная рамка и солнце */
+  .v5 { padding: 2px; background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899, #8b5cf6); box-shadow: 0 10px 24px -8px rgba(236, 72, 153, .55); }
+  .v5-in { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 14px; border-radius: 12px; background: #fff; color: #111827; font-size: 15px; font-weight: 800; }
+  .v5-in .plus { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+</style>
+</head>
+<body>
+  <h1>Как красиво выделить кнопку «Добавить операцию»</h1>
+  <p class="lead">Пять вариантов акцента для той же кнопки под курсами валют. Анимация видна прямо на этой странице.</p>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <section>
+      <div class="demo-head"><h2>1. Свечение и блик</h2><span>мягко</span></div>
+      <p class="demo-desc">Зелёный градиент, вокруг мягкое зелёное свечение и световой блик, который пробегает по кнопке. <b>Плюс:</b> сразу видно, но без крика.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span></div>
+        <div class="tabs"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+        <div class="card bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">42 500,00 ₽</div><div class="bal-pills"><span class="pill">Приход <b>+0</b></span><span class="pill">Расход <b>−0</b></span></div></div>
+        <div class="fx"><span class="fx-t">Курсы валют</span><span class="fx-s"><b>$ 83,21</b> · € 89,45 · BYN 27,44</span></div>
+        <div class="btn v1"><span class="plus">+</span><span>Добавить операцию</span></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section>
+      <div class="demo-head"><h2>2. Сине-фиолетовый</h2><span>ярко</span></div>
+      <p class="demo-desc">Градиент от синего к фиолетовому и бегущий блик. <b>Плюс:</b> кнопка сильно отличается от зелёных блоков вокруг.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span></div>
+        <div class="tabs"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+        <div class="card bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">42 500,00 ₽</div><div class="bal-pills"><span class="pill">Приход <b>+0</b></span><span class="pill">Расход <b>−0</b></span></div></div>
+        <div class="fx"><span class="fx-t">Курсы валют</span><span class="fx-s"><b>$ 83,21</b> · € 89,45 · BYN 27,44</span></div>
+        <div class="btn v2"><span class="plus">+</span><span>Добавить операцию</span></div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section>
+      <div class="demo-head"><h2>3. Неоновая пульсация</h2><span>живо</span></div>
+      <p class="demo-desc">Тёмно-изумрудный градиент, тонкая светлая рамка и волна, которая расходится по кругу. <b>Плюс:</b> притягивает взгляд. <b>Минус:</b> движение постоянное.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span></div>
+        <div class="tabs"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+        <div class="card bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">42 500,00 ₽</div><div class="bal-pills"><span class="pill">Приход <b>+0</b></span><span class="pill">Расход <b>−0</b></span></div></div>
+        <div class="fx"><span class="fx-t">Курсы валют</span><span class="fx-s"><b>$ 83,21</b> · € 89,45 · BYN 27,44</span></div>
+        <div class="btn v3"><span class="plus">+</span><span>Добавить операцию</span></div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section>
+      <div class="demo-head"><h2>4. Объёмная 3D</h2><span>нажми</span></div>
+      <p class="demo-desc">У кнопки есть нижняя грань. При нажатии она «вдавливается». <b>Плюс:</b> приятно нажимать на телефоне. <b>Минус:</b> без анимации выглядит проще.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span></div>
+        <div class="tabs"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+        <div class="card bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">42 500,00 ₽</div><div class="bal-pills"><span class="pill">Приход <b>+0</b></span><span class="pill">Расход <b>−0</b></span></div></div>
+        <div class="fx"><span class="fx-t">Курсы валют</span><span class="fx-s"><b>$ 83,21</b> · € 89,45 · BYN 27,44</span></div>
+        <div class="btn v4"><span class="plus">+</span><span>Добавить операцию</span></div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section>
+      <div class="demo-head"><h2>5. Градиентная рамка</h2><span>солнце</span></div>
+      <p class="demo-desc">Белая кнопка в яркой рамке-градиенте (жёлтый → красный → розовый → фиолетовый) и цветным плюсом. <b>Плюс:</b> очень заметная, необычная. <b>Минус:</b> может спорить с цветами приложения.</p>
+      <div class="phone">
+        <div class="p-top"><span class="p-brand">MyCash<small>BETA</small></span></div>
+        <div class="tabs"><span class="tab active">Общий</span><span class="tab">Карта</span><span class="tab">Наличка</span><span class="tab">Копилка</span></div>
+        <div class="card bal"><div class="bal-title">Общий баланс</div><div class="bal-sum">42 500,00 ₽</div><div class="bal-pills"><span class="pill">Приход <b>+0</b></span><span class="pill">Расход <b>−0</b></span></div></div>
+        <div class="fx"><span class="fx-t">Курсы валют</span><span class="fx-s"><b>$ 83,21</b> · € 89,45 · BYN 27,44</span></div>
+        <div class="btn v5"><span class="v5-in"><span class="plus">+</span><span>Добавить операцию</span></span></div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
