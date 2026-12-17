@@ -199,6 +199,185 @@ export function avatarSvg(v, size) {
     '</svg>';
 }
 
+/* ===== 3D-предпросмотр аватара (Three.js, грузится по требованию) ===== */
+
+const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+let threePromise = null;
+let v3 = null;
+
+function loadThree() {
+  if (!threePromise) threePromise = import(THREE_URL).catch(err => { threePromise = null; throw err; });
+  return threePromise;
+}
+
+function buildAvatar3D(THREE, st) {
+  const g = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: AVATAR_SKINS[st.skin], roughness: 0.75 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: AVATAR_HAIRS[st.hairColor], roughness: 0.8 });
+  const topMat = new THREE.MeshStandardMaterial({ color: AVATAR_TOPS[st.top], roughness: 0.85 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: "#2a211d", roughness: 0.5 });
+  const mouthMat = new THREE.MeshStandardMaterial({ color: "#b0563b", roughness: 0.6 });
+  const add = (geo, mat, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    g.add(m);
+    return m;
+  };
+
+  // Тело и шея
+  const torso = add(new THREE.SphereGeometry(1, 32, 24), topMat, 0, 0.3, 0);
+  torso.scale.set(1.35, 1.05, 0.82);
+  add(new THREE.CylinderGeometry(0.36, 0.42, 0.6, 24), skinMat, 0, 1.18, 0);
+
+  // Голова и уши
+  add(new THREE.SphereGeometry(1, 40, 32), skinMat, 0, 2.2, 0);
+  add(new THREE.SphereGeometry(0.2, 16, 12), skinMat, -0.97, 2.14, 0);
+  add(new THREE.SphereGeometry(0.2, 16, 12), skinMat, 0.97, 2.14, 0);
+
+  // Причёска
+  const cap = () => {
+    const m = add(new THREE.SphereGeometry(1.07, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat, 0, 2.22, -0.05);
+    m.rotation.x = -0.3;
+    return m;
+  };
+  if (st.hair === 0) {
+    cap();
+  } else if (st.hair === 1) {
+    cap();
+    const fr = add(new THREE.SphereGeometry(1, 24, 16), hairMat, 0, 2.62, 0.62);
+    fr.scale.set(0.86, 0.4, 0.5);
+    const sbL = add(new THREE.SphereGeometry(1, 16, 12), hairMat, -0.93, 2.2, 0.22);
+    sbL.scale.set(0.18, 0.5, 0.3);
+    const sbR = add(new THREE.SphereGeometry(1, 16, 12), hairMat, 0.93, 2.2, 0.22);
+    sbR.scale.set(0.18, 0.5, 0.3);
+  } else if (st.hair === 2) {
+    cap();
+    add(new THREE.SphereGeometry(0.43, 24, 18), hairMat, 0, 3.32, -0.22);
+  } else if (st.hair === 3) {
+    const curls = [
+      [0, 3.02, -0.15, 0.48], [-0.55, 2.95, 0.05, 0.4], [0.55, 2.95, 0.05, 0.4],
+      [-0.3, 2.78, 0.55, 0.36], [0.3, 2.78, 0.55, 0.36], [-0.82, 2.72, -0.35, 0.36], [0.82, 2.72, -0.35, 0.36]
+    ];
+    curls.forEach(c => add(new THREE.SphereGeometry(c[3], 20, 16), hairMat, c[0], c[1], c[2]));
+  }
+
+  // Глаза
+  if (st.eyes === 0) {
+    add(new THREE.SphereGeometry(0.11, 16, 12), darkMat, -0.36, 2.3, 0.92);
+    add(new THREE.SphereGeometry(0.11, 16, 12), darkMat, 0.36, 2.3, 0.92);
+  } else if (st.eyes === 1) {
+    [-0.36, 0.36].forEach(x => {
+      const e = add(new THREE.TorusGeometry(0.14, 0.035, 8, 20, Math.PI), darkMat, x, 2.26, 0.93);
+      e.rotation.z = Math.PI;
+    });
+  } else {
+    [-0.36, 0.36].forEach(x => {
+      add(new THREE.TorusGeometry(0.22, 0.035, 8, 24), darkMat, x, 2.3, 0.95);
+      add(new THREE.SphereGeometry(0.08, 16, 12), darkMat, x, 2.3, 0.95);
+    });
+    const bridge = add(new THREE.CylinderGeometry(0.03, 0.03, 0.26, 8), darkMat, 0, 2.3, 0.95);
+    bridge.rotation.z = Math.PI / 2;
+  }
+
+  // Рот
+  if (st.mouth === 0) {
+    const m = add(new THREE.TorusGeometry(0.2, 0.042, 8, 20, Math.PI), mouthMat, 0, 1.94, 0.93);
+    m.rotation.z = Math.PI;
+  } else if (st.mouth === 1) {
+    const m = add(new THREE.SphereGeometry(0.16, 20, 16), mouthMat, 0, 1.88, 0.93);
+    m.scale.set(1, 1.1, 0.45);
+    const inner = add(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshStandardMaterial({ color: "#e0716a", roughness: 0.6 }), 0, 1.84, 0.99);
+    inner.scale.set(1, 0.8, 0.35);
+  } else {
+    const m = add(new THREE.CylinderGeometry(0.04, 0.04, 0.34, 8), mouthMat, 0, 1.9, 0.95);
+    m.rotation.z = Math.PI / 2;
+  }
+
+  return g;
+}
+
+function ensureV3(THREE, host) {
+  if (!v3) {
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 1.5));
+    const dir = new THREE.DirectionalLight(0xffffff, 2.2);
+    dir.position.set(2.5, 5, 4);
+    scene.add(dir);
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+    camera.position.set(0, 2.05, 6.3);
+    camera.lookAt(0, 1.85, 0);
+    const canvas = renderer.domElement;
+    v3 = { THREE, renderer, scene, camera, canvas, group: null, rotY: 0.35, rotX: 0, dragging: false, lastX: 0, lastY: 0, running: false, size: 0 };
+    canvas.addEventListener("pointerdown", e => {
+      v3.dragging = true;
+      v3.lastX = e.clientX;
+      v3.lastY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      canvas.style.cursor = "grabbing";
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!v3.dragging) return;
+      v3.rotY += (e.clientX - v3.lastX) * 0.012;
+      v3.rotX = Math.max(-0.45, Math.min(0.45, v3.rotX + (e.clientY - v3.lastY) * 0.008));
+      v3.lastX = e.clientX;
+      v3.lastY = e.clientY;
+    });
+    const endDrag = () => { if (v3) { v3.dragging = false; v3.canvas.style.cursor = "grab"; } };
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+  }
+  const size = host.clientWidth || 96;
+  v3.size = size;
+  v3.renderer.setSize(size, size, false);
+  v3.camera.aspect = 1;
+  v3.camera.updateProjectionMatrix();
+  host.innerHTML = "";
+  host.appendChild(v3.canvas);
+}
+
+function startV3Loop() {
+  if (!v3 || v3.running) return;
+  v3.running = true;
+  const tick = () => {
+    if (!v3 || !v3.canvas.isConnected) { if (v3) v3.running = false; return; }
+    if (!v3.dragging) v3.rotY += 0.006;
+    if (v3.group) {
+      v3.group.rotation.y = v3.rotY;
+      v3.group.rotation.x = v3.rotX;
+    }
+    v3.renderer.render(v3.scene, v3.camera);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function mountAvatar3D(host, cfg) {
+  const st = normalizeAvatar(cfg);
+  const bg = AVATAR_BGS[st.bg];
+  host.style.background = "linear-gradient(135deg," + bg[0] + "," + bg[1] + ")";
+  host.innerHTML = avatarSvg(st, 96);
+  loadThree().then(THREE => {
+    if (!host.isConnected) return;
+    try {
+      ensureV3(THREE, host);
+      if (v3.group) {
+        v3.scene.remove(v3.group);
+        v3.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      }
+      v3.group = buildAvatar3D(THREE, st);
+      v3.group.rotation.y = v3.rotY;
+      v3.group.rotation.x = v3.rotX;
+      v3.scene.add(v3.group);
+      v3.renderer.render(v3.scene, v3.camera);
+      startV3Loop();
+    } catch (_) {
+      host.innerHTML = avatarSvg(st, 96);
+    }
+  }).catch(() => {});
+}
+
 let frameHint = "";
 let builderStep = 0;
 let builderDone = false;
@@ -278,9 +457,9 @@ export function renderAvatarPicker() {
 
   const prev = abEl("div", "ab-preview");
   const ava = abEl("div", "ab-ava");
-  ava.innerHTML = avatarSvg(st, 92);
   prev.appendChild(ava);
   grid.appendChild(prev);
+  mountAvatar3D(ava, st);
 
   const titles = ["Причёска", "Лицо", "Одежда", "Фон"];
   const dots = abEl("div", "ab-steps");
