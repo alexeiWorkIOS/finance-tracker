@@ -273,7 +273,7 @@ document.getElementById("palette-overlay").onclick = (e) => {
 };
 
 /* ===== Рубашки: визуальные эффекты поверх любой темы ===== */
-export const SHIRTS = ["none", "sakura", "autumn", "newyear"];
+export const SHIRTS = ["none", "sakura", "sakuraplus", "autumn", "newyear"];
 
 const SAKURA_BRANCH_SVG = `
   <svg class="sak-branch" viewBox="0 0 200 140" aria-hidden="true">
@@ -468,6 +468,33 @@ function buildShirtLayer() {
   for (let i = 0; i < 14; i++) {
     pollen += `<i style="left:${shirtRnd(4, 95)}%;top:${shirtRnd(8, 88)}%;animation-delay:${shirtRnd(0, 3)}s;animation-duration:${shirtRnd(2.4, 4.8)}s"></i>`;
   }
+
+  // Сакура+: расширенный набор эффектов
+  let spPetals = "";
+  const spPetalColors = ["#fce7f3", "#fbcfe8", "#f9a8d4", "#f472b6", "#fbcfe8", "#fff1f5"];
+  for (let i = 0; i < 34; i++) {
+    spPetals += `<i style="left:${shirtRnd(1, 98)}%;--s:${shirtRnd(7, 15)}px;--sw:${shirtRnd(24, 70)}px;--dur:${shirtRnd(7, 13)}s;--dl:${(-shirtRnd(0, 13)).toFixed(2)}s;--c:${spPetalColors[i % spPetalColors.length]}"></i>`;
+  }
+  let spBlossoms = "";
+  for (let i = 0; i < 18; i++) {
+    spBlossoms += `<i style="left:${shirtRnd(3, 96)}%;--s:${shirtRnd(16, 30)}px;--sw:${shirtRnd(20, 62)}px;--dur:${shirtRnd(9, 16)}s;--dl:${(-shirtRnd(0, 15)).toFixed(2)}s">${SAKURA_BLOSSOM_SVG}</i>`;
+  }
+  let spPollen = "";
+  for (let i = 0; i < 22; i++) {
+    spPollen += `<i style="left:${shirtRnd(3, 96)}%;top:${shirtRnd(6, 92)}%;animation-delay:${shirtRnd(0, 4)}s"></i>`;
+  }
+  let spSparkles = "";
+  for (let i = 0; i < 16; i++) {
+    spSparkles += `<i style="left:${shirtRnd(2, 97)}%;top:${shirtRnd(3, 95)}%;--s:${shirtRnd(2, 4.5)}px;--dur:${shirtRnd(2.5, 5)}s;--dl:${shirtRnd(0, 3)}s"></i>`;
+  }
+  let spOrbs = "";
+  for (let i = 0; i < 9; i++) {
+    spOrbs += `<i style="left:${shirtRnd(4, 92)}%;top:${shirtRnd(10, 86)}%;--s:${shirtRnd(40, 90)}px;--dur:${shirtRnd(6, 11)}s;--dl:${shirtRnd(0, 5)}s"></i>`;
+  }
+  let spStreaks = "";
+  for (let i = 0; i < 12; i++) {
+    spStreaks += `<i style="left:${shirtRnd(0, 95)}%;top:${shirtRnd(5, 90)}%;--w:${shirtRnd(60, 150)}px;--a:${shirtRnd(18, 42)}deg;--dur:${shirtRnd(3, 6)}s;--dl:${shirtRnd(0, 4)}s"></i>`;
+  }
   let leaves = "";
   const leafColors = ["#fbbf24", "#f59e0b", "#f97316", "#ea580c", "#dc2626", "#d97706", "#fb923c"];
   for (let i = 0; i < 20; i++) {
@@ -498,6 +525,16 @@ function buildShirtLayer() {
       <div class="sh-petals">${petals}</div>
       <div class="sh-blooms">${blossoms}</div>
       <div class="sh-pollen">${pollen}</div>
+    </div>
+    <div class="shirt shirt-sakuraplus">
+      <span class="sp-glow g1"></span><span class="sp-glow g2"></span><span class="sp-glow g3"></span>
+      ${SAKURA_BRANCH_SVG}
+      <div class="sp-orbs">${spOrbs}</div>
+      <div class="sp-petals">${spPetals}</div>
+      <div class="sp-blooms">${spBlossoms}</div>
+      <div class="sp-pollen">${spPollen}</div>
+      <div class="sp-sparkles">${spSparkles}</div>
+      <div class="sp-streaks">${spStreaks}</div>
     </div>
     <div class="shirt shirt-autumn">
       <span class="au-glow g1"></span><span class="au-glow g2"></span>

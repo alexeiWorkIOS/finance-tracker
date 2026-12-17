@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261218h">
+  <link rel="stylesheet" href="./styles/app.css?v=20261218i">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -1244,6 +1244,34 @@
               </svg>
               <span>Сакура</span>
             </button>
+            <button class="seg-btn" type="button" data-shirt-val="sakuraplus">
+              <svg class="shirt-ico" viewBox="0 0 32 32" aria-hidden="true">
+                <defs>
+                  <linearGradient id="shIcSakuraPlusBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1f5"/><stop offset=".5" stop-color="#fbcfe8"/><stop offset="1" stop-color="#f9a8d4"/></linearGradient>
+                  <linearGradient id="shIcSakuraPlusPetal" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ec4899"/><stop offset=".5" stop-color="#f472b6"/><stop offset="1" stop-color="#fce7f3"/></linearGradient>
+                  <clipPath id="shIcSakuraPlusClip"><path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z"/></clipPath>
+                </defs>
+                <g clip-path="url(#shIcSakuraPlusClip)">
+                  <rect x="3" y="3" width="26" height="27" fill="url(#shIcSakuraPlusBg)"/>
+                  <g transform="translate(16 14.8) scale(.55)">
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPlusPetal)" transform="rotate(0)"/>
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPlusPetal)" transform="rotate(72)"/>
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPlusPetal)" transform="rotate(144)"/>
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPlusPetal)" transform="rotate(216)"/>
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPlusPetal)" transform="rotate(288)"/>
+                    <circle cx="0" cy="0" r="2.4" fill="#fde68a"/>
+                    <circle cx="-.7" cy="-.6" r=".7" fill="#f59e0b" opacity=".65"/>
+                  </g>
+                  <circle cx="10" cy="8" r=".9" fill="#fde68a"/>
+                  <circle cx="22" cy="9" r=".7" fill="#fff" opacity=".9"/>
+                  <circle cx="13" cy="22" r=".8" fill="#f9a8d4"/>
+                  <circle cx="20" cy="24" r=".7" fill="#fde68a"/>
+                  <path d="M6 6 l1.2 2.6 2.8.4-2 .2 1.2 2.6-2-1.4-2 1.4 1.2-2.6-2-.2 2.8-.4z" fill="#fde047" opacity=".9" transform="scale(.55) translate(7 4)"/>
+                </g>
+                <path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z" fill="none" stroke="#ec4899" stroke-opacity=".55" stroke-width=".7" stroke-linejoin="round"/>
+              </svg>
+              <span>Сакура+</span>
+            </button>
             <button class="seg-btn" type="button" data-shirt-val="autumn">
               <svg class="shirt-ico" viewBox="0 0 32 32" aria-hidden="true">
                 <defs>
@@ -1779,7 +1807,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261218h"></script>
+  <script type="module" src="./src/main.js?v=20261218i"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
