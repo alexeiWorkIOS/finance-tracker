@@ -9,7 +9,7 @@ import { refreshEventsCalendar } from "./eventsCalendar.js";
 import { opRow } from "./updateVotes.js";
 import { fmt, fmtCompact, HIDE_MASK } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
-import { convertAmount, codeOf } from "./rates.js";
+import { codeOf } from "./rates.js";
 import { syncBalDots, updateBalNav } from "./transactions.js";
 
 const CUR_META = {
@@ -20,7 +20,7 @@ const CUR_META = {
 };
 
 const EXTRA_CURS = { USD: "$", EUR: "€" };
-let lastBalances = null;
+const EXTRA_TITLES = { USD: "Отдельный счёт в долларах", EUR: "Отдельный счёт в евро" };
 
 function fmtExtraValue(v) {
   const abs = Math.abs(v);
@@ -29,28 +29,18 @@ function fmtExtraValue(v) {
   return v.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function renderBalanceExtras(balances) {
-  if (!balances) return;
+function renderBalanceExtras(extras) {
   const base = codeOf(state.currency) || "RUB";
   const codes = Object.keys(EXTRA_CURS).filter(code => code !== base);
-  Object.entries(balances).forEach(([acc, bal]) => {
+  Object.entries(extras).forEach(([acc, vals]) => {
     const el = document.getElementById(acc + "-extra");
     if (!el) return;
-    if (state.amountsHidden) {
-      el.innerHTML = codes.map(code =>
-        `<span class="bal-cur"><span class="bal-cur-sym">${EXTRA_CURS[code]}</span><span class="bal-cur-val">${HIDE_MASK}</span></span>`
-      ).join("");
-      return;
-    }
     el.innerHTML = codes.map(code => {
-      const v = convertAmount(bal, state.currency, code);
-      if (v == null || !isFinite(v)) return "";
-      return `<span class="bal-cur" title="Примерный эквивалент по курсу"><span class="bal-cur-sym">${EXTRA_CURS[code]}</span><span class="bal-cur-val">${fmtExtraValue(v)}</span></span>`;
-    }).filter(Boolean).join("");
+      const val = state.amountsHidden ? HIDE_MASK : fmtExtraValue(vals[code] || 0);
+      return `<span class="bal-cur" title="${EXTRA_TITLES[code]}"><span class="bal-cur-sym">${EXTRA_CURS[code]}</span><span class="bal-cur-val">${val}</span></span>`;
+    }).join("");
   });
 }
-
-window.addEventListener("mycash:rates", () => renderBalanceExtras(lastBalances));
 
 export function syncCurrencyCards() {
   const track = document.getElementById("bal-track");
@@ -90,11 +80,22 @@ export function syncCurrencyCards() {
 
 export function render() {
   const totals = { card: { inc: 0, exp: 0 }, cash: { inc: 0, exp: 0 }, savings: { inc: 0, exp: 0 } };
+  const baseCode = codeOf(state.currency) || "RUB";
+  const extras = { card: { USD: 0, EUR: 0 }, cash: { USD: 0, EUR: 0 }, savings: { USD: 0, EUR: 0 } };
   state.allDocs.forEach(d => {
     const cur = d.currency || state.currency;
-    if (cur !== state.currency) return; // валютные счета считаются отдельно
-    const acc = totals[d.account] ? d.account : "card";
-    if (d.type === "income") totals[acc].inc += d.amount; else totals[acc].exp += d.amount;
+    const code = codeOf(cur);
+    const isBase = code ? code === baseCode : cur === state.currency;
+    if (isBase) {
+      const acc = totals[d.account] ? d.account : "card";
+      if (d.type === "income") totals[acc].inc += d.amount; else totals[acc].exp += d.amount;
+      return;
+    }
+    // доллары и евро — отдельные счета, не конвертация
+    if (code && EXTRA_CURS[code]) {
+      const acc = extras[d.account] ? d.account : "card";
+      extras[acc][code] += d.type === "income" ? d.amount : -d.amount;
+    }
   });
   const balanceOf = a => totals[a].inc - totals[a].exp;
   const cBal = balanceOf("card"), mBal = balanceOf("cash"), sBal = balanceOf("savings");
@@ -125,8 +126,7 @@ export function render() {
   else if (state.currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp);
   else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp);
 
-  lastBalances = { card: cBal, cash: mBal, savings: sBal };
-  renderBalanceExtras(lastBalances);
+  renderBalanceExtras(extras);
   syncCurrencyCards();
   renderRecent();
   renderList();

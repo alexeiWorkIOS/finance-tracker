@@ -226,7 +226,6 @@ export async function fetchRates() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ rates, fetchedAt, dataAt, source }));
     } catch (e) { /* ignore quota/private mode */ }
-    window.dispatchEvent(new CustomEvent("mycash:rates"));
   } catch (e) {
     lastError = true;
   } finally {
