@@ -2725,6 +2725,9 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     }
     body[data-shirt="newyear"] .balance-card::before { top: 0; height: 30px; }
 
+    /* блок «зарегистрированные пользователи» — снег с закруглёнными краями */
+    body[data-shirt="newyear"] .community-card::before { border-radius: 10px 10px 0 0; height: 26px; }
+
     body[data-shirt="newyear"] .card,
     body[data-shirt="newyear"] .tabs,
     body[data-shirt="newyear"] .balance-card {
