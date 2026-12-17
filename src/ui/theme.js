@@ -487,10 +487,6 @@ function buildShirtLayer() {
   for (let i = 0; i < 16; i++) {
     spSparkles += `<i style="left:${shirtRnd(2, 97)}%;top:${shirtRnd(3, 95)}%;--s:${shirtRnd(2, 4.5)}px;--dur:${shirtRnd(2.5, 5)}s;--dl:${shirtRnd(0, 3)}s"></i>`;
   }
-  let spOrbs = "";
-  for (let i = 0; i < 9; i++) {
-    spOrbs += `<i style="left:${shirtRnd(4, 92)}%;top:${shirtRnd(10, 86)}%;--s:${shirtRnd(40, 90)}px;--dur:${shirtRnd(6, 11)}s;--dl:${shirtRnd(0, 5)}s"></i>`;
-  }
   let spStreaks = "";
   for (let i = 0; i < 12; i++) {
     spStreaks += `<i style="left:${shirtRnd(0, 95)}%;top:${shirtRnd(5, 90)}%;--w:${shirtRnd(60, 150)}px;--a:${shirtRnd(18, 42)}deg;--dur:${shirtRnd(3, 6)}s;--dl:${shirtRnd(0, 4)}s"></i>`;
@@ -529,7 +525,6 @@ function buildShirtLayer() {
     <div class="shirt shirt-sakuraplus">
       <span class="sp-glow g1"></span><span class="sp-glow g2"></span><span class="sp-glow g3"></span>
       ${SAKURA_BRANCH_SVG}
-      <div class="sp-orbs">${spOrbs}</div>
       <div class="sp-petals">${spPetals}</div>
       <div class="sp-blooms">${spBlossoms}</div>
       <div class="sp-pollen">${spPollen}</div>
