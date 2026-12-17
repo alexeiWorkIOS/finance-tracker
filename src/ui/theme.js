@@ -348,6 +348,17 @@ const NEWYEAR_TREE_SVG = `
       <circle cx="60" cy="11" r="11" fill="#fde047" opacity=".22"/>
       <path d="M60 2l2.8 6 6.6.9-4.8 4.6 1.2 6.6L60 17l-5.8 3.1 1.2-6.6L50.6 8.9l6.6-.9z" fill="url(#nyxTreeStar)" stroke="#f59e0b" stroke-width=".7" stroke-linejoin="round"/>
     </g>
+    <g class="nyx-lights">
+      <circle cx="48" cy="46" r="2.2" fill="#ef4444"><animate attributeName="opacity" values=".3;1;.3" dur="1.2s" repeatCount="indefinite" begin="0s"/></circle>
+      <circle cx="72" cy="52" r="2" fill="#fbbf24"><animate attributeName="opacity" values=".3;1;.3" dur="1.5s" repeatCount="indefinite" begin=".3s"/></circle>
+      <circle cx="37" cy="79" r="2.4" fill="#60a5fa"><animate attributeName="opacity" values=".3;1;.3" dur="1.3s" repeatCount="indefinite" begin=".6s"/></circle>
+      <circle cx="82" cy="86" r="2.2" fill="#f472b6"><animate attributeName="opacity" values=".3;1;.3" dur="1.4s" repeatCount="indefinite" begin=".9s"/></circle>
+      <circle cx="59" cy="98" r="2" fill="#22c55e"><animate attributeName="opacity" values=".3;1;.3" dur="1.6s" repeatCount="indefinite" begin="1.2s"/></circle>
+      <circle cx="30" cy="113" r="2.4" fill="#f97316"><animate attributeName="opacity" values=".3;1;.3" dur="1.25s" repeatCount="indefinite" begin=".15s"/></circle>
+      <circle cx="91" cy="116" r="2.4" fill="#a855f7"><animate attributeName="opacity" values=".3;1;.3" dur="1.35s" repeatCount="indefinite" begin=".45s"/></circle>
+      <circle cx="52" cy="127" r="2.2" fill="#ef4444"><animate attributeName="opacity" values=".3;1;.3" dur="1.45s" repeatCount="indefinite" begin=".75s"/></circle>
+      <circle cx="73" cy="124" r="2" fill="#fbbf24"><animate attributeName="opacity" values=".3;1;.3" dur="1.55s" repeatCount="indefinite" begin="1.05s"/></circle>
+    </g>
   </svg>`;
 
 const NEWYEAR_SNOWMAN_SVG = `
@@ -499,6 +510,14 @@ function buildShirtLayer() {
   for (let i = 0; i < 16; i++) {
     nyStars += `<i style="left:${shirtRnd(2, 98)}%;top:${shirtRnd(4, 92)}%;--s:${shirtRnd(2, 3.6)}px;animation-delay:${shirtRnd(0, 3)}s;animation-duration:${shirtRnd(2.4, 5)}s"></i>`;
   }
+  const garlandColors = ["#ef4444", "#fbbf24", "#22c55e", "#3b82f6", "#a855f7", "#f97316"];
+  let nyGarlandTop = "";
+  for (let i = 0; i < 22; i++) {
+    const x = (i / 21) * 100;
+    const y = 14 + (i % 2 === 0 ? -4 : 4);
+    const c = garlandColors[i % garlandColors.length];
+    nyGarlandTop += `<i style="left:${x.toFixed(1)}%;top:${y}px;--c:${c};animation-delay:${(i * 0.13).toFixed(2)}s"></i>`;
+  }
   layer.innerHTML = `
     <div class="shirt shirt-aurora">
       <span class="aur a1"></span><span class="aur a2"></span><span class="aur a3"></span>
@@ -529,6 +548,7 @@ function buildShirtLayer() {
     </div>
     <div class="shirt shirt-newyear">
       <span class="nyx-glow g1"></span><span class="nyx-glow g2"></span>
+      <div class="nyx-garland-top">${nyGarlandTop}</div>
       <div class="nyx-stars">${nyStars}</div>
       <div class="nyx-snow">${nySnow}</div>
       <div class="nyx-drift"></div>
