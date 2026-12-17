@@ -10,14 +10,6 @@ import { opRow } from "./updateVotes.js";
 import { fmt, fmtCompact, HIDE_MASK } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
 import { codeOf } from "./rates.js";
-import { syncBalDots, updateBalNav } from "./transactions.js";
-
-const CUR_META = {
-  USD: { symbol: "$", name: "Доллар", icon: "dollar-sign" },
-  EUR: { symbol: "€", name: "Евро", icon: "euro" },
-  BYN: { symbol: "BYN", name: "Бел. рубль", icon: "coins" },
-  RUB: { symbol: "₽", name: "Рубль", icon: "coins" }
-};
 
 const EXTRA_CURS = { USD: "$", EUR: "€" };
 const EXTRA_TITLES = { USD: "Отдельный счёт в долларах", EUR: "Отдельный счёт в евро" };
@@ -40,42 +32,6 @@ function renderBalanceExtras(extras) {
       return `<span class="bal-cur" title="${EXTRA_TITLES[code]}"><span class="bal-cur-sym">${EXTRA_CURS[code]}</span><span class="bal-cur-val">${val}</span></span>`;
     }).join("");
   });
-}
-
-export function syncCurrencyCards() {
-  const track = document.getElementById("bal-track");
-  if (!track) return;
-  track.querySelectorAll(".bal-card[data-acc^='cur-']").forEach(c => c.remove());
-  if (!state.multiCurrency) {
-    syncBalDots();
-    updateBalNav();
-    return;
-  }
-  const codes = (state.currencyAccounts || []).filter(c => c && c !== codeOf(state.currency));
-  // баланс каждой валюты = сумма операций в этой валюте
-  const balByCode = {};
-  state.allDocs.forEach(d => {
-    const cur = d.currency || state.currency;
-    const code = codeOf(cur);
-    if (!code || !codes.includes(code)) return;
-    balByCode[code] = (balByCode[code] || 0) + (d.type === "income" ? d.amount : -d.amount);
-  });
-  codes.forEach(code => {
-    const meta = CUR_META[code] || { symbol: code, name: code, icon: "coins" };
-    const val = balByCode[code] || 0;
-    const card = document.createElement("div");
-    card.className = "bal-card";
-    card.dataset.acc = "cur-" + code;
-    card.innerHTML = `
-      <svg class="bal-art" viewBox="0 0 80 54" aria-hidden="true"><rect x="5" y="7" width="64" height="40" rx="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.92)" stroke-width="2.5"/></svg>
-      <div>
-        <div class="bal-card-name"><span class="ico-wrap" data-icon="${meta.icon}" data-icon-size="15"></span>${meta.name}</div>
-        <div class="bal-card-sum" id="cur-${code}-bal">${fmtCompact(val, meta.symbol)}</div>
-      </div>`;
-    track.appendChild(card);
-  });
-  syncBalDots();
-  updateBalNav();
 }
 
 export function render() {
@@ -127,7 +83,6 @@ export function render() {
   else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp);
 
   renderBalanceExtras(extras);
-  syncCurrencyCards();
   renderRecent();
   renderList();
   renderProfileStats();

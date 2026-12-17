@@ -206,24 +206,6 @@ export function setCurrency(c) {
   if (state.currentUser) render();
 }
 
-export function setMultiCurrency(on) {
-  state.multiCurrency = !!on;
-  localStorage.setItem("multiCurrency", on ? "1" : "0");
-  const el = document.getElementById("multi-currency-toggle");
-  if (el) el.checked = state.multiCurrency;
-  updateSettingsSummaries();
-  if (state.currentUser) render();
-}
-
-export function toggleCurrencyAccount(code) {
-  const set = new Set(state.currencyAccounts || []);
-  if (set.has(code)) set.delete(code); else set.add(code);
-  state.currencyAccounts = [...set];
-  localStorage.setItem("currencyAccounts", JSON.stringify(state.currencyAccounts));
-  document.querySelectorAll("#currency-accounts-seg .seg-btn").forEach(b => b.classList.toggle("sel", state.currencyAccounts.includes(b.dataset.accCur)));
-  if (state.currentUser) render();
-}
-
 export function applyNameColor() {
   ["profile-name"].forEach(id => {
     const el = document.getElementById(id);
