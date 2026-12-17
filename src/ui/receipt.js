@@ -8,11 +8,15 @@ import { state } from "../state/store.js";
 import { svgIcon } from "../utils/icons.js";
 
 const TESSERACT_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js";
+const JSQR_SRC = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
 
 let tesseractLoading = null;
+let jsqrLoading = null;
 let currentImage = "";
 let items = [];
 let busy = false;
+let videoStream = null;
+let scanLoop = null;
 
 const money = n => (Number(n) || 0).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + state.currency;
 
@@ -36,6 +40,189 @@ function loadTesseract() {
     document.head.appendChild(s);
   });
   return tesseractLoading;
+}
+
+function loadJsQR() {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  if (jsqrLoading) return jsqrLoading;
+  jsqrLoading = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = JSQR_SRC;
+    s.async = true;
+    s.onload = () => window.jsQR ? resolve(window.jsQR) : reject(new Error("QR-модуль не загрузился"));
+    s.onerror = () => reject(new Error("Не удалось загрузить QR-модуль"));
+    document.head.appendChild(s);
+  });
+  return jsqrLoading;
+}
+
+function decodeQrImage(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onerror = () => resolve("");
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        for (const k of [1, 0.6, 0.35]) {
+          const w = Math.max(1, Math.round((img.width || 1) * k));
+          const h = Math.max(1, Math.round((img.height || 1) * k));
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+          const data = ctx.getImageData(0, 0, w, h);
+          const res = window.jsQR(data.data, w, h, { inversionAttempts: "attemptBoth" });
+          if (res && res.data) return resolve(String(res.data));
+        }
+      } catch (_) {}
+      resolve("");
+    };
+    img.src = src;
+  });
+}
+
+function itemsFromJson(obj) {
+  const out = [];
+  const seen = new Set();
+  const walk = v => {
+    if (!v || typeof v !== "object") return;
+    if (Array.isArray(v)) {
+      for (const el of v) {
+        if (el && typeof el === "object" && !Array.isArray(el)) {
+          const name = el.name || el.title || el.productName || el.nomenclature || el.itemName || el.product;
+          const rawPrice = el.price ?? el.sum ?? el.total ?? el.amount ?? el.priceSum ?? el.cost;
+          if (typeof name === "string" && name.trim() && rawPrice != null && Number.isFinite(Number(rawPrice))) {
+            const price = Math.abs(Number(rawPrice));
+            const key = name.trim() + "|" + price;
+            if (price > 0 && price < 10000000 && !seen.has(key)) {
+              seen.add(key);
+              out.push({ name: name.trim().slice(0, 80), price: round2(price) });
+            }
+          }
+        }
+        walk(el);
+      }
+      return;
+    }
+    for (const k of Object.keys(v)) walk(v[k]);
+  };
+  walk(obj);
+  return out.slice(0, 120);
+}
+
+async function fetchItemsByQrUrl(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, credentials: "omit" });
+    if (!res.ok) return [];
+    const text = await res.text();
+    try {
+      const json = JSON.parse(text.trim());
+      const found = itemsFromJson(json);
+      if (found.length) return found;
+    } catch (_) {}
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    const bodyText = doc && doc.body ? doc.body.textContent || "" : "";
+    const parsed = parseReceiptText(bodyText);
+    const real = parsed.items.filter(it => !(parsed.items.length === 1 && it.name === "Покупка по чеку"));
+    return real;
+  } catch (_) {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function stopQrCamera() {
+  if (scanLoop) { cancelAnimationFrame(scanLoop); scanLoop = null; }
+  if (videoStream) {
+    try { videoStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+    videoStream = null;
+  }
+  const video = document.getElementById("receipt-video");
+  if (video) {
+    try { video.pause(); } catch (_) {}
+    try { video.srcObject = null; } catch (_) {}
+  }
+  const box = document.getElementById("receipt-cam");
+  if (box) box.hidden = true;
+  const camBtn = document.getElementById("receipt-qr-cam");
+  if (camBtn) camBtn.textContent = "Сканировать QR-код камерой";
+}
+
+async function startQrCamera() {
+  if (busy) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setStatus("Камера недоступна в этом браузере.");
+    return;
+  }
+  const box = document.getElementById("receipt-cam");
+  const video = document.getElementById("receipt-video");
+  if (!box || !video) return;
+  try {
+    await loadJsQR();
+  } catch (e) {
+    setStatus(e && e.message ? e.message : "Не удалось загрузить QR-модуль");
+    return;
+  }
+  stopQrCamera();
+  setStatus("Запрашиваем доступ к камере…");
+  try {
+    videoStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false
+    });
+  } catch (e) {
+    setStatus("Не удалось открыть камеру: " + (e && e.message ? e.message : "нет доступа"));
+    return;
+  }
+  video.srcObject = videoStream;
+  box.hidden = false;
+  const camBtn = document.getElementById("receipt-qr-cam");
+  if (camBtn) camBtn.textContent = "Остановить камеру";
+  setStatus("Наведите камеру на QR-код чека…");
+  try { await video.play(); } catch (_) {}
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const tick = () => {
+    if (!videoStream) return;
+    const vw = video.videoWidth || 0;
+    const vh = video.videoHeight || 0;
+    if (vw && vh) {
+      const scale = Math.min(1, 640 / Math.max(vw, vh));
+      const w = Math.max(1, Math.round(vw * scale));
+      const h = Math.max(1, Math.round(vh * scale));
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+      ctx.drawImage(video, 0, 0, w, h);
+      try {
+        const data = ctx.getImageData(0, 0, w, h);
+        const res = window.jsQR(data.data, w, h, { inversionAttempts: "attemptBoth" });
+        if (res && res.data) {
+          const qrText = String(res.data);
+          // Снимок кадра в полном разрешении — на случай распознавания текста.
+          const snap = document.createElement("canvas");
+          const fullW = Math.min(vw, 1800);
+          const fullScale = fullW / vw;
+          snap.width = fullW;
+          snap.height = Math.max(1, Math.round(vh * fullScale));
+          snap.getContext("2d").drawImage(video, 0, 0, snap.width, snap.height);
+          currentImage = snap.toDataURL("image/jpeg", 0.9);
+          const img = document.getElementById("receipt-img");
+          const prev = document.getElementById("receipt-prev");
+          if (img) img.src = currentImage;
+          if (prev) prev.hidden = false;
+          stopQrCamera();
+          scanReceipt(qrText);
+          return;
+        }
+      } catch (_) {}
+    }
+    scanLoop = requestAnimationFrame(tick);
+  };
+  scanLoop = requestAnimationFrame(tick);
 }
 
 function compressImage(file) {
@@ -227,6 +414,29 @@ function setStatus(text) {
   if (el) el.textContent = text || "";
 }
 
+function showQrBlock(text) {
+  const el = document.getElementById("receipt-qr");
+  if (!el) return;
+  el.innerHTML = "";
+  if (!text) { el.hidden = true; return; }
+  el.hidden = false;
+  const label = document.createElement("span");
+  label.textContent = "QR-код: ";
+  el.appendChild(label);
+  if (/^https?:\/\//i.test(text.trim())) {
+    const a = document.createElement("a");
+    a.href = text.trim();
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "открыть ссылку из чека";
+    el.appendChild(a);
+  } else {
+    const code = document.createElement("code");
+    code.textContent = text.length > 80 ? text.slice(0, 80) + "…" : text;
+    el.appendChild(code);
+  }
+}
+
 function showStep(step) {
   const pick = document.getElementById("receipt-step-pick");
   const result = document.getElementById("receipt-step-result");
@@ -370,6 +580,7 @@ function openOverlay() {
 }
 
 function closeOverlay() {
+  stopQrCamera();
   const ov = document.getElementById("receipt-overlay");
   if (ov) ov.style.display = "none";
   if (document.body.classList.contains("sheet-open")) document.body.classList.remove("sheet-open");
@@ -384,8 +595,10 @@ function resetPick() {
   if (prev) prev.hidden = true;
   const input = document.getElementById("receipt-file");
   if (input) input.value = "";
+  stopQrCamera();
   const scan = document.getElementById("receipt-scan");
   if (scan) scan.disabled = true;
+  showQrBlock("");
   setStatus("");
   showStep("pick");
 }
@@ -409,29 +622,59 @@ async function onFilePicked() {
   }
 }
 
-async function scanReceipt() {
+async function scanReceipt(preQr) {
   if (busy || !currentImage) return;
   busy = true;
+  stopQrCamera();
   const scanBtn = document.getElementById("receipt-scan");
   if (scanBtn) scanBtn.disabled = true;
   let worker = null;
   try {
-    setStatus("Загружаем распознавание…");
-    const T = await loadTesseract();
-    worker = await T.createWorker("rus+eng", 1, {
-      logger: m => {
-        if (m && m.status === "recognizing text") {
-          setStatus("Распознаём чек… " + Math.round((m.progress || 0) * 100) + "%");
-        }
+    let parsedItems = null;
+
+    // 1. Сначала пробуем QR-код с чека.
+    let qr = typeof preQr === "string" ? preQr : "";
+    if (!qr) {
+      setStatus("Ищем QR-код на фото…");
+      try {
+        await loadJsQR();
+        qr = await decodeQrImage(currentImage);
+      } catch (_) { qr = ""; }
+    }
+    if (qr) {
+      showQrBlock(qr);
+      setStatus("QR-код найден, получаем позиции…");
+      let qrItems = [];
+      if (/^https?:\/\//i.test(qr.trim())) {
+        qrItems = await fetchItemsByQrUrl(qr.trim());
+      } else {
+        const direct = parseReceiptText(qr);
+        qrItems = direct.items.filter(it => it.name !== "Покупка по чеку");
       }
-    });
-    setStatus("Распознаём чек…");
-    const { data } = await worker.recognize(currentImage);
-    const parsed = parseReceiptText(data && data.text ? data.text : "");
+      if (qrItems.length) parsedItems = { items: qrItems };
+    }
+
+    // 2. Если QR не дал позиций — распознаём текст на фото.
+    if (!parsedItems) {
+      if (qr) setStatus("QR-код не дал список товаров. Распознаём текст на фото…");
+      else setStatus("Загружаем распознавание…");
+      const T = await loadTesseract();
+      worker = await T.createWorker("rus+eng", 1, {
+        logger: m => {
+          if (m && m.status === "recognizing text") {
+            setStatus("Распознаём чек… " + Math.round((m.progress || 0) * 100) + "%");
+          }
+        }
+      });
+      setStatus("Распознаём чек…");
+      const { data } = await worker.recognize(currentImage);
+      parsedItems = parseReceiptText(data && data.text ? data.text : "");
+    }
+
     const defaultCat = defaultCategoryId();
-    items = parsed.items.map(it => ({ name: it.name, price: it.price, catId: defaultCat, checked: true }));
+    items = parsedItems.items.map(it => ({ name: it.name, price: it.price, catId: defaultCat, checked: true }));
     if (!items.length) {
-      setStatus("Текст на чеке не распознан. Попробуйте сфотографировать чек ближе и ровнее.");
+      setStatus("Позиции не распознаны. Попробуйте сфотографировать чек ближе и ровнее.");
       showStep("pick");
       return;
     }
@@ -528,6 +771,16 @@ function initReceipt() {
 
   const scanBtn = document.getElementById("receipt-scan");
   if (scanBtn) scanBtn.onclick = scanReceipt;
+
+  const camBtn = document.getElementById("receipt-qr-cam");
+  if (camBtn) camBtn.onclick = () => {
+    if (videoStream) {
+      stopQrCamera();
+      setStatus("");
+    } else {
+      startQrCamera();
+    }
+  };
 
   const rescanBtn = document.getElementById("receipt-rescan");
   if (rescanBtn) rescanBtn.onclick = resetPick;
