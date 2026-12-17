@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261218b">
+  <link rel="stylesheet" href="./styles/app.css?v=20261218d">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -610,7 +610,7 @@
       <div class="field-label">Флаг страны</div>
       <div class="flag-grid" id="flag-grid" role="radiogroup" aria-label="Флаг страны"></div>
       <div class="field-label">Аватар</div>
-      <div class="avatar-grid" id="avatar-grid" role="radiogroup" aria-label="Выбор аватара"></div>
+      <div class="avatar-builder" id="avatar-grid" role="group" aria-label="Конструктор аватара"></div>
       <div class="field-label">Рамка аватара</div>
       <div class="frame-grid" id="frame-grid" role="radiogroup" aria-label="Рамка аватара"></div>
       <div class="frame-hint" id="frame-hint"></div>
@@ -1472,6 +1472,7 @@
               <span class="sync-code" id="sync-code-label"></span>
               <button class="link-btn" id="sync-copy">Копировать</button>
             </div>
+            <div class="sync-members" id="sync-members" style="display:none;"></div>
             <button class="sec-btn" id="sync-leave">Отключиться от синхронизации</button>
             <div class="sync-hint">Данные общие для всех аккаунтов, подключённых по этому коду. Изменения появляются в реальном времени.</div>
           </div>
@@ -1751,7 +1752,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261218b"></script>
+  <script type="module" src="./src/main.js?v=20261218d"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

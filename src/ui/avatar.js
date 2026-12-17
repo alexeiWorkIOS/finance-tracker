@@ -70,12 +70,69 @@ export function currentFrameId() {
   return frameUnlocked(f) ? f.id : "none";
 }
 
-export const AVATARS = [
-  { id: "m1", gender: "male", label: "Мужской 1", c1: "#7dd3fc", c2: "#2563eb", skin: "#f3c7a0", hair: "#3b2a20", shirt: "#1e3a8a" },
-  { id: "m2", gender: "male", label: "Мужской 2", c1: "#5eead4", c2: "#0f766e", skin: "#e7b48c", hair: "#1f2937", shirt: "#134e4a" },
-  { id: "f1", gender: "female", label: "Женский 1", c1: "#f9a8d4", c2: "#db2777", skin: "#f6c9a8", hair: "#5b3a29", shirt: "#9d174d" },
-  { id: "f2", gender: "female", label: "Женский 2", c1: "#c4b5fd", c2: "#6d28d9", skin: "#f8d3b5", hair: "#2f2235", shirt: "#4c1d95" }
-];
+/* ===== Конструктор аватара ===== */
+
+export const AVATAR_SKINS = ["#f8d3b5", "#eab38b", "#cf9166", "#a06a41", "#7a4a2b"];
+export const AVATAR_HAIRS = ["#2f2235", "#5b3a29", "#8b4513", "#d4a017", "#c0c4cc", "#db2777", "#2563eb"];
+export const AVATAR_TOPS = ["#1e3a8a", "#0f766e", "#9d174d", "#334155", "#b45309"];
+export const AVATAR_BGS = [["#7dd3fc", "#2563eb"], ["#5eead4", "#0f766e"], ["#f9a8d4", "#db2777"], ["#c4b5fd", "#6d28d9"], ["#fde68a", "#f59e0b"], ["#a7f3d0", "#059669"]];
+export const AVATAR_TOP_NAMES = ["Синяя", "Зелёная", "Розовая", "Тёмная", "Охра"];
+export const AVATAR_HAIR_NAMES = ["Короткие", "Чёлка", "Пучок", "Кудри", "Лысый"];
+export const AVATAR_EYE_NAMES = ["Круглые", "Весёлые", "Очки"];
+export const AVATAR_MOUTH_NAMES = ["Улыбка", "Открытый", "Спокойный"];
+
+const LEGACY_AVATARS = {
+  m1: { skin: 0, hair: 0, hairColor: 0, eyes: 0, mouth: 0, top: 0, bg: 0 },
+  m2: { skin: 1, hair: 0, hairColor: 1, eyes: 2, mouth: 2, top: 1, bg: 1 },
+  f1: { skin: 0, hair: 2, hairColor: 1, eyes: 0, mouth: 0, top: 2, bg: 2 },
+  f2: { skin: 1, hair: 2, hairColor: 0, eyes: 2, mouth: 0, top: 2, bg: 3 }
+};
+
+export function defaultAvatarConfig() {
+  return state.gender === "female"
+    ? { skin: 0, hair: 2, hairColor: 1, eyes: 0, mouth: 0, top: 2, bg: 2 }
+    : { skin: 0, hair: 0, hairColor: 0, eyes: 0, mouth: 0, top: 0, bg: 0 };
+}
+
+function clampIdx(v, len, def) {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 && n < len ? n : def;
+}
+
+export function isAvatarValue(v) {
+  if (!v) return false;
+  if (typeof v === "string") {
+    const s = v.trim();
+    if (LEGACY_AVATARS[s]) return true;
+    if (s.startsWith("{")) {
+      try { return isAvatarValue(JSON.parse(s)); } catch (_) { return false; }
+    }
+    return false;
+  }
+  return typeof v === "object" && Number.isFinite(Number(v.skin)) && Number.isFinite(Number(v.hair));
+}
+
+export function normalizeAvatar(v) {
+  let raw = v;
+  if (typeof raw === "string") {
+    const s = raw.trim();
+    if (LEGACY_AVATARS[s]) return { ...LEGACY_AVATARS[s] };
+    if (s.startsWith("{")) {
+      try { raw = JSON.parse(s); } catch (_) { raw = null; }
+    }
+  }
+  const def = defaultAvatarConfig();
+  if (!raw || typeof raw !== "object") return def;
+  return {
+    skin: clampIdx(raw.skin, AVATAR_SKINS.length, def.skin),
+    hair: clampIdx(raw.hair, AVATAR_HAIR_NAMES.length, def.hair),
+    hairColor: clampIdx(raw.hairColor, AVATAR_HAIRS.length, def.hairColor),
+    eyes: clampIdx(raw.eyes, AVATAR_EYE_NAMES.length, def.eyes),
+    mouth: clampIdx(raw.mouth, AVATAR_MOUTH_NAMES.length, def.mouth),
+    top: clampIdx(raw.top, AVATAR_TOPS.length, def.top),
+    bg: clampIdx(raw.bg, AVATAR_BGS.length, def.bg)
+  };
+}
 
 let avatarUid = 0;
 
@@ -83,54 +140,127 @@ export function avatarStorageKey(uid) {
   return "avatar:" + uid;
 }
 
-export function defaultAvatarId() {
-  return state.gender === "female" ? "f1" : "m1";
-}
-
 export function currentAvatarId() {
-  return AVATARS.some(a => a.id === state.avatarId) ? state.avatarId : defaultAvatarId();
+  return normalizeAvatar(state.avatarId);
 }
 
-export function avatarSvg(id, size) {
-  const a = AVATARS.find(x => x.id === id) || AVATARS[0];
+export function avatarSvg(v, size) {
+  const st = normalizeAvatar(v);
+  const skin = AVATAR_SKINS[st.skin];
+  const hair = AVATAR_HAIRS[st.hairColor];
+  const top = AVATAR_TOPS[st.top];
+  const bg = AVATAR_BGS[st.bg];
   const s = size || 52;
   const uid = "pa" + (++avatarUid);
-  const backHair = {
-    f1: '<path d="M24 43c-2 17 3 31 10 41h32c7-10 12-24 10-41 0-16-11-26-26-26S24 27 24 43z" fill="' + a.hair + '"/>',
-    f2: '<path d="M27 45c0-16 10-26 23-26s23 10 23 26c0 8-2 14-5 19-1-8-1-13-2-17-4 3-10 5-16 5s-12-2-16-5c-1 4-1 9-2 17-3-5-5-11-5-19z" fill="' + a.hair + '"/><circle cx="50" cy="14" r="9" fill="' + a.hair + '"/>'
-  }[a.id] || "";
-  const frontHair = {
-    m1: '<path d="M29.5 43c0-13.5 9-22.5 20.5-22.5S70.5 29.5 70.5 43c-2.5-5-6-7.5-9.5-8.5-3-.8-5.5 1-11 1s-8-1.8-11-1c-3.5 1-7 3.5-9.5 8.5z" fill="' + a.hair + '"/>',
-    m2: '<path d="M30 42.5c.5-13 9-21.5 20-21.5s19.5 8.5 20 21.5c-2-4-4.5-6-7-6.5-3.5-.7-6.5.5-13 .5s-9.5-1.2-13-.5c-2.5.5-5 2.5-7 6.5z" fill="' + a.hair + '"/><path d="M32 44c0 4 .5 7 1.5 9 .8-3 .8-6 .5-9zM68 44c0 4-.5 7-1.5 9-.8-3-.8-6-.5-9z" fill="' + a.hair + '"/>',
-    f1: '<path d="M29 43c1-13 9.5-22 21-22s20 9 21 22c-3-4.5-7-7-11-7.5-3-.4-5.5 1-10 1s-7-1.4-10-1c-4 .5-8 3-11 7.5z" fill="' + a.hair + '"/>',
-    f2: '<path d="M29.5 43c.5-13 9-22 20.5-22s20 9 20.5 22c-2.5-5-6.5-7.5-11-8-3-.3-6 .5-9.5.5s-6.5-.8-9.5-.5c-4.5.5-8.5 3-11 8z" fill="' + a.hair + '"/>'
-  }[a.id] || "";
-  const extra = a.id === "m2"
-    ? '<g fill="none" stroke="#1f2937" stroke-width="2" opacity=".9"><circle cx="43" cy="45.5" r="5.3"/><circle cx="57" cy="45.5" r="5.3"/><path d="M48.3 45.5h3.4"/></g>'
-    : a.id === "f1"
-      ? '<circle cx="36.5" cy="51" r="3.4" fill="#ef7d8a" opacity=".3"/><circle cx="63.5" cy="51" r="3.4" fill="#ef7d8a" opacity=".3"/>'
-      : a.id === "f2"
-        ? '<circle cx="30.5" cy="55" r="1.7" fill="#fbbf24"/><circle cx="69.5" cy="55" r="1.7" fill="#fbbf24"/>'
-        : "";
-  const stubble = a.id === "m2" ? '<path d="M35 50c1 8 6 13 15 13s14-5 15-13c-2 4-7 6-15 6s-13-2-15-6z" fill="' + a.hair + '" opacity=".18"/>' : "";
+
+  let back = "";
+  if (st.hair === 2) back = '<path d="M24 43c-2 17 3 31 10 41h32c7-10 12-24 10-41 0-16-11-26-26-26S24 27 24 43z" fill="' + hair + '"/>';
+
+  let front = "";
+  if (st.hair === 0) {
+    front = '<path d="M29.5 43c0-13.5 9-22.5 20.5-22.5S70.5 29.5 70.5 43c-2.5-5-6-7.5-9.5-8.5-3-.8-5.5 1-11 1s-8-1.8-11-1c-3.5 1-7 3.5-9.5 8.5z" fill="' + hair + '"/>';
+  } else if (st.hair === 1) {
+    front = '<path d="M29.5 43c0-13.5 9-22.5 20.5-22.5S70.5 29.5 70.5 43c-2.5-5-6-7.5-9.5-8.5-3-.8-5.5 1-11 1s-8-1.8-11-1c-3.5 1-7 3.5-9.5 8.5z" fill="' + hair + '"/><path d="M29.5 43c-1.2 6-.4 12 1.8 16.5-3.2-2.6-4.4-9-1.8-16.5zM70.5 43c1.2 6 .4 12-1.8 16.5 3.2-2.6 4.4-9 1.8-16.5z" fill="' + hair + '"/>';
+  } else if (st.hair === 2) {
+    front = '<path d="M29.5 43c0-13.5 9-22.5 20.5-22.5S70.5 29.5 70.5 43c-2.5-5-6-7.5-9.5-8.5-3-.8-5.5 1-11 1s-8-1.8-11-1c-3.5 1-7 3.5-9.5 8.5z" fill="' + hair + '"/><circle cx="50" cy="14" r="9" fill="' + hair + '"/>';
+  } else if (st.hair === 3) {
+    front = '<g fill="' + hair + '"><circle cx="34" cy="32" r="8"/><circle cx="42" cy="23" r="9"/><circle cx="50" cy="19" r="10"/><circle cx="58" cy="23" r="9"/><circle cx="66" cy="32" r="8"/><circle cx="31" cy="42" r="6"/><circle cx="69" cy="42" r="6"/></g>';
+  }
+
+  let eyes = "";
+  if (st.eyes === 0) {
+    eyes = '<circle cx="43" cy="45.5" r="2.2" fill="#2a211d"/><circle cx="57" cy="45.5" r="2.2" fill="#2a211d"/>';
+  } else if (st.eyes === 1) {
+    eyes = '<path d="M40 46.5c1.6-2.6 4.4-2.6 6 0M54 46.5c1.6-2.6 4.4-2.6 6 0" stroke="#2a211d" stroke-width="2" stroke-linecap="round" fill="none"/>';
+  } else {
+    eyes = '<g fill="none" stroke="#1f2937" stroke-width="1.8"><circle cx="43" cy="45.5" r="5.3"/><circle cx="57" cy="45.5" r="5.3"/><path d="M48.3 45.5h3.4"/></g><circle cx="43" cy="45.5" r="1.7" fill="#2a211d"/><circle cx="57" cy="45.5" r="1.7" fill="#2a211d"/>';
+  }
+
+  let mouth = "";
+  if (st.mouth === 0) {
+    mouth = '<path d="M44.5 52.5c1.8 1.7 3.7 2.5 5.5 2.5s3.7-.8 5.5-2.5" stroke="#b0563b" stroke-width="1.7" stroke-linecap="round" fill="none"/>';
+  } else if (st.mouth === 1) {
+    mouth = '<ellipse cx="50" cy="54.5" rx="4.2" ry="3.1" fill="#b0563b"/><ellipse cx="50" cy="55.6" rx="2.3" ry="1.4" fill="#e0716a"/>';
+  } else {
+    mouth = '<path d="M45.5 54.5h9" stroke="#b0563b" stroke-width="1.7" stroke-linecap="round"/>';
+  }
+
   return '<svg viewBox="0 0 100 100" width="' + s + '" height="' + s + '" fill="none" aria-hidden="true">' +
-    '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a.c1 + '"/><stop offset="1" stop-color="' + a.c2 + '"/></linearGradient></defs>' +
+    '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + bg[0] + '"/><stop offset="1" stop-color="' + bg[1] + '"/></linearGradient></defs>' +
     '<rect width="100" height="100" rx="50" fill="url(#' + uid + ')"/>' +
     '<circle cx="80" cy="16" r="30" fill="#fff" opacity=".12"/>' +
-    backHair +
-    '<path d="M14 100c0-17 15-28 36-28s36 11 36 28z" fill="' + a.shirt + '"/>' +
-    '<path d="M43 59h14v13a7 7 0 0 1-14 0z" fill="' + a.skin + '"/>' +
+    back +
+    '<path d="M14 100c0-17 15-28 36-28s36 11 36 28z" fill="' + top + '"/>' +
+    '<path d="M43 59h14v13a7 7 0 0 1-14 0z" fill="' + skin + '"/>' +
     '<path d="M43 59h14v4c-2 2-5 3-7 3s-5-1-7-3z" fill="#000" opacity=".1"/>' +
-    '<circle cx="30.5" cy="47" r="3.3" fill="' + a.skin + '"/><circle cx="69.5" cy="47" r="3.3" fill="' + a.skin + '"/>' +
-    '<circle cx="50" cy="44" r="20" fill="' + a.skin + '"/>' +
-    frontHair + stubble + extra +
-    '<circle cx="43" cy="45.5" r="2" fill="#2a211d"/><circle cx="57" cy="45.5" r="2" fill="#2a211d"/>' +
-    '<path d="M39.5 40.5c1.6-1.4 4.4-1.4 6 0M54.5 40.5c1.6-1.4 4.4-1.4 6 0" stroke="' + a.hair + '" stroke-width="1.7" stroke-linecap="round"/>' +
-    '<path d="M44.5 52.5c1.8 1.7 3.7 2.5 5.5 2.5s3.7-.8 5.5-2.5" stroke="#b0563b" stroke-width="1.7" stroke-linecap="round"/>' +
+    '<circle cx="30.5" cy="47" r="3.3" fill="' + skin + '"/><circle cx="69.5" cy="47" r="3.3" fill="' + skin + '"/>' +
+    '<circle cx="50" cy="44" r="20" fill="' + skin + '"/>' +
+    front + eyes + mouth +
     '</svg>';
 }
 
 let frameHint = "";
+let builderStep = 0;
+let builderDone = false;
+
+function abEl(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function abRow(label, node) {
+  const r = abEl("div", "ab-row");
+  r.appendChild(abEl("div", "ab-label", label));
+  r.appendChild(node);
+  return r;
+}
+
+function abOpts(names, cur, pick) {
+  const wrap = abEl("div", "ab-opts");
+  names.forEach((n, i) => {
+    const b = abEl("button", "ab-opt" + (i === cur ? " sel" : ""), n);
+    b.type = "button";
+    b.onclick = () => pick(i);
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+
+function abSwatches(colors, cur, pick, names) {
+  const wrap = abEl("div", names ? "ab-opts" : "ab-swatches");
+  colors.forEach((c, i) => {
+    let b;
+    if (names) {
+      b = abEl("button", "ab-opt" + (i === cur ? " sel" : ""));
+      b.type = "button";
+      const dot = abEl("i");
+      dot.style.background = c;
+      b.appendChild(dot);
+      b.appendChild(document.createTextNode(names[i]));
+    } else {
+      b = abEl("button", "ab-sw" + (i === cur ? " sel" : ""));
+      b.type = "button";
+      b.style.background = c;
+    }
+    b.onclick = () => pick(i);
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
+
+function abGradients(cur, pick) {
+  const wrap = abEl("div", "ab-swatches");
+  AVATAR_BGS.forEach((g, i) => {
+    const b = abEl("button", "ab-sw" + (i === cur ? " sel" : ""));
+    b.type = "button";
+    b.style.background = "linear-gradient(135deg," + g[0] + "," + g[1] + ")";
+    b.onclick = () => pick(i);
+    wrap.appendChild(b);
+  });
+  return wrap;
+}
 
 export function renderAvatar() {
   const btn = document.getElementById("profile-avatar");
@@ -142,26 +272,72 @@ export function renderAvatar() {
 export function renderAvatarPicker() {
   const grid = document.getElementById("avatar-grid");
   if (!grid) return;
-  grid.innerHTML = AVATARS.map(a => {
-    const sel = a.id === state.chosenAvatar;
-    return '<button class="avatar-opt' + (sel ? " sel" : "") + '" type="button" role="radio" aria-checked="' + sel + '" data-avatar="' + a.id + '" aria-label="' + a.label + '">' +
-      '<span class="avatar-opt-img">' + avatarSvg(a.id, 64) + '</span>' +
-      '<span class="avatar-opt-label">' + a.label + '</span>' +
-      '</button>';
-  }).join("");
-  grid.querySelectorAll(".avatar-opt").forEach(btn => {
-    btn.onclick = () => {
-      state.chosenAvatar = btn.dataset.avatar;
+  const st = normalizeAvatar(state.chosenAvatar || currentAvatarId());
+  state.chosenAvatar = st;
+  grid.innerHTML = "";
+
+  const prev = abEl("div", "ab-preview");
+  const ava = abEl("div", "ab-ava");
+  ava.innerHTML = avatarSvg(st, 92);
+  prev.appendChild(ava);
+  grid.appendChild(prev);
+
+  const titles = ["Причёска", "Лицо", "Одежда", "Фон"];
+  const dots = abEl("div", "ab-steps");
+  titles.forEach((_, i) => dots.appendChild(abEl("i", "ab-dot" + (i === builderStep ? " on" : ""))));
+  grid.appendChild(dots);
+  grid.appendChild(abEl("div", "ab-title", titles[builderStep]));
+
+  const body = abEl("div", "ab-panel");
+  const pick = (key, val) => {
+    st[key] = val;
+    state.chosenAvatar = st;
+    builderDone = false;
+    renderAvatarPicker();
+  };
+  if (builderStep === 0) {
+    body.appendChild(abRow("Форма", abOpts(AVATAR_HAIR_NAMES, st.hair, i => pick("hair", i))));
+    body.appendChild(abRow("Цвет", abSwatches(AVATAR_HAIRS, st.hairColor, i => pick("hairColor", i))));
+  } else if (builderStep === 1) {
+    body.appendChild(abRow("Цвет кожи", abSwatches(AVATAR_SKINS, st.skin, i => pick("skin", i))));
+    body.appendChild(abRow("Глаза", abOpts(AVATAR_EYE_NAMES, st.eyes, i => pick("eyes", i))));
+    body.appendChild(abRow("Рот", abOpts(AVATAR_MOUTH_NAMES, st.mouth, i => pick("mouth", i))));
+  } else if (builderStep === 2) {
+    body.appendChild(abRow("Цвет одежды", abSwatches(AVATAR_TOPS, st.top, i => pick("top", i), AVATAR_TOP_NAMES)));
+  } else {
+    body.appendChild(abRow("Фон", abGradients(st.bg, i => pick("bg", i))));
+  }
+  grid.appendChild(body);
+
+  const nav = abEl("div", "ab-nav");
+  const back = abEl("button", "ab-btn", "Назад");
+  back.type = "button";
+  back.disabled = builderStep === 0;
+  back.onclick = () => { builderStep = Math.max(0, builderStep - 1); renderAvatarPicker(); };
+  const next = abEl("button", "ab-btn primary", builderStep === 3 ? "Готово" : "Далее");
+  next.type = "button";
+  next.onclick = () => {
+    if (builderStep < 3) {
+      builderStep++;
+      builderDone = false;
       renderAvatarPicker();
-    };
-  });
+    } else {
+      builderDone = true;
+      renderAvatarPicker();
+    }
+  };
+  nav.appendChild(back);
+  nav.appendChild(next);
+  grid.appendChild(nav);
+  if (builderDone) grid.appendChild(abEl("div", "ab-done", "✓ Аватар готов"));
+
   renderFramePicker();
 }
 
 export function renderFramePicker() {
   const grid = document.getElementById("frame-grid");
   if (!grid) return;
-  const avatarId = AVATARS.some(a => a.id === state.chosenAvatar) ? state.chosenAvatar : currentAvatarId();
+  const avatarId = normalizeAvatar(state.chosenAvatar || currentAvatarId());
   const preview = avatarSvg(avatarId, 56);
   const streak = activityStreak();
   const picked = frameById(state.chosenFrame || currentFrameId());
@@ -197,11 +373,12 @@ export function renderFramePicker() {
   }
 }
 
-export function saveAvatar(id) {
-  if (!AVATARS.some(a => a.id === id)) return;
-  state.avatarId = id;
-  if (state.currentUser) localStorage.setItem(avatarStorageKey(state.currentUser.uid), id);
+export function saveAvatar(v) {
+  const cfg = normalizeAvatar(v);
+  state.avatarId = cfg;
+  if (state.currentUser) localStorage.setItem(avatarStorageKey(state.currentUser.uid), JSON.stringify(cfg));
   renderAvatar();
+  try { window.dispatchEvent(new Event("avatarchange")); } catch (_) {}
 }
 
 export function saveAvatarFrame(id) {
@@ -224,13 +401,14 @@ export function syncAvatarFromProfile(user) {
     if (!state.currentUser || state.currentUser.uid !== user.uid) return;
     const data = snap.exists() ? snap.data() : {};
     const remote = data.avatar;
-    if (remote && AVATARS.some(a => a.id === remote)) {
-      state.avatarId = remote;
-      localStorage.setItem(key, remote);
+    if (isAvatarValue(remote)) {
+      const cfg = normalizeAvatar(remote);
+      state.avatarId = cfg;
+      localStorage.setItem(key, JSON.stringify(cfg));
     } else {
       const local = localStorage.getItem(key);
-      if (local && AVATARS.some(a => a.id === local)) {
-        updateDoc(doc(db, "profiles", user.uid), { avatar: local }).catch(() => {});
+      if (local && isAvatarValue(local)) {
+        updateDoc(doc(db, "profiles", user.uid), { avatar: normalizeAvatar(local) }).catch(() => {});
       }
     }
     const remoteFrame = data.avatarFrame;
@@ -260,6 +438,8 @@ export function openProfileEdit() {
   state.chosenNameStyle = currentNameStyleId();
   state.chosenFlag = currentProfileFlagId();
   frameHint = "";
+  builderStep = 0;
+  builderDone = false;
   renderAvatarPicker();
   renderFlagPicker();
   renderNameStylePicker();

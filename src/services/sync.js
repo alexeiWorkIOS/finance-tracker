@@ -4,10 +4,89 @@
 export const syncStorageKey = uid => "syncSpace:" + uid;
 
 import { DEFAULT_CATS } from "../config/constants.js";
-import { arrayRemove, arrayUnion, collection, db, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from "../config/firebase.js";
+import { arrayRemove, arrayUnion, collection, db, deleteDoc, doc, getDoc, getDocs, onSnapshot, setDoc, updateDoc, writeBatch } from "../config/firebase.js";
 import { subscribeData } from "./data.js";
 import { state } from "../state/store.js";
 import { updateChatUI } from "../ui/chat.js";
+import { avatarSvg, currentAvatarId } from "../ui/avatar.js";
+
+let lastPublished = "";
+let membersCode = "";
+let unsubMembers = null;
+
+function memberName(user) {
+  return (user && (user.displayName || (user.email || "").split("@")[0])) || "Участник";
+}
+
+function publishMemberInfo() {
+  if (!state.syncCode || !state.currentUser) return;
+  const uid = state.currentUser.uid;
+  const name = memberName(state.currentUser);
+  const avatar = currentAvatarId();
+  const key = state.syncCode + "|" + name + "|" + JSON.stringify(avatar);
+  if (key === lastPublished) return;
+  lastPublished = key;
+  updateDoc(doc(db, "spaces", state.syncCode), { ["membersInfo." + uid]: { name, avatar } }).catch(() => {
+    lastPublished = "";
+  });
+}
+
+function stopMembersListener() {
+  if (unsubMembers) { unsubMembers(); unsubMembers = null; }
+  membersCode = "";
+}
+
+function renderSyncMembers(members, info) {
+  const box = document.getElementById("sync-members");
+  if (!box) return;
+  box.innerHTML = "";
+  const myUid = state.currentUser ? state.currentUser.uid : "";
+  const uids = Array.isArray(members) ? members.slice() : [];
+  if (myUid && !uids.includes(myUid)) uids.unshift(myUid);
+  if (!uids.length) { box.style.display = "none"; return; }
+  box.style.display = "flex";
+  const map = info && typeof info === "object" ? info : {};
+  uids.forEach(uid => {
+    const data = map[uid] || {};
+    const row = document.createElement("div");
+    row.className = "sync-member";
+    const av = document.createElement("span");
+    av.className = "sync-member-av";
+    const avatarData = uid === myUid ? currentAvatarId() : data.avatar;
+    if (avatarData) {
+      av.innerHTML = avatarSvg(avatarData, 28);
+    } else {
+      av.style.background = "#64748b";
+      av.textContent = (data.name || "?").trim().charAt(0).toUpperCase() || "?";
+    }
+    const name = document.createElement("span");
+    name.className = "sync-member-name";
+    const nm = uid === myUid ? memberName(state.currentUser) : (data.name || "Участник");
+    name.textContent = nm + (uid === myUid ? " (вы)" : "");
+    row.appendChild(av);
+    row.appendChild(name);
+    box.appendChild(row);
+  });
+}
+
+function subscribeMembers(code) {
+  if (membersCode === code && unsubMembers) return;
+  stopMembersListener();
+  membersCode = code;
+  unsubMembers = onSnapshot(doc(db, "spaces", code), snap => {
+    if (membersCode !== code) return;
+    const data = snap.exists() ? snap.data() : {};
+    renderSyncMembers(data.members, data.membersInfo);
+  }, () => {
+    const box = document.getElementById("sync-members");
+    if (box) box.style.display = "none";
+  });
+}
+
+window.addEventListener("avatarchange", () => {
+  lastPublished = "";
+  publishMemberInfo();
+});
 
 export function updateSyncUI() {
   const active = !!state.syncCode;
@@ -16,6 +95,14 @@ export function updateSyncUI() {
   if (active) document.getElementById("sync-code-label").textContent = state.syncCode;
   const tag = document.getElementById("menu-sync-tag");
   if (tag) tag.style.display = active ? "inline-flex" : "none";
+  if (active) {
+    publishMemberInfo();
+    subscribeMembers(state.syncCode);
+  } else {
+    stopMembersListener();
+    const box = document.getElementById("sync-members");
+    if (box) { box.innerHTML = ""; box.style.display = "none"; }
+  }
   updateChatUI();
 }
 

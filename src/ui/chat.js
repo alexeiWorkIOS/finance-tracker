@@ -1,8 +1,9 @@
 /**
  * MyCash: ui/chat — общий чат участников синхронизации.
  */
-import { addDoc, collection, db, limit, onSnapshot, orderBy, query } from "../config/firebase.js";
+import { addDoc, collection, db, doc, getDoc, limit, onSnapshot, orderBy, query } from "../config/firebase.js";
 import { state } from "../state/store.js";
+import { avatarSvg, currentAvatarId } from "./avatar.js";
 
 let unsubChat = null;
 let chatOpen = false;
@@ -12,6 +13,7 @@ let lastDocs = [];
 let unreadCount = 0;
 let lastRead = 0;
 let sending = false;
+let memberInfo = {};
 
 const AV_COLORS = ["#2563eb", "#db2777", "#059669", "#d97706", "#7c3aed", "#0891b2"];
 
@@ -110,8 +112,15 @@ function renderMessages(docs) {
     if (!mine) {
       const av = document.createElement("span");
       av.className = "chat-av";
-      av.style.background = colorFor(m.uid);
-      av.textContent = initials(m.name);
+      const info = memberInfo[m.uid] || {};
+      const avatarData = m.avatar || info.avatar;
+      if (avatarData) {
+        av.classList.add("has-avatar");
+        av.innerHTML = avatarSvg(avatarData, 24);
+      } else {
+        av.style.background = colorFor(m.uid);
+        av.textContent = initials(m.name || info.name);
+      }
       row.appendChild(av);
     }
     const bubble = document.createElement("div");
@@ -144,6 +153,13 @@ function subscribeChat(code) {
   stopChatListener();
   inboxCode = code;
   lastDocs = [];
+  memberInfo = {};
+  getDoc(doc(db, "spaces", code)).then(snap => {
+    if (inboxCode !== code) return;
+    const data = snap.exists() ? snap.data() : {};
+    memberInfo = data.membersInfo && typeof data.membersInfo === "object" ? data.membersInfo : {};
+    if (chatOpen && lastDocs.length) renderMessages(lastDocs);
+  }).catch(() => {});
   const uid = state.currentUser ? state.currentUser.uid : "";
   if (uid) lastRead = loadLastRead(uid, code);
   const empty = document.getElementById("chat-empty");
@@ -235,6 +251,7 @@ async function sendMessage() {
     await addDoc(collection(db, "spaces", state.syncCode, "messages"), {
       uid: state.currentUser.uid,
       name: myName(),
+      avatar: currentAvatarId(),
       text: text.slice(0, 1000),
       createdAt: Date.now()
     });

@@ -679,6 +679,10 @@
     .sync-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: var(--r-md); padding: 10px 12px; }
     .sync-code { font-size: calc(22px * var(--fs, 1)); font-weight: 800; letter-spacing: 3px; color: var(--accent); }
     .sync-hint { font-size: calc(12px * var(--fs, 1)); color: var(--muted); line-height: 1.45; margin-top: 8px; }
+    .sync-members { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
+    .sync-member { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 4px; border-radius: 999px; background: var(--soft); font-size: calc(12px * var(--fs, 1)); color: var(--text); font-weight: 600; }
+    .sync-member-av { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: calc(11px * var(--fs, 1)); font-weight: 700; }
+    .sync-member-av svg { display: block; width: 100%; height: 100%; }
 
     /* Компактные настройки */
     .settings-sheet { max-width: 430px; padding: 0 12px 14px; }
@@ -1128,6 +1132,30 @@
     .avatar > .avatar-edit { z-index: 2; }
     .avatar-opt-wrap { position: relative; display: block; }
     .avatar-opt-wrap > .avatar-opt-img { position: relative; z-index: 1; }
+    .avatar-builder { display: block; margin-top: 2px; }
+    .ab-preview { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-bottom: 8px; }
+    .ab-ava { width: 92px; height: 92px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--line); }
+    .ab-ava svg { display: block; width: 100%; height: 100%; }
+    .ab-steps { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 7px; }
+    .ab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+    .ab-dot.on { width: 20px; border-radius: 4px; background: var(--brand); }
+    .ab-title { text-align: center; font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .ab-panel { padding: 10px 10px 2px; border-radius: var(--r-md); background: var(--soft); }
+    .ab-row { margin-bottom: 9px; }
+    .ab-label { margin-bottom: 5px; font-size: calc(11px * var(--fs, 1)); font-weight: 700; color: var(--muted); }
+    .ab-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ab-opt { display: inline-flex; align-items: center; padding: 7px 11px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card, #fff); color: var(--text); font: inherit; font-size: calc(12px * var(--fs, 1)); font-weight: 600; cursor: pointer; }
+    .ab-opt.sel { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+    .ab-opt i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .ab-swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+    .ab-sw { position: relative; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--card, #fff); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+    .ab-sw.sel { box-shadow: 0 0 0 2px var(--brand); }
+    .ab-sw.sel::after { content: ""; position: absolute; inset: 0; margin: auto; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(0, -1px); }
+    .ab-nav { display: flex; gap: 8px; margin-top: 10px; }
+    .ab-btn { flex: 1; padding: 10px 8px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: var(--card, #fff); color: var(--muted); font: inherit; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; cursor: pointer; }
+    .ab-btn.primary { border-color: transparent; background: var(--brand); color: #fff; }
+    .ab-btn:disabled { opacity: .4; cursor: default; }
+    .ab-done { margin-top: 8px; text-align: center; font-size: calc(12px * var(--fs, 1)); font-weight: 700; color: #059669; }
     .avatar-opt-wrap[data-frame="none"] > .avatar-opt-img { box-shadow: 0 0 0 2px var(--line); }
     .avatar[data-frame]:not([data-frame="none"]) { box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18); }
     .avatar[data-frame]:not([data-frame="none"])::before,
@@ -2633,6 +2661,8 @@ body[data-shirt="sakura"] #app-view .balance-card {
 .chat-msg { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
 .chat-msg.mine { justify-content: flex-end; }
 .chat-av { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: calc(11px * var(--fs, 1)); font-weight: 700; }
+.chat-av.has-avatar { padding: 0; overflow: hidden; background: none; }
+.chat-av.has-avatar svg { display: block; width: 100%; height: 100%; }
 .chat-bubble { max-width: 78%; padding: 7px 10px 5px; border-radius: 14px 14px 14px 4px; background: var(--surface); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
 .chat-msg.mine .chat-bubble { background: var(--accent); color: var(--on-accent, #fff); border-radius: 14px 14px 4px 14px; }
 .chat-author { font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; color: var(--brand); margin-bottom: 2px; }
