@@ -47,7 +47,7 @@ export function syncCurrencyCards() {
       <svg class="bal-art" viewBox="0 0 80 54" aria-hidden="true"><rect x="5" y="7" width="64" height="40" rx="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.92)" stroke-width="2.5"/></svg>
       <div>
         <div class="bal-card-name"><span class="ico-wrap" data-icon="${meta.icon}" data-icon-size="15"></span>${meta.name}</div>
-        <div class="bal-card-sum" id="cur-${code}-bal">${fmtCompact(val) + " " + meta.symbol}</div>
+        <div class="bal-card-sum" id="cur-${code}-bal">${fmtCompact(val, meta.symbol)}</div>
       </div>`;
     track.appendChild(card);
   });
