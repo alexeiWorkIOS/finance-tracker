@@ -101,12 +101,19 @@ function balScrollTo(left) {
   balTrack.scrollTo({ left, behavior: "smooth" });
 }
 
-Array.from(balTrack.children).forEach((card, i) => {
-  const dot = document.createElement("span");
-  dot.className = "dot" + (i === 0 ? " active" : "");
-  dot.onclick = () => balScrollTo(i * balStep());
-  balDots.appendChild(dot);
-});
+export function syncBalDots() {
+  if (!balDots) return;
+  balDots.innerHTML = "";
+  Array.from(balTrack.children).forEach((card, i) => {
+    if (card.style.display === "none") return;
+    const dot = document.createElement("span");
+    dot.className = "dot" + (balDots.children.length === 0 ? " active" : "");
+    dot.onclick = () => balScrollTo(i * balStep());
+    balDots.appendChild(dot);
+  });
+}
+
+syncBalDots();
 
 function balGo(dir) {
   const step = balStep();

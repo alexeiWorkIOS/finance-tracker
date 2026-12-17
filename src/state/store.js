@@ -44,6 +44,8 @@ export const state = {
   sgToastHideTimer: null,
   syncCode: "",
   currency: localStorage.getItem("currency") || "₽",
+  multiCurrency: localStorage.getItem("multiCurrency") === "1",
+  currencyAccounts: JSON.parse(localStorage.getItem("currencyAccounts") || "[\"USD\",\"EUR\"]"),
   amountsHidden: localStorage.getItem("hideAmounts") === "1",
   gender: localStorage.getItem("gender") || "",
   avatarId: "",

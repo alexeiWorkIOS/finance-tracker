@@ -9,6 +9,45 @@ import { refreshEventsCalendar } from "./eventsCalendar.js";
 import { opRow } from "./updateVotes.js";
 import { fmt, fmtCompact } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
+import { convertAmount, codeOf } from "./rates.js";
+import { syncBalDots, updateBalNav } from "./transactions.js";
+
+const CUR_META = {
+  USD: { symbol: "$", name: "Доллар", icon: "dollar-sign" },
+  EUR: { symbol: "€", name: "Евро", icon: "euro" },
+  BYN: { symbol: "BYN", name: "Бел. рубль", icon: "coins" },
+  RUB: { symbol: "₽", name: "Рубль", icon: "coins" }
+};
+
+export function syncCurrencyCards(totalBalance) {
+  const track = document.getElementById("bal-track");
+  if (!track) return;
+  // remove existing currency cards
+  track.querySelectorAll(".bal-card[data-acc^='cur-']").forEach(c => c.remove());
+  if (!state.multiCurrency) {
+    syncBalDots();
+    updateBalNav();
+    return;
+  }
+  const codes = (state.currencyAccounts || []).filter(c => c && c !== codeOf(state.currency));
+  codes.forEach(code => {
+    const meta = CUR_META[code] || { symbol: code, name: code, icon: "coins" };
+    const val = convertAmount(totalBalance, state.currency, code);
+    const card = document.createElement("div");
+    card.className = "bal-card";
+    card.dataset.acc = "cur-" + code;
+    card.innerHTML = `
+      <svg class="bal-art" viewBox="0 0 80 54" aria-hidden="true"><rect x="5" y="7" width="64" height="40" rx="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.92)" stroke-width="2.5"/></svg>
+      <div>
+        <div class="bal-card-name"><span class="ico-wrap" data-icon="${meta.icon}" data-icon-size="15"></span>${meta.name}</div>
+        <div class="bal-card-sum" id="cur-${code}-bal">${val == null ? "—" : fmtCompact(val) + " " + meta.symbol}</div>
+        <div class="bal-flow"><span>конвертация</span><span></span></div>
+      </div>`;
+    track.appendChild(card);
+  });
+  syncBalDots();
+  updateBalNav();
+}
 
 export function render() {
   const totals = { card: { inc: 0, exp: 0 }, cash: { inc: 0, exp: 0 }, savings: { inc: 0, exp: 0 } };
@@ -45,6 +84,7 @@ export function render() {
   else if (state.currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp);
   else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp);
 
+  syncCurrencyCards(cBal + mBal + sBal);
   renderRecent();
   renderList();
   renderProfileStats();

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — геймификация: 10 вариантов</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 20px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1180px; }
+  h1 { font-size: 20px; letter-spacing: -.2px; margin: 0 0 5px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 16px; max-width: 900px; }
+  .lead b { color: #374151; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; align-items: start; }
+  .v { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 13px 13px 14px; }
+  .v-head { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
+  .v-num { width: 22px; height: 22px; flex-shrink: 0; display: grid; place-items: center; border-radius: 7px; background: #fef3c7; color: #b45309; font-size: 10.5px; font-weight: 800; }
+  .v-head h2 { font-size: 13.5px; margin: 0; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 8.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .v-desc { font-size: 11px; line-height: 1.45; color: #6b7280; margin: 0 0 9px; min-height: 48px; }
+  .v-desc b { color: #374151; }
+
+  .stage { background: #eef1f5; border: 1px solid #e3e7ed; border-radius: 16px; padding: 9px; display: flex; justify-content: center; }
+  .screen { width: 100%; max-width: 318px; height: 388px; border-radius: 18px; position: relative; overflow: hidden; background: #f3f4f6; box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .35); }
+
+  .home { position: absolute; inset: 0; padding: 10px 11px; }
+  .h-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .h-brand { font-size: 14px; font-weight: 800; color: #0f766e; }
+  .h-ico { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid #e5e7eb; }
+  .h-bal { background: linear-gradient(135deg, #1d4ed8, #0e7490); border-radius: 14px; padding: 10px 12px; color: #fff; margin-bottom: 8px; }
+  .h-bal small { font-size: 9.5px; opacity: .85; }
+  .h-bal b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.3px; margin-top: 2px; }
+  .h-row { display: flex; align-items: center; gap: 7px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 7px 9px; margin-bottom: 6px; }
+  .h-row i { width: 18px; height: 18px; border-radius: 6px; background: #ecfdf5; display: block; }
+  .h-row span { font-size: 10px; font-weight: 600; flex: 1; }
+  .h-row em { font-size: 10px; font-weight: 800; font-style: normal; }
+
+  .box { background: #fff; width: 100%; color: #111827; box-shadow: 0 16px 36px -14px rgba(0,0,0,.45); border-radius: 16px; padding: 9px 11px 10px; }
+  .box.dark { background: #0d2130; color: #f1f5f9; }
+  .hd { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .hd b { font-size: 12.5px; }
+  .sub { font-size: 9.5px; color: #6b7280; margin-bottom: 6px; }
+  .box.dark .sub { color: #94a3b8; }
+  .box.dark .hd b { color: #fff; }
+
+  /* ── 1. уровень + прогресс + стрик в шапке ── */
+  .g1 .lvl { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .g1 .badge { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,#f59e0b,#ea580c); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .g1 .info { flex: 1; min-width: 0; }
+  .g1 .info b { display: block; font-size: 12px; font-weight: 800; }
+  .g1 .info span { font-size: 9.5px; color: #6b7280; }
+  .g1 .bar { height: 6px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-top: 3px; }
+  .g1 .bar i { display: block; height: 100%; width: 62%; background: linear-gradient(90deg,#f59e0b,#ea580c); border-radius: 99px; }
+  .g1 .streak { display: flex; align-items: center; gap: 6px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 6px 8px; }
+  .g1 .streak .fire { color: #ea580c; font-size: 16px; line-height: 1; }
+  .g1 .streak b { font-size: 11px; font-weight: 800; color: #9a3412; }
+  .g1 .streak span { font-size: 9px; color: #c2410c; }
+
+  /* ── 2. достижения сеткой 3×2 ── */
+  .g2 .ach { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 6px; }
+  .g2 .a { background: #f8fafc; border: 1px solid #eef2f6; border-radius: 10px; padding: 6px 4px; text-align: center; }
+  .g2 .a .ic { width: 26px; height: 26px; margin: 0 auto 3px; border-radius: 8px; display: grid; place-items: center; }
+  .g2 .a .ic svg { width: 14px; height: 14px; }
+  .g2 .a span { font-size: 8.5px; font-weight: 700; display: block; line-height: 1.1; }
+  .g2 .a.locked { opacity: .45; }
+  .g2 .prog { font-size: 9.5px; color: #6b7280; text-align: center; }
+
+  /* ── 3. карточка уровня ── */
+  .g3 .card { background: linear-gradient(135deg,#1d4ed8,#0e7490); color: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 6px; }
+  .g3 .card .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .g3 .card b { font-size: 16px; font-weight: 800; }
+  .g3 .card small { font-size: 9px; opacity: .85; }
+  .g3 .bar { height: 5px; background: rgba(255,255,255,.25); border-radius: 99px; overflow: hidden; }
+  .g3 .bar i { display: block; height: 100%; width: 74%; background: #fbbf24; border-radius: 99px; }
+  .g3 .next { font-size: 9px; opacity: .85; margin-top: 3px; }
+  .g3 .ach { display: flex; gap: 5px; }
+  .g3 .ach .a { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.18); display: grid; place-items: center; }
+  .g3 .ach .a svg { width: 14px; height: 14px; color: #fff; }
+
+  /* ── 4. стрик-календарь 7 дней ── */
+  .g4 .streak { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .g4 .streak .fire { color: #ea580c; font-size: 18px; }
+  .g4 .streak b { font-size: 12px; font-weight: 800; color: #9a3412; }
+  .g4 .streak span { font-size: 9px; color: #c2410c; }
+  .g4 .days { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+  .g4 .d { height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 9px; font-weight: 700; background: #f1f5f9; color: #94a3b8; }
+  .g4 .d.done { background: #fed7aa; color: #9a3412; }
+  .g4 .d.today { background: #ea580c; color: #fff; }
+  .g4 .lvl { font-size: 9.5px; color: #6b7280; margin-top: 5px; text-align: center; }
+
+  /* ── 5. бейджи горизонтальным скроллом ── */
+  .g5 .row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; }
+  .g5 .b { flex: 0 0 auto; width: 52px; background: #f8fafc; border: 1px solid #eef2f6; border-radius: 10px; padding: 6px 4px; text-align: center; }
+  .g5 .b .ic { width: 24px; height: 24px; margin: 0 auto 3px; border-radius: 7px; display: grid; place-items: center; }
+  .g5 .b .ic svg { width: 13px; height: 13px; }
+  .g5 .b span { font-size: 8px; font-weight: 700; display: block; line-height: 1.1; }
+  .g5 .lvl { display: flex; align-items: center; gap: 8px; }
+  .g5 .lvl .badge { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg,#f59e0b,#ea580c); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 11px; }
+  .g5 .lvl .info { flex: 1; }
+  .g5 .lvl .info b { font-size: 11px; font-weight: 800; display: block; }
+  .g5 .lvl .info span { font-size: 9px; color: #6b7280; }
+  .g5 .lvl .bar { height: 4px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-top: 2px; }
+  .g5 .lvl .bar i { display: block; height: 100%; width: 62%; background: linear-gradient(90deg,#f59e0b,#ea580c); border-radius: 99px; }
+
+  /* ── 6. компактный блок в профиле ── */
+  .g6 .row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid #f1f5f9; }
+  .g6 .row:first-child { border-top: none; }
+  .g6 .ic { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex-shrink: 0; }
+  .g6 .ic svg { width: 13px; height: 13px; }
+  .g6 .t { flex: 1; min-width: 0; }
+  .g6 .t b { display: block; font-size: 10.5px; font-weight: 700; }
+  .g6 .t span { font-size: 9px; color: #6b7280; }
+  .g6 .val { font-size: 11px; font-weight: 800; color: #b45309; }
+
+  /* ── 7. тёмная карточка достижений ── */
+  .g7 .ach { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 6px; }
+  .g7 .a { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 6px 4px; text-align: center; }
+  .g7 .a .ic { width: 26px; height: 26px; margin: 0 auto 3px; border-radius: 8px; display: grid; place-items: center; }
+  .g7 .a .ic svg { width: 14px; height: 14px; }
+  .g7 .a span { font-size: 8.5px; font-weight: 700; display: block; color: #e2e8f0; line-height: 1.1; }
+  .g7 .a.locked { opacity: .35; }
+  .g7 .lvl { display: flex; align-items: center; gap: 8px; }
+  .g7 .lvl .badge { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg,#f59e0b,#ea580c); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 11px; }
+  .g7 .lvl .info { flex: 1; }
+  .g7 .lvl .info b { font-size: 11px; font-weight: 800; color: #fff; display: block; }
+  .g7 .lvl .info span { font-size: 9px; color: #94a3b8; }
+  .g7 .lvl .bar { height: 4px; background: rgba(255,255,255,.18); border-radius: 99px; overflow: hidden; margin-top: 2px; }
+  .g7 .lvl .bar i { display: block; height: 100%; width: 62%; background: #fbbf24; border-radius: 99px; }
+
+  /* ── 8. лента последних достижений ── */
+  .g8 .item { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-top: 1px solid #f1f5f9; }
+  .g8 .item:first-child { border-top: none; }
+  .g8 .ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; }
+  .g8 .ic svg { width: 14px; height: 14px; }
+  .g8 .t { flex: 1; min-width: 0; }
+  .g8 .t b { display: block; font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g8 .t span { font-size: 9px; color: #6b7280; }
+  .g8 .when { font-size: 8.5px; color: #94a3b8; flex-shrink: 0; }
+
+  /* ── 9. круговой прогресс уровня ── */
+  .g9 .ring { width: 74px; height: 74px; margin: 0 auto 6px; position: relative; }
+  .g9 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .g9 .ring .bg { fill: none; stroke: #e5e7eb; stroke-width: 7; }
+  .g9 .ring .fg { fill: none; stroke: url(#g); stroke-width: 7; stroke-linecap: round; }
+  .g9 .ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: #b45309; }
+  .g9 .ring .num small { display: block; font-size: 8px; color: #6b7280; font-weight: 600; text-align: center; }
+  .g9 .info { text-align: center; font-size: 9.5px; color: #6b7280; margin-bottom: 6px; }
+  .g9 .streak { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 10px; font-weight: 700; color: #9a3412; }
+  .g9 .streak .fire { color: #ea580c; font-size: 14px; }
+
+  /* ── 10. минималистичный: уровень + стрик ── */
+  .g10 .lvl { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .g10 .badge { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg,#f59e0b,#ea580c); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+  .g10 .info { flex: 1; }
+  .g10 .info b { font-size: 11px; font-weight: 800; display: block; }
+  .g10 .info span { font-size: 9px; color: #6b7280; }
+  .g10 .bar { height: 4px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-top: 2px; }
+  .g10 .bar i { display: block; height: 100%; width: 62%; background: linear-gradient(90deg,#f59e0b,#ea580c); border-radius: 99px; }
+  .g10 .streak { display: inline-flex; align-items: center; gap: 4px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 999px; padding: 3px 8px; font-size: 9.5px; font-weight: 800; color: #9a3412; }
+  .g10 .streak .fire { color: #ea580c; }
+  .g10 .ach { display: flex; gap: 4px; margin-top: 6px; }
+  .g10 .ach .a { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; }
+  .g10 .ach .a svg { width: 12px; height: 12px; }
+  .g10 .ach .a.locked { opacity: .3; }
+</style>
+</head>
+<body>
+  <h1>Геймификация — 10 вариантов</h1>
+  <p class="lead">Достижения, стрики и уровни в MyCash. Показаны на главном экране. Иконки — линейные SVG. Скажи номер — сделаю в приложении.</p>
+  <div class="grid" id="grid"></div>
+
+<script>
+  const SVGS = {
+    trophy: '<path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 1 2 2v-? no"/><path d="M6 4h12v5a6 6 0 0 1-12 0V4zM9 18h6M10 21h4"/>'.replace('v-? no',''),
+    fire: '<path d="M12 2c0 4-4 6-4 10a4 4 0 0 0 8 0c0-4-4-6-4-10z"/>',
+    star: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.5 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/>',
+    medal: '<circle cx="12" cy="14" r="5"/><path d="M9 9l-2-7h10l-2 7"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    gem: '<path d="M6 3h12l4 6-10 12L2 9z"/>',
+    crown: '<path d="M3 9l4 4 5-7 5 7 4-4v8H3z"/>',
+    check: '<path d="M5 12l5 5L20 7"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+  };
+  // fix trophy path
+  SVGS.trophy = '<path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 1 2-2V5h-4"/><path d="M6 4h12v5a6 6 0 0 1-12 0V4zM9 18h6M10 21h4"/>';
+
+  const ico = (name, color) => `<svg viewBox="0 0 24 24" fill="none" stroke="${color||'currentColor'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${SVGS[name]}</svg>`;
+
+  const HOME = `<div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>`;
+
+  const ACH = [
+    {ic:'trophy', bg:'#fef3c7', fg:'#b45309', name:'Первая неделя'},
+    {ic:'fire', bg:'#fff7ed', fg:'#ea580c', name:'Стрик 7'},
+    {ic:'star', bg:'#fef9c3', fg:'#ca8a04', name:'100 операций'},
+    {ic:'medal', bg:'#e0e7ff', fg:'#4338ca', name:'Бюджет'},
+    {ic:'target', bg:'#ecfdf5', fg:'#047857', name:'Цель'},
+    {ic:'gem', bg:'#fce7f3', fg:'#be185d', name:'Премиум'}
+  ];
+
+  const variants = [
+    {
+      title: "Уровень + прогресс + стрик", tag: "шапка",
+      desc: "Блок вверху: бейдж уровня, прогресс до следующего уровня и строка стрика с огнём. Компактно, ~70 px.",
+      screen: `<div class="box g1"><div class="lvl"><span class="badge">12</span><div class="info"><b>Уровень 12 — Экономист</b><span>1 240 / 2 000 XP</span><div class="bar"><i></i></div></div></div><div class="streak"><span class="fire">🔥</span><div><b>Стрик 14 дней</b><br><span>Лучший: 21 день</span></div></div></div>${HOME.replace('class="home"','class="home" style="top:130px"')}`
+    },
+    {
+      title: "Достижения сеткой 3×2", tag: "сетка",
+      desc: "Шесть достижений в сетке 3×2: иконка и название. Заблокированные — полупрозрачные.",
+      screen: `<div class="box g2"><div class="hd"><b>Достижения</b></div><div class="sub">3 из 6 получено</div><div class="ach">${ACH.map(a=>`<div class="a"><span class="ic" style="background:${a.bg};color:${a.fg}">${ico(a.ic)}</span><span>${a.name}</span></div>`).join('')}</div><div class="prog">Следующее: «Копилка» — 3 дня</div></div>${HOME.replace('class="home"','class="home" style="top:180px"')}`
+    },
+    {
+      title: "Карточка уровня", tag: "градиент",
+      desc: "Градиентная карточка уровня с прогресс-баром и рядом мини-иконок достижений.",
+      screen: `<div class="box g3"><div class="card"><div class="top"><b>Уровень 12</b><small>1 240 / 2 000 XP</small></div><div class="bar"><i></i></div><div class="next">Ещё 760 XP до уровня 13</div></div><div class="ach">${ACH.slice(0,3).map(a=>`<span class="a">${ico(a.ic,'#fff')}</span>`).join('')}<span class="a" style="opacity:.4">${ico('lock','#fff')}</span></div></div>${HOME.replace('class="home"','class="home" style="top:150px"')}`
+    },
+    {
+      title: "Стрик-календарь 7 дней", tag: "неделя",
+      desc: "Огонь и стрик, под ним календарь недели: выполненные дни выделены, сегодня — акцент.",
+      screen: `<div class="box g4"><div class="streak"><span class="fire">🔥</span><div><b>Стрик 14 дней</b><br><span>Записывай расходы каждый день</span></div></div><div class="days">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((d,i)=>`<div class="d ${i<5?'done':''} ${i===5?'today':''}">${d}</div>`).join('')}</div><div class="lvl">Уровень 12 · 1 240 XP</div></div>${HOME.replace('class="home"','class="home" style="top:160px"')}`
+    },
+    {
+      title: "Бейджи горизонтальным скроллом", tag: "скролл",
+      desc: "Горизонтальная лента бейджей сверху, под ней компактный блок уровня с прогрессом.",
+      screen: `<div class="box g5"><div class="row">${ACH.map(a=>`<div class="b"><span class="ic" style="background:${a.bg};color:${a.fg}">${ico(a.ic)}</span><span>${a.name}</span></div>`).join('')}</div><div class="lvl"><span class="badge">12</span><div class="info"><b>Уровень 12</b><span>1 240 / 2 000 XP</span><div class="bar"><i></i></div></div></div></div>${HOME.replace('class="home"','class="home" style="top:160px"')}`
+    },
+    {
+      title: "Компактный блок в профиле", tag: "профиль",
+      desc: "Список строк: уровень, стрик, достижения, следующее достижение. Как меню профиля.",
+      screen: `<div class="box g6"><div class="hd"><b>Прогресс</b></div><div class="row"><span class="ic" style="background:#fef3c7;color:#b45309">${ico('trophy')}</span><div class="t"><b>Уровень 12</b><span>1 240 / 2 000 XP</span></div><span class="val">12</span></div><div class="row"><span class="ic" style="background:#fff7ed;color:#ea580c">${ico('fire')}</span><div class="t"><b>Стрик</b><span>14 дней подряд</span></div><span class="val">🔥14</span></div><div class="row"><span class="ic" style="background:#e0e7ff;color:#4338ca">${ico('medal')}</span><div class="t"><b>Достижения</b><span>3 из 6</span></div><span class="val">3/6</span></div><div class="row"><span class="ic" style="background:#ecfdf5;color:#047857">${ico('target')}</span><div class="t"><b>Следующее</b><span>Копилка — 3 дня</span></div></div></div>${HOME.replace('class="home"','class="home" style="top:200px"')}`
+    },
+    {
+      title: "Тёмная карточка достижений", tag: "тёмная",
+      desc: "Тот же блок достижений и уровня, но на тёмной карточке с золотыми акцентами. Для тёмных тем.",
+      screen: `<div class="box dark g7"><div class="hd"><b>Достижения</b></div><div class="sub">3 из 6 · Уровень 12</div><div class="ach">${ACH.map((a,i)=>`<div class="a ${i>2?'locked':''}"><span class="ic" style="background:rgba(251,191,36,.15);color:#fbbf24">${ico(a.ic)}</span><span>${a.name}</span></div>`).join('')}</div><div class="lvl"><span class="badge">12</span><div class="info"><b>Уровень 12</b><span>1 240 / 2 000 XP</span><div class="bar"><i></i></div></div></div></div>${HOME.replace('class="home"','class="home" style="top:200px"')}`
+    },
+    {
+      title: "Лента последних достижений", tag: "лента",
+      desc: "Хронология последних достижений: иконка, название, описание и дата. Как лента уведомлений.",
+      screen: `<div class="box g8"><div class="hd"><b>Последние достижения</b></div><div class="sub">3 новых за неделю</div>${ACH.slice(0,3).map((a,i)=>`<div class="item"><span class="ic" style="background:${a.bg};color:${a.fg}">${ico(a.ic)}</span><div class="t"><b>${a.name}</b><span>+50 XP · ${['сегодня','вчера','2 дня назад'][i]}</span></div><span class="when">${['12:30','вчера','пн'][i]}</span></div>`).join('')}</div>${HOME.replace('class="home"','class="home" style="top:180px"')}`
+    },
+    {
+      title: "Круговой прогресс уровня", tag: "кольцо",
+      desc: "Кольцо прогресса с номером уровня в центре и стриком под ним. Визуально заметно.",
+      screen: `<div class="box g9"><svg width="0" height="0"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs></svg><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="100"/></svg><div class="num">12<small>уровень</small></div></div><div class="info">1 240 / 2 000 XP · ещё 760 до 13</div><div class="streak"><span class="fire">🔥</span> Стрик 14 дней</div></div>${HOME.replace('class="home"','class="home" style="top:160px"')}`
+    },
+    {
+      title: "Минималистичный: уровень + стрик", tag: "минимум",
+      desc: "Только уровень, прогресс и стрик-чип, плюс ряд маленьких иконок достижений. Самый лёгкий вариант.",
+      screen: `<div class="box g10"><div class="lvl"><span class="badge">12</span><div class="info"><b>Уровень 12</b><span>1 240 / 2 000 XP</span><div class="bar"><i></i></div></div><span class="streak"><span class="fire">🔥</span>14</span></div><div class="ach">${ACH.slice(0,4).map((a,i)=>`<span class="a" style="background:${i<3?a.bg:'#f1f5f9'};color:${i<3?a.fg:'#94a3b8'}">${ico(a.ic)}</span>`).join('')}<span class="a locked" style="background:#f1f5f9;color:#94a3b8">${ico('lock')}</span></div></div>${HOME.replace('class="home"','class="home" style="top:130px"')}`
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  variants.forEach((v, i) => {
+    const sec = document.createElement("section");
+    sec.className = "v";
+    sec.innerHTML = `<div class="v-head"><span class="v-num">${i + 1}</span><h2>${v.title}</h2><span class="v-tag">${v.tag}</span></div>
+      <p class="v-desc">${v.desc}</p>
+      <div class="stage"><div class="screen">${v.screen}</div></div>`;
+    grid.appendChild(sec);
+  });
+</script>
+</body>
+</html>

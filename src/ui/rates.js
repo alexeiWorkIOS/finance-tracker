@@ -24,7 +24,7 @@ let loading = false;
 let lastError = false;
 let wired = false;
 
-function codeOf(cur) {
+export function codeOf(cur) {
   const hit = CURRENCIES.find(c => c.symbol === cur || c.code === cur);
   return hit ? hit.code : null;
 }

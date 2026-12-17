@@ -2,11 +2,12 @@
  * MyCash: ui/settings.
  */
 import { updateSyncUI } from "../services/sync.js";
+import { state } from "../state/store.js";
 import { closeAdmin, updateAdminUI } from "./admin.js";
 import { closeFaq, openFaq } from "./faq.js";
 import { applyHomeSections, renderHomeSectionsSettings } from "./homeSections.js";
 import { loadNotificationSettings } from "./notifications.js";
-import { setCurrency, setGender, updateSettingsSummaries } from "./theme.js";
+import { setCurrency, setGender, setMultiCurrency, toggleCurrencyAccount, updateSettingsSummaries } from "./theme.js";
 import { exportCsv } from "../utils/csv.js";
 
 function openSettings(expandGroupId) {
@@ -15,6 +16,9 @@ function openSettings(expandGroupId) {
   renderHomeSectionsSettings();
   applyHomeSections();
   loadNotificationSettings();
+  const mc = document.getElementById("multi-currency-toggle");
+  if (mc) mc.checked = state.multiCurrency;
+  document.querySelectorAll("#currency-accounts-seg .seg-btn").forEach(b => b.classList.toggle("sel", (state.currencyAccounts || []).includes(b.dataset.accCur)));
   updateSettingsSummaries();
   document.getElementById("settings-overlay").style.display = "flex";
   if (!expandGroupId) return;
@@ -66,5 +70,12 @@ document.getElementById("admin-overlay").onclick = (e) => {
 document.querySelectorAll("#gender-seg .seg-btn").forEach(b => b.onclick = () => setGender(b.dataset.gender));
 
 document.querySelectorAll("#currency-seg .seg-btn").forEach(b => b.onclick = () => setCurrency(b.dataset.cur));
+
+document.getElementById("multi-currency-toggle").checked = state.multiCurrency;
+document.getElementById("multi-currency-toggle").onchange = (e) => setMultiCurrency(e.target.checked);
+document.querySelectorAll("#currency-accounts-seg .seg-btn").forEach(b => {
+  b.classList.toggle("sel", (state.currencyAccounts || []).includes(b.dataset.accCur));
+  b.onclick = () => toggleCurrencyAccount(b.dataset.accCur);
+});
 
 document.getElementById("export-btn").onclick = exportCsv;

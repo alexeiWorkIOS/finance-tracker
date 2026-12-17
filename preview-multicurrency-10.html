@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — мультивалютность: 10 вариантов</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 20px 16px 44px; background: #e9edf2; color: #1f2937; max-width: 1180px; }
+  h1 { font-size: 20px; letter-spacing: -.2px; margin: 0 0 5px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 16px; max-width: 900px; }
+  .lead b { color: #374151; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; align-items: start; }
+  .v { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 13px 13px 14px; }
+  .v-head { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
+  .v-num { width: 22px; height: 22px; flex-shrink: 0; display: grid; place-items: center; border-radius: 7px; background: #e0e7ff; color: #4338ca; font-size: 10.5px; font-weight: 800; }
+  .v-head h2 { font-size: 13.5px; margin: 0; }
+  .v-tag { margin-left: auto; flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; color: #6b7280; font-size: 8.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .v-desc { font-size: 11px; line-height: 1.45; color: #6b7280; margin: 0 0 9px; min-height: 48px; }
+  .v-desc b { color: #374151; }
+
+  .stage { background: #eef1f5; border: 1px solid #e3e7ed; border-radius: 16px; padding: 9px; display: flex; justify-content: center; }
+  .screen { width: 100%; max-width: 318px; height: 388px; border-radius: 18px; position: relative; overflow: hidden; background: #f3f4f6; box-shadow: 0 10px 24px -14px rgba(15, 23, 42, .35); }
+
+  .home { position: absolute; inset: 0; padding: 10px 11px; }
+  .h-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .h-brand { font-size: 14px; font-weight: 800; color: #0f766e; }
+  .h-ico { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid #e5e7eb; }
+  .h-bal { background: linear-gradient(135deg, #1d4ed8, #0e7490); border-radius: 14px; padding: 10px 12px; color: #fff; margin-bottom: 8px; }
+  .h-bal small { font-size: 9.5px; opacity: .85; }
+  .h-bal b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.3px; margin-top: 2px; }
+  .h-row { display: flex; align-items: center; gap: 7px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 7px 9px; margin-bottom: 6px; }
+  .h-row i { width: 18px; height: 18px; border-radius: 6px; background: #ecfdf5; display: block; }
+  .h-row span { font-size: 10px; font-weight: 600; flex: 1; }
+  .h-row em { font-size: 10px; font-weight: 800; font-style: normal; }
+
+  .box { background: #fff; width: 100%; color: #111827; box-shadow: 0 16px 36px -14px rgba(0,0,0,.45); border-radius: 16px; padding: 9px 11px 10px; }
+  .box.dark { background: #0d2130; color: #f1f5f9; }
+  .hd { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .hd b { font-size: 12.5px; }
+  .sub { font-size: 9.5px; color: #6b7280; margin-bottom: 6px; }
+  .box.dark .sub { color: #94a3b8; }
+  .box.dark .hd b { color: #fff; }
+
+  /* ── 1. список счетов с валютами ── */
+  .m1 .acc { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #f1f5f9; }
+  .m1 .acc:first-child { border-top: none; }
+  .m1 .flag { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
+  .m1 .t { flex: 1; min-width: 0; }
+  .m1 .t b { display: block; font-size: 10.5px; font-weight: 700; }
+  .m1 .t span { font-size: 9px; color: #6b7280; }
+  .m1 .val { font-size: 11px; font-weight: 800; }
+
+  /* ── 2. карточки счетов в строку ── */
+  .m2 .row { display: flex; gap: 6px; margin-bottom: 6px; }
+  .m2 .card { flex: 1; border-radius: 12px; padding: 8px 6px; text-align: center; color: #fff; }
+  .m2 .card .flag { font-size: 16px; margin-bottom: 2px; }
+  .m2 .card b { display: block; font-size: 12px; font-weight: 800; }
+  .m2 .card span { font-size: 8.5px; opacity: .85; }
+
+  /* ── 3. переключатель валют в шапке ── */
+  .m3 .sw { display: flex; gap: 4px; margin-bottom: 6px; }
+  .m3 .sw .btn { flex: 1; padding: 6px; border-radius: 8px; border: 1px solid #e5e7eb; background: #f8fafc; text-align: center; font-size: 10px; font-weight: 700; }
+  .m3 .sw .btn.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .m3 .bal { background: linear-gradient(135deg,#1d4ed8,#0e7490); border-radius: 12px; padding: 9px 11px; color: #fff; margin-bottom: 6px; }
+  .m3 .bal small { font-size: 9px; opacity: .85; }
+  .m3 .bal b { display: block; font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+  /* ── 4. общий баланс + список ── */
+  .m4 .tot { background: linear-gradient(135deg,#1d4ed8,#0e7490); border-radius: 12px; padding: 9px 11px; color: #fff; margin-bottom: 6px; }
+  .m4 .tot small { font-size: 9px; opacity: .85; }
+  .m4 .tot b { display: block; font-size: 17px; font-weight: 800; margin-top: 2px; }
+  .m4 .tot span { font-size: 8.5px; opacity: .8; }
+  .m4 .acc { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid #f1f5f9; }
+  .m4 .acc:first-child { border-top: none; }
+  .m4 .flag { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; flex-shrink: 0; background: #f8fafc; }
+  .m4 .t { flex: 1; min-width: 0; }
+  .m4 .t b { display: block; font-size: 10px; font-weight: 700; }
+  .m4 .t span { font-size: 8.5px; color: #6b7280; }
+  .m4 .val { font-size: 10px; font-weight: 800; }
+
+  /* ── 5. настройки: тоггл ── */
+  .m5 .set { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #f1f5f9; }
+  .m5 .set:first-child { border-top: none; }
+  .m5 .t { flex: 1; min-width: 0; }
+  .m5 .t b { display: block; font-size: 10.5px; font-weight: 700; }
+  .m5 .t span { font-size: 9px; color: #6b7280; }
+  .m5 .tog { width: 34px; height: 20px; border-radius: 999px; background: #1d4ed8; position: relative; flex-shrink: 0; }
+  .m5 .tog::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .m5 .tog.off { background: #d1d5db; }
+  .m5 .tog.off::after { right: auto; left: 2px; }
+
+  /* ── 6. выбор основной валюты ── */
+  .m6 .cur { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid #f1f5f9; }
+  .m6 .cur:first-child { border-top: none; }
+  .m6 .flag { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; background: #f8fafc; }
+  .m6 .t { flex: 1; min-width: 0; }
+  .m6 .t b { display: block; font-size: 10.5px; font-weight: 700; }
+  .m6 .t span { font-size: 9px; color: #6b7280; }
+  .m6 .chk { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #d1d5db; flex-shrink: 0; display: grid; place-items: center; }
+  .m6 .chk.on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; font-size: 10px; font-weight: 800; }
+
+  /* ── 7. конвертация при добавлении ── */
+  .m7 .form { background: #f8fafc; border: 1px solid #eef2f6; border-radius: 10px; padding: 8px; margin-bottom: 6px; }
+  .m7 .row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .m7 .row:last-child { margin-bottom: 0; }
+  .m7 .lbl { font-size: 9px; color: #6b7280; width: 60px; flex-shrink: 0; }
+  .m7 .inp { flex: 1; background: #fff; border: 1px solid #e5e7eb; border-radius: 7px; padding: 5px 7px; font-size: 10px; font-weight: 600; }
+  .m7 .sel { background: #fff; border: 1px solid #e5e7eb; border-radius: 7px; padding: 5px 7px; font-size: 10px; font-weight: 700; width: 70px; flex-shrink: 0; }
+  .m7 .conv { font-size: 9px; color: #047857; font-weight: 700; text-align: right; }
+
+  /* ── 8. сводка по валютам ── */
+  .m8 .tot { background: linear-gradient(135deg,#1d4ed8,#0e7490); border-radius: 12px; padding: 9px 11px; color: #fff; margin-bottom: 6px; }
+  .m8 .tot small { font-size: 9px; opacity: .85; }
+  .m8 .tot b { display: block; font-size: 17px; font-weight: 800; margin-top: 2px; }
+  .m8 .cur { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid #f1f5f9; }
+  .m8 .cur:first-child { border-top: none; }
+  .m8 .flag { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; flex-shrink: 0; background: #f8fafc; }
+  .m8 .t { flex: 1; min-width: 0; }
+  .m8 .t b { display: block; font-size: 10px; font-weight: 700; }
+  .m8 .t span { font-size: 8.5px; color: #6b7280; }
+  .m8 .val { font-size: 10px; font-weight: 800; }
+  .m8 .bar { height: 4px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin-top: 3px; }
+  .m8 .bar i { display: block; height: 100%; background: #1d4ed8; border-radius: 99px; }
+
+  /* ── 9. компактный блок счетов ── */
+  .m9 .acc { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid #f1f5f9; }
+  .m9 .acc:first-child { border-top: none; }
+  .m9 .flag { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-size: 11px; flex-shrink: 0; }
+  .m9 .t { flex: 1; min-width: 0; font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m9 .t span { color: #6b7280; font-weight: 600; font-size: 9px; }
+  .m9 .val { font-size: 10px; font-weight: 800; }
+
+  /* ── 10. тёмная карточка ── */
+  .m10 .acc { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(148,163,184,.16); }
+  .m10 .acc:first-child { border-top: none; }
+  .m10 .flag { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; background: rgba(255,255,255,.08); }
+  .m10 .t { flex: 1; min-width: 0; }
+  .m10 .t b { display: block; font-size: 10.5px; font-weight: 700; color: #e2e8f0; }
+  .m10 .t span { font-size: 9px; color: #94a3b8; }
+  .m10 .val { font-size: 11px; font-weight: 800; color: #5eead4; }
+  .m10 .tot { background: linear-gradient(135deg,#1e3a5f,#0e7490); border-radius: 12px; padding: 9px 11px; color: #fff; margin-bottom: 6px; }
+  .m10 .tot small { font-size: 9px; opacity: .85; }
+  .m10 .tot b { display: block; font-size: 17px; font-weight: 800; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <h1>Мультивалютность — 10 вариантов</h1>
+  <p class="lead">Несколько счетов в разных валютах с конвертацией и переключением. В настройках можно включить/выключить. Показано на главном экране. Скажи номер — сделаю в приложении.</p>
+  <div class="grid" id="grid"></div>
+
+<script>
+  const HOME = `<div class="home"><div class="h-top"><span class="h-brand">MyCash</span><span class="h-ico"></span></div><div class="h-bal"><small>Общий баланс</small><b>128 450 ₽</b></div><div class="h-row"><i></i><span>Продукты</span><em>−1 250 ₽</em></div><div class="h-row"><i></i><span>Зарплата</span><em>+85 000 ₽</em></div></div>`;
+
+  const ACCOUNTS = [
+    {flag:'🇷🇺', name:'Рублёвый счёт', cur:'RUB', val:'128 450 ₽', sub:'Основной'},
+    {flag:'🇺🇸', name:'Долларовый', cur:'USD', val:'1 240 $', sub:'≈ 112 840 ₽'},
+    {flag:'🇪🇺', name:'Евро', cur:'EUR', val:'320 €', sub:'≈ 32 640 ₽'},
+    {flag:'🇬🇧', name:'Фунт', cur:'GBP', val:'180 £', sub:'≈ 20 340 ₽'}
+  ];
+
+  const variants = [
+    {
+      title: "Список счетов с валютами", tag: "список",
+      desc: "Вертикальный список счетов: флаг, название, валюта и баланс. Основной счёт выделен.",
+      screen: `<div class="box m1"><div class="hd"><b>Счета</b></div><div class="sub">4 валюты · 294 270 ₽ всего</div>${ACCOUNTS.map((a,i)=>`<div class="acc"><span class="flag" style="background:${i===0?'#dbeafe':'#f8fafc'}">${a.flag}</span><div class="t"><b>${a.name}</b><span>${a.cur} · ${a.sub}</span></div><span class="val" style="color:${i===0?'#1d4ed8':'#374151'}">${a.val}</span></div>`).join('')}</div>${HOME.replace('class="home"','class="home" style="top:200px"')}`
+    },
+    {
+      title: "Карточки счетов в строку", tag: "карточки",
+      desc: "Счета в виде карточек-плиток: флаг, баланс и валюта. Горизонтальный ряд.",
+      screen: `<div class="box m2"><div class="hd"><b>Счета</b></div><div class="sub">4 валюты</div><div class="row">${ACCOUNTS.map((a,i)=>`<div class="card" style="background:linear-gradient(135deg,${['#1d4ed8','#047857','#b45309','#6d28d9'][i]},${['#0e7490','#0f766e','#c2410c','#4338ca'][i]})"><span class="flag">${a.flag}</span><b>${a.val.split(' ')[0]}</b><span>${a.cur}</span></div>`).join('')}</div></div>${HOME.replace('class="home"','class="home" style="top:150px"')}`
+    },
+    {
+      title: "Переключатель валют в шапке", tag: "переключатель",
+      desc: "Кнопки валют в шапке: нажал — баланс и операции пересчитались в выбранной валюте.",
+      screen: `<div class="box m3"><div class="hd"><b>Валюта отображения</b></div><div class="sub">Выберите валюту</div><div class="sw">${['₽ RUB','\$ USD','€ EUR','£ GBP'].map((c,i)=>`<span class="btn ${i===0?'on':''}">${c}</span>`).join('')}</div><div class="bal"><small>Общий баланс в RUB</small><b>294 270 ₽</b></div></div>${HOME.replace('class="home"','class="home" style="top:150px"')}`
+    },
+    {
+      title: "Общий баланс + список", tag: "сводка",
+      desc: "Общий баланс в основной валюте сверху, под ним список счетов с конвертацией.",
+      screen: `<div class="box m4"><div class="tot"><small>Общий баланс</small><b>294 270 ₽</b><span>4 счета · 3 валюты</span></div>${ACCOUNTS.map((a,i)=>`<div class="acc"><span class="flag">${a.flag}</span><div class="t"><b>${a.name}</b><span>${a.cur}</span></div><span class="val">${a.val}</span></div>`).join('')}</div>${HOME.replace('class="home"','class="home" style="top:200px"')}`
+    },
+    {
+      title: "Настройки: тоггл мультивалютности", tag: "настройки",
+      desc: "В настройках переключатель «Несколько валют»: вкл/выкл. При выкл — один счёт в основной валюте.",
+      screen: `<div class="box m5"><div class="hd"><b>Валюта</b></div><div class="sub">Настройки счетов</div><div class="set"><div class="t"><b>Несколько валют</b><span>Счета в разных валютах</span></div><span class="tog"></span></div><div class="set"><div class="t"><b>Основная валюта</b><span>Для отчётов и баланса</span></div><span style="font-size:10px;font-weight:800;color:#1d4ed8">RUB</span></div><div class="set"><div class="t"><b>Автоконвертация</b><span>При добавлении операции</span></div><span class="tog"></span></div><div class="set"><div class="t"><b>Показывать курсы</b><span>На главном экране</span></div><span class="tog off"></span></div></div>${HOME.replace('class="home"','class="home" style="top:180px"')}`
+    },
+    {
+      title: "Выбор основной валюты", tag: "выбор",
+      desc: "Список валют с флагами: выберите основную. Отмеченная галочкой — активная.",
+      screen: `<div class="box m6"><div class="hd"><b>Основная валюта</b></div><div class="sub">Для отчётов и общего баланса</div>${[['🇷🇺','Рубль','RUB','128 450 ₽',true],['🇺🇸','Доллар США','USD','1 240 $',false],['🇪🇺','Евро','EUR','320 €',false],['🇬🇧','Фунт стерлингов','GBP','180 £',false]].map(c=>`<div class="cur"><span class="flag">${c[0]}</span><div class="t"><b>${c[1]}</b><span>${c[2]} · ${c[3]}</span></div><span class="chk ${c[4]?'on':''}">${c[4]?'✓':''}</span></div>`).join('')}</div>${HOME.replace('class="home"','class="home" style="top:200px"')}`
+    },
+    {
+      title: "Конвертация при добавлении", tag: "форма",
+      desc: "При добавлении операции: введите сумму в валюте счёта, покажем конвертацию в основную.",
+      screen: `<div class="box m7"><div class="hd"><b>Новая операция</b></div><div class="sub">Конвертация валют</div><div class="form"><div class="row"><span class="lbl">Сумма</span><input class="inp" value="100" readonly><span class="sel">USD</span></div><div class="row"><span class="lbl">Счёт</span><input class="inp" value="Долларовый" readonly></div><div class="row"><span class="lbl">Курс</span><input class="inp" value="1 USD = 91 ₽" readonly></div><div class="row"><span class="lbl">В RUB</span><span class="conv">≈ 9 100 ₽</span></div></div></div>${HOME.replace('class="home"','class="home" style="top:170px"')}`
+    },
+    {
+      title: "Сводка по валютам", tag: "сводка",
+      desc: "Каждая валюта с балансом и долей в общем балансе. Прогресс-бары показывают долю.",
+      screen: `<div class="box m8"><div class="tot"><small>Общий баланс</small><b>294 270 ₽</b><span>4 счета</span></div>${[['🇷🇺','RUB','128 450 ₽','43.6%'],['🇺🇸','USD','1 240 $ · 112 840 ₽','38.3%'],['🇪🇺','EUR','320 € · 32 640 ₽','11.1%'],['🇬🇧','GBP','180 £ · 20 340 ₽','6.9%']].map(c=>`<div class="cur"><span class="flag">${c[0]}</span><div class="t"><b>${c[1]}</b><span>${c[2]}</span><div class="bar"><i style="width:${c[3]}"></i></div></div><span class="val">${c[3]}</span></div>`).join('')}</div>${HOME.replace('class="home"','class="home" style="top:230px"')}`
+    },
+    {
+      title: "Компактный блок счетов", tag: "компактно",
+      desc: "Минимальный блок: флаг, название и баланс в одну строку. Для главного экрана.",
+      screen: `<div class="box m9"><div class="hd"><b>Счета</b></div><div class="sub">4 валюты · 294 270 ₽</div>${ACCOUNTS.map(a=>`<div class="acc"><span class="flag">${a.flag}</span><span class="t">${a.name} <span>· ${a.cur}</span></span><span class="val">${a.val}</span></div>`).join('')}</div>${HOME.replace('class="home"','class="home" style="top:160px"')}`
+    },
+    {
+      title: "Тёмная карточка счетов", tag: "тёмная",
+      desc: "Тот же список счетов, но на тёмной карточке с бирюзовыми акцентами. Для тёмных тем.",
+      screen: `<div class="box dark m10"><div class="hd"><b>Счета</b></div><div class="sub">4 валюты · 294 270 ₽</div><div class="tot"><small>Общий баланс</small><b>294 270 ₽</b></div>${ACCOUNTS.map(a=>`<div class="acc"><span class="flag">${a.flag}</span><div class="t"><b>${a.name}</b><span>${a.cur} · ${a.sub}</span></div><span class="val">${a.val}</span></div>`).join('')}</div>${HOME.replace('class="home"','class="home" style="top:260px"')}`
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  variants.forEach((v, i) => {
+    const sec = document.createElement("section");
+    sec.className = "v";
+    sec.innerHTML = `<div class="v-head"><span class="v-num">${i + 1}</span><h2>${v.title}</h2><span class="v-tag">${v.tag}</span></div>
+      <p class="v-desc">${v.desc}</p>
+      <div class="stage"><div class="screen">${v.screen}</div></div>`;
+    grid.appendChild(sec);
+  });
+</script>
+</body>
+</html>
