@@ -1134,9 +1134,8 @@
     .avatar-opt-wrap > .avatar-opt-img { position: relative; z-index: 1; }
     .avatar-builder { display: block; margin-top: 2px; }
     .ab-preview { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-bottom: 8px; }
-    .ab-ava { width: 120px; height: 120px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--line); }
-    .ab-ava svg, .ab-ava canvas { display: block; width: 100%; height: 100%; }
-    .ab-ava canvas { touch-action: none; cursor: grab; }
+    .ab-ava { width: 92px; height: 92px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--line); }
+    .ab-ava svg { display: block; width: 100%; height: 100%; }
     .ab-steps { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 7px; }
     .ab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
     .ab-dot.on { width: 20px; border-radius: 4px; background: var(--brand); }
