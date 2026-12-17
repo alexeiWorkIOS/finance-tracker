@@ -53,13 +53,27 @@ export function render() {
   const totals = { card: { inc: 0, exp: 0 }, cash: { inc: 0, exp: 0 }, savings: { inc: 0, exp: 0 } };
   state.allDocs.forEach(d => {
     const acc = totals[d.account] ? d.account : "card";
-    if (d.type === "income") totals[acc].inc += d.amount; else totals[acc].exp += d.amount;
+    const amt = convertAmount(d.amount, d.currency || state.currency, state.currency);
+    const v = (amt == null) ? d.amount : amt;
+    if (d.type === "income") totals[acc].inc += v; else totals[acc].exp += v;
   });
   const balanceOf = a => totals[a].inc - totals[a].exp;
   const cBal = balanceOf("card"), mBal = balanceOf("cash"), sBal = balanceOf("savings");
   document.getElementById("card-bal").textContent = fmtCompact(cBal);
   document.getElementById("cash-bal").textContent = fmtCompact(mBal);
   document.getElementById("savings-bal").textContent = fmtCompact(sBal);
+  const extraLine = (bal) => {
+    if (!state.multiCurrency) return "";
+    const codes = (state.currencyAccounts || []).filter(c => c && c !== codeOf(state.currency));
+    return codes.map(code => {
+      const meta = CUR_META[code] || { symbol: code };
+      const v = convertAmount(bal, state.currency, code);
+      return v == null ? "" : "≈ " + fmtCompact(v) + " " + meta.symbol;
+    }).filter(Boolean).join(" · ");
+  };
+  const ce = document.getElementById("card-extra"); if (ce) ce.textContent = extraLine(cBal);
+  const me = document.getElementById("cash-extra"); if (me) me.textContent = extraLine(mBal);
+  const se = document.getElementById("savings-extra"); if (se) se.textContent = extraLine(sBal);
   ["card", "cash", "savings"].forEach(acc => {
     document.getElementById(acc + "-inc").textContent = (totals[acc].inc > 0 ? "+" : "") + fmtCompact(totals[acc].inc);
     document.getElementById(acc + "-exp").textContent = (totals[acc].exp > 0 ? "−" : "") + fmtCompact(totals[acc].exp);

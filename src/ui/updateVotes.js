@@ -131,7 +131,7 @@ export function opRow(d, withDelete) {
   row.innerHTML = "<div class='item-main'><div class='item-left'><span class='cat-ico sm' style='background:" + color + "22;color:" + color + "'>" + svgIcon(iconName, 16) + "</span>" +
     "<div><div class='cat'>" + esc(d.category) + badge + "</div><div class='date'>" + dateStr + "</div></div></div>" +
     "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
-    (d.type === "income" ? "+" : "-") + fmt(d.amount) + "</span>" + del + "</div></div>" +
+    (d.type === "income" ? "+" : "-") + fmt(d.amount) + " " + (d.currency || state.currency || "") + "</span>" + del + "</div></div>" +
     (d.note ? "<div class='item-note'>" + esc(d.note) + "</div>" : "");
   if (withDelete) {
     row.querySelector(".del").onclick = (e) => {

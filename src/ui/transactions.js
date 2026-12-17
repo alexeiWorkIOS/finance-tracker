@@ -50,13 +50,22 @@ export function syncAddForm() {
   if (catLabel) catLabel.textContent = cat ? cat.name : "Выберите";
   if (catTile) catTile.style.setProperty("--cat-color", color);
 
+  const opCurEl = document.getElementById("op-currency");
+  if (opCurEl && !opCurEl.dataset.touched) opCurEl.value = state.currency;
+  const curCode = opCurEl ? opCurEl.value : state.currency;
   const curEl = document.getElementById("add-cur");
-  if (curEl) curEl.textContent = state.currency;
+  if (curEl) curEl.textContent = curCode;
+  const curLabel = document.getElementById("add-cur-label");
+  if (curLabel) curLabel.textContent = curCode;
+  const curIco = document.getElementById("add-cur-ico");
+  if (curIco) { curIco.dataset.icon = "coins"; curIco.innerHTML = svgIcon("coins", 15); }
 }
 
 export function quickTopUp(acc) {
   document.getElementById("account").value = acc;
   document.getElementById("type").value = "income";
+  const opCur = document.getElementById("op-currency");
+  if (opCur) { opCur.value = state.currency; delete opCur.dataset.touched; }
   fillCategorySelect();
   const inp = document.getElementById("amount");
   inp.focus();
@@ -158,8 +167,10 @@ document.querySelectorAll("#add-type .add-type-btn").forEach(btn => {
 });
 
 document.getElementById("account").onchange = syncAddForm;
-
 document.getElementById("category").onchange = syncAddForm;
+const opCurSel = document.getElementById("op-currency");
+if (opCurSel) opCurSel.onchange = () => { opCurSel.dataset.touched = "1"; syncAddForm(); };
+// reset touched on quick top-up? handled in quickTopUp
 
 function closeAddAlert() {
   const modal = document.getElementById("add-alert");
@@ -201,13 +212,14 @@ document.getElementById("add-btn").onclick = async () => {
   const account = document.getElementById("account").value;
   const type = document.getElementById("type").value;
   const amount = parseFloat(document.getElementById("amount").value);
+  const currency = (document.getElementById("op-currency") && document.getElementById("op-currency").value) || state.currency;
   const note = document.getElementById("note").value;
   const cat = state.categories.find(c => c.id === document.getElementById("category").value);
   if (!amount || amount <= 0) return alert("Введите сумму");
   if (!cat) return alert("Сначала добавьте категорию в разделе «Категории»");
   try {
     const ref = await addDoc(getCol(), {
-      account, type, amount, note, createdAt: Date.now(),
+      account, type, amount, currency, note, createdAt: Date.now(),
       category: cat ? cat.name : "Другое",
       categoryId: cat ? cat.id : null,
       categoryIcon: cat ? cat.icon : "package",
@@ -220,7 +232,7 @@ document.getElementById("add-btn").onclick = async () => {
     if (repeatCb) repeatCb.checked = false;
     syncRecurForm();
     const accLabel = (ADD_ACCOUNTS[account] || ADD_ACCOUNTS.card).label;
-    const sumText = amount.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + state.currency;
+    const sumText = amount.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + currency;
     const typeText = type === "income" ? "Приход" : "Расход";
     showAddAlert({
       title: "Добавлено!",

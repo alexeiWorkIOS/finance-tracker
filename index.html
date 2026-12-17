@@ -74,6 +74,7 @@
               <div>
                 <div class="bal-card-name"><span class="ico-wrap" data-icon="credit-card" data-icon-size="15"></span>Карта</div>
                 <div class="bal-card-sum" id="card-bal">0.00</div>
+                <div class="bal-extra" id="card-extra"></div>
                 <div class="bal-flow"><span id="card-inc">+0.00</span><span id="card-exp">−0.00</span></div>
               </div>
               <button class="mini-plus" id="plus-card" aria-label="Пополнить карту"><span data-icon="plus" data-icon-size="14"></span></button>
@@ -83,6 +84,7 @@
               <div>
                 <div class="bal-card-name"><span class="ico-wrap" data-icon="banknote" data-icon-size="15"></span>Наличка</div>
                 <div class="bal-card-sum" id="cash-bal">0.00</div>
+                <div class="bal-extra" id="cash-extra"></div>
                 <div class="bal-flow"><span id="cash-inc">+0.00</span><span id="cash-exp">−0.00</span></div>
               </div>
               <button class="mini-plus" id="plus-cash" aria-label="Пополнить наличку"><span data-icon="plus" data-icon-size="14"></span></button>
@@ -92,6 +94,7 @@
               <div>
                 <div class="bal-card-name"><span class="ico-wrap" data-icon="piggy-bank" data-icon-size="15"></span>Копилка</div>
                 <div class="bal-card-sum" id="savings-bal">0.00</div>
+                <div class="bal-extra" id="savings-extra"></div>
                 <div class="bal-flow"><span id="savings-inc">+0.00</span><span id="savings-exp">−0.00</span></div>
               </div>
               <button class="mini-plus" id="plus-savings" aria-label="Пополнить копилку"><span data-icon="plus" data-icon-size="14"></span></button>
@@ -204,6 +207,16 @@
           <span class="add-tile-ico" id="add-cat-ico" data-icon="shopping-cart" data-icon-size="15" aria-hidden="true"></span>
           <span class="add-tile-text" aria-hidden="true"><small>Категория</small><b id="add-cat-label">Выберите</b></span>
           <select id="category" aria-label="Категория"></select>
+        </div>
+        <div class="add-tile">
+          <span class="add-tile-ico" id="add-cur-ico" data-icon="coins" data-icon-size="15" aria-hidden="true"></span>
+          <span class="add-tile-text" aria-hidden="true"><small>Валюта</small><b id="add-cur-label">₽</b></span>
+          <select id="op-currency" aria-label="Валюта">
+            <option value="₽">₽ Рубль</option>
+            <option value="$">$ Доллар</option>
+            <option value="€">€ Евро</option>
+            <option value="BYN">BYN</option>
+          </select>
         </div>
       </div>
       <div class="add-note">
@@ -1251,6 +1264,7 @@
           <label class="switch" style="margin:6px 0 8px;"><input type="checkbox" id="multi-currency-toggle" aria-label="Несколько валют"><span class="track"></span></label>
           <div class="set-sub">Счета в валютах</div>
           <div class="seg" id="currency-accounts-seg" style="flex-wrap:wrap;">
+            <button class="seg-btn" data-acc-cur="RUB">₽ Рубль</button>
             <button class="seg-btn" data-acc-cur="USD">$ Доллар</button>
             <button class="seg-btn" data-acc-cur="EUR">€ Евро</button>
             <button class="seg-btn" data-acc-cur="BYN">BYN Белорус.</button>

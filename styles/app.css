@@ -125,6 +125,7 @@
     .bal-card-name .ico-wrap { background: rgba(255,255,255,0.2); border-radius: var(--r-xs); padding: 5px; margin: 0; }
     .bal-card-name .ico-wrap svg { display: block; }
     .bal-card-sum { font-size: calc(23px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.3px; margin-top: 4px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .bal-extra { font-size: calc(10.5px * var(--fs, 1)); font-weight: 600; margin-top: 2px; color: inherit; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1em; }
     .bal-card > div:first-child { min-width: 0; }
     .bal-flow { display: flex; gap: 12px; margin-top: 6px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; }
     .bal-flow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -223,7 +224,7 @@
     .add-card .add-type-btn.active { background: var(--surface); box-shadow: 0 1px 3px rgba(15,23,42,0.16); }
     .add-card .add-type-btn.active.exp { color: var(--red); }
     .add-card .add-type-btn.active.inc { color: var(--green); }
-    .add-card .add-tiles { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .add-card .add-tiles { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .add-card .add-tile { position: relative; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); cursor: pointer; transition: border-color 0.18s; }
     .add-card .add-tile:focus-within { border-color: var(--accent); }
     .add-card .add-tile-ico { flex-shrink: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
