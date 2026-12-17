@@ -125,7 +125,11 @@
     .bal-card-name .ico-wrap { background: rgba(255,255,255,0.2); border-radius: var(--r-xs); padding: 5px; margin: 0; }
     .bal-card-name .ico-wrap svg { display: block; }
     .bal-card-sum { font-size: calc(23px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.3px; margin-top: 4px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-    .bal-extra { font-size: calc(10.5px * var(--fs, 1)); font-weight: 600; margin-top: 2px; color: inherit; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1em; }
+    .bal-extra { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; font-size: calc(10px * var(--fs, 1)); font-weight: 700; line-height: 1.2; color: #fff; }
+    .bal-extra:empty { display: none; }
+    .bal-cur { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.26); color: #fff; white-space: nowrap; letter-spacing: .1px; }
+    .bal-cur-sym { font-weight: 800; opacity: .82; }
+    .bal-cur-val { font-weight: 800; }
     .bal-card > div:first-child { min-width: 0; }
     .bal-flow { display: flex; gap: 12px; margin-top: 6px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; }
     .bal-flow span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2010,6 +2014,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="glass"] .bal-card[data-acc="savings"] { background: rgba(236,72,153,.34); }
     body[data-theme="glass"] .bal-flow span:first-child { color: #d1fae7; }
     body[data-theme="glass"] .bal-flow span:last-child { color: #ffe0e0; }
+    body[data-theme="glass"] .bal-cur { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.38); }
     body[data-theme="glass"] .home-add-op { background: rgba(255,255,255,.92); color: #1e3a8a; box-shadow: 0 10px 24px -10px rgba(15,23,42,.5); }
     body[data-theme="glass"] .home-add-op::after { display: none; }
     body[data-theme="glass"] .home-add-op-ico { background: rgba(30,58,138,.12); }
@@ -2045,6 +2050,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="mono"] .bal-card[data-acc="card"],
     body[data-theme="mono"] .bal-card[data-acc="cash"],
     body[data-theme="mono"] .bal-card[data-acc="savings"] { background: #111; }
+    body[data-theme="mono"] .bal-cur { background: #1f1f1f; border-color: #4a4a4a; color: #fff; }
     body[data-theme="mono"] .dot { background: #d4d4d4; border-radius: 0; width: 10px; height: 2px; }
     body[data-theme="mono"] .dot.active { background: #111; width: 18px; border-radius: 0; }
     body[data-theme="mono"] .balance-card .stats .stat-pill { border-radius: 6px; background: #fff; border: 1px solid #111; color: #111; }
@@ -2084,6 +2090,8 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="bank"] .bal-card .bal-art { filter: invert(1); opacity: .1; }
     body[data-theme="bank"] .bal-flow span:first-child { color: #059669; }
     body[data-theme="bank"] .bal-flow span:last-child { color: #c2410c; }
+    body[data-theme="bank"] .bal-extra { color: #0b2545; }
+    body[data-theme="bank"] .bal-cur { background: rgba(11,37,69,.06); border-color: rgba(11,37,69,.14); color: #0b2545; }
     body[data-theme="bank"] .bal-card .mini-plus { background: #fff; border: 1px solid #cbd5e1; color: #0b2545; }
     body[data-theme="bank"] .balance-card .stats .stat-pill { border-radius: 6px; }
     body[data-theme="bank"] .balance-card .stats .inc-pill { background: #e6f6ef; }
@@ -2119,6 +2127,8 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="pastel"] .bal-card .bal-art { display: none; }
     body[data-theme="pastel"] .bal-flow span:first-child { color: #059669; }
     body[data-theme="pastel"] .bal-flow span:last-child { color: #e11d48; }
+    body[data-theme="pastel"] .bal-extra { color: currentColor; }
+    body[data-theme="pastel"] .bal-cur { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.08); color: currentColor; }
     body[data-theme="pastel"] .bal-card .mini-plus { background: #fff; border: 1px solid var(--line); color: currentColor; }
     body[data-theme="pastel"] .dot.active { background: #fb923c; }
     body[data-theme="pastel"] .home-add-block { border-radius: 18px; box-shadow: none; }

@@ -7,7 +7,7 @@ import { renderAnalytics } from "./analytics.js";
 import { renderProfileStats } from "./profileStats.js";
 import { refreshEventsCalendar } from "./eventsCalendar.js";
 import { opRow } from "./updateVotes.js";
-import { fmt, fmtCompact } from "../utils/format.js";
+import { fmt, fmtCompact, HIDE_MASK } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
 import { convertAmount, codeOf } from "./rates.js";
 import { syncBalDots, updateBalNav } from "./transactions.js";
@@ -18,6 +18,39 @@ const CUR_META = {
   BYN: { symbol: "BYN", name: "Бел. рубль", icon: "coins" },
   RUB: { symbol: "₽", name: "Рубль", icon: "coins" }
 };
+
+const EXTRA_CURS = { USD: "$", EUR: "€" };
+let lastBalances = null;
+
+function fmtExtraValue(v) {
+  const abs = Math.abs(v);
+  if (abs >= 1e6) return (v / 1e6).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " млн";
+  if (abs >= 1e5) return Math.round(v).toLocaleString("ru-RU");
+  return v.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderBalanceExtras(balances) {
+  if (!balances) return;
+  const base = codeOf(state.currency) || "RUB";
+  const codes = Object.keys(EXTRA_CURS).filter(code => code !== base);
+  Object.entries(balances).forEach(([acc, bal]) => {
+    const el = document.getElementById(acc + "-extra");
+    if (!el) return;
+    if (state.amountsHidden) {
+      el.innerHTML = codes.map(code =>
+        `<span class="bal-cur"><span class="bal-cur-sym">${EXTRA_CURS[code]}</span><span class="bal-cur-val">${HIDE_MASK}</span></span>`
+      ).join("");
+      return;
+    }
+    el.innerHTML = codes.map(code => {
+      const v = convertAmount(bal, state.currency, code);
+      if (v == null || !isFinite(v)) return "";
+      return `<span class="bal-cur" title="Примерный эквивалент по курсу"><span class="bal-cur-sym">${EXTRA_CURS[code]}</span><span class="bal-cur-val">${fmtExtraValue(v)}</span></span>`;
+    }).filter(Boolean).join("");
+  });
+}
+
+window.addEventListener("mycash:rates", () => renderBalanceExtras(lastBalances));
 
 export function syncCurrencyCards() {
   const track = document.getElementById("bal-track");
@@ -92,6 +125,8 @@ export function render() {
   else if (state.currentTab === "cash") setUI("Баланс наличных", mBal, totals.cash.inc, totals.cash.exp);
   else setUI("Баланс копилки", sBal, totals.savings.inc, totals.savings.exp);
 
+  lastBalances = { card: cBal, cash: mBal, savings: sBal };
+  renderBalanceExtras(lastBalances);
   syncCurrencyCards();
   renderRecent();
   renderList();
