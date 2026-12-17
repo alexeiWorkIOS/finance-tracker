@@ -9,6 +9,39 @@ import { loadNotificationSettings } from "./notifications.js";
 import { setCurrency, setGender, updateSettingsSummaries } from "./theme.js";
 import { exportCsv } from "../utils/csv.js";
 
+const SETTINGS_VIEW_KEY = "settingsMenu";
+const settingsSheet = document.querySelector("#settings-overlay .settings-sheet");
+const settingsGroups = [...document.querySelectorAll("#settings-overlay .set-group")];
+const settingsViewButtons = [...document.querySelectorAll("#settings-view-seg .seg-btn")];
+let settingsView = localStorage.getItem(SETTINGS_VIEW_KEY) === "old" ? "old" : "compact";
+let lastCompactGroup = settingsGroups.find(group => group.open) || settingsGroups[0] || null;
+
+function setOnlySettingsGroupOpen(target) {
+  settingsGroups.forEach(group => { group.open = group === target; });
+}
+
+function applySettingsView(view, persist = true) {
+  if (view !== "old") view = "compact";
+  const prev = settingsView;
+  if (view === "old" && prev !== "old") {
+    lastCompactGroup = settingsGroups.find(group => group.open) || settingsGroups[0] || null;
+  }
+  settingsView = view;
+  if (persist) localStorage.setItem(SETTINGS_VIEW_KEY, view);
+  const isOld = view === "old";
+  settingsSheet.classList.toggle("settings-old", isOld);
+  settingsViewButtons.forEach(btn => {
+    const active = btn.dataset.settingsView === view;
+    btn.classList.toggle("sel", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  if (isOld) {
+    settingsGroups.forEach(group => { group.open = true; });
+  } else if (prev === "old") {
+    setOnlySettingsGroupOpen(lastCompactGroup || settingsGroups[0] || null);
+  }
+}
+
 function openSettings(expandGroupId) {
   updateSyncUI();
   updateAdminUI();
@@ -17,16 +50,22 @@ function openSettings(expandGroupId) {
   loadNotificationSettings();
   updateSettingsSummaries();
   document.getElementById("settings-overlay").style.display = "flex";
-  if (!expandGroupId) return;
-  const target = document.getElementById(expandGroupId);
+  const target = expandGroupId ? document.getElementById(expandGroupId) : null;
+  if (settingsView === "old") {
+    settingsGroups.forEach(group => { group.open = true; });
+  } else if (target) {
+    setOnlySettingsGroupOpen(target);
+  }
   if (!target) return;
-  document.querySelectorAll("#settings-overlay .set-group").forEach(group => {
-    group.open = group === target;
-  });
   requestAnimationFrame(() => {
     target.scrollIntoView({ block: "start" });
   });
 }
+
+applySettingsView(settingsView, false);
+settingsViewButtons.forEach(btn => {
+  btn.onclick = () => applySettingsView(btn.dataset.settingsView);
+});
 
 document.getElementById("menu-settings").onclick = () => openSettings();
 
@@ -40,12 +79,22 @@ document.getElementById("settings-overlay").onclick = (e) => {
   if (e.target.id === "settings-overlay") document.getElementById("settings-overlay").style.display = "none";
 };
 
-document.querySelectorAll("#settings-overlay .set-group").forEach(group => {
+settingsGroups.forEach(group => {
   group.addEventListener("toggle", () => {
+    if (settingsView === "old") {
+      if (!group.open) group.open = true;
+      return;
+    }
     if (!group.open) return;
-    document.querySelectorAll("#settings-overlay .set-group").forEach(other => {
+    settingsGroups.forEach(other => {
       if (other !== group) other.open = false;
     });
+  });
+});
+
+document.querySelectorAll("#settings-overlay .set-group-head").forEach(head => {
+  head.addEventListener("click", (e) => {
+    if (settingsView === "old") e.preventDefault();
   });
 });
 

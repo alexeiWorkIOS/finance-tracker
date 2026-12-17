@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon-180.png?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261217m">
+  <link rel="stylesheet" href="./styles/app.css?v=20261217n">
 </head>
 <body>
   <div class="ny-deco" aria-hidden="true">
@@ -1107,6 +1107,14 @@
         <button class="close-btn" id="settings-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
       </div>
 
+      <div class="settings-view">
+        <span class="settings-view-title">Меню настроек</span>
+        <div class="seg" id="settings-view-seg" role="group" aria-label="Вид меню настроек">
+          <button class="seg-btn" type="button" data-settings-view="compact" aria-pressed="true">Компактное</button>
+          <button class="seg-btn" type="button" data-settings-view="old" aria-pressed="false">Старое</button>
+        </div>
+      </div>
+
       <details class="set-group" open>
         <summary class="set-group-head">
           <span class="set-group-ico" data-icon="palette" data-icon-size="17"></span>
@@ -1465,6 +1473,7 @@
       </details>
 
       <div class="settings-footer">
+        <div class="settings-footer-label">Данные</div>
         <button class="set-export" id="export-btn"><span class="ico-wrap" data-icon="download" data-icon-size="16"></span>Экспорт операций в CSV</button>
         <div id="settings-info">MyCash · PWA</div>
       </div>
@@ -1709,7 +1718,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261217m"></script>
+  <script type="module" src="./src/main.js?v=20261217n"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

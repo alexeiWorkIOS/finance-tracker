@@ -778,16 +778,77 @@
     .settings-sheet .switch .track::before { width: 18px; height: 18px; }
     .settings-sheet .switch input:checked + .track::before { transform: translateX(18px); }
     .settings-footer { margin-top: 10px; }
+    .settings-footer-label { display: none; }
     .set-export { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--soft); color: var(--text); font: inherit; font-size: calc(13px * var(--fs, 1)); font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .set-export:active { transform: translateY(1px); }
     .set-export .ico-wrap { margin-right: 0; color: var(--muted); }
     .settings-sheet #settings-info { margin-top: 10px; text-align: center; color: var(--muted); font-size: calc(11px * var(--fs, 1)); }
+    .settings-view { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 10px; margin: 0 0 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--soft); }
+    .settings-view-title { flex: 1 1 90px; min-width: 0; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; line-height: 1.25; }
+    .settings-view .seg { flex: 1 1 150px; max-width: 190px; gap: 5px; }
+    .settings-view .seg-btn { padding: 7px 8px; border-width: 1.5px; border-radius: var(--r-sm); background: var(--field); font-size: calc(11.5px * var(--fs, 1)); line-height: 1.15; white-space: nowrap; }
 
     /* Удаление аккаунта */
     .set-group-danger { border-color: rgba(220, 38, 38, .3); }
     .set-group-danger .set-group-ico { color: var(--red); }
     .set-group-danger[open] .set-group-ico { background: rgba(220, 38, 38, .12); color: var(--red); }
     .danger-note { font-size: calc(11.5px * var(--fs, 1)); line-height: 1.45; color: var(--muted); }
+
+    /* Старое меню настроек: плоский список без групп */
+    .settings-sheet.settings-old { max-width: 480px; padding: 16px; }
+    .settings-sheet.settings-old .settings-head { position: static; z-index: auto; margin: 0 0 12px; padding: 0; background: transparent; border-bottom: none; }
+    .settings-sheet.settings-old .settings-head-title { font-size: calc(16px * var(--fs, 1)); font-weight: 700; }
+    .settings-sheet.settings-old .settings-head-ico { display: none; }
+    .settings-sheet.settings-old .settings-view { margin: 0 0 12px; padding: 0; border: none; border-radius: 0; background: transparent; }
+    .settings-sheet.settings-old .settings-view-title { color: var(--muted); font-size: calc(12px * var(--fs, 1)); font-weight: 700; }
+    .settings-sheet.settings-old .settings-view .seg { gap: 8px; }
+    .settings-sheet.settings-old .settings-view .seg-btn { padding: 9px 6px; border-width: 2px; border-radius: 10px; font-size: calc(12px * var(--fs, 1)); }
+    .settings-sheet.settings-old .set-group { margin: 0; border: none; border-radius: 0; background: transparent; overflow: visible; }
+    .settings-sheet.settings-old .set-group[open] { background: transparent; }
+    .settings-sheet.settings-old .set-group-head { display: flex; align-items: center; margin: 18px 0 8px; padding: 0; border: none; background: none; color: var(--text); font-size: calc(14px * var(--fs, 1)); font-weight: 800; cursor: default; pointer-events: none; }
+    .settings-sheet.settings-old details.set-group:first-of-type .set-group-head { margin-top: 14px; }
+    .settings-sheet.settings-old .set-group-head:focus-visible { outline: none; }
+    .settings-sheet.settings-old .set-group-ico,
+    .settings-sheet.settings-old .set-group-value,
+    .settings-sheet.settings-old .set-chev { display: none; }
+    .settings-sheet.settings-old .set-group[open] .set-group-head { border-bottom: none; }
+    .settings-sheet.settings-old .set-group-danger .set-group-head { color: var(--red); }
+    .settings-sheet.settings-old .set-body { padding: 0; }
+    .settings-sheet.settings-old .set-sub { margin: 14px 0 6px; color: var(--muted); font-size: calc(12px * var(--fs, 1)); font-weight: 700; letter-spacing: normal; text-transform: none; line-height: 1.35; }
+    .settings-sheet.settings-old .set-sub:first-child { margin-top: 0; }
+    .settings-sheet.settings-old #theme-seg { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .settings-sheet.settings-old #theme-seg .seg-btn,
+    .settings-sheet.settings-old #theme-seg .seg-btn.theme-new { grid-column: auto; flex-direction: column; justify-content: center; gap: 5px; padding: 9px 4px; overflow: hidden; white-space: normal; font-size: calc(11.5px * var(--fs, 1)); line-height: 1.15; text-align: center; }
+    .settings-sheet.settings-old .theme-swatch { width: 26px; height: 26px; border-radius: var(--r-xs); }
+    .settings-sheet.settings-old .theme-swatch::after { right: -4px; bottom: -4px; width: 14px; height: 14px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6); }
+    .settings-sheet.settings-old #gender-seg,
+    .settings-sheet.settings-old #currency-seg { gap: 8px; }
+    .settings-sheet.settings-old #gender-seg .seg-btn,
+    .settings-sheet.settings-old #currency-seg .seg-btn { padding: 10px 6px; border-width: 2px; border-radius: 10px; font-size: calc(14px * var(--fs, 1)); }
+    .settings-sheet.settings-old .seg.seg-3 { gap: 8px; }
+    .settings-sheet.settings-old .seg.seg-3 .seg-btn { padding: 7px 4px; border-width: 2px; border-radius: 10px; font-size: calc(12px * var(--fs, 1)); }
+    .settings-sheet.settings-old .shirts-seg { gap: 8px; }
+    .settings-sheet.settings-old .shirts-seg .seg-btn { border-width: 2px; border-radius: 10px; }
+    .settings-sheet.settings-old .notif-box { padding: 2px 12px; border: none; border-radius: var(--r-md); background: var(--soft); }
+    .settings-sheet.settings-old .notif-row { padding: 11px 0; }
+    .settings-sheet.settings-old .notif-row-title { font-size: calc(13.5px * var(--fs, 1)); }
+    .settings-sheet.settings-old .notif-row-sub { margin-top: 1px; font-size: calc(11.5px * var(--fs, 1)); line-height: normal; }
+    .settings-sheet.settings-old .notif-row input[type="time"],
+    .settings-sheet.settings-old .notif-row select { padding: 8px 10px; border-radius: 10px; font-size: calc(14px * var(--fs, 1)); }
+    .settings-sheet.settings-old .notif-status { padding: 0 0 11px; font-size: calc(11.5px * var(--fs, 1)); line-height: 1.45; }
+    .settings-sheet.settings-old .sync-hint { margin-top: 8px; font-size: calc(12px * var(--fs, 1)); line-height: 1.45; }
+    .settings-sheet.settings-old .sync-box { padding: 10px 12px; border-radius: 12px; background: var(--soft); }
+    .settings-sheet.settings-old .sync-code { color: var(--accent); font-size: calc(22px * var(--fs, 1)); }
+    .settings-sheet.settings-old .sec-btn { margin-top: 8px; padding: 10px; border-radius: 10px; font-size: calc(13.5px * var(--fs, 1)); }
+    .settings-sheet.settings-old .sec-btn.danger-btn { font-size: calc(13.5px * var(--fs, 1)); }
+    .settings-sheet.settings-old #sync-code-input { margin-top: 10px; padding: 10px 12px; border-radius: 10px; }
+    .settings-sheet.settings-old .switch { width: 46px; height: 26px; }
+    .settings-sheet.settings-old .switch .track::before { width: 20px; height: 20px; }
+    .settings-sheet.settings-old .switch input:checked + .track::before { transform: translateX(20px); }
+    .settings-sheet.settings-old .settings-footer { margin-top: 14px; }
+    .settings-sheet.settings-old .settings-footer-label { display: block; margin: 0 0 6px; color: var(--muted); font-size: calc(12px * var(--fs, 1)); font-weight: 700; line-height: 1.35; }
+    .settings-sheet.settings-old .set-export { padding: 10px; border-radius: 10px; font-size: calc(13.5px * var(--fs, 1)); }
+    .settings-sheet.settings-old #settings-info { margin-top: 12px; font-size: calc(12px * var(--fs, 1)); }
     button.danger-btn, .settings-sheet button.sec-btn.danger-btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 10px; margin-top: 8px; border: none; border-radius: var(--r-sm); background: var(--red); color: var(--on-red); font: inherit; font-size: calc(13px * var(--fs, 1)); font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     button.danger-btn { padding: 12px; margin-top: 14px; font-size: calc(14px * var(--fs, 1)); }
     button.danger-btn:active { transform: translateY(1px); }
