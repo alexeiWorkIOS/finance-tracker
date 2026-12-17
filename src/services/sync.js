@@ -7,6 +7,7 @@ import { DEFAULT_CATS } from "../config/constants.js";
 import { arrayRemove, arrayUnion, collection, db, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch } from "../config/firebase.js";
 import { subscribeData } from "./data.js";
 import { state } from "../state/store.js";
+import { updateChatUI } from "../ui/chat.js";
 
 export function updateSyncUI() {
   const active = !!state.syncCode;
@@ -15,6 +16,7 @@ export function updateSyncUI() {
   if (active) document.getElementById("sync-code-label").textContent = state.syncCode;
   const tag = document.getElementById("menu-sync-tag");
   if (tag) tag.style.display = active ? "inline-flex" : "none";
+  updateChatUI();
 }
 
 export function makeSyncCode() {

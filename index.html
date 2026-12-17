@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261217v">
+  <link rel="stylesheet" href="./styles/app.css?v=20261217x">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -39,6 +39,7 @@
       </div>
       <div class="top-actions">
         <button class="header-icon-btn admin-shield" id="admin-shield-btn" aria-label="Админ-панель" title="Админ-панель" style="display:none;"><span data-icon="shield" data-icon-size="16"></span></button>
+        <button class="header-icon-btn" id="chat-btn" aria-label="Чат участников" title="Чат участников" style="display:none;"><span data-icon="message-circle" data-icon-size="16"></span></button>
         <button class="header-icon-btn" id="profile-btn" aria-label="Профиль" title="Профиль"><span data-icon="user" data-icon-size="16"></span></button>
         <button class="header-icon-btn" id="hide-amounts-btn" aria-label="Скрыть суммы" title="Скрыть суммы"><span data-icon="eye" data-icon-size="16"></span></button>
         <button class="header-icon-btn" id="notify-bell-btn" aria-label="Уведомления" title="Уведомления"><span data-icon="bell" data-icon-size="16"></span></button>
@@ -1091,6 +1092,25 @@
     </div>
   </div>
 
+  <div id="chat-overlay" class="overlay" style="display:none;">
+    <div class="sheet chat-sheet" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+      <div class="sheet-head chat-head">
+        <div class="settings-head-title" id="chat-title">
+          <span class="settings-head-ico" data-icon="message-circle" data-icon-size="18"></span>
+          <span>Чат</span>
+          <span class="chat-code" id="chat-code-label"></span>
+        </div>
+        <button class="close-btn" id="chat-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="chat-list" id="chat-list"></div>
+      <div class="chat-empty" id="chat-empty">Сообщений пока нет. Напишите первым.</div>
+      <form class="chat-form" id="chat-form" autocomplete="off">
+        <input type="text" id="chat-input" placeholder="Сообщение…" autocomplete="off" maxlength="1000" aria-label="Сообщение">
+        <button class="chat-send" type="submit" aria-label="Отправить"><span data-icon="send" data-icon-size="17"></span></button>
+      </form>
+    </div>
+  </div>
+
   <div id="settings-overlay" class="overlay" style="display:none;">
     <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="sheet-head settings-head">
@@ -1218,12 +1238,6 @@
           <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
         </summary>
         <div class="set-body">
-          <div class="set-sub">Размер интерфейса</div>
-          <div class="seg seg-3" id="ui-size-seg">
-            <button class="seg-btn" type="button" data-ui-size="compact">Компактный</button>
-            <button class="seg-btn" type="button" data-ui-size="normal">Обычный</button>
-            <button class="seg-btn" type="button" data-ui-size="large">Крупный</button>
-          </div>
           <div class="set-sub">Размер шрифта</div>
           <div class="seg seg-3" id="font-size-seg">
             <button class="seg-btn" type="button" data-fs-size="small"><span class="fs-aa">Aa</span>Мелкий</button>
@@ -1234,7 +1248,7 @@
             <b>Общий баланс: 128 450 ₽</b>
             <span>Так будет выглядеть текст в приложении.</span>
           </div>
-          <div class="sync-hint">Размер интерфейса меняет отступы, кнопки и карточки. Размер шрифта меняет только текст. Настройка сохраняется на устройстве.</div>
+          <div class="sync-hint">Размер шрифта меняет только текст. Настройка сохраняется на устройстве.</div>
         </div>
       </details>
 

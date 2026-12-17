@@ -26,6 +26,7 @@ import "./ui/overlays.js";
 import "./ui/stash.js";
 import "./ui/deleteAccount.js";
 import "./ui/syncSettings.js";
+import "./ui/chat.js";
 import "./utils/csv.js";
 import "./utils/backup.js";
 import "./ui/settings.js";
