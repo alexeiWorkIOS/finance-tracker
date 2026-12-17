@@ -3099,3 +3099,25 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body[data-theme="glass"] .admin-activity.act-warn .admin-activity-head b { color: #fde68a; }
     body[data-theme="glass"] .admin-activity.act-high .admin-activity-head b { color: #6ee7b7; }
 
+
+/* ===== sakura shirt: petals on blocks (dopolnenie) ===== */
+body[data-shirt="sakura"] #app-view .card,
+body[data-shirt="sakura"] #app-view .tabs,
+body[data-shirt="sakura"] #app-view .balance-card { position: relative; }
+
+body[data-shirt="sakura"] #app-view .card::before,
+body[data-shirt="sakura"] #app-view .tabs::before,
+body[data-shirt="sakura"] #app-view .balance-card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -4px; height: 30px; pointer-events: none; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q15 6 30 18 T60 12 T90 18 T120 8 L120 0 L0 0 Z' fill='%23fbcfe8'/%3E%3Ccircle cx='18' cy='12' r='2.6' fill='%23ec4899'/%3E%3Ccircle cx='42' cy='8' r='2' fill='%23f9a8d4'/%3E%3Ccircle cx='66' cy='14' r='2.4' fill='%23ec4899'/%3E%3Ccircle cx='90' cy='9' r='2' fill='%23f9a8d4'/%3E%3Ccircle cx='108' cy='13' r='2.2' fill='%23ec4899'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  border-radius: 14px 14px 0 0;
+}
+body[data-shirt="sakura"] #app-view .balance-card::before { top: 0; height: 28px; }
+
+
+body[data-shirt="sakura"] #app-view .card,
+body[data-shirt="sakura"] #app-view .tabs,
+body[data-shirt="sakura"] #app-view .balance-card {
+  background-image: radial-gradient(circle at 15% 25%, rgba(236,72,153,.06) 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 65%, rgba(249,168,212,.08) 0 1.5px, transparent 2.5px);
+}
