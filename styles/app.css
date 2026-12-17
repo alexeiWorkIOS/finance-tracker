@@ -285,6 +285,13 @@
       animation: betaSweep 5s ease-in-out infinite;
     }
     body[data-theme="dark"] .brand-beta::after { background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%); }
+    .brand-pro {
+      display: inline-block; vertical-align: super; margin-left: 1px;
+      font-size: calc(11px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.2px; line-height: 1;
+      color: var(--brand); -webkit-text-fill-color: var(--brand);
+      filter: drop-shadow(0 1px 3px rgba(4,120,87,0.25));
+    }
+    body[data-theme="dark"] .brand-pro { color: #34d399; -webkit-text-fill-color: #34d399; }
     .brand-snow { position: absolute; inset: -18px -12px -10px; z-index: 0; overflow: hidden; pointer-events: none; }
     .brand-snow i { position: absolute; top: -6px; width: 3px; height: 3px; border-radius: 50%; background: var(--snow); opacity: 0; animation: snowFall 5s linear infinite; }
     .brand-snow i:nth-child(1) { left: 4%; width: 3px; height: 3px; animation-delay: 0s; animation-duration: 4.6s; }
