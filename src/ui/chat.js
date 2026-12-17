@@ -6,7 +6,11 @@ import { state } from "../state/store.js";
 
 let unsubChat = null;
 let chatOpen = false;
-let chatCode = "";
+let inboxCode = "";
+let lastUiCode = "";
+let lastDocs = [];
+let unreadCount = 0;
+let lastRead = 0;
 let sending = false;
 
 const AV_COLORS = ["#2563eb", "#db2777", "#059669", "#d97706", "#7c3aed", "#0891b2"];
@@ -43,8 +47,44 @@ function dayLabel(ts) {
   return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
 }
 
-function stopChatListener() {
-  if (unsubChat) { unsubChat(); unsubChat = null; }
+function readKey(uid, code) {
+  return "chatRead:" + uid + ":" + code;
+}
+
+function loadLastRead(uid, code) {
+  const saved = Number(localStorage.getItem(readKey(uid, code)));
+  if (saved > 0) return saved;
+  const now = Date.now();
+  localStorage.setItem(readKey(uid, code), String(now));
+  return now;
+}
+
+function markRead() {
+  const uid = state.currentUser ? state.currentUser.uid : "";
+  if (!uid || !inboxCode) return;
+  lastRead = Math.max(lastRead || 0, Date.now());
+  localStorage.setItem(readKey(uid, inboxCode), String(lastRead));
+  if (unreadCount !== 0) {
+    unreadCount = 0;
+    updateBadge();
+  }
+}
+
+function updateBadge() {
+  const btn = document.getElementById("chat-btn");
+  if (!btn) return;
+  if (unreadCount > 0) {
+    btn.classList.add("has-count");
+    btn.dataset.count = unreadCount > 99 ? "99+" : String(unreadCount);
+  } else {
+    btn.classList.remove("has-count");
+    btn.removeAttribute("data-count");
+  }
+}
+
+function countUnread(docs) {
+  const myUid = state.currentUser ? state.currentUser.uid : "";
+  return docs.filter(m => m.uid !== myUid && Number(m.createdAt || 0) > lastRead).length;
 }
 
 function renderMessages(docs) {
@@ -52,7 +92,7 @@ function renderMessages(docs) {
   const empty = document.getElementById("chat-empty");
   if (!list) return;
   list.innerHTML = "";
-  if (empty) empty.style.display = docs.length ? "none" : "block";
+  if (empty) empty.style.display = docs.length ? "none" : "flex";
   const myUid = state.currentUser ? state.currentUser.uid : "";
   let lastDay = "";
   docs.forEach(m => {
@@ -96,26 +136,39 @@ function renderMessages(docs) {
   list.scrollTop = list.scrollHeight;
 }
 
+function stopChatListener() {
+  if (unsubChat) { unsubChat(); unsubChat = null; }
+}
+
 function subscribeChat(code) {
   stopChatListener();
-  chatCode = code;
+  inboxCode = code;
+  lastDocs = [];
+  const uid = state.currentUser ? state.currentUser.uid : "";
+  if (uid) lastRead = loadLastRead(uid, code);
   const empty = document.getElementById("chat-empty");
-  if (empty) { empty.textContent = "Загружаем сообщения…"; empty.style.display = "block"; }
+  if (empty) { empty.textContent = "Загружаем сообщения…"; empty.style.display = "flex"; }
   const list = document.getElementById("chat-list");
   if (list) list.innerHTML = "";
   const ref = collection(db, "spaces", code, "messages");
   unsubChat = onSnapshot(
     query(ref, orderBy("createdAt", "asc"), limit(200)),
     snap => {
-      if (!chatOpen || chatCode !== code) return;
-      const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      const emptyEl = document.getElementById("chat-empty");
-      if (emptyEl) emptyEl.textContent = "Сообщений пока нет. Напишите первым.";
-      renderMessages(docs);
+      if (inboxCode !== code) return;
+      lastDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (chatOpen && state.syncCode === code) {
+        const emptyEl = document.getElementById("chat-empty");
+        if (emptyEl) emptyEl.textContent = "Сообщений пока нет. Напишите первым.";
+        renderMessages(lastDocs);
+        markRead();
+      } else {
+        unreadCount = countUnread(lastDocs);
+        updateBadge();
+      }
     },
     err => {
       const emptyEl = document.getElementById("chat-empty");
-      if (emptyEl) { emptyEl.textContent = "Не удалось загрузить чат: " + err.message; emptyEl.style.display = "block"; }
+      if (emptyEl) { emptyEl.textContent = "Не удалось загрузить чат: " + err.message; emptyEl.style.display = "flex"; }
     }
   );
 }
@@ -129,7 +182,13 @@ function openChat() {
   if (label) label.textContent = "Код " + state.syncCode;
   overlay.style.display = "flex";
   document.body.classList.add("sheet-open");
-  subscribeChat(state.syncCode);
+  if (inboxCode !== state.syncCode) subscribeChat(state.syncCode);
+  if (lastDocs.length) {
+    const empty = document.getElementById("chat-empty");
+    if (empty) empty.style.display = "none";
+    renderMessages(lastDocs);
+  }
+  markRead();
   const input = document.getElementById("chat-input");
   if (input && typeof window.hydrateIcons === "function") window.hydrateIcons(overlay);
   requestAnimationFrame(() => { if (input) input.focus(); });
@@ -138,7 +197,7 @@ function openChat() {
 function closeChat() {
   if (!chatOpen) return;
   chatOpen = false;
-  stopChatListener();
+  markRead();
   const overlay = document.getElementById("chat-overlay");
   if (overlay) overlay.style.display = "none";
   document.body.classList.remove("sheet-open");
@@ -148,7 +207,20 @@ export function updateChatUI() {
   const btn = document.getElementById("chat-btn");
   const active = !!(state.syncCode && state.currentUser);
   if (btn) btn.style.display = active ? "flex" : "none";
-  if (!active && chatOpen) closeChat();
+  if (!active) {
+    if (chatOpen) closeChat();
+    stopChatListener();
+    inboxCode = "";
+    lastUiCode = "";
+    lastDocs = [];
+    unreadCount = 0;
+    updateBadge();
+    return;
+  }
+  if (inboxCode !== state.syncCode) {
+    subscribeChat(state.syncCode);
+  }
+  lastUiCode = state.syncCode;
 }
 
 async function sendMessage() {

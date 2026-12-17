@@ -22,6 +22,9 @@ const ADMIN_REPLY_NAME = "Администратор MyCash";
 /* Окно проверки сообщений об ошибках: не отправляем push по старым записям. */
 const SUGGESTION_WINDOW_MS = 6 * 60 * 60 * 1000;
 
+/* Окно проверки сообщений чата: старые сообщения без pushSentAt не трогаем. */
+const CHAT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 function initDb() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!raw) throw new Error("FIREBASE_SERVICE_ACCOUNT не задан");
@@ -598,6 +601,78 @@ async function sendSuggestionPushes(db) {
   return failed;
 }
 
+/* ===== Сообщения общего чата ===== */
+
+/* Push участнику чата: отправляем по всем токенам, даже если напоминания выключены. */
+async function sendChatToUser(db, uid, title, body, tag) {
+  const result = { sent: false, failed: 0 };
+  const ref = db.collection("notificationSubscriptions").doc(uid);
+  try {
+    const snap = await ref.get();
+    if (!snap.exists) return result;
+    const data = snap.data() || {};
+    const tokens = tokensOf(data);
+    if (!tokens.length) return result;
+    const dead = [];
+    for (const token of tokens) {
+      try {
+        await sendPush(token, title, body, tag);
+        result.sent = true;
+      } catch (e) {
+        result.failed++;
+        console.error("chat push failed for " + uid, e);
+        if (isDeadToken(e)) dead.push(token);
+      }
+    }
+    const patch = deadTokensPatch(dead, data.token);
+    if (patch) await ref.set(patch, { merge: true });
+  } catch (e) {
+    result.failed++;
+    console.error("chat push failed for " + uid, e);
+  }
+  return result;
+}
+
+async function sendChatPushes(db) {
+  const cutoff = Date.now() - CHAT_WINDOW_MS;
+  let sent = 0;
+  let failed = 0;
+  const spacesSnap = await db.collection("spaces").get();
+  for (const spaceSnap of spacesSnap.docs) {
+    const space = spaceSnap.data() || {};
+    const members = Array.isArray(space.members) ? space.members : [];
+    if (!members.length) continue;
+    const code = spaceSnap.id;
+    let msgsSnap;
+    try {
+      msgsSnap = await spaceSnap.ref.collection("messages").where("createdAt", ">", cutoff).get();
+    } catch (e) {
+      console.error("chat messages load failed for " + code, e);
+      failed++;
+      continue;
+    }
+    for (const msgSnap of msgsSnap.docs) {
+      const m = msgSnap.data() || {};
+      if (m.pushSentAt) continue;
+      const targets = members.filter(uid => uid && uid !== m.uid);
+      const title = m.name || "Участник";
+      const body = shortenText(m.text, 120);
+      for (const uid of targets) {
+        const res = await sendChatToUser(db, uid, title, body, "chat-" + code);
+        if (res.sent) sent++;
+        failed += res.failed;
+      }
+      try {
+        await msgSnap.ref.set({ pushSentAt: Date.now() }, { merge: true });
+      } catch (e) {
+        console.error("chat push mark failed for " + code + "/" + msgSnap.id, e);
+      }
+    }
+  }
+  console.log("chat: отправлено " + sent + ", ошибок " + failed);
+  return failed;
+}
+
 async function main() {
   const mode = process.argv[2] || "all";
   const db = initDb();
@@ -605,6 +680,7 @@ async function main() {
 
   if (mode === "reminders" || mode === "all") failed += await sendReminders(db);
   if (mode === "suggestions" || mode === "all") failed += await sendSuggestionPushes(db);
+  if (mode === "chat" || mode === "all") failed += await sendChatPushes(db);
 
   if (failed) process.exitCode = 1;
 }
