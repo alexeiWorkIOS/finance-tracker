@@ -64,23 +64,26 @@ function compressImage(file) {
 
 /* ===== Разбор текста чека ===== */
 
-const SKIP_LINE = /^(итог|всего|сумма|к оплате|оплата|налич|карта|сдача|получено|ндс|скидка|округл|фн|фд|фп|рн|ккт|кассир|чек|офд|сайт|тел|дата|время|сно|приход|расход|терминал|эквайринг|банк|авторизация|место расчетов|пользователь|приложение|смена|документ|номер|касса|счет|#|итого|безналич|эл\.|предоплат|постоплат)/i;
+const SKIP_LINE = /^(итог|всего|сумма|к оплате|оплата|налич|карта|сдача|получено|ндс|скидка|округл|фн|фд|фп|рн|ккт|кассир|чек|офд|сайт|тел|дата|время|сно|приход|расход|терминал|эквайринг|банк|авторизация|место расчетов|пользователь|приложение|смена|документ|номер|касса|счет|#|итого|безналич|эл\.|предоплат|постоплат|наименование|товар\s+цена|кол-во|количество|цена\s+сумма)/i;
 const SERVICE_LINE = /(ООО|ИП\s|ИНН|КПП|ФНС|ОФД|КАССОВЫЙ ЧЕК|ЧЕК\s*№|САЙТ|ТЕЛЕФОН|СПАСИБО|ПРИХОД|РАСХОД)/i;
-const HAS_LETTER = /[A-Za-zА-Яа-яЁё]/;
-const PRICE_RE = /^(\d{1,3}(?:[\s\u00A0]\d{3})*|\d+)[.,](\d{2})$/;
+const NUM = "\\d+(?:[\\s\\u00A0]\\d{3})*[.,]\\d{2}";
+const CURRENCY_TAIL = "\\s*(?:₽|руб\\.?|byn)?";
+const QTY_PRICE_RE = new RegExp("(\\d+(?:[.,]\\d+)?)\\s*[xхX×*]\\s*(" + NUM + ")(?:\\s*=\\s*(" + NUM + "))?" + CURRENCY_TAIL + "\\s*$", "i");
+const EQ_PRICE_RE = new RegExp("=\\s*(" + NUM + ")" + CURRENCY_TAIL + "\\s*$", "i");
+const END_PRICE_RE = new RegExp("(" + NUM + ")" + CURRENCY_TAIL + "\\s*$", "i");
+const NUM_RE = new RegExp(NUM, "gi");
+const PURE_NUM_RE = /^[\d\s.,xхX×*=₽/\\-]+$/i;
+
+function hasName(s) {
+  return /[A-Za-zА-Яа-яЁё]/.test(String(s || "").replace(/[xхX×*]/g, ""));
+}
 
 function cleanName(raw) {
   let s = String(raw || "").replace(/[|_=*]+/g, " ").replace(/\s+/g, " ").trim();
   s = s.replace(/^\d{1,3}[.)]\s*/, "").replace(/^[-•·]\s*/, "");
+  s = s.replace(/^\d{1,3}\s+(?=[A-Za-zА-Яа-яЁё])/, "");
+  s = s.replace(/[=\s]+$/, "").replace(/\s+[xхX×]\s*$/i, "").trim();
   return s.slice(0, 80).trim();
-}
-
-function priceOf(line) {
-  const eq = line.match(/=\s*(\d{1,3}(?:[\s\u00A0]\d{3})*[.,]\d{2})\s*(?:₽|руб\.?)?\s*$/i);
-  if (eq) return toNum(eq[1]);
-  const last = line.match(/(\d{1,3}(?:[\s\u00A0]\d{3})*[.,]\d{2})\s*(?:₽|руб\.?)?\s*$/i);
-  if (last) return toNum(last[1]);
-  return null;
 }
 
 export function parseReceiptText(text) {
@@ -93,9 +96,17 @@ export function parseReceiptText(text) {
   let itemsOut = [];
   let pendingName = "";
 
+  const pushItem = (name, price) => {
+    name = cleanName(name);
+    if (!name || !hasName(name)) return false;
+    if (!(price > 0 && price < 10000000)) return false;
+    itemsOut.push({ name, price: round2(price) });
+    return true;
+  };
+
   for (const line of lines) {
     if (/(итог|всего|к оплате|сумма|итого)/i.test(line)) {
-      const nums = line.match(/\d{1,3}(?:[\s\u00A0]\d{3})*[.,]\d{2}/g);
+      const nums = line.match(NUM_RE);
       if (nums && nums.length) {
         const v = toNum(nums[nums.length - 1]);
         if (v > 0) total = Math.max(total, v);
@@ -109,40 +120,54 @@ export function parseReceiptText(text) {
       continue;
     }
 
-    const price = priceOf(line);
-    if (price != null) {
-      let name = line;
-      const priceMatch = line.match(/(\d{1,3}(?:[\s\u00A0]\d{3})*[.,]\d{2})\s*(?:₽|руб\.?)?\s*$/i);
-      if (priceMatch) name = line.slice(0, line.length - priceMatch[0].length);
-      name = name.replace(/[=\s]+$/, "");
-      if (/[xхX×*]\s*\d/.test(name)) {
-        name = name.replace(/[xхX×*]\s*\d+(?:[.,]\d+)?\s*$/, "");
-        name = name.replace(/\s\d+(?:[.,]\d+)?\s*$/, "");
-      }
-      name = cleanName(name);
-      if (!name && pendingName) name = pendingName;
-      if (!name || !HAS_LETTER.test(name)) { pendingName = ""; continue; }
-      if (price > 0 && price < 10000000) itemsOut.push({ name, price: round2(price) });
-      pendingName = "";
+    // Строка с количеством и ценой: «2 x 23.00 =46.00» или «Колбаса 1.000 x 23.00».
+    const qty = line.match(QTY_PRICE_RE);
+    if (qty) {
+      const prefix = cleanName(line.slice(0, qty.index));
+      const name = hasName(prefix) ? prefix : pendingName;
+      const count = toNum(qty[1]) || 1;
+      const unit = toNum(qty[2]);
+      const price = qty[3] != null ? toNum(qty[3]) : unit * count;
+      if (hasName(name) && pushItem(name, price)) pendingName = "";
       continue;
     }
 
-    if (PRICE_RE.test(line)) {
-      const p = toNum(line);
-      if (pendingName && p > 0 && p < 10000000) {
-        itemsOut.push({ name: pendingName, price: round2(p) });
+    // Строка с итогом позиции: «=23.00».
+    const eq = line.match(EQ_PRICE_RE);
+    if (eq) {
+      const prefix = cleanName(line.slice(0, eq.index));
+      const price = toNum(eq[1]);
+      if (hasName(prefix) && !PURE_NUM_RE.test(prefix)) {
+        if (pushItem(prefix, price)) pendingName = "";
+      } else if (pendingName) {
+        if (pushItem(pendingName, price)) pendingName = "";
       }
-      pendingName = "";
       continue;
     }
 
-    if (HAS_LETTER.test(line) && line.length >= 3 && line.length <= 80) {
+    // Цена в конце строки: «Колбаса 23,00» или отдельная строка «23,00».
+    const end = line.match(END_PRICE_RE);
+    if (end) {
+      const prefix = cleanName(line.slice(0, end.index));
+      const price = toNum(end[1]);
+      if (hasName(prefix) && !PURE_NUM_RE.test(prefix)) {
+        if (pushItem(prefix, price)) pendingName = "";
+      } else if (pendingName) {
+        if (pushItem(pendingName, price)) pendingName = "";
+      }
+      continue;
+    }
+
+    // Числа без названия (номер позиции, вес) не сбрасывают ожидание названия.
+    if (PURE_NUM_RE.test(line)) continue;
+
+    if (hasName(line) && line.length >= 2 && line.length <= 90) {
       const candidate = cleanName(line);
       if (candidate && !/\d{2}[./]\d{2}[./]\d{2,4}/.test(line)) pendingName = candidate;
     }
   }
 
-  itemsOut = itemsOut.slice(0, 80);
+  itemsOut = itemsOut.slice(0, 120);
   if (!itemsOut.length && total > 0) {
     itemsOut.push({ name: "Покупка по чеку", price: round2(total) });
   }
@@ -460,10 +485,11 @@ async function saveReceipt() {
     let total = 0;
     for (const g of groups.values()) {
       const cat = g.cat;
-      const noteText = "Чек: " + g.names.join(", ");
+      const noteItems = g.items.map(x => x.name + " — " + x.price.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + currency);
+      const noteText = "Чек: " + noteItems.join(", ");
       await addDoc(getCol(), {
         account, type, amount: g.total, currency,
-        note: noteText.length > 220 ? noteText.slice(0, 219) + "…" : noteText,
+        note: noteText.length > 500 ? noteText.slice(0, 499) + "…" : noteText,
         createdAt: Date.now() + idx++,
         category: cat ? cat.name : "Другое",
         categoryId: cat ? cat.id : null,
