@@ -131,7 +131,11 @@ export function applyCustomTheme() {
     "--brand-2": mixHex(accent, "#ffffff", dark ? 0.45 : 0.35),
     "--green": customTheme.green,
     "--red": customTheme.red,
-    "--on-accent": isDarkHex(customTheme.btn) ? "#ffffff" : "#111827"
+    "--on-accent": isDarkHex(customTheme.btn) ? "#ffffff" : "#111827",
+    "--on-brand": isDarkHex(accent) ? "#ffffff" : "#111827",
+    "--on-btn": isDarkHex(customTheme.btn) ? "#ffffff" : "#111827",
+    "--on-green": isDarkHex(customTheme.green) ? "#ffffff" : "#111827",
+    "--on-red": isDarkHex(customTheme.red) ? "#ffffff" : "#111827"
   };
   let style = document.getElementById("custom-theme-style");
   if (!style) {
