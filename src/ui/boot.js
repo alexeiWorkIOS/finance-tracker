@@ -10,6 +10,11 @@ import { startUtilityReminderTimer } from "./notifications.js";
 import { subscribeUsersCount } from "./profileStats.js";
 import { applyShirt, applyTheme, setCurrency, setGender, syncCustomInputs, updateCustomSwatch } from "./theme.js";
 import { renderWhatsNew } from "./whatsNew.js";
+import { applyFontSize, applyUiSize } from "./uiScale.js";
+
+applyUiSize(localStorage.getItem("uiSize") || "normal");
+
+applyFontSize(localStorage.getItem("fontSize") || "normal");
 
 applyTheme(localStorage.getItem("theme") || "light");
 

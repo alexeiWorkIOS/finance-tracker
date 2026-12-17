@@ -628,7 +628,7 @@
   <div id="cat-overlay" class="overlay" style="display:none;">
     <div class="sheet">
       <div class="sheet-head">
-        <div style="font-weight:700; font-size:16px;">Категории</div>
+        <div style="font-weight:700; font-size:calc(16px * var(--fs, 1));">Категории</div>
         <button class="close-btn" id="cat-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
       </div>
       <div class="tabs" id="cat-type-tabs">
@@ -1196,6 +1196,34 @@
             </button>
           </div>
           <div class="shirt-hint">Эффекты поверх любой темы — цвета темы не меняются.</div>
+        </div>
+      </details>
+
+      <details class="set-group" id="set-group-size">
+        <summary class="set-group-head">
+          <span class="set-group-ico" data-icon="ruler" data-icon-size="17"></span>
+          <span class="set-group-title">Размер</span>
+          <span class="set-group-value" id="set-size-value"></span>
+          <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
+        </summary>
+        <div class="set-body">
+          <div class="set-sub">Размер интерфейса</div>
+          <div class="seg seg-3" id="ui-size-seg">
+            <button class="seg-btn" type="button" data-ui-size="compact">Компактный</button>
+            <button class="seg-btn" type="button" data-ui-size="normal">Обычный</button>
+            <button class="seg-btn" type="button" data-ui-size="large">Крупный</button>
+          </div>
+          <div class="set-sub">Размер шрифта</div>
+          <div class="seg seg-3" id="font-size-seg">
+            <button class="seg-btn" type="button" data-fs-size="small"><span class="fs-aa">Aa</span>Мелкий</button>
+            <button class="seg-btn" type="button" data-fs-size="normal"><span class="fs-aa">Aa</span>Обычный</button>
+            <button class="seg-btn" type="button" data-fs-size="large"><span class="fs-aa">Aa</span>Крупный</button>
+          </div>
+          <div class="size-preview">
+            <b>Общий баланс: 128 450 ₽</b>
+            <span>Так будет выглядеть текст в приложении.</span>
+          </div>
+          <div class="sync-hint">Размер интерфейса меняет отступы, кнопки и карточки. Размер шрифта меняет только текст. Настройка сохраняется на устройстве.</div>
         </div>
       </details>
 

@@ -143,6 +143,11 @@ export function applyCustomTheme() {
     Object.entries(vars).map(([k, v]) => k + ":" + v).join(";") + "}";
   document.body.classList.toggle("custom-dark", dark);
   updateCustomSwatch();
+  syncPageBg();
+}
+
+function syncPageBg() {
+  document.documentElement.style.background = getComputedStyle(document.body).backgroundColor;
 }
 
 export function applyTheme(t) {
@@ -165,6 +170,7 @@ export function applyTheme(t) {
     if (meta) meta.setAttribute("content", colors[t] || "#2563eb");
   }
   document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.classList.toggle("sel", b.dataset.themeVal === t));
+  syncPageBg();
   updateSettingsSummaries();
 }
 
