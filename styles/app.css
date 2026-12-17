@@ -2406,6 +2406,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
 
     /* ===== Рубашки для тем: эффекты поверх любой темы ===== */
     .settings-sheet .shirts-seg { grid-template-columns: repeat(3, 1fr); }
+    .settings-sheet .shirts-seg .seg-btn:last-child:nth-child(odd) { grid-column: 2; }
     .settings-sheet .shirts-seg .seg-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 9px 4px; font-size: calc(10.5px * var(--fs, 1)); line-height: 1.15; text-align: center; white-space: normal; }
     .shirt-ico { width: 26px; height: 26px; display: block; flex-shrink: 0; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.14)); }
     .shirts-seg .seg-btn.sel .shirt-ico { filter: drop-shadow(0 2px 5px rgba(79, 70, 229, 0.28)); }
@@ -2703,6 +2704,136 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     }
     @media (prefers-reduced-motion: reduce) {
       .shirt-deco .au-leaves, .shirt-deco .oc-bubbles { display: none; }
+    }
+
+    /* ===== Новогодняя рубашка: снег, сугробы на блоках, ёлка, снеговик, подарки ===== */
+    body[data-shirt="newyear"] .shirt-newyear { display: block; }
+    body[data-shirt="newyear"] .ny-snow,
+    body[data-shirt="newyear"] .ny-tree,
+    body[data-shirt="newyear"] .ny-gifts { display: none; }
+
+    body[data-shirt="newyear"] .card,
+    body[data-shirt="newyear"] .tabs { position: relative; }
+    body[data-shirt="newyear"] .card::before,
+    body[data-shirt="newyear"] .tabs::before,
+    body[data-shirt="newyear"] .balance-card::before {
+      content: ""; position: absolute; display: block; left: 0; right: 0; top: -4px; bottom: auto;
+      width: auto; height: 34px; border: 0; border-radius: 0;
+      background: url("data:image/svg+xml,<svg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20420%2044%27%20preserveAspectRatio=%27none%27><defs><linearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27><stop%20offset=%270%27%20stop-color=%27%23ffffff%27/><stop%20offset=%27.6%27%20stop-color=%27%23eaf4ff%27/><stop%20offset=%271%27%20stop-color=%27%23bfe0ff%27/></linearGradient></defs><path%20d=%27M0,24%20Q15,18%2030,29%20Q45,30%2060,19%20Q75,18%2090,29%20Q105,30%20120,19%20Q135,18%20150,29%20Q165,30%20180,19%20Q195,18%20210,29%20Q225,30%20240,19%20Q255,18%20270,29%20Q285,30%20300,19%20Q315,18%20330,29%20Q345,30%20360,19%20Q375,18%20390,29%20Q405,30%20420,19%27%20fill=%27none%27%20stroke=%27%23475569%27%20stroke-width=%271.2%27%20stroke-linecap=%27round%27%20opacity=%27.7%27/><circle%20cx=%270%27%20cy=%2719%27%20r=%273%27%20fill=%27%23ef4444%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.2s%27%20repeatCount=%27indefinite%27%20begin=%270.00s%27/></circle><circle%20cx=%270%27%20cy=%2719%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%2730%27%20cy=%2729%27%20r=%273%27%20fill=%27%23fbbf24%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.5s%27%20repeatCount=%27indefinite%27%20begin=%270.12s%27/></circle><circle%20cx=%2730%27%20cy=%2729%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%2760%27%20cy=%2719%27%20r=%273%27%20fill=%27%2322c55e%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.8s%27%20repeatCount=%27indefinite%27%20begin=%270.24s%27/></circle><circle%20cx=%2760%27%20cy=%2719%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%2790%27%20cy=%2729%27%20r=%273%27%20fill=%27%233b82f6%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.2s%27%20repeatCount=%27indefinite%27%20begin=%270.36s%27/></circle><circle%20cx=%2790%27%20cy=%2729%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27120%27%20cy=%2719%27%20r=%273%27%20fill=%27%23a855f7%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.5s%27%20repeatCount=%27indefinite%27%20begin=%270.48s%27/></circle><circle%20cx=%27120%27%20cy=%2719%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27150%27%20cy=%2729%27%20r=%273%27%20fill=%27%23f97316%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.8s%27%20repeatCount=%27indefinite%27%20begin=%270.60s%27/></circle><circle%20cx=%27150%27%20cy=%2729%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27180%27%20cy=%2719%27%20r=%273%27%20fill=%27%23ef4444%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.2s%27%20repeatCount=%27indefinite%27%20begin=%270.72s%27/></circle><circle%20cx=%27180%27%20cy=%2719%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27210%27%20cy=%2729%27%20r=%273%27%20fill=%27%23fbbf24%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.5s%27%20repeatCount=%27indefinite%27%20begin=%270.84s%27/></circle><circle%20cx=%27210%27%20cy=%2729%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27240%27%20cy=%2719%27%20r=%273%27%20fill=%27%2322c55e%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.8s%27%20repeatCount=%27indefinite%27%20begin=%270.96s%27/></circle><circle%20cx=%27240%27%20cy=%2719%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27270%27%20cy=%2729%27%20r=%273%27%20fill=%27%233b82f6%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.2s%27%20repeatCount=%27indefinite%27%20begin=%271.08s%27/></circle><circle%20cx=%27270%27%20cy=%2729%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27300%27%20cy=%2719%27%20r=%273%27%20fill=%27%23a855f7%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.5s%27%20repeatCount=%27indefinite%27%20begin=%271.20s%27/></circle><circle%20cx=%27300%27%20cy=%2719%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27330%27%20cy=%2729%27%20r=%273%27%20fill=%27%23f97316%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.8s%27%20repeatCount=%27indefinite%27%20begin=%271.32s%27/></circle><circle%20cx=%27330%27%20cy=%2729%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27360%27%20cy=%2719%27%20r=%273%27%20fill=%27%23ef4444%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.2s%27%20repeatCount=%27indefinite%27%20begin=%271.44s%27/></circle><circle%20cx=%27360%27%20cy=%2719%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27390%27%20cy=%2729%27%20r=%273%27%20fill=%27%23fbbf24%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.5s%27%20repeatCount=%27indefinite%27%20begin=%271.56s%27/></circle><circle%20cx=%27390%27%20cy=%2729%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><circle%20cx=%27420%27%20cy=%2719%27%20r=%273%27%20fill=%27%2322c55e%27%20opacity=%27.9%27><animate%20attributeName=%27opacity%27%20values=%27.4;1;.4%27%20dur=%271.8s%27%20repeatCount=%27indefinite%27%20begin=%271.68s%27/></circle><circle%20cx=%27420%27%20cy=%2719%27%20r=%271.1%27%20fill=%27rgba(255,255,255,.8)%27/><path%20d=%27M0,0%20L420,0%20L420,18%20C390,22%20360,16%20330,20%20C300,24%20270,16%20240,20%20C210,24%20180,16%20150,20%20C120,24%2090,16%2060,20%20C30,24%2030,16%200,18%20Z%27%20fill=%27url(%23g)%27%20opacity=%27.88%27/></svg>") center / 100% 100% no-repeat;
+      filter: drop-shadow(0 2px 3px rgba(56, 96, 160, .3));
+      opacity: 1; pointer-events: none; z-index: 2;
+    }
+    body[data-shirt="newyear"] .balance-card::before { top: 0; height: 30px; }
+
+    body[data-shirt="newyear"] .card,
+    body[data-shirt="newyear"] .tabs,
+    body[data-shirt="newyear"] .balance-card {
+      background-image:
+        radial-gradient(circle at 12% 20%, rgba(255,255,255,.9) 0 1.6px, transparent 2.6px),
+        radial-gradient(circle at 38% 68%, rgba(255,255,255,.8) 0 1.2px, transparent 2.2px),
+        radial-gradient(circle at 62% 32%, rgba(255,255,255,.85) 0 1.8px, transparent 3px),
+        radial-gradient(circle at 84% 76%, rgba(255,255,255,.75) 0 1.3px, transparent 2.3px),
+        linear-gradient(180deg, rgba(234,244,255,.45) 0%, rgba(255,255,255,0) 60%);
+      background-blend-mode: screen, screen, screen, screen, normal;
+    }
+    body[data-shirt="newyear"] .tabs::before { top: -3px; height: 28px; }
+    body[data-shirt="newyear"] .card::after,
+    body[data-shirt="newyear"] .tabs::after,
+    body[data-shirt="newyear"] .balance-card::after {
+      content: ""; position: absolute; display: block; left: 0; right: 0; bottom: 0; top: auto;
+      width: auto; height: 10px; border: 0; border-radius: 0 0 14px 14px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 12' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.55' stop-color='%23eef7ff'/%3E%3Cstop offset='1' stop-color='%23c7e3ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 12 L0 8 C14 4 30 8 48 6 C68 3 88 8 110 6 C132 3 154 8 178 6 C202 3 224 8 248 6 C272 3 296 8 320 6 C344 3 366 8 388 6 C402 4 412 5 420 7 L420 12Z' fill='url(%23g)'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+      filter: drop-shadow(0 -1px 2px rgba(96, 165, 250, .28));
+      opacity: .97; pointer-events: none; z-index: 2;
+    }
+    body[data-shirt="newyear"] .balance-card::after { height: 11px; }
+
+    .shirt-newyear .nyx-glow { position: absolute; border-radius: 50%; filter: blur(58px); pointer-events: none; }
+    .shirt-newyear .nyx-glow.g1 { top: -20%; left: -18%; width: 74%; height: 38%; background: radial-gradient(circle, rgba(191, 219, 254, .65), rgba(96, 165, 250, .2) 48%, transparent 70%); opacity: .34; }
+    .shirt-newyear .nyx-glow.g2 { bottom: -22%; right: -22%; width: 78%; height: 40%; background: radial-gradient(circle, rgba(254, 240, 138, .36), rgba(147, 197, 253, .18) 52%, transparent 72%); opacity: .3; }
+
+    .shirt-newyear .nyx-stars i {
+      position: absolute; width: var(--s, 3px); height: var(--s, 3px); border-radius: 50%;
+      background: #fff; box-shadow: 0 0 6px rgba(147, 197, 253, .95), 0 0 2px rgba(59, 130, 246, .65);
+      opacity: .25; animation: nyxTwinkle 3.2s ease-in-out infinite;
+    }
+
+    .shirt-newyear .nyx-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .shirt-newyear .nyx-snow i {
+      position: absolute; top: -34px; width: var(--s, 5px); height: var(--s, 5px);
+      opacity: 0; animation: nyxSnowFall var(--dur, 10s) linear infinite; animation-delay: var(--dl, 0s);
+      will-change: transform, opacity;
+    }
+    .shirt-newyear .nyx-snow i.dot::before {
+      content: ""; display: block; width: 100%; height: 100%; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #eff6ff 58%, #bfdbfe 100%);
+      box-shadow: 0 0 6px rgba(147, 197, 253, .9), 0 0 0 1px rgba(219, 234, 254, .35);
+    }
+    .shirt-newyear .nyx-snow i.flake svg {
+      display: block; width: 100%; height: 100%;
+      filter: drop-shadow(0 0 3px rgba(96, 165, 250, .9)) drop-shadow(0 1px 1px rgba(37, 99, 235, .25));
+    }
+
+    .shirt-newyear .nyx-drift {
+      position: absolute; left: -4%; right: -4%; bottom: -2px; height: 22px; pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.7' stop-color='%23eef6ff'/%3E%3Cstop offset='1' stop-color='%23dbeafe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 60 L0 38 C80 24 170 32 260 28 C360 20 450 34 550 30 C660 24 750 12 860 20 C980 28 1090 14 1200 26 L1200 60Z' fill='url(%23g)'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+      opacity: .95; filter: drop-shadow(0 -2px 4px rgba(96, 165, 250, .22));
+    }
+
+    .shirt-newyear .nyx-tree {
+      position: absolute; left: max(-12px, calc(50% - 346px)); bottom: 0; width: 86px; height: 124px;
+      transform-origin: 50% 100%; animation: nyxTreeSway 7s ease-in-out infinite alternate;
+      pointer-events: none; filter: drop-shadow(0 8px 12px rgba(15, 23, 42, .22));
+    }
+    .shirt-newyear .nyx-tree svg,
+    .shirt-newyear .nyx-snowman svg,
+    .shirt-newyear .nyx-gifts svg { display: block; width: 100%; height: auto; }
+    .shirt-newyear .nyx-tree .nyx-star { transform-box: fill-box; transform-origin: center; animation: nyxStarPulse 2.6s ease-in-out infinite; }
+    .shirt-newyear .nyx-snowman {
+      position: absolute; left: max(36px, calc(50% - 286px)); bottom: 0; width: 64px; height: 86px;
+      transform-origin: 50% 100%; animation: nyxSnowmanBob 5.5s ease-in-out infinite alternate;
+      pointer-events: none; filter: drop-shadow(0 6px 10px rgba(15, 23, 42, .2));
+    }
+    .shirt-newyear .nyx-gifts {
+      position: absolute; right: max(-6px, calc(50% - 362px)); bottom: 0; width: 112px; height: 84px;
+      transform-origin: 50% 100%; animation: nyxGiftsFloat 6s ease-in-out infinite alternate;
+      pointer-events: none; filter: drop-shadow(0 8px 12px rgba(15, 23, 42, .2));
+    }
+    @media (max-width: 520px) {
+      .shirt-newyear .nyx-tree { left: -10px; width: 60px; height: 86px; }
+      .shirt-newyear .nyx-snowman { left: 34px; width: 42px; height: 57px; }
+      .shirt-newyear .nyx-gifts { right: -6px; width: 84px; height: 63px; }
+    }
+
+    @keyframes nyxSnowFall {
+      0% { transform: translate3d(0, -34px, 0) rotate(0deg); opacity: 0; }
+      7% { opacity: .95; }
+      50% { transform: translate3d(var(--sw, 28px), 52vh, 0) rotate(180deg); opacity: .9; }
+      100% { transform: translate3d(calc(var(--sw, 28px) * -.45), 112vh, 0) rotate(360deg); opacity: 0; }
+    }
+    @keyframes nyxTwinkle {
+      0%, 100% { opacity: .2; transform: scale(.75); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+    @keyframes nyxStarPulse {
+      0%, 100% { transform: scale(.9); opacity: .82; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    @keyframes nyxTreeSway {
+      0% { transform: rotate(-1.3deg); }
+      100% { transform: rotate(1.3deg); }
+    }
+    @keyframes nyxSnowmanBob {
+      0% { transform: translateY(0) rotate(-1deg); }
+      100% { transform: translateY(-2px) rotate(1deg); }
+    }
+    @keyframes nyxGiftsFloat {
+      0% { transform: translateY(0) rotate(.6deg); }
+      100% { transform: translateY(-2px) rotate(-.6deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .shirt-newyear *, .shirt-newyear *::before, .shirt-newyear *::after { animation: none !important; }
+      .shirt-newyear .nyx-snow { display: none; }
     }
 
     /* ===== Праздники в календаре ===== */

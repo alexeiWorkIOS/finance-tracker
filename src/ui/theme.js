@@ -274,7 +274,7 @@ document.getElementById("palette-overlay").onclick = (e) => {
 };
 
 /* ===== Рубашки: визуальные эффекты поверх любой темы ===== */
-export const SHIRTS = ["none", "aurora", "sakura", "space", "ocean", "autumn"];
+export const SHIRTS = ["none", "aurora", "sakura", "space", "ocean", "autumn", "newyear"];
 
 const SAKURA_BRANCH_SVG = `
   <svg class="sak-branch" viewBox="0 0 200 140" aria-hidden="true">
@@ -304,6 +304,141 @@ const OCEAN_WAVES_HTML = `
   </div>`;
 
 const LEAF_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l1.6 3.9 2.9-1.3-1 3.7 4.4.6-3.1 2.8 1.9 3.8-4.2-1.1L12 21.8l-2.5-7.2-4.2 1.1 1.9-3.8-3.1-2.8 4.4-.6-1-3.7 2.9 1.3z"/><path d="M12 8.6V20.5" fill="none" stroke="rgba(120,53,15,.4)" stroke-width="1" stroke-linecap="round"/></svg>`;
+
+const NEWYEAR_FLAKE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.2v19.6M3.5 7.1l17 9.8M20.5 7.1 3.5 16.9"/><path d="M9.6 3.8 12 5.6l2.4-1.8M9.6 20.2 12 18.4l2.4 1.8" stroke-width="1.25"/><path d="m4.8 5.9.4 2.9-2.6 1.4M19.2 18.1l-.4-2.9 2.6-1.4M22.1 10.2l-2.6 1.4.4 2.9M1.9 13.8l2.6-1.4-.4-2.9" stroke-width="1.25"/></g></svg>`;
+
+const NEWYEAR_TREE_SVG = `
+  <svg viewBox="0 0 120 172" aria-hidden="true">
+    <defs>
+      <linearGradient id="nyxTreeT1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient>
+      <linearGradient id="nyxTreeT2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#047857"/></linearGradient>
+      <linearGradient id="nyxTreeT3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#064e3b"/></linearGradient>
+      <linearGradient id="nyxTreeSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+      <linearGradient id="nyxTreeTrunk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a16207"/><stop offset="1" stop-color="#713f12"/></linearGradient>
+      <radialGradient id="nyxTreeStar" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#fffbeb"/><stop offset=".55" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></radialGradient>
+    </defs>
+    <ellipse cx="60" cy="161" rx="42" ry="8" fill="#0f172a" opacity=".16"/>
+    <rect x="53" y="142" width="14" height="22" rx="3.5" fill="url(#nyxTreeTrunk)"/>
+    <path d="M60 66 C73 84 91 107 109 124 C98 131 80 129 68 120 C65 128 63 133 60 138 C57 133 55 128 52 120 C40 129 22 131 11 124 C29 107 47 84 60 66Z" fill="url(#nyxTreeT3)"/>
+    <path d="M60 38 C72 54 87 77 101 94 C91 100 76 98 66 91 C64 98 62 102 60 106 C58 102 56 98 54 91 C44 98 29 100 19 94 C33 77 48 54 60 38Z" fill="url(#nyxTreeT2)"/>
+    <path d="M60 12 C71 27 82 48 94 63 C85 68 73 67 65 61 C63 68 61 72 60 76 C59 72 57 68 55 61 C47 67 35 68 26 63 C38 48 49 27 60 12Z" fill="url(#nyxTreeT1)"/>
+    <path d="M28 61 C38 47 48 28 60 13 C72 28 82 47 92 61" fill="none" stroke="url(#nyxTreeSnow)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M21 92 C33 76 47 55 60 39 C73 55 87 76 99 92" fill="none" stroke="url(#nyxTreeSnow)" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M14 122 C29 106 46 85 60 67 C74 85 91 106 106 122" fill="none" stroke="url(#nyxTreeSnow)" stroke-width="5.5" stroke-linecap="round"/>
+    <g fill="#ffffff">
+      <circle cx="28" cy="61" r="3.4"/><circle cx="92" cy="61" r="3.4"/>
+      <circle cx="21" cy="92" r="3.6"/><circle cx="99" cy="92" r="3.6"/>
+      <circle cx="14" cy="122" r="3.8"/><circle cx="106" cy="122" r="3.8"/>
+    </g>
+    <path d="M8 158 C20 151 38 153 50 156 C63 151 82 151 96 156 C105 154 113 156 116 159 C104 165 78 165 60 163 C42 165 20 164 8 158Z" fill="url(#nyxTreeSnow)"/>
+    <g>
+      <circle cx="48" cy="46" r="3.2" fill="#ef4444"/><circle cx="47" cy="45" r="1" fill="#fff" opacity=".75"/>
+      <circle cx="72" cy="52" r="2.9" fill="#fbbf24"/><circle cx="71" cy="51" r=".9" fill="#fff" opacity=".8"/>
+      <circle cx="37" cy="79" r="3.4" fill="#60a5fa"/><circle cx="36" cy="78" r="1" fill="#fff" opacity=".75"/>
+      <circle cx="82" cy="86" r="3.2" fill="#f472b6"/><circle cx="81" cy="85" r=".95" fill="#fff" opacity=".75"/>
+      <circle cx="59" cy="98" r="3.1" fill="#fbbf24"/>
+      <circle cx="30" cy="113" r="3.5" fill="#ef4444"/>
+      <circle cx="91" cy="116" r="3.6" fill="#fbbf24"/>
+      <circle cx="52" cy="127" r="3.2" fill="#60a5fa"/>
+      <circle cx="73" cy="124" r="2.9" fill="#f472b6"/>
+    </g>
+    <path d="M38 66 Q60 76 82 66" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="0.1 6.5"/>
+    <path d="M29 99 Q60 112 91 99" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="0.1 7"/>
+    <g class="nyx-star">
+      <circle cx="60" cy="11" r="11" fill="#fde047" opacity=".22"/>
+      <path d="M60 2l2.8 6 6.6.9-4.8 4.6 1.2 6.6L60 17l-5.8 3.1 1.2-6.6L50.6 8.9l6.6-.9z" fill="url(#nyxTreeStar)" stroke="#f59e0b" stroke-width=".7" stroke-linejoin="round"/>
+    </g>
+  </svg>`;
+
+const NEWYEAR_SNOWMAN_SVG = `
+  <svg viewBox="0 0 100 132" aria-hidden="true">
+    <defs>
+      <radialGradient id="nyxSnowmanBody" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".58" stop-color="#eff6ff"/><stop offset="1" stop-color="#bfdbfe"/></radialGradient>
+      <linearGradient id="nyxSnowmanHat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+      <linearGradient id="nyxSnowmanScarf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>
+      <linearGradient id="nyxSnowmanNose" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+    </defs>
+    <ellipse cx="50" cy="123" rx="34" ry="6" fill="#0f172a" opacity=".15"/>
+    <path d="M12 121 C22 112 36 114 50 117 C64 112 80 113 89 120 C78 127 62 128 50 127 C36 128 22 127 12 121Z" fill="#f8fbff" opacity=".96"/>
+    <g fill="none" stroke="#7c4a2d" stroke-width="3.2" stroke-linecap="round">
+      <path d="M31 74 C22 68 15 59 10 49"/>
+      <path d="M19 62 l-8 2"/><path d="M15 56 l-2 -7"/>
+      <path d="M69 72 C78 66 85 57 90 47"/>
+      <path d="M81 60 l8 2"/><path d="M85 54 l2 -7"/>
+    </g>
+    <circle cx="50" cy="98" r="26" fill="url(#nyxSnowmanBody)" stroke="#bfdbfe" stroke-opacity=".6" stroke-width="1.2"/>
+    <circle cx="50" cy="66" r="19.5" fill="url(#nyxSnowmanBody)" stroke="#bfdbfe" stroke-opacity=".6" stroke-width="1.2"/>
+    <circle cx="50" cy="40" r="16" fill="url(#nyxSnowmanBody)" stroke="#bfdbfe" stroke-opacity=".6" stroke-width="1.2"/>
+    <path d="M33 109 C40 117 60 118 69 108" fill="none" stroke="#93c5fd" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M62 55 C67 58 70 66 69 76 L61 75 C62 67 59 61 55 58Z" fill="#dc2626"/>
+    <path d="M64 70 l5 1 M63 74 l6 1" stroke="#fecaca" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+    <path d="M33 53 C42 59 58 59 67 53 L67 60 C58 66 42 66 33 60Z" fill="url(#nyxSnowmanScarf)"/>
+    <path d="M35 56 C43 61 57 61 65 56" fill="none" stroke="#fecaca" stroke-opacity=".65" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M31 30 C41 26 59 26 69 30 L69 36 C59 32 41 32 31 36Z" fill="url(#nyxSnowmanHat)"/>
+    <path d="M36 29 L38 12 C44 9 56 9 62 12 L64 29 C55 26 45 26 36 29Z" fill="url(#nyxSnowmanHat)"/>
+    <path d="M37.2 21.5 C46 19.6 54 19.6 62.8 21.5 L63.4 26.2 C54 24.6 46 24.6 36.6 26.2Z" fill="#ef4444"/>
+    <path d="M42 15 C45 13.4 49 12.8 52 13" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>
+    <path d="M34 31.5 C41 29 59 29 66 31.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".95"/>
+    <circle cx="43.5" cy="38.5" r="2.1" fill="#1e293b"/><circle cx="42.8" cy="37.8" r=".65" fill="#fff"/>
+    <circle cx="56.5" cy="38.5" r="2.1" fill="#1e293b"/><circle cx="55.8" cy="37.8" r=".65" fill="#fff"/>
+    <circle cx="37.5" cy="45.5" r="3" fill="#fca5a5" opacity=".55"/>
+    <circle cx="62.5" cy="45.5" r="3" fill="#fca5a5" opacity=".55"/>
+    <path d="M50 41 L64 43.5 L50 46.8Z" fill="url(#nyxSnowmanNose)" stroke="#c2410c" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M44.5 49 C47.5 51.6 52.5 51.6 55.5 49" fill="none" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/>
+    <g fill="#334155"><circle cx="50" cy="62" r="2"/><circle cx="50" cy="69" r="2"/><circle cx="50" cy="92" r="2.2"/><circle cx="50" cy="101" r="2.2"/></g>
+    <g fill="#fff" opacity=".9"><circle cx="19" cy="29" r="1.6"/><circle cx="82" cy="25" r="1.3"/><circle cx="88" cy="84" r="1.2"/></g>
+  </svg>`;
+
+const NEWYEAR_GIFTS_SVG = `
+  <svg viewBox="0 0 150 112" aria-hidden="true">
+    <defs>
+      <linearGradient id="nyxGiftRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset=".55" stop-color="#dc2626"/><stop offset="1" stop-color="#991b1b"/></linearGradient>
+      <linearGradient id="nyxGiftBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e40af"/></linearGradient>
+      <linearGradient id="nyxGiftGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset=".55" stop-color="#16a34a"/><stop offset="1" stop-color="#166534"/></linearGradient>
+      <linearGradient id="nyxGiftRibbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7d6"/><stop offset=".55" stop-color="#fde68a"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+      <linearGradient id="nyxGiftSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+    </defs>
+    <ellipse cx="78" cy="104" rx="66" ry="7.5" fill="#0f172a" opacity=".15"/>
+    <rect x="82" y="33" width="48" height="66" rx="5" fill="url(#nyxGiftBlue)"/>
+    <rect x="77" y="25" width="58" height="15" rx="4.5" fill="url(#nyxGiftBlue)"/>
+    <rect x="103" y="25" width="8" height="74" fill="url(#nyxGiftRibbon)" opacity=".96"/>
+    <rect x="77" y="53" width="58" height="7" fill="url(#nyxGiftRibbon)" opacity=".96"/>
+    <path d="M78 33 C88 35 98 32 108 35 C116 32 124 34 131 38" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/>
+    <path d="M78 24 C84 18 94 19 99 22 C104 17 115 17 121 21 C126 18 132 19 136 24 C138 27 134 29 130 28 C122 31 112 27 104 29 C95 26 86 30 79 28 C75 27 75 25 78 24Z" fill="url(#nyxGiftSnow)"/>
+    <g transform="translate(107 23)">
+      <path d="M0 1 C-5-10-15-11-16-3-16 3-8 5 0 3Z" fill="url(#nyxGiftRibbon)" stroke="#b45309" stroke-width=".7"/>
+      <path d="M0 1 C5-10 15-11 16-3 16 3 8 5 0 3Z" fill="url(#nyxGiftRibbon)" stroke="#b45309" stroke-width=".7"/>
+      <circle cx="0" cy="2" r="3.4" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>
+      <circle cx="-1" cy="1" r="1" fill="#fff7d6" opacity=".75"/>
+    </g>
+    <rect x="14" y="59" width="66" height="42" rx="5" fill="url(#nyxGiftRed)"/>
+    <rect x="8" y="50" width="78" height="14" rx="4.5" fill="url(#nyxGiftRed)"/>
+    <rect x="43" y="50" width="9" height="51" fill="url(#nyxGiftRibbon)" opacity=".96"/>
+    <rect x="8" y="77" width="78" height="8" fill="url(#nyxGiftRibbon)" opacity=".96"/>
+    <path d="M14 60 C26 62 38 58 50 61 C60 58 70 60 77 64" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/>
+    <path d="M6 50 C13 42 25 43 33 46 C41 40 55 41 63 45 C72 41 83 43 88 49 C91 53 85 55 79 54 C69 58 58 53 49 55 C38 52 28 57 19 55 C11 55 4 53 6 50Z" fill="url(#nyxGiftSnow)"/>
+    <g transform="translate(47.5 47)">
+      <path d="M0 1 C-6-11-18-12-19-3-19 4-9 6 0 4Z" fill="url(#nyxGiftRibbon)" stroke="#b45309" stroke-width=".7"/>
+      <path d="M0 1 C6-11 18-12 19-3 19 4 9 6 0 4Z" fill="url(#nyxGiftRibbon)" stroke="#b45309" stroke-width=".7"/>
+      <circle cx="0" cy="2.5" r="4" fill="#fbbf24" stroke="#b45309" stroke-width=".7"/>
+      <circle cx="-1.2" cy="1.4" r="1.2" fill="#fff7d6" opacity=".75"/>
+    </g>
+    <rect x="76" y="73" width="44" height="31" rx="4.5" fill="url(#nyxGiftGreen)"/>
+    <rect x="71" y="66" width="54" height="11" rx="3.5" fill="url(#nyxGiftGreen)"/>
+    <rect x="94" y="66" width="7" height="38" fill="url(#nyxGiftRibbon)" opacity=".96"/>
+    <rect x="71" y="86" width="54" height="6" fill="url(#nyxGiftRibbon)" opacity=".96"/>
+    <path d="M76 74 C85 76 96 73 104 76 C111 74 116 75 120 78" fill="none" stroke="#ffffff" stroke-opacity=".2" stroke-width="1.8"/>
+    <path d="M69 66 C75 60 84 61 90 64 C96 59 106 60 111 64 C117 61 124 63 127 67 C128 70 123 72 118 71 C109 74 102 70 95 72 C86 69 78 73 72 71 C67 70 66 68 69 66Z" fill="url(#nyxGiftSnow)"/>
+    <g transform="translate(97.5 64)">
+      <path d="M0 1 C-4-7-11-8-11.5-2-11.5 3-6 4 0 3Z" fill="url(#nyxGiftRibbon)" stroke="#b45309" stroke-width=".6"/>
+      <path d="M0 1 C4-7 11-8 11.5-2 11.5 3 6 4 0 3Z" fill="url(#nyxGiftRibbon)" stroke="#b45309" stroke-width=".6"/>
+      <circle cx="0" cy="2" r="2.6" fill="#ef4444" stroke="#991b1b" stroke-width=".6"/>
+    </g>
+    <g fill="#ffffff" opacity=".9">
+      <circle cx="20" cy="35" r="1.8"/><circle cx="57" cy="31" r="1.4"/><circle cx="140" cy="70" r="1.5"/>
+      <circle cx="132" cy="92" r="1.2"/><circle cx="62" cy="96" r="1.3"/>
+    </g>
+  </svg>`;
 
 function shirtRnd(min, max) {
   return (min + Math.random() * (max - min)).toFixed(2);
@@ -354,6 +489,16 @@ function buildShirtLayer() {
   for (let i = 0; i < 20; i++) {
     leaves += `<i style="left:${shirtRnd(2, 97)}%;--s:${shirtRnd(14, 24)}px;--sw:${shirtRnd(34, 68)}px;--rot:${shirtRnd(120, 220)}deg;--dur:${shirtRnd(8, 13)}s;--dl:${(-shirtRnd(0, 13)).toFixed(2)}s;--c:${leafColors[i % leafColors.length]}">${LEAF_SVG}</i>`;
   }
+  let nySnow = "";
+  for (let i = 0; i < 36; i++) {
+    const flake = i % 4 === 0;
+    const sz = flake ? shirtRnd(11, 20) : shirtRnd(3, 7.5);
+    nySnow += `<i class="${flake ? "flake" : "dot"}" style="left:${shirtRnd(1, 99)}%;--s:${sz}px;--sw:${shirtRnd(-46, 46)}px;--dur:${shirtRnd(8, 17)}s;--dl:${(-shirtRnd(0, 16)).toFixed(2)}s">${flake ? NEWYEAR_FLAKE_SVG : ""}</i>`;
+  }
+  let nyStars = "";
+  for (let i = 0; i < 16; i++) {
+    nyStars += `<i style="left:${shirtRnd(2, 98)}%;top:${shirtRnd(4, 92)}%;--s:${shirtRnd(2, 3.6)}px;animation-delay:${shirtRnd(0, 3)}s;animation-duration:${shirtRnd(2.4, 5)}s"></i>`;
+  }
   layer.innerHTML = `
     <div class="shirt shirt-aurora">
       <span class="aur a1"></span><span class="aur a2"></span><span class="aur a3"></span>
@@ -381,6 +526,15 @@ function buildShirtLayer() {
     <div class="shirt shirt-autumn">
       <span class="au-glow g1"></span><span class="au-glow g2"></span>
       <div class="au-leaves">${leaves}</div>
+    </div>
+    <div class="shirt shirt-newyear">
+      <span class="nyx-glow g1"></span><span class="nyx-glow g2"></span>
+      <div class="nyx-stars">${nyStars}</div>
+      <div class="nyx-snow">${nySnow}</div>
+      <div class="nyx-drift"></div>
+      <div class="nyx-tree">${NEWYEAR_TREE_SVG}</div>
+      <div class="nyx-snowman">${NEWYEAR_SNOWMAN_SVG}</div>
+      <div class="nyx-gifts">${NEWYEAR_GIFTS_SVG}</div>
     </div>`;
 }
 
