@@ -23,6 +23,8 @@ let source = "";
 let loading = false;
 let lastError = false;
 let wired = false;
+let convFrom = null;
+let convTo = null;
 
 export function codeOf(cur) {
   const hit = CURRENCIES.find(c => c.symbol === cur || c.code === cur);
@@ -154,6 +156,78 @@ export function closeRates() {
   document.body.classList.remove("sheet-open");
 }
 
+function parseConverterAmount(raw) {
+  const s = String(raw == null ? "" : raw).replace(/[\s\u00a0]/g, "").replace(",", ".");
+  if (!s || !/^\d*\.?\d+$/.test(s)) return NaN;
+  return Number(s);
+}
+
+function formatConverted(v) {
+  if (!isFinite(v)) return "—";
+  const digits = Math.abs(v) > 0 && Math.abs(v) < 1 ? 4 : 2;
+  return v.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: digits });
+}
+
+function ensureConverterDefaults() {
+  if (!convFrom) convFrom = baseCode();
+  if (!convTo) convTo = convFrom === "USD" ? "EUR" : "USD";
+}
+
+function fillConverterSelects() {
+  const fromSel = document.getElementById("fx-conv-from");
+  const toSel = document.getElementById("fx-conv-to");
+  if (!fromSel || !toSel) return;
+  ensureConverterDefaults();
+  if (fromSel.options.length === CURRENCIES.length && toSel.options.length === CURRENCIES.length) return;
+  const options = CURRENCIES.map(c => '<option value="' + c.code + '">' + c.symbol + ' ' + c.name + '</option>').join("");
+  fromSel.innerHTML = options;
+  toSel.innerHTML = options;
+  fromSel.value = convFrom;
+  toSel.value = convTo;
+}
+
+function renderConverter() {
+  const fromSel = document.getElementById("fx-conv-from");
+  const toSel = document.getElementById("fx-conv-to");
+  const amountEl = document.getElementById("fx-conv-amount");
+  const resultEl = document.getElementById("fx-conv-result");
+  const rateEl = document.getElementById("fx-conv-rate");
+  if (!fromSel || !toSel || !amountEl || !resultEl || !rateEl) return;
+  fillConverterSelects();
+  if (!CURRENCIES.some(c => c.code === fromSel.value) || !CURRENCIES.some(c => c.code === toSel.value)) return;
+  convFrom = fromSel.value;
+  convTo = toSel.value;
+  const fromInfo = CURRENCIES.find(c => c.code === convFrom);
+  const toInfo = CURRENCIES.find(c => c.code === convTo);
+  const setMuted = (text) => {
+    resultEl.textContent = text;
+    resultEl.classList.add("is-muted");
+  };
+  rateEl.textContent = "";
+  if (!rates) {
+    setMuted(loading ? "Загружаем курсы…" : "Курсы недоступны");
+    return;
+  }
+  if (!fromInfo || !toInfo) {
+    setMuted("Выберите валюту");
+    return;
+  }
+  if (convFrom === convTo) rateEl.textContent = "Одинаковая валюта";
+  else rateEl.textContent = "1 " + fromInfo.symbol + " = " + formatValue(rates[convTo] / rates[convFrom]) + " " + toInfo.symbol;
+  const amount = parseConverterAmount(amountEl.value);
+  if (!isFinite(amount) || amount < 0) {
+    setMuted(amountEl.value.trim() ? "Неверная сумма" : "Введите сумму");
+    return;
+  }
+  const converted = convertAmount(amount, convFrom, convTo);
+  if (converted == null || !isFinite(converted)) {
+    setMuted("Курсы недоступны");
+    return;
+  }
+  resultEl.textContent = formatConverted(converted) + " " + toInfo.symbol;
+  resultEl.classList.remove("is-muted");
+}
+
 function renderHomeStrip() {
   const el = document.getElementById("fx-home-vals");
   if (!el) return;
@@ -170,6 +244,7 @@ function renderHomeStrip() {
 
 export function renderRates() {
   renderHomeStrip();
+  renderConverter();
   const rowsEl = document.getElementById("fx-rows");
   if (!rowsEl) return;
   const subEl = document.getElementById("fx-sub");
@@ -251,6 +326,22 @@ export function initRates() {
     const ov = document.getElementById("rates-overlay");
     if (ov) ov.addEventListener("click", (e) => {
       if (e.target.id === "rates-overlay") closeRates();
+    });
+    const fromEl = document.getElementById("fx-conv-from");
+    const toEl = document.getElementById("fx-conv-to");
+    const amountEl = document.getElementById("fx-conv-amount");
+    const swapEl = document.getElementById("fx-conv-swap");
+    if (fromEl) fromEl.addEventListener("change", renderConverter);
+    if (toEl) toEl.addEventListener("change", renderConverter);
+    if (amountEl) amountEl.addEventListener("input", renderConverter);
+    if (swapEl) swapEl.addEventListener("click", () => {
+      const f = document.getElementById("fx-conv-from");
+      const t = document.getElementById("fx-conv-to");
+      if (!f || !t) return;
+      const tmp = f.value;
+      f.value = t.value;
+      t.value = tmp;
+      renderConverter();
     });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && ratesVisible()) refreshIfStale(FOCUS_STALE_MS);
