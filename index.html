@@ -1129,9 +1129,8 @@
           <div class="seg shirts-seg" id="shirt-seg">
             <button class="seg-btn sel" type="button" data-shirt-val="none">
               <svg class="shirt-ico" viewBox="0 0 32 32" aria-hidden="true">
-                <rect x="1.5" y="1.5" width="29" height="29" rx="9" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.6" stroke-dasharray="3 3"/>
-                <circle cx="16" cy="16" r="6.5" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.8"/>
-                <path d="M11.4 20.6l9.2-9.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="1.6" stroke-dasharray="3 3" stroke-linejoin="round"/>
+                <path d="M10.8 26.4 21.2 7.6" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
               <span>Без рубашки</span>
             </button>
@@ -1140,36 +1139,44 @@
                 <defs>
                   <linearGradient id="shIcAuroraBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
                   <linearGradient id="shIcAuroraRib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
+                  <clipPath id="shIcAuroraClip"><path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z"/></clipPath>
                 </defs>
-                <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#shIcAuroraBg)"/>
-                <path d="M4.5 14c4.2-6.4 8.2-7.4 11.4-5.2 3 2 6 5 11.4.8" fill="none" stroke="url(#shIcAuroraRib)" stroke-width="2.7" stroke-linecap="round"/>
-                <path d="M4.5 20.2c4.2-4.4 8.4-4.4 12.2-1.2 3.2 2.6 6.2 3.8 10.3-.4" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" opacity=".78"/>
-                <path d="M5 25.4c3.6-2.4 7-2.4 10.4-.6 3.2 1.7 6.3 1.9 10.2-.6" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
-                <circle cx="8.6" cy="8.6" r="1.15" fill="#e0f2fe"/>
-                <circle cx="21.8" cy="7" r=".9" fill="#bae6fd"/>
-                <circle cx="16.4" cy="24.6" r="1" fill="#c4b5fd"/>
-                <circle cx="24.4" cy="22.8" r=".8" fill="#99f6e4"/>
+                <g clip-path="url(#shIcAuroraClip)">
+                  <rect x="3" y="3" width="26" height="27" fill="url(#shIcAuroraBg)"/>
+                  <path d="M8.4 13.4c2.8-3.6 5.2-4 7.6-2.6 2.2 1.3 4.2 2 6.2.2" fill="none" stroke="url(#shIcAuroraRib)" stroke-width="2.3" stroke-linecap="round"/>
+                  <path d="M8.4 18.6c2.8-2.4 5.6-2.2 8-.2 2 1.6 4.2 1.4 5.8-.2" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
+                  <path d="M8.6 23.6c2.8-1.6 5.4-1.4 7.8-.2 2 .9 4 1 5.8-.4" fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+                  <circle cx="12" cy="9.2" r=".8" fill="#e0f2fe"/>
+                  <circle cx="20" cy="8.4" r=".65" fill="#bae6fd"/>
+                  <circle cx="14.4" cy="26" r=".7" fill="#c4b5fd"/>
+                  <circle cx="19.6" cy="26.8" r=".55" fill="#99f6e4"/>
+                </g>
               </svg>
               <span>Аврора</span>
             </button>
             <button class="seg-btn" type="button" data-shirt-val="sakura">
               <svg class="shirt-ico" viewBox="0 0 32 32" aria-hidden="true">
                 <defs>
-                  <linearGradient id="shIcSakuraBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1f5"/><stop offset="1" stop-color="#fce7f3"/></linearGradient>
+                  <linearGradient id="shIcSakuraBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1f5"/><stop offset="1" stop-color="#fbcfe8"/></linearGradient>
                   <linearGradient id="shIcSakuraPetal" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f472b6"/><stop offset=".6" stop-color="#f9a8d4"/><stop offset="1" stop-color="#fce7f3"/></linearGradient>
+                  <clipPath id="shIcSakuraClip"><path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z"/></clipPath>
                 </defs>
-                <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#shIcSakuraBg)"/>
-                <g transform="translate(16 16.4)">
-                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(0)"/>
-                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(72)"/>
-                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(144)"/>
-                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(216)"/>
-                  <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(288)"/>
-                  <circle cx="0" cy="0" r="2.1" fill="#fde68a"/>
-                  <circle cx="-.6" cy="-.5" r=".6" fill="#f59e0b" opacity=".65"/>
+                <g clip-path="url(#shIcSakuraClip)">
+                  <rect x="3" y="3" width="26" height="27" fill="url(#shIcSakuraBg)"/>
+                  <g transform="translate(16 15.2) scale(.6)">
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(0)"/>
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(72)"/>
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(144)"/>
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(216)"/>
+                    <path d="M0-2.2C-3.5-5.1-3.2-9.6 0-11.4 3.2-9.6 3.5-5.1 0-2.2Z" fill="url(#shIcSakuraPetal)" transform="rotate(288)"/>
+                    <circle cx="0" cy="0" r="2.4" fill="#fde68a"/>
+                    <circle cx="-.7" cy="-.6" r=".7" fill="#f59e0b" opacity=".65"/>
+                  </g>
+                  <ellipse cx="12.6" cy="24.4" rx="1.9" ry="1.1" fill="#f9a8d4" transform="rotate(-32 12.6 24.4)"/>
+                  <ellipse cx="19.8" cy="26" rx="1.6" ry=".95" fill="#f472b6" opacity=".85" transform="rotate(28 19.8 26)"/>
+                  <circle cx="20" cy="9.4" r=".9" fill="#fbcfe8"/>
                 </g>
-                <path d="M6.6 9.4c1.6-1.6 3.1-1.5 4.1-.4-1.4.3-2.5 1.2-3 2.5-1 .1-1.6-.6-1.1-2.1Z" fill="#f9a8d4" opacity=".85"/>
-                <circle cx="25.2" cy="25.4" r="1" fill="#fbcfe8"/>
+                <path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z" fill="none" stroke="#f472b6" stroke-opacity=".5" stroke-width=".7" stroke-linejoin="round"/>
               </svg>
               <span>Сакура</span>
             </button>
@@ -1178,15 +1185,19 @@
                 <defs>
                   <linearGradient id="shIcSpaceBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
                   <linearGradient id="shIcSpacePlanet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ede9fe"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+                  <clipPath id="shIcSpaceClip"><path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z"/></clipPath>
                 </defs>
-                <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#shIcSpaceBg)"/>
-                <circle cx="7.6" cy="7.8" r="1" fill="#e0f2fe"/>
-                <circle cx="24.6" cy="6.4" r=".8" fill="#bae6fd"/>
-                <circle cx="6.8" cy="20.4" r=".7" fill="#c4b5fd"/>
-                <circle cx="26" cy="23.2" r="1" fill="#a5f3fc"/>
-                <ellipse cx="17.2" cy="15.4" rx="11" ry="3.4" fill="none" stroke="#c4b5fd" stroke-opacity=".8" stroke-width="1.5" transform="rotate(-20 17.2 15.4)"/>
-                <circle cx="17.2" cy="15.4" r="6.2" fill="url(#shIcSpacePlanet)"/>
-                <path d="M7.4 18.8c4.6 2.4 12.4 0 17.2-4.9" fill="none" stroke="#ede9fe" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round"/>
+                <g clip-path="url(#shIcSpaceClip)">
+                  <rect x="3" y="3" width="26" height="27" fill="url(#shIcSpaceBg)"/>
+                  <circle cx="11.6" cy="8.6" r=".75" fill="#e0f2fe"/>
+                  <circle cx="21" cy="8.8" r=".6" fill="#bae6fd"/>
+                  <circle cx="12.4" cy="24" r=".6" fill="#c4b5fd"/>
+                  <circle cx="20.4" cy="25.2" r=".75" fill="#a5f3fc"/>
+                  <circle cx="18.6" cy="22" r=".45" fill="#e0f2fe"/>
+                  <ellipse cx="16" cy="15.6" rx="7.2" ry="2.4" fill="none" stroke="#c4b5fd" stroke-opacity=".85" stroke-width="1.2" transform="rotate(-20 16 15.6)"/>
+                  <circle cx="16" cy="15.6" r="4.4" fill="url(#shIcSpacePlanet)"/>
+                  <path d="M11.8 18c2.8 1.4 6.4-.3 8.6-3.1" fill="none" stroke="#ede9fe" stroke-opacity=".85" stroke-width="1.1" stroke-linecap="round"/>
+                </g>
               </svg>
               <span>Космос</span>
             </button>
@@ -1194,13 +1205,16 @@
               <svg class="shirt-ico" viewBox="0 0 32 32" aria-hidden="true">
                 <defs>
                   <linearGradient id="shIcOceanBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+                  <clipPath id="shIcOceanClip"><path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z"/></clipPath>
                 </defs>
-                <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#shIcOceanBg)"/>
-                <circle cx="23.4" cy="9.2" r="2.6" fill="#fef9c3" opacity=".95"/>
-                <circle cx="10.6" cy="11.6" r="1.4" fill="none" stroke="#e0f2fe" stroke-width="1.1"/>
-                <circle cx="14.6" cy="7.8" r=".85" fill="none" stroke="#e0f2fe" stroke-width="1"/>
-                <path d="M3.5 18.2c2.8-2.4 5.6-2.4 8.4 0s5.6 2.4 8.4 0 5.6-2.4 8.4 0v8.2H3.5z" fill="#bae6fd" opacity=".92"/>
-                <path d="M3.5 22.2c2.8-2 5.6-2 8.4 0s5.6 2 8.4 0 5.6-2 8.4 0v4.2H3.5z" fill="#e0f2fe"/>
+                <g clip-path="url(#shIcOceanClip)">
+                  <rect x="3" y="3" width="26" height="27" fill="url(#shIcOceanBg)"/>
+                  <circle cx="20.6" cy="9.6" r="2.2" fill="#fef9c3" opacity=".95"/>
+                  <circle cx="12" cy="11.2" r="1.2" fill="none" stroke="#e0f2fe" stroke-width=".95"/>
+                  <circle cx="15.4" cy="8.5" r=".7" fill="none" stroke="#e0f2fe" stroke-width=".85"/>
+                  <path d="M7.6 19.4c2.6-2 5.2-2 7.8 0s5.2 2 7.8 0h1.6V30H7.6z" fill="#bae6fd" opacity=".92"/>
+                  <path d="M7.6 23.6c2.6-1.8 5.2-1.8 7.8 0s5.2 1.8 7.8 0h1.6V30H7.6z" fill="#e0f2fe"/>
+                </g>
               </svg>
               <span>Океан</span>
             </button>
@@ -1209,12 +1223,18 @@
                 <defs>
                   <linearGradient id="shIcAutumnBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7ed"/><stop offset="1" stop-color="#fed7aa"/></linearGradient>
                   <linearGradient id="shIcAutumnLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+                  <clipPath id="shIcAutumnClip"><path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z"/></clipPath>
                 </defs>
-                <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#shIcAutumnBg)"/>
-                <path d="M16 4.2l2.1 5 3.7-1.7-1.3 4.8 5.6.7-4 3.6 2.5 4.9-5.4-1.4L16 28l-3.2-7.9-5.4 1.4 2.5-4.9-4-3.6 5.6-.7-1.3-4.8 3.7 1.7z" fill="url(#shIcAutumnLeaf)" stroke="#c2410c" stroke-width=".7" stroke-linejoin="round"/>
-                <path d="M16 13.2V26" fill="none" stroke="#7c2d12" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/>
-                <circle cx="7.4" cy="8" r="1" fill="#fb923c" opacity=".8"/>
-                <circle cx="25.4" cy="24.4" r=".9" fill="#f59e0b" opacity=".75"/>
+                <g clip-path="url(#shIcAutumnClip)">
+                  <rect x="3" y="3" width="26" height="27" fill="url(#shIcAutumnBg)"/>
+                  <g transform="translate(16 15.6) scale(.62) translate(-16 -15.6)">
+                    <path d="M16 4.2l2.1 5 3.7-1.7-1.3 4.8 5.6.7-4 3.6 2.5 4.9-5.4-1.4L16 28l-3.2-7.9-5.4 1.4 2.5-4.9-4-3.6 5.6-.7-1.3-4.8 3.7 1.7z" fill="url(#shIcAutumnLeaf)" stroke="#c2410c" stroke-width=".9" stroke-linejoin="round"/>
+                    <path d="M16 13.2V26" fill="none" stroke="#7c2d12" stroke-opacity=".45" stroke-width="1.3" stroke-linecap="round"/>
+                  </g>
+                  <circle cx="11.4" cy="9" r=".75" fill="#fb923c" opacity=".8"/>
+                  <circle cx="21" cy="24.6" r=".7" fill="#f59e0b" opacity=".75"/>
+                </g>
+                <path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z" fill="none" stroke="#f59e0b" stroke-opacity=".5" stroke-width=".7" stroke-linejoin="round"/>
               </svg>
               <span>Осень</span>
             </button>
@@ -1223,30 +1243,23 @@
                 <defs>
                   <linearGradient id="shIcNyBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
                   <linearGradient id="shIcNyTree" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#047857"/></linearGradient>
+                  <clipPath id="shIcNyClip"><path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z"/></clipPath>
                 </defs>
-                <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#shIcNyBg)"/>
-                <circle cx="7.4" cy="7.6" r=".85" fill="#fff" opacity=".9"/>
-                <circle cx="14" cy="5.2" r=".65" fill="#fff" opacity=".85"/>
-                <circle cx="24.6" cy="8.4" r=".8" fill="#fff" opacity=".9"/>
-                <circle cx="17" cy="12.2" r=".55" fill="#fff" opacity=".75"/>
-                <circle cx="27" cy="15.4" r=".55" fill="#fff" opacity=".7"/>
-                <path d="M23 3.6v3.2M21.4 4.4l3.2 1.6M24.6 4.4l-3.2 1.6" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".9"/>
-                <ellipse cx="15.4" cy="26.4" rx="12.4" ry="3.2" fill="#eff6ff" opacity=".96"/>
-                <path d="M11.4 22.4l-4.2-4.6h2.4L6.9 14.6h2.3L6.3 10.9h3.2l1.9-3 1.9 3h3.2l-2.9 3.7h2.3l-2.7 3.2h2.4z" fill="url(#shIcNyTree)"/>
-                <path d="M11.4 7.2l.65 1.35 1.5.2-1.1 1.05.28 1.5-1.33-.72-1.33.72.28-1.5-1.1-1.05 1.5-.2z" fill="#fde047"/>
-                <rect x="10.7" y="21.8" width="1.5" height="2.6" rx=".5" fill="#92400e"/>
-                <circle cx="10" cy="15" r=".55" fill="#fbbf24"/><circle cx="12.7" cy="18" r=".55" fill="#ef4444"/>
-                <circle cx="22.2" cy="22" r="3.3" fill="#f8fbff" stroke="#bfdbfe" stroke-width=".5"/>
-                <circle cx="22.2" cy="17.7" r="2.4" fill="#fff" stroke="#bfdbfe" stroke-width=".5"/>
-                <path d="M20.2 15.5c1.2-.6 2.8-.6 4 0" fill="none" stroke="#1e293b" stroke-width="1.2" stroke-linecap="round"/>
-                <circle cx="21.3" cy="17.3" r=".35" fill="#1e293b"/><circle cx="23.1" cy="17.3" r=".35" fill="#1e293b"/>
-                <path d="M22.2 17.9l1.3.45-1.3.4z" fill="#f97316"/>
-                <path d="M19.7 19.4c1.5.8 3.5.8 5 0" fill="none" stroke="#dc2626" stroke-width=".9" stroke-linecap="round"/>
-                <circle cx="22.2" cy="21.1" r=".45" fill="#334155"/><circle cx="22.2" cy="23.2" r=".45" fill="#334155"/>
-                <rect x="23" y="23.8" width="5.4" height="4.2" rx="1" fill="#ef4444"/>
-                <rect x="24.4" y="23.8" width="1.1" height="4.2" fill="#fde68a"/>
-                <rect x="23" y="25.2" width="5.4" height=".9" fill="#fde68a"/>
-                <path d="M24.6 23.6c-.7-1.1-2-1-1.9.1.4.5 1.2.5 1.9-.1zm.8 0c.7-1.1 2-1 1.9.1-.4.5-1.2.5-1.9-.1z" fill="#fbbf24"/>
+                <g clip-path="url(#shIcNyClip)">
+                  <rect x="3" y="3" width="26" height="27" fill="url(#shIcNyBg)"/>
+                  <circle cx="12" cy="9.4" r=".65" fill="#fff" opacity=".9"/>
+                  <circle cx="20.4" cy="10.2" r=".55" fill="#fff" opacity=".85"/>
+                  <circle cx="12.4" cy="21" r=".5" fill="#fff" opacity=".8"/>
+                  <circle cx="20.2" cy="20.4" r=".6" fill="#fff" opacity=".85"/>
+                  <path d="M16 4.6l.55 1.2 1.3.18-.95.9.25 1.3L16 7.55l-1.15.63.25-1.3-.95-.9 1.3-.18z" fill="#fde047"/>
+                  <path d="M16 7.4l2.8 4.1h-1.7l2.4 3.8h-1.9l2.8 4.3H11.6l2.8-4.3h-1.9l2.4-3.8h-1.7z" fill="url(#shIcNyTree)"/>
+                  <rect x="15.25" y="19.4" width="1.5" height="3" rx=".5" fill="#92400e"/>
+                  <circle cx="14.2" cy="11.2" r=".45" fill="#fbbf24"/>
+                  <circle cx="17.8" cy="14.4" r=".45" fill="#ef4444"/>
+                  <circle cx="14.6" cy="17" r=".42" fill="#fbbf24"/>
+                  <ellipse cx="16" cy="27.4" rx="8" ry="2.8" fill="#eff6ff" opacity=".96"/>
+                </g>
+                <path d="M11.2 3.1 14.1 4.4C15.1 6 16.9 6 17.9 4.4L20.8 3.1 28.8 7.8 26.3 13.1 23 11.3V28.3C23 29.2 22.3 30 21.4 30H10.6C9.7 30 9 29.2 9 28.3V11.3L5.7 13.1 3.2 7.8Z" fill="none" stroke="#bfdbfe" stroke-opacity=".45" stroke-width=".7" stroke-linejoin="round"/>
               </svg>
               <span>Новый год</span>
             </button>
