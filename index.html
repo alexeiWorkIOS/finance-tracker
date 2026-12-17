@@ -531,24 +531,33 @@
           <span class="chev" data-icon="chevron-right" data-icon-size="16"></span>
         </button>
       </div>
-    </div>
-    <div class="card level-card">
-      <div class="level-head">
-        <span class="level-ico" data-icon="award" data-icon-size="16"></span>
-        <span class="level-title">Уровень</span>
-        <span class="level-num" id="level-num">1</span>
+    <details class="set-group">
+      <summary class="set-group-head">
+        <span class="set-group-ico" data-icon="award" data-icon-size="17"></span>
+        <span class="set-group-title">Уровень и достижения</span>
+        <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
+      </summary>
+      <div class="set-body">
+        <div class="card level-card">
+          <div class="level-head">
+            <span class="level-ico" data-icon="award" data-icon-size="16"></span>
+            <span class="level-title">Уровень</span>
+            <span class="level-num" id="level-num">1</span>
+          </div>
+          <div class="pulse-bar"><div class="pulse-bar-fill" id="level-bar-fill"></div></div>
+          <div class="level-note" id="level-note">0 XP</div>
+        </div>
+        <div class="card ach-card">
+          <div class="level-head">
+            <span class="level-ico" data-icon="trophy" data-icon-size="16"></span>
+            <span class="level-title">Достижения</span>
+            <span class="ach-count" id="ach-count">0 / 10</span>
+          </div>
+          <div class="ach-grid" id="ach-grid"></div>
+          <div class="ach-hint" id="ach-hint"></div>
+        </div>
       </div>
-      <div class="pulse-bar"><div class="pulse-bar-fill" id="level-bar-fill"></div></div>
-      <div class="level-note" id="level-note">0 XP</div>
-    </div>
-    <div class="card ach-card">
-      <div class="level-head">
-        <span class="level-ico" data-icon="trophy" data-icon-size="16"></span>
-        <span class="level-title">Достижения</span>
-        <span class="ach-count" id="ach-count">0 / 10</span>
-      </div>
-      <div class="ach-grid" id="ach-grid"></div>
-      <div class="ach-hint" id="ach-hint"></div>
+    </details>
     </div>
     <div class="card community-card">
       <span class="community-ico" data-icon="users" data-icon-size="13"></span>
