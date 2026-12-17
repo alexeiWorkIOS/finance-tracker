@@ -2246,7 +2246,7 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
 
     /* ===== Новогодняя рубашка: снег, сугробы на блоках, ёлка, снеговик, подарки ===== */
     body[data-shirt="newyear"] .shirt-newyear { display: block; }
-    body[data-shirt="newyear"] .garland { z-index: 0; }
+    body[data-shirt="newyear"] .garland { z-index: 0; top: calc(100% + 4px); }
 
     body[data-shirt="newyear"] #app-view .card,
     body[data-shirt="newyear"] #app-view .tabs { position: relative; }
