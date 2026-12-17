@@ -301,7 +301,7 @@
     .brand-snow i:nth-child(5) { left: 68%; width: 3px; height: 3px; animation-delay: 1.9s; animation-duration: 4.9s; }
     .brand-snow i:nth-child(6) { left: 82%; width: 2px; height: 2px; animation-delay: .3s; animation-duration: 5.2s; }
     .brand-snow i:nth-child(7) { left: 93%; width: 2.5px; height: 2.5px; animation-delay: 3.2s; animation-duration: 4.4s; }
-    .top-actions { display: flex; align-items: center; gap: 8px; transform: translateY(6px); }
+    .top-actions { display: flex; align-items: center; gap: 8px; transform: translateY(6px); position: relative; z-index: 5; }
     .top-bar.main-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 8px; }
     .top-bar.main-top .top-actions { justify-self: end; }
     .beta-badge { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px 4px 6px; border: none; border-radius: 999px; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; font: inherit; font-size: calc(10.5px * var(--fs, 1)); font-weight: 800; letter-spacing: .02em; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 0 4px 10px -2px rgba(220, 38, 38, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25); -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
@@ -2285,6 +2285,9 @@ html.add-window .add-window-close:hover { background: #e5e7eb; }
     body.custom-dark .shirt-sakuraplus .sp-glow.g3 { opacity: .2; }
 
     .shirt-sakuraplus > .sak-branch { position: absolute; left: -8px; bottom: -12px; width: clamp(160px, 24vw, 320px); height: auto; transform-origin: 50% 50%; animation: shirtBranchSwayBL 6s ease-in-out infinite alternate; filter: drop-shadow(0 4px 6px rgba(15, 23, 42, .16)); }
+    .shirt-sakuraplus .sp-branch-top { position: absolute; top: 0; right: 0; left: auto; width: clamp(170px, 24vw, 320px); height: auto; transform-origin: 50% 50%; animation: shirtBranchSwayTR 6s ease-in-out infinite alternate; filter: drop-shadow(0 6px 10px rgba(15, 23, 42, .25)); pointer-events: none; z-index: 2; }
+    @keyframes shirtBranchSwayTR { 0% { transform: rotate(-3deg); } 100% { transform: rotate(3deg); } }
+    @keyframes shirtBranchSwayTL { 0% { transform: rotate(-3deg); } 100% { transform: rotate(3deg); } }
 
     .shirt-sakuraplus .sp-petals i {
       position: absolute; top: -24px; width: var(--s, 10px); height: calc(var(--s, 10px) * .82);

@@ -525,6 +525,7 @@ function buildShirtLayer() {
     <div class="shirt shirt-sakuraplus">
       <span class="sp-glow g1"></span><span class="sp-glow g2"></span><span class="sp-glow g3"></span>
       ${SAKURA_BRANCH_SVG}
+      ${SAKURA_BRANCH_SVG.replace('class="sak-branch"', 'class="sp-branch-top"')}
       <div class="sp-petals">${spPetals}</div>
       <div class="sp-blooms">${spBlossoms}</div>
       <div class="sp-pollen">${spPollen}</div>
