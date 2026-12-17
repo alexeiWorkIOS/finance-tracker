@@ -7,7 +7,6 @@ import { DEFAULT_CATS } from "../config/constants.js";
 import { arrayRemove, arrayUnion, collection, db, deleteDoc, doc, getDoc, getDocs, onSnapshot, setDoc, updateDoc, writeBatch } from "../config/firebase.js";
 import { subscribeData } from "./data.js";
 import { state } from "../state/store.js";
-import { updateChatUI } from "../ui/chat.js";
 import { avatarSvg, currentAvatarId } from "../ui/avatar.js";
 
 let lastPublished = "";
@@ -103,7 +102,6 @@ export function updateSyncUI() {
     const box = document.getElementById("sync-members");
     if (box) { box.innerHTML = ""; box.style.display = "none"; }
   }
-  updateChatUI();
 }
 
 export function makeSyncCode() {
