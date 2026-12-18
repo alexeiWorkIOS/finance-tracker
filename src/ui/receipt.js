@@ -12,6 +12,7 @@ const JSQR_SRC = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
 
 let tesseractLoading = null;
 let jsqrLoading = null;
+let qrDetectorPromise = null;
 let currentImage = "";
 let items = [];
 let busy = false;
@@ -67,30 +68,105 @@ function qrTextFromResult(res) {
   return "";
 }
 
-function decodeQrImage(src) {
-  return new Promise(resolve => {
-    const img = new Image();
-    img.onerror = () => resolve("");
-    img.onload = () => {
+function getQrDetector() {
+  if (!qrDetectorPromise) {
+    qrDetectorPromise = (async () => {
       try {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        for (const k of [1, 0.65, 0.4, 0.25]) {
-          const w = Math.max(1, Math.round((img.width || 1) * k));
-          const h = Math.max(1, Math.round((img.height || 1) * k));
-          canvas.width = w;
-          canvas.height = h;
-          ctx.drawImage(img, 0, 0, w, h);
-          const data = ctx.getImageData(0, 0, w, h);
-          const res = window.jsQR(data.data, w, h, { inversionAttempts: "attemptBoth" });
-          const text = qrTextFromResult(res);
-          if (text) return resolve(text);
+        if (typeof window.BarcodeDetector !== "function") return null;
+        if (typeof window.BarcodeDetector.getSupportedFormats === "function") {
+          const formats = await window.BarcodeDetector.getSupportedFormats();
+          if (!Array.isArray(formats) || !formats.includes("qr_code")) return null;
         }
-      } catch (_) {}
-      resolve("");
-    };
-    img.src = src;
-  });
+        return new window.BarcodeDetector({ formats: ["qr_code"] });
+      } catch (_) {
+        return null;
+      }
+    })();
+  }
+  return qrDetectorPromise;
+}
+
+async function detectQrNative(source) {
+  const detector = await getQrDetector();
+  if (!detector || !source) return "";
+  try {
+    const found = await detector.detect(source);
+    if (found && found.length) {
+      for (const hit of found) {
+        if (hit && hit.rawValue) return String(hit.rawValue);
+      }
+    }
+  } catch (_) {}
+  return "";
+}
+
+function scanQrCanvas(canvas) {
+  try {
+    const w = canvas.width, h = canvas.height;
+    if (!w || !h) return "";
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const data = ctx.getImageData(0, 0, w, h);
+    const res = window.jsQR(data.data, w, h, { inversionAttempts: "attemptBoth" });
+    return qrTextFromResult(res);
+  } catch (_) {
+    return "";
+  }
+}
+
+function qrFromRegion(source, sx, sy, sw, sh, maxSide) {
+  if (!source || !(sw > 0) || !(sh > 0)) return "";
+  const scale = Math.min(1, maxSide / Math.max(sw, sh));
+  const w = Math.max(1, Math.round(sw * scale));
+  const h = Math.max(1, Math.round(sh * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(source, sx, sy, sw, sh, 0, 0, w, h);
+  return scanQrCanvas(canvas);
+}
+
+async function decodeQrImage(src) {
+  const img = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error("image"));
+      img.src = src;
+    });
+  } catch (_) {
+    return "";
+  }
+  const iw = img.naturalWidth || img.width || 0;
+  const ih = img.naturalHeight || img.height || 0;
+  if (!iw || !ih) return "";
+  try {
+    // Сначала пробуем нативный детектор браузера (если поддерживается).
+    const native = await detectQrNative(img);
+    if (native) return native;
+    // Фото целиком в нескольких масштабах.
+    const maxSide = Math.max(iw, ih);
+    for (const k of [0.5, 1, 0.7]) {
+      const text = qrFromRegion(img, 0, 0, iw, ih, maxSide * k);
+      if (text) return text;
+    }
+    // Небольшой QR на общем фото чека: ищем по перекрывающимся плиткам.
+    for (const grid of [2, 3]) {
+      const tw = iw / grid;
+      const th = ih / grid;
+      const stepX = tw * 0.88;
+      const stepY = th * 0.88;
+      for (let gy = 0; gy < grid; gy++) {
+        for (let gx = 0; gx < grid; gx++) {
+          const sx = Math.max(0, Math.min(iw - tw, gx * stepX));
+          const sy = Math.max(0, Math.min(ih - th, gy * stepY));
+          const text = qrFromRegion(img, sx, sy, tw, th, 1200);
+          if (text) return text;
+        }
+      }
+    }
+  } catch (_) {}
+  return "";
 }
 
 const normKey = k => String(k || "").toLowerCase().replace(/[^a-zа-яё0-9]/gi, "");
@@ -272,6 +348,21 @@ function stopQrCamera() {
   if (camBtn) camBtn.textContent = "Сканировать QR-код камерой";
 }
 
+function scanVideoForQr(video, vw, vh, frameNo) {
+  // Каждый третий кадр — весь кадр (QR может быть не в центре).
+  if (frameNo % 3 === 2) {
+    const full = qrFromRegion(video, 0, 0, vw, vh, 1280);
+    if (full) return full;
+  }
+  // Основной режим — центральная область в высоком разрешении,
+  // чтобы мелкие модули QR не «плыли» после уменьшения кадра.
+  const cw = Math.round(vw * 0.72);
+  const ch = Math.round(vh * 0.72);
+  const sx = Math.round((vw - cw) / 2);
+  const sy = Math.round((vh - ch) / 2);
+  return qrFromRegion(video, sx, sy, cw, ch, 1400);
+}
+
 async function startQrCamera() {
   if (busy) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -291,13 +382,27 @@ async function startQrCamera() {
   setStatus("Запрашиваем доступ к камере…");
   try {
     videoStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "environment" } },
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      },
       audio: false
     });
   } catch (e) {
     setStatus("Не удалось открыть камеру: " + (e && e.message ? e.message : "нет доступа"));
     return;
   }
+  void getQrDetector();
+  try {
+    const track = videoStream.getVideoTracks()[0];
+    if (track && typeof track.getCapabilities === "function" && typeof track.applyConstraints === "function") {
+      const caps = track.getCapabilities();
+      if (caps && Array.isArray(caps.focusMode) && caps.focusMode.includes("continuous")) {
+        await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
+      }
+    }
+  } catch (_) {}
   video.srcObject = videoStream;
   box.hidden = false;
   const camBtn = document.getElementById("receipt-qr-cam");
@@ -305,41 +410,54 @@ async function startQrCamera() {
   setStatus("Наведите камеру на QR-код чека…");
   try { await video.play(); } catch (_) {}
 
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  const tick = () => {
+  let frameNo = 0;
+  let lastScanAt = 0;
+  let scanning = false;
+
+  const finish = qrText => {
     if (!videoStream) return;
+    let snapshot = "";
+    try {
+      const vwNow = video.videoWidth || 0;
+      const vhNow = video.videoHeight || 0;
+      if (vwNow && vhNow) {
+        // Снимок кадра в полном разрешении — на случай распознавания текста.
+        const snap = document.createElement("canvas");
+        const fullW = Math.min(vwNow, 1800);
+        const fullScale = fullW / vwNow;
+        snap.width = fullW;
+        snap.height = Math.max(1, Math.round(vhNow * fullScale));
+        snap.getContext("2d").drawImage(video, 0, 0, snap.width, snap.height);
+        snapshot = snap.toDataURL("image/jpeg", 0.9);
+      }
+    } catch (_) {}
+    currentImage = snapshot;
+    const img = document.getElementById("receipt-img");
+    const prev = document.getElementById("receipt-prev");
+    if (img && snapshot) img.src = snapshot;
+    if (prev && snapshot) prev.hidden = false;
+    stopQrCamera();
+    scanReceipt(qrText);
+  };
+
+  const tryScan = async () => {
     const vw = video.videoWidth || 0;
     const vh = video.videoHeight || 0;
-    if (vw && vh) {
-      const scale = Math.min(1, 640 / Math.max(vw, vh));
-      const w = Math.max(1, Math.round(vw * scale));
-      const h = Math.max(1, Math.round(vh * scale));
-      if (canvas.width !== w) canvas.width = w;
-      if (canvas.height !== h) canvas.height = h;
-      ctx.drawImage(video, 0, 0, w, h);
-      try {
-        const data = ctx.getImageData(0, 0, w, h);
-        const res = window.jsQR(data.data, w, h, { inversionAttempts: "attemptBoth" });
-        const qrText = qrTextFromResult(res);
-        if (qrText) {
-          // Снимок кадра в полном разрешении — на случай распознавания текста.
-          const snap = document.createElement("canvas");
-          const fullW = Math.min(vw, 1800);
-          const fullScale = fullW / vw;
-          snap.width = fullW;
-          snap.height = Math.max(1, Math.round(vh * fullScale));
-          snap.getContext("2d").drawImage(video, 0, 0, snap.width, snap.height);
-          currentImage = snap.toDataURL("image/jpeg", 0.9);
-          const img = document.getElementById("receipt-img");
-          const prev = document.getElementById("receipt-prev");
-          if (img) img.src = currentImage;
-          if (prev) prev.hidden = false;
-          stopQrCamera();
-          scanReceipt(qrText);
-          return;
-        }
-      } catch (_) {}
+    if (!vw || !vh) return;
+    // Нативный BarcodeDetector (Android Chrome / Edge) — быстро и точно.
+    let text = await detectQrNative(video);
+    if (!videoStream) return;
+    if (!text) text = scanVideoForQr(video, vw, vh, frameNo++);
+    if (text) finish(text);
+  };
+
+  const tick = () => {
+    if (!videoStream) return;
+    const now = performance.now();
+    if (!scanning && now - lastScanAt >= 90) {
+      lastScanAt = now;
+      scanning = true;
+      tryScan().catch(() => {}).finally(() => { scanning = false; });
     }
     scanLoop = requestAnimationFrame(tick);
   };
