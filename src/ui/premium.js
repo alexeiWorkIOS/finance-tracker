@@ -72,6 +72,14 @@ export function syncPremiumUi() {
   const active = isPremiumDemo();
   const crown = document.getElementById("profile-crown");
   if (crown) crown.style.display = active ? "inline-flex" : "none";
+  const planBadge = document.getElementById("profile-plan-badge");
+  if (planBadge) {
+    planBadge.classList.toggle("pro", active);
+    planBadge.innerHTML = active ? 'MyCash<span class="plan-pro">pro</span>' : "MyCash";
+    const label = active ? "Текущий тариф: MyCash Pro" : "Текущий тариф: MyCash";
+    planBadge.title = label;
+    planBadge.setAttribute("aria-label", label);
+  }
   const tag = document.getElementById("menu-premium-tag");
   if (tag) tag.style.display = active ? "inline-flex" : "none";
   const heroStatus = document.getElementById("prem-hero-status");
