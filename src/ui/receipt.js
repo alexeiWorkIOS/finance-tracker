@@ -56,6 +56,17 @@ function loadJsQR() {
   return jsqrLoading;
 }
 
+function qrTextFromResult(res) {
+  if (!res) return "";
+  if (res.data) return String(res.data);
+  if (res.binaryData && res.binaryData.length) {
+    try {
+      return new TextDecoder("utf-8").decode(new Uint8Array(res.binaryData));
+    } catch (_) {}
+  }
+  return "";
+}
+
 function decodeQrImage(src) {
   return new Promise(resolve => {
     const img = new Image();
@@ -64,7 +75,7 @@ function decodeQrImage(src) {
       try {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        for (const k of [1, 0.6, 0.35]) {
+        for (const k of [1, 0.65, 0.4, 0.25]) {
           const w = Math.max(1, Math.round((img.width || 1) * k));
           const h = Math.max(1, Math.round((img.height || 1) * k));
           canvas.width = w;
@@ -72,7 +83,8 @@ function decodeQrImage(src) {
           ctx.drawImage(img, 0, 0, w, h);
           const data = ctx.getImageData(0, 0, w, h);
           const res = window.jsQR(data.data, w, h, { inversionAttempts: "attemptBoth" });
-          if (res && res.data) return resolve(String(res.data));
+          const text = qrTextFromResult(res);
+          if (text) return resolve(text);
         }
       } catch (_) {}
       resolve("");
@@ -83,18 +95,42 @@ function decodeQrImage(src) {
 
 const normKey = k => String(k || "").toLowerCase().replace(/[^a-zа-яё0-9]/gi, "");
 const NAME_KEYS = ["name", "title", "productname", "nomenclature", "itemname", "product", "nazvanie", "nazva", "naimenovanie", "tovar", "goodname", "description"];
-const PRICE_KEYS = ["price", "sum", "total", "amount", "pricesum", "cost", "cena", "summa", "stoimost", "totalprice", "linetotal", "priceperunit", "pricewithdiscount", "pricesumdiscount"];
+const QTY_KEYS = ["quantity", "qty", "count", "kol", "kolvo", "number", "qnt"];
+const TOTAL_KEYS = ["sum", "total", "linetotal", "totalprice", "pricesum", "pricesumdiscount", "pricewithdiscount", "summa", "stoimost", "totalamount", "amount", "cost"];
+const UNIT_PRICE_KEYS = ["price", "unitprice", "priceperunit", "cena"];
+const TOTAL_WORD_RE = /^(итог|итого|всего|сумма|к оплате|total|subtotal|discount|скидка|ндс)$/i;
+
+function parseJsonNum(v) {
+  if (typeof v === "number") return Number.isFinite(v) ? v : NaN;
+  if (typeof v === "string") {
+    const n = parseFloat(v.replace(/[\s\u00A0]/g, "").replace(",", "."));
+    return Number.isFinite(n) ? n : NaN;
+  }
+  return NaN;
+}
 
 function itemsFromJson(obj) {
   const out = [];
+  const seen = new Set();
   const pick = (o, keys) => {
-    for (const k of Object.keys(o)) if (keys.includes(normKey(k))) return o[k];
+    for (const key of keys) {
+      for (const k of Object.keys(o)) {
+        if (normKey(k) !== key) continue;
+        const v = o[k];
+        if (v !== undefined && v !== null && v !== "") return v;
+      }
+    }
     return undefined;
   };
-  const toPrice = v => {
-    if (typeof v === "number") return v;
-    if (typeof v === "string") return Number(v.replace(/[\s\u00A0]/g, "").replace(",", "."));
-    return NaN;
+  const pushItem = (rawName, rawPrice) => {
+    const name = typeof rawName === "string" ? rawName.replace(/\s+/g, " ").trim() : "";
+    const price = Math.abs(rawPrice);
+    if (!name || TOTAL_WORD_RE.test(name)) return;
+    if (!Number.isFinite(price) || !(price > 0 && price < 10000000)) return;
+    const key = name.toLowerCase() + "|" + round2(price);
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ name: name.slice(0, 80), price: round2(price) });
   };
   const walk = v => {
     if (!v || typeof v !== "object") return;
@@ -102,11 +138,16 @@ function itemsFromJson(obj) {
       for (const el of v) {
         if (el && typeof el === "object" && !Array.isArray(el)) {
           const rawName = pick(el, NAME_KEYS);
-          const price = Math.abs(toPrice(pick(el, PRICE_KEYS)));
-          const name = typeof rawName === "string" ? rawName.trim() : "";
-          if (name && Number.isFinite(price) && price > 0 && price < 10000000) {
-            out.push({ name: name.slice(0, 80), price: round2(price) });
-          }
+          const totalRaw = pick(el, TOTAL_KEYS);
+          const unitRaw = pick(el, UNIT_PRICE_KEYS);
+          const qtyRaw = pick(el, QTY_KEYS);
+          const total = parseJsonNum(totalRaw);
+          const unit = parseJsonNum(unitRaw);
+          const qty = Math.abs(parseJsonNum(qtyRaw));
+          let price = NaN;
+          if (Number.isFinite(total) && total !== 0) price = total;
+          else if (Number.isFinite(unit)) price = unit * (Number.isFinite(qty) && qty > 0 ? qty : 1);
+          pushItem(rawName, price);
         }
         walk(el);
       }
@@ -126,33 +167,51 @@ function htmlToText(html) {
   return s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 }
 
+function decodeBytes(bytes, encoding, fatal) {
+  try { return new TextDecoder(encoding, { fatal: !!fatal }).decode(bytes); } catch (_) { return ""; }
+}
+
 function decodeQrData(raw) {
   const s = String(raw || "").trim();
   if (!s) return [];
+  const tryText = text => {
+    const t = String(text || "").trim();
+    if (!t) return [];
+    if (/^[\[{]/.test(t)) {
+      try {
+        const items = itemsFromJson(JSON.parse(t));
+        if (items.length) return items;
+      } catch (_) {}
+    }
+    const clean = /<[a-z][\s\S]*>/i.test(t) ? htmlToText(t) : t;
+    const parsed = parseReceiptText(clean);
+    return parsed.items.filter(it => !(parsed.items.length === 1 && it.name === "Покупка по чеку"));
+  };
   if (/^[\[{]/.test(s)) {
     try {
       const items = itemsFromJson(JSON.parse(s));
       if (items.length) return items;
     } catch (_) {}
   }
-  const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
-  if (/^[A-Za-z0-9+/=]{24,}$/.test(b64)) {
+  let b64 = s.replace(/^data:[^,]*,/i, "").replace(/[\s\u00A0]/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  if (/^[A-Za-z0-9+/]+={0,2}$/.test(b64) && b64.length >= 16) {
     try {
+      b64 += "=".repeat((4 - (b64.length % 4)) % 4);
       const bin = atob(b64);
       const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
-      const dec = new TextDecoder("utf-8").decode(bytes).trim();
+      let dec = decodeBytes(bytes, "utf-8", true);
+      if (!dec) dec = decodeBytes(bytes, "windows-1251", false);
+      dec = dec.trim();
       if (dec && dec !== s) {
-        if (/^[\[{]/.test(dec)) {
-          try {
-            const items = itemsFromJson(JSON.parse(dec));
-            if (items.length) return items;
-          } catch (_) {}
-        }
-        const parsed = parseReceiptText(dec);
-        const real = parsed.items.filter(it => !(parsed.items.length === 1 && it.name === "Покупка по чеку"));
-        if (real.length) return real;
+        const items = tryText(dec);
+        if (items.length) return items;
       }
     } catch (_) {}
+  }
+  // Обычный текст или HTML, переданный в QR без base64/JSON.
+  if (/[\r\n]/.test(s) || /<[a-z][\s\S]*>/i.test(s)) {
+    const items = tryText(s);
+    if (items.length) return items;
   }
   return [];
 }
@@ -262,8 +321,8 @@ async function startQrCamera() {
       try {
         const data = ctx.getImageData(0, 0, w, h);
         const res = window.jsQR(data.data, w, h, { inversionAttempts: "attemptBoth" });
-        if (res && res.data) {
-          const qrText = String(res.data);
+        const qrText = qrTextFromResult(res);
+        if (qrText) {
           // Снимок кадра в полном разрешении — на случай распознавания текста.
           const snap = document.createElement("canvas");
           const fullW = Math.min(vw, 1800);
@@ -313,24 +372,34 @@ function compressImage(file) {
 
 /* ===== Разбор текста чека ===== */
 
-const SKIP_LINE = /^(итог|всего|сумма|к оплате|оплата|налич|карта|сдача|получено|ндс|скидка|округл|фн|фд|фп|рн|ккт|кассир|чек|офд|сайт|тел|дата|время|сно|приход|расход|терминал|эквайринг|банк|авторизация|место расчетов|пользователь|приложение|смена|документ|номер|касса|счет|#|итого|безналич|эл\.|предоплат|постоплат|наименование|товар\s+цена|кол-во|количество|цена\s+сумма)/i;
+const SKIP_LINE = /^(итог|итого|всего|сумма|к оплате|оплат|налич|сдач|получен|ндс|скидк|округл|фн(?![а-яё])|фд(?![а-яё])|фп(?![а-яё])|рн(?![а-яё])|ккт|кассир|касса|чек|офд|сайт|телефон|тел\.|дата|время|сно(?![а-яё])|приход|расход|возврат|терминал|эквайринг|банк(?![а-яё])|банковск|авторизац|место расчетов|пользовател|приложени|смен|документ|номер|счет|#|безналич|эл\.|предоплат|постоплат|наименован|товар(?![а-яё])|кол-во|количеств|цена(?![а-яё])|стоимост|наценк|налог|в т\.ч|включая ндс|артикул|штрих|подпись|спасибо|адрес|заказ|официант|гость|стол(?![а-яё])|ооо(?![а-яё])|зао(?![а-яё])|пао(?![а-яё])|ао(?![а-яё])|ип(?![а-яёa-z])|инн|кпп|фнс|карт(?:а|ы|ой)(?![а-яё])|банковск)/i;
 const SERVICE_LINE = /(ООО|ИП\s|ИНН|КПП|ФНС|ОФД|КАССОВЫЙ ЧЕК|ЧЕК\s*№|САЙТ|ТЕЛЕФОН|СПАСИБО|ПРИХОД|РАСХОД)/i;
+const TOTAL_START_RE = /^(?:итого|итог|всего|сумма|итого к оплате|всего к оплате|к оплате)(?![а-яёa-z])/i;
+const TOTAL_NOT_FINAL_RE = /(ндс|позиц|товар|кол-во|количеств)/i;
 const NUM = "\\d+(?:[\\s\\u00A0]\\d{3})*[.,]\\d{2}";
 const CURRENCY_TAIL = "\\s*(?:₽|руб\\.?|byn)?";
-const QTY_PRICE_RE = new RegExp("(\\d+(?:[.,]\\d+)?)\\s*[xхX×*]\\s*(" + NUM + ")(?:\\s*=\\s*(" + NUM + "))?" + CURRENCY_TAIL + "\\s*$", "i");
+const UNIT_RE = "(?:упак\\.?|бутыл\\.?|компл\\.?|пач\\.?|бут\\.?|пар[аы]?|шт\\.?|ед\\.?|уп\\.?|пэт|кг|гр?|мл|л|м)";
+const QTY_PRICE_RE = new RegExp("(\\d+(?:[.,]\\d+)?)\\s*(?:" + UNIT_RE + "\\s*)?[xхX×*]\\s*(" + NUM + ")(?:\\s*=\\s*(" + NUM + "))?" + CURRENCY_TAIL + "\\s*$", "i");
+const PIECE_UNIT_RE = "(?:упак\\.?|бутыл\\.?|компл\\.?|пач\\.?|бут\\.?|пар[аы]?|шт\\.?|ед\\.?|уп\\.?|пэт)";
+const QTY_PLAIN_RE = new RegExp("(\\d+(?:[.,]\\d+)?)\\s*" + PIECE_UNIT_RE + "\\s+(" + NUM + ")(?:\\s*=\\s*(" + NUM + "))?" + CURRENCY_TAIL + "\\s*$", "i");
 const EQ_PRICE_RE = new RegExp("=\\s*(" + NUM + ")" + CURRENCY_TAIL + "\\s*$", "i");
 const END_PRICE_RE = new RegExp("(" + NUM + ")" + CURRENCY_TAIL + "\\s*$", "i");
 const NUM_RE = new RegExp(NUM, "gi");
 const PURE_NUM_RE = /^[\d\s.,xхX×*=₽/\\-]+$/i;
+const QTY_ONLY_RE = new RegExp("^(?:\\d+(?:[.,]\\d+)?\\s*)?(?:" + UNIT_RE + "\\s*)?[\\d\\s.,xхX×*=₽/\\\\-]*$", "i");
+const TRAILING_QTY_RE = new RegExp("\\s+\\d+(?:[.,]\\d+)?\\s*(?:" + UNIT_RE + ")\\s*$", "i");
 
 function hasName(s) {
-  return /[A-Za-zА-Яа-яЁё]/.test(String(s || "").replace(/[xхX×*]/g, ""));
+  const t = String(s || "").trim();
+  if (!t || QTY_ONLY_RE.test(t)) return false;
+  return /[A-Za-zА-Яа-яЁё]/.test(t.replace(/[xхX×*]/g, ""));
 }
 
 function cleanName(raw) {
   let s = String(raw || "").replace(/[|_=*]+/g, " ").replace(/\s+/g, " ").trim();
   s = s.replace(/^\d{1,3}[.)]\s*/, "").replace(/^[-•·]\s*/, "");
   s = s.replace(/^\d{1,3}\s+(?=[A-Za-zА-Яа-яЁё])/, "");
+  s = s.replace(TRAILING_QTY_RE, "");
   s = s.replace(/[=\s]+$/, "").replace(/\s+[xхX×]\s*$/i, "").trim();
   return s.slice(0, 80).trim();
 }
@@ -354,11 +423,11 @@ export function parseReceiptText(text) {
   };
 
   for (const line of lines) {
-    if (/(итог|всего|к оплате|сумма|итого)/i.test(line)) {
+    if (TOTAL_START_RE.test(line) && !TOTAL_NOT_FINAL_RE.test(line)) {
       const nums = line.match(NUM_RE);
       if (nums && nums.length) {
         const v = toNum(nums[nums.length - 1]);
-        if (v > 0) total = Math.max(total, v);
+        if (v > 0) total = round2(v);
       }
       pendingName = "";
       continue;
@@ -369,7 +438,7 @@ export function parseReceiptText(text) {
       continue;
     }
 
-    // Строка с количеством и ценой: «2 x 23.00 =46.00» или «Колбаса 1.000 x 23.00».
+    // Строка с количеством и ценой: «2 x 23.00 =46.00», «1 шт x 50.00 = 50.00» или «Колбаса 1.000 кг x 450.00».
     const qty = line.match(QTY_PRICE_RE);
     if (qty) {
       const prefix = cleanName(line.slice(0, qty.index));
@@ -381,12 +450,24 @@ export function parseReceiptText(text) {
       continue;
     }
 
+    // Строка без «x»: «2 шт 89.90 = 179.80», «Хлеб 1 шт 50.00».
+    const qtyPlain = line.match(QTY_PLAIN_RE);
+    if (qtyPlain) {
+      const prefix = cleanName(line.slice(0, qtyPlain.index));
+      const name = hasName(prefix) ? prefix : pendingName;
+      const count = toNum(qtyPlain[1]) || 1;
+      const unit = toNum(qtyPlain[2]);
+      const price = qtyPlain[3] != null ? toNum(qtyPlain[3]) : unit * count;
+      if (hasName(name) && pushItem(name, price)) pendingName = "";
+      continue;
+    }
+
     // Строка с итогом позиции: «=23.00».
     const eq = line.match(EQ_PRICE_RE);
     if (eq) {
       const prefix = cleanName(line.slice(0, eq.index));
       const price = toNum(eq[1]);
-      if (hasName(prefix) && !PURE_NUM_RE.test(prefix)) {
+      if (hasName(prefix)) {
         if (pushItem(prefix, price)) pendingName = "";
       } else if (pendingName) {
         if (pushItem(pendingName, price)) pendingName = "";
@@ -399,7 +480,7 @@ export function parseReceiptText(text) {
     if (end) {
       const prefix = cleanName(line.slice(0, end.index));
       const price = toNum(end[1]);
-      if (hasName(prefix) && !PURE_NUM_RE.test(prefix)) {
+      if (hasName(prefix)) {
         if (pushItem(prefix, price)) pendingName = "";
       } else if (pendingName) {
         if (pushItem(pendingName, price)) pendingName = "";
@@ -407,8 +488,8 @@ export function parseReceiptText(text) {
       continue;
     }
 
-    // Числа без названия (номер позиции, вес) не сбрасывают ожидание названия.
-    if (PURE_NUM_RE.test(line)) continue;
+    // Числа, количество и единицы без названия не сбрасывают ожидание названия.
+    if (PURE_NUM_RE.test(line) || QTY_ONLY_RE.test(line)) continue;
 
     if (hasName(line) && line.length >= 2 && line.length <= 90) {
       const candidate = cleanName(line);
@@ -557,7 +638,11 @@ function renderItems() {
     del.className = "receipt-item-del";
     del.setAttribute("aria-label", "Удалить позицию");
     del.innerHTML = svgIcon("x", 14);
-    del.onclick = () => { items.splice(idx, 1); renderItems(); };
+    del.onclick = () => {
+      items.splice(idx, 1);
+      renderItems();
+      renderSections();
+    };
 
     top.appendChild(cb);
     top.appendChild(name);
@@ -583,7 +668,7 @@ function renderItems() {
     pInput.value = Number(it.price) ? String(round2(it.price)) : "";
     pInput.setAttribute("aria-label", "Цена");
     pInput.oninput = () => {
-      it.price = round2(parseFloat(pInput.value) || 0);
+      it.price = round2(parseFloat(String(pInput.value).replace(",", ".")) || 0);
       renderSections();
     };
     const cur = document.createElement("span");
@@ -685,6 +770,11 @@ async function onFilePicked() {
   if (!file) return;
   const scan = document.getElementById("receipt-scan");
   try {
+    currentImage = "";
+    items = [];
+    if (scan) scan.disabled = true;
+    showStep("pick");
+    showQrBlock("");
     setStatus("Готовим фото…");
     currentImage = await compressImage(file);
     const img = document.getElementById("receipt-img");
@@ -694,6 +784,7 @@ async function onFilePicked() {
     if (scan) scan.disabled = false;
     setStatus("");
   } catch (e) {
+    if (scan) scan.disabled = true;
     setStatus(e && e.message ? e.message : "Не удалось открыть фото");
   }
 }
