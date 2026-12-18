@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCashᵖʳᵒ — макет экранов в тёмной теме</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --ink: #e8fcff; --muted: #8bb4c6; --dim: #6d96a8;
+    --teal: #5eead4; --teal-2: #2dd4bf; --sky: #7dd3fc;
+    --green: #6ee7b7; --red: #fda4af; --amber: #fbbf24; --violet: #a78bfa;
+    --panel: #0c2233; --panel-2: #0a1c2a; --line: #1a3b4a;
+  }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: "Segoe UI Variable Display", "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink); background: #020a11; overflow: hidden;
+    -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
+  }
+  .ic { width: 1em; height: 1em; display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ============ Оболочка интерактивного макета ============ */
+  body { display: flex; flex-direction: column; height: 100vh; }
+  .topbar {
+    position: relative; z-index: 20; flex: none; height: 62px; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    background: rgba(5, 18, 29, .88); border-bottom: 1px solid rgba(94, 234, 212, .12);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+  .top-brand { display: flex; align-items: baseline; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .top-brand .m { font-size: 26px; letter-spacing: -.5px; background: linear-gradient(160deg, #99f6e4 0%, #2dd4bf 48%, #0ea5e9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 6px rgba(45, 212, 191, .35)); }
+  .top-brand .c { font-size: 26px; letter-spacing: -.5px; background: linear-gradient(100deg, #5eead4 0%, #99f6e4 24%, #7dd3fc 48%, #5eead4 72%, #99f6e4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 6px rgba(45, 212, 191, .3)); }
+  .top-brand .p { font-size: 10px; font-weight: 800; color: var(--teal); align-self: flex-start; margin: 3px 0 0 2px; }
+  .top-brand .b { font-size: 7px; font-weight: 800; letter-spacing: .4px; color: var(--teal); background: rgba(94, 234, 212, .14); border-radius: 4px; padding: 2px 4px; margin-left: 5px; align-self: flex-start; }
+  .doc-title { font-size: 11.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #6f9aad; white-space: nowrap; }
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(94, 234, 212, .2);
+    background: rgba(12, 34, 51, .78); color: #d8f7ff; font: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; text-decoration: none;
+    box-shadow: 0 2px 10px -4px rgba(0, 0, 0, .5);
+    transition: transform .12s ease, border-color .12s ease, background .12s ease;
+  }
+  .btn:hover { border-color: rgba(94, 234, 212, .5); background: rgba(16, 44, 64, .9); }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.icon { width: 34px; padding: 0; font-size: 19px; line-height: 1; }
+  .btn.primary { border-color: transparent; color: #042f2e; background: linear-gradient(135deg, #5eead4, #38bdf8); box-shadow: 0 8px 20px -10px rgba(45, 212, 191, .7); }
+  .counter { min-width: 62px; text-align: center; font-size: 12.5px; font-weight: 800; color: #9cc7d6; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+
+  .stage {
+    position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    padding: 14px 24px 8px; overflow: hidden;
+    background:
+      radial-gradient(900px 520px at 88% 0%, rgba(45, 212, 191, .13), transparent 62%),
+      radial-gradient(800px 560px at 8% 100%, rgba(29, 78, 216, .14), transparent 62%),
+      #020a11;
+  }
+  .clip { position: relative; flex: none; width: 1280px; height: 720px; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px rgba(94, 234, 212, .16), 0 36px 80px -30px rgba(0, 0, 0, .9), 0 0 90px -40px rgba(45, 212, 191, .5); }
+  .viewport { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: top left; }
+  .thumbs { flex: none; display: flex; justify-content: center; gap: 10px; padding: 10px 18px 15px; position: relative; z-index: 3; }
+  .thumb {
+    height: 34px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(94, 234, 212, .18);
+    background: rgba(12, 34, 51, .7); color: #8bb4c6; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: color .15s, border-color .15s, background .15s, box-shadow .15s;
+  }
+  .thumb:hover { color: #e8fcff; border-color: rgba(94, 234, 212, .4); }
+  .thumb.active { background: linear-gradient(135deg, #0f766e, #0891b2); border-color: transparent; color: #f0fdfa; box-shadow: 0 8px 22px -10px rgba(45, 212, 191, .75); }
+
+  /* Режим экспорта: чистый слайд 1600×900 без оболочки */
+  body.export .topbar, body.export .thumbs { display: none; }
+  body.export .stage { padding: 0; display: block; background: #04101a; }
+  body.export .clip { width: 1600px !important; height: 900px !important; border-radius: 0; box-shadow: none; }
+  body.export .viewport { transform: none !important; }
+  body.export .stars i { animation: none !important; }
+  body.export .ribbon, body.export .phone, body.export .float-chip { animation: none !important; }
+
+  /* ============ Слайд ============ */
+  .slide {
+    position: absolute; inset: 0; width: 1600px; height: 900px; display: none; overflow: hidden;
+    background:
+      radial-gradient(760px 520px at 86% 18%, rgba(13, 148, 136, .20), transparent 64%),
+      radial-gradient(680px 500px at 72% 92%, rgba(29, 78, 216, .18), transparent 66%),
+      linear-gradient(155deg, #04101a 0%, #061a2b 46%, #04111c 100%);
+    color: var(--ink);
+  }
+  .slide.on { display: block; }
+  .aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .ribbon { position: absolute; mix-blend-mode: screen; pointer-events: none; }
+  .ribbon.r1 {
+    width: 1120px; height: 350px; top: -164px; right: -190px; border-radius: 50%;
+    background: linear-gradient(100deg, transparent 4%, rgba(45, 212, 191, .52) 26%, rgba(56, 189, 248, .46) 50%, rgba(129, 140, 248, .34) 70%, transparent 96%);
+    filter: blur(54px); transform: rotate(-11deg); opacity: .78;
+    animation: auroraDrift 14s ease-in-out infinite alternate;
+  }
+  .ribbon.r2 {
+    width: 860px; height: 220px; top: 6px; right: 170px; border-radius: 50%;
+    background: linear-gradient(96deg, transparent, rgba(94, 234, 212, .36) 28%, rgba(56, 189, 248, .24) 58%, transparent);
+    filter: blur(38px); transform: rotate(-14deg); opacity: .62;
+  }
+  .ribbon.r3 {
+    width: 900px; height: 420px; bottom: -260px; left: -200px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(13, 148, 136, .55), rgba(29, 78, 216, .26) 48%, transparent 72%);
+    filter: blur(60px); opacity: .62;
+  }
+  .ribbon.r4 {
+    width: 520px; height: 560px; top: -150px; right: 200px;
+    background: repeating-linear-gradient(98deg, transparent 0 44px, rgba(94, 234, 212, .13) 44px 58px, transparent 58px 106px);
+    filter: blur(26px); transform: rotate(-9deg); opacity: .5;
+  }
+  @keyframes auroraDrift { from { transform: rotate(-11deg) translateX(-18px); } to { transform: rotate(-9deg) translateX(26px); } }
+  .grid-dots {
+    position: absolute; left: 36px; top: 26px; width: 720px; height: 840px; pointer-events: none;
+    background-image: radial-gradient(rgba(125, 211, 252, .42) 1px, transparent 1.4px);
+    background-size: 30px 30px; opacity: .26;
+    -webkit-mask-image: radial-gradient(ellipse 66% 70% at 36% 46%, #000 12%, transparent 78%);
+    mask-image: radial-gradient(ellipse 66% 70% at 36% 46%, #000 12%, transparent 78%);
+  }
+  .stars { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .stars i {
+    position: absolute; border-radius: 50%; background: #ccfbf1;
+    box-shadow: 0 0 6px rgba(153, 246, 228, .85); opacity: var(--o, .6);
+    animation: twinkle var(--dur, 3.6s) ease-in-out var(--d, 0s) infinite alternate;
+  }
+  .stars i.big {
+    background: #ecfeff; border-radius: 0; box-shadow: 0 0 10px rgba(153, 246, 228, .55);
+    clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+  }
+  .stars i.sky { background: #bae6fd; box-shadow: 0 0 7px rgba(125, 211, 252, .9); }
+  @keyframes twinkle { from { opacity: calc(var(--o, .6) * .35); transform: scale(.82); } to { opacity: var(--o, .6); transform: scale(1.12); } }
+  .horizon { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 210px; pointer-events: none; }
+  .slide-glow { position: absolute; width: 760px; height: 760px; right: 150px; top: 70px; border-radius: 50%; background: radial-gradient(circle, rgba(45, 212, 191, .20), rgba(56, 189, 248, .08) 42%, transparent 68%); filter: blur(20px); pointer-events: none; }
+
+  .slide-inner { position: relative; z-index: 4; height: 100%; padding: 52px 72px 68px; display: flex; align-items: stretch; gap: 28px; }
+  .copy { width: 690px; flex: none; display: flex; flex-direction: column; align-items: flex-start; padding-top: 6px; }
+
+  .slide-brand { display: flex; align-items: baseline; font-weight: 800; line-height: 1; }
+  .slide-brand .m { font-size: 32px; letter-spacing: -.7px; background: linear-gradient(160deg, #99f6e4 0%, #2dd4bf 48%, #0ea5e9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 8px rgba(45, 212, 191, .38)); }
+  .slide-brand .c { font-size: 32px; letter-spacing: -.7px; background: linear-gradient(100deg, #5eead4 0%, #99f6e4 24%, #7dd3fc 48%, #5eead4 72%, #99f6e4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 8px rgba(45, 212, 191, .32)); }
+  .slide-brand .p { font-size: 12px; font-weight: 800; color: var(--teal); align-self: flex-start; margin: 3px 0 0 2px; }
+  .slide-brand .b { font-size: 8px; font-weight: 800; letter-spacing: .5px; color: var(--teal); background: rgba(94, 234, 212, .14); border: 1px solid rgba(94, 234, 212, .18); border-radius: 4px; padding: 2px 4px; margin-left: 6px; align-self: flex-start; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 44px;
+    padding: 9px 15px; border-radius: 999px; background: rgba(12, 34, 51, .72);
+    border: 1px solid rgba(94, 234, 212, .24); color: #d9f9ff;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase;
+    box-shadow: 0 8px 24px -12px rgba(45, 212, 191, .5), inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgba(94, 234, 212, .13), 0 0 12px rgba(94, 234, 212, .9); }
+  .slide h1 {
+    margin: 22px 0 18px; font-size: 67px; line-height: 1.03; letter-spacing: -2px; font-weight: 800; color: #f4feff;
+    text-shadow: 0 12px 34px rgba(0, 0, 0, .45);
+  }
+  .slide h1 em {
+    display: block; font-style: normal;
+    background: linear-gradient(96deg, #5eead4 0%, #99f6e4 22%, #7dd3fc 50%, #93c5fd 76%, #c4b5fd 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 22px rgba(45, 212, 191, .28));
+  }
+  .lead { margin: 0 0 28px; max-width: 610px; font-size: 17.5px; line-height: 1.55; color: #9fc6d5; }
+
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 640px; }
+  .feat {
+    display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 13px 14px;
+    border-radius: 16px; border: 1px solid rgba(94, 234, 212, .14);
+    background: linear-gradient(145deg, rgba(12, 34, 51, .84), rgba(8, 24, 38, .66));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), 0 16px 30px -22px rgba(0, 0, 0, .85);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .feat-ico {
+    width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 12px; font-size: 18px;
+    color: color-mix(in srgb, var(--c, var(--teal)) 72%, #ffffff); background: color-mix(in srgb, var(--c, var(--teal)) 20%, #0a1c2a);
+    border: 1px solid color-mix(in srgb, var(--c, var(--teal)) 38%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 0 24px -10px var(--c, var(--teal));
+  }
+  .feat-ico .ic { stroke-width: 2.25; }
+  .feat b { display: block; font-size: 14.5px; font-weight: 700; color: #effdff; line-height: 1.25; letter-spacing: -.1px; }
+  .feat span { display: block; margin-top: 3px; font-size: 11.8px; line-height: 1.36; color: #8bb4c6; }
+
+  .theme-chip {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 8px 14px 8px 10px;
+    border-radius: 999px; background: rgba(8, 24, 38, .7); border: 1px solid rgba(94, 234, 212, .14);
+    font-size: 12.5px; color: #9fc6d5;
+  }
+  .swatches { display: flex; align-items: center; }
+  .swatches { gap: 5px; }
+  .swatches i { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .16), 0 0 8px -2px currentColor; }
+  .swatches i:first-child { box-shadow: 0 0 0 1.5px rgba(125, 211, 252, .38); }
+  .theme-chip b { color: #eefdff; font-weight: 700; }
+  .theme-chip .grad { background: linear-gradient(96deg, #5eead4, #7dd3fc 60%, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+  .theme-chip .sep { color: #41697c; }
+
+  .slide-footer {
+    position: absolute; left: 72px; right: 72px; bottom: 27px; z-index: 5;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(139, 180, 198, .62);
+  }
+
+  /* ============ Телефон ============ */
+  .device-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; padding-left: 66px; padding-right: 8px; }
+  .device-box { position: relative; width: 380px; height: 812px; }
+  .phone {
+    position: relative; z-index: 2; width: 380px; height: 812px; padding: 10px; border-radius: 58px;
+    background: linear-gradient(145deg, #536b7f 0%, #172733 10%, #0a141c 40%, #0b1721 68%, #354c5e 100%);
+    box-shadow:
+      0 0 0 1px rgba(168, 225, 238, .32),
+      inset 0 2px 2px rgba(255, 255, 255, .22),
+      inset 0 -2px 3px rgba(0, 0, 0, .65),
+      0 46px 90px -24px rgba(0, 0, 0, .88),
+      0 0 120px -26px rgba(45, 212, 191, .48);
+  }
+  .phone .side { position: absolute; width: 4px; border-radius: 3px; background: linear-gradient(180deg, #486073, #16242f 35%, #0d171f 70%, #3a5062); }
+  .phone .side.s1 { left: -3px; top: 144px; height: 34px; }
+  .phone .side.s2 { left: -3px; top: 198px; height: 62px; }
+  .phone .side.s3 { left: -3px; top: 274px; height: 62px; }
+  .phone .side.s4 { right: -3px; top: 214px; height: 98px; }
+  .screen { position: relative; width: 360px; height: 792px; border-radius: 48px; overflow: hidden; background: #06131c; box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .08); }
+  .island { position: absolute; z-index: 30; top: 10px; left: 50%; transform: translateX(-50%); width: 82px; height: 22px; border-radius: 999px; background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .045); }
+  .island::after { content: ""; position: absolute; right: 10px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2b4052, #05080c 72%); }
+
+  .float-chip {
+    position: absolute; z-index: 6; left: -178px; top: 122px; width: 158px; padding: 10px 11px 10px 10px;
+    display: flex; align-items: center; gap: 9px; border-radius: 15px;
+    background: linear-gradient(145deg, rgba(11, 32, 48, .92), rgba(6, 20, 32, .86));
+    border: 1px solid rgba(94, 234, 212, .24);
+    box-shadow: 0 22px 44px -18px rgba(0, 0, 0, .85), 0 0 34px -16px rgba(45, 212, 191, .55), inset 0 1px 0 rgba(255, 255, 255, .07);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .float-chip .fc-ico { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 10px; font-size: 16px; color: #042f2e; background: linear-gradient(135deg, #5eead4, #38bdf8); box-shadow: 0 6px 14px -6px rgba(45, 212, 191, .8); }
+  .float-chip b { display: block; font-size: 11.5px; font-weight: 700; color: #effdff; line-height: 1.2; }
+  .float-chip span { display: block; margin-top: 2px; font-size: 9.5px; color: #8bb4c6; line-height: 1.25; }
+  .float-chip.alt { top: auto; bottom: 168px; left: auto; right: -170px; width: 152px; }
+  .float-chip.alt .fc-ico { color: #3b2400; background: linear-gradient(135deg, #fde68a, #fbbf24); box-shadow: 0 6px 14px -6px rgba(251, 191, 36, .75); }
+
+  /* ============ Экран приложения (390×858, масштабируется в телефон) ============ */
+  .app {
+    position: relative; width: 390px; height: 858px; overflow: hidden; color: var(--ink); font-size: 12px;
+    transform: scale(.9230769); transform-origin: top left;
+    background:
+      radial-gradient(430px 280px at 88% -8%, rgba(45, 212, 191, .22), transparent 62%),
+      radial-gradient(380px 300px at -8% 100%, rgba(29, 78, 216, .2), transparent 64%),
+      linear-gradient(170deg, #04101a 0%, #072033 52%, #04101a 100%);
+  }
+  .app-stars {
+    position: absolute; inset: 0; pointer-events: none; opacity: .8;
+    background-image:
+      radial-gradient(1.4px 1.4px at 14% 8%, rgba(204, 251, 241, .75), transparent 100%),
+      radial-gradient(1.2px 1.2px at 82% 5%, rgba(204, 251, 241, .65), transparent 100%),
+      radial-gradient(1.6px 1.6px at 93% 21%, rgba(153, 246, 228, .7), transparent 100%),
+      radial-gradient(1.1px 1.1px at 7% 33%, rgba(125, 211, 252, .6), transparent 100%),
+      radial-gradient(1.3px 1.3px at 76% 40%, rgba(204, 251, 241, .5), transparent 100%),
+      radial-gradient(1.1px 1.1px at 28% 62%, rgba(204, 251, 241, .45), transparent 100%),
+      radial-gradient(1.5px 1.5px at 91% 74%, rgba(153, 246, 228, .55), transparent 100%),
+      radial-gradient(1.2px 1.2px at 5% 86%, rgba(125, 211, 252, .5), transparent 100%),
+      radial-gradient(1.2px 1.2px at 68% 95%, rgba(204, 251, 241, .45), transparent 100%);
+  }
+  .app-horizon { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 92px; opacity: .8; pointer-events: none; }
+  .status { position: relative; z-index: 26; height: 30px; padding: 9px 24px 0 26px; display: flex; align-items: center; justify-content: space-between; color: #e9fcff; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; }
+  .status-icons { display: flex; align-items: center; gap: 5px; }
+  .status-icons svg { display: block; }
+  .app-pad { position: relative; z-index: 5; padding: 0 11px; }
+  .app .ic { width: 14px; height: 14px; }
+
+  /* ---------- Шапка и вкладки главной ---------- */
+  .app-topbar { position: relative; height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 1px; }
+  .beta-pill {
+    display: inline-flex; align-items: center; gap: 4px; height: 23px; padding: 0 9px 0 7px; border-radius: 999px;
+    background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .01em;
+    box-shadow: 0 5px 12px -4px rgba(239, 68, 68, .55), inset 0 1px 0 rgba(255, 255, 255, .28);
+  }
+  .beta-pill .ic { width: 11px; height: 11px; stroke-width: 2.4; }
+  .brand-mock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: baseline; font-weight: 800; font-size: 19px; letter-spacing: -.55px; line-height: 1; white-space: nowrap; }
+  .brand-mock .m { background: linear-gradient(160deg, #b8fbf1 0%, #2dd4bf 52%, #0ea5e9 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 5px rgba(45, 212, 191, .42)); }
+  .brand-mock .c { background: linear-gradient(100deg, #5eead4 0%, #99f6e4 24%, #7dd3fc 48%, #5eead4 72%, #99f6e4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 5px rgba(45, 212, 191, .34)); }
+  .brand-mock .pro { font-size: 7.5px; font-weight: 800; color: #5eead4; align-self: flex-start; margin: 1px 0 0 1px; }
+  .brand-mock .beta { font-size: 5.6px; font-weight: 800; letter-spacing: .3px; color: #5eead4; background: rgba(94, 234, 212, .15); border-radius: 3px; padding: 1px 3px; margin-left: 3px; align-self: flex-start; }
+  .top-actions { display: flex; align-items: center; gap: 5px; }
+  .h-ico { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 9px; color: #b9e2ee; background: rgba(12, 34, 51, .82); border: 1px solid rgba(94, 234, 212, .15); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+  .h-ico .ic { width: 13px; height: 13px; }
+  .h-ico .badge-dot { position: absolute; }
+
+  .tabs-mock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; height: 35px; padding: 3px; margin-top: 0; border-radius: 13px; background: rgba(9, 26, 40, .82); border: 1px solid rgba(94, 234, 212, .11); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
+  .tab-mock { display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; color: #83acbd; font-size: 9.2px; font-weight: 700; white-space: nowrap; }
+  .tab-mock .ic { width: 11px; height: 11px; }
+  .tab-mock.active { color: #a7f7ec; background: linear-gradient(135deg, rgba(45, 212, 191, .22), rgba(56, 189, 248, .13)); box-shadow: inset 0 0 0 1px rgba(94, 234, 212, .32), 0 3px 10px -4px rgba(0, 0, 0, .5); }
+
+  /* ---------- Карточка баланса ---------- */
+  .balance-card {
+    position: relative; margin-top: 7px; padding: 10px 10px 9px; border-radius: 19px; border: 1px solid #1a3b4a;
+    background:
+      radial-gradient(430px 220px at 0% -12%, rgba(45, 212, 191, .14), transparent 60%),
+      radial-gradient(380px 200px at 100% 112%, rgba(56, 189, 248, .12), transparent 60%),
+      #0c2233;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 28px -16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
+  .stash {
+    position: absolute; z-index: 2; top: 8px; right: 8px; height: 23px; padding: 0 8px 0 7px; display: inline-flex; align-items: center; gap: 4px;
+    border-radius: 9px 9px 3px 9px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+    font-size: 8.5px; font-weight: 800; box-shadow: 0 5px 12px -4px rgba(217, 119, 6, .65), inset 0 1px 0 rgba(255, 255, 255, .25);
+  }
+  .stash .ic { width: 10px; height: 10px; }
+  .bal-title { display: flex; align-items: center; justify-content: center; gap: 4px; height: 14px; font-size: 9.8px; font-weight: 600; color: #a9cfdd; }
+  .bal-title .ic { width: 12px; height: 12px; color: #7fb5c8; }
+  .bal-sum { margin-top: 1px; text-align: center; font-size: 25px; font-weight: 800; line-height: 27px; letter-spacing: -.6px; color: #f2feff; text-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
+  .bal-carousel { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+  .nav-arrow { width: 21px; height: 21px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(6, 19, 28, .72); border: 1px solid rgba(94, 234, 212, .15); color: #bfeaf4; }
+  .nav-arrow .ic { width: 11px; height: 11px; }
+  .bank-card {
+    position: relative; flex: 1; height: 96px; padding: 9px 11px; border-radius: 17px; overflow: hidden; color: #fff;
+    background: linear-gradient(135deg, #115e59 0%, #0e7490 52%, #1d4ed8 100%);
+    box-shadow: 0 10px 20px -10px rgba(14, 116, 144, .78), inset 0 1px 0 rgba(255, 255, 255, .24);
+  }
+  .bank-card::before { content: ""; position: absolute; width: 132px; height: 132px; right: -44px; top: -62px; border-radius: 50%; background: radial-gradient(circle at 36% 66%, rgba(255, 255, 255, .25), rgba(255, 255, 255, .07) 58%, transparent 72%); }
+  .bank-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, .03) 34%, transparent 52%); pointer-events: none; }
+  .bank-card > * { position: relative; z-index: 1; }
+  .bc-name { display: flex; align-items: center; gap: 4px; font-size: 9.4px; font-weight: 700; color: rgba(255, 255, 255, .9); }
+  .bc-name .ic { width: 11px; height: 11px; }
+  .bc-sum { margin-top: 2px; font-size: 19.5px; font-weight: 800; line-height: 1.1; letter-spacing: -.35px; }
+  .bc-cur { display: flex; gap: 4px; margin-top: 4px; }
+  .bc-cur span { display: inline-flex; align-items: center; gap: 2px; padding: 2px 5px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 7px; font-weight: 700; color: rgba(255, 255, 255, .94); }
+  .bc-cur span b { font-weight: 800; }
+  .bc-cur span i { font-style: normal; opacity: .72; }
+  .bc-flow { display: flex; gap: 7px; margin-top: 4px; font-size: 8px; font-weight: 700; }
+  .bc-flow .in { color: #d1fae5; }
+  .bc-flow .out { color: #fecdd3; }
+  .mini-plus { position: absolute; z-index: 2; top: 8px; right: 9px; width: 21px; height: 21px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .19); border: 1px solid rgba(255, 255, 255, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); }
+  .mini-plus .ic { width: 10px; height: 10px; stroke-width: 2.4; }
+  .bc-art { position: absolute; z-index: 1; right: 2px; bottom: -1px; width: 70px; height: auto; opacity: .95; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .2)); }
+
+  .bal-dots { display: flex; justify-content: center; align-items: center; gap: 4px; height: 4px; margin-top: 5px; }
+  .bal-dots i { width: 4px; height: 4px; border-radius: 50%; background: rgba(139, 180, 198, .32); }
+  .bal-dots i.on { width: 15px; border-radius: 999px; background: linear-gradient(90deg, #5eead4, #38bdf8); box-shadow: 0 0 8px rgba(94, 234, 212, .55); }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .stat-pill { height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 999px; font-size: 9.7px; font-weight: 700; white-space: nowrap; }
+  .stat-pill .ic { width: 11px; height: 11px; }
+  .stat-pill.inc { color: #6ee7b7; background: rgba(110, 231, 183, .12); box-shadow: inset 0 0 0 1px rgba(110, 231, 183, .10); }
+  .stat-pill.exp { color: #fda4af; background: rgba(253, 164, 175, .12); box-shadow: inset 0 0 0 1px rgba(253, 164, 175, .10); }
+
+  .fx-strip { height: 35px; margin-top: 6px; border-radius: 11px; background: rgba(9, 25, 39, .72); border: 1px solid rgba(94, 234, 212, .11); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .fx-title { font-size: 6.6px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; color: #7da7ba; }
+  .fx-val { display: flex; align-items: center; gap: 4px; font-size: 9.3px; font-weight: 700; color: #dff8ff; }
+  .fx-val b { color: #7dd3fc; font-weight: 800; margin-right: 1px; }
+  .fx-val i { font-style: normal; color: #507d90; }
+
+  .add-op { position: relative; width: 100%; height: 38px; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 11px; background: linear-gradient(135deg, #0f766e 0%, #0d9488 48%, #0891b2 100%); color: #fff; font-size: 11.8px; font-weight: 800; letter-spacing: .01em; box-shadow: 0 10px 20px -8px rgba(13, 148, 136, .78), 0 0 0 3px rgba(45, 212, 191, .10), inset 0 1px 0 rgba(255, 255, 255, .2); overflow: hidden; }
+  .add-op::after { content: ""; position: absolute; top: 0; left: -30%; width: 28%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .24), transparent); transform: skewX(-20deg); }
+  .add-op .plus-c { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .21); }
+  .add-op .plus-c .ic { width: 10px; height: 10px; stroke-width: 2.6; }
+  .scan-btn { height: 31px; margin-top: 5px; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 11px; border: 1px solid rgba(94, 234, 212, .16); background: rgba(9, 25, 39, .55); color: #d8f7ff; font-size: 9.8px; font-weight: 700; }
+  .scan-btn .ic { width: 12px; height: 12px; color: #5eead4; }
+
+  /* ---------- Секции главной ---------- */
+  .strips { margin-top: 7px; padding: 3px 6px; border-radius: 18px; border: 1px solid #1a3b4a; background: #0c2233; box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 28px -16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .03); }
+  .strip { height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 4px; border-bottom: 1px solid rgba(94, 234, 212, .065); }
+  .strip:last-child { border-bottom: 0; }
+  .strip-ico { width: 27px; height: 27px; flex: none; display: grid; place-items: center; border-radius: 8px; color: var(--c); background: color-mix(in srgb, var(--c) 17%, transparent); border: 1px solid color-mix(in srgb, var(--c) 20%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+  .strip-ico .ic { width: 13px; height: 13px; }
+  .strip-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .strip-text b { font-size: 10.5px; font-weight: 700; line-height: 1.15; color: #e8fcff; }
+  .strip-text span { margin-top: 1px; font-size: 8.3px; line-height: 1.2; color: #8bb4c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .strip .chev { width: 12px; height: 12px; color: var(--c); opacity: .72; }
+  .strip .debt-sum { font-size: 9px; font-weight: 800; color: #fbbf24; margin-right: 2px; }
+
+  /* ---------- Последние операции ---------- */
+  .ops-card { margin-top: 7px; padding: 7px 9px 4px; border-radius: 18px; border: 1px solid #1a3b4a; background: #0c2233; box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 28px -16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .03); }
+  .ops-head { display: flex; align-items: center; gap: 6px; height: 19px; font-size: 10.5px; font-weight: 700; color: #e8fcff; padding: 0 2px; }
+  .ops-head .ic { width: 12px; height: 12px; color: #8bb4c6; }
+  .ops-head .chev { margin-left: auto; width: 12px; height: 12px; color: #6d96a8; }
+  .op-row { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-top: 1px solid rgba(94, 234, 212, .06); }
+  .op-ico { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c) 18%, transparent); }
+  .op-ico .ic { width: 12px; height: 12px; }
+  .op-main { flex: 1; min-width: 0; }
+  .op-title { display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; line-height: 1.15; color: #e8fcff; }
+  .op-chip { padding: 1px 4px; border-radius: 4px; background: rgba(148, 163, 184, .16); color: #a9cfdd; font-size: 6.8px; font-weight: 700; letter-spacing: .01em; }
+  .op-sub { margin-top: 1px; font-size: 8px; line-height: 1.2; color: #8bb4c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .op-amt { font-size: 9.8px; font-weight: 800; white-space: nowrap; letter-spacing: -.05px; }
+  .op-amt.inc { color: #6ee7b7; }
+  .op-amt.exp { color: #fda4af; }
+
+  /* ---------- Профиль ---------- */
+  .profile-topbar { position: relative; height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 3px; }
+  .back-link { display: inline-flex; align-items: center; gap: 2px; color: #5eead4; font-size: 10.2px; font-weight: 700; }
+  .back-link .ic { width: 13px; height: 13px; stroke-width: 2.4; }
+  .pt-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 11.5px; font-weight: 800; color: #eefdff; letter-spacing: .01em; }
+  .pt-spacer { width: 44px; }
+
+  .profile-card {
+    position: relative; margin-top: 3px; padding: 11px 11px 9px; border-radius: 19px; border: 1px solid #1a3b4a;
+    background:
+      radial-gradient(360px 200px at 100% -10%, rgba(56, 189, 248, .11), transparent 62%),
+      radial-gradient(360px 220px at 0% 110%, rgba(45, 212, 191, .10), transparent 64%),
+      #0c2233;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 28px -16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
+  .ph-head { position: relative; display: flex; align-items: flex-start; gap: 9px; min-height: 66px; }
+  .avatar-col { width: 52px; flex: none; display: flex; flex-direction: column; align-items: center; }
+  .avatar { position: relative; width: 52px; height: 52px; border-radius: 50%; padding: 2px; background: linear-gradient(145deg, #99f6e4, #38bdf8 55%, #818cf8); box-shadow: 0 0 0 3px rgba(45, 212, 191, .12), 0 8px 16px -6px rgba(0, 0, 0, .55), 0 0 20px -6px rgba(45, 212, 191, .55); }
+  .avatar-face { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: linear-gradient(160deg, #c9f4ff, #6ec8f2); box-shadow: inset 0 0 0 1px rgba(4, 16, 26, .35); }
+  .avatar-face svg { display: block; width: 100%; height: 100%; }
+  .avatar-badge { position: absolute; right: -3px; bottom: -2px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; color: #042f2e; background: linear-gradient(145deg, #99f6e4, #2dd4bf); border: 2px solid #0c2233; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+  .avatar-badge .ic { width: 8px; height: 8px; stroke-width: 2.6; }
+  .plan-chip { margin-top: 4px; display: inline-flex; align-items: center; gap: 2px; padding: 2px 5px; border-radius: 999px; background: rgba(45, 212, 191, .14); border: 1px solid rgba(94, 234, 212, .28); color: #99f6e4; font-size: 6.4px; font-weight: 800; letter-spacing: .03em; white-space: nowrap; }
+  .plan-chip::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: #5eead4; box-shadow: 0 0 4px #5eead4; }
+  .ph-info { flex: 1; min-width: 0; padding-top: 1px; }
+  .ph-name { display: flex; align-items: center; gap: 5px; font-size: 15.5px; font-weight: 800; line-height: 18px; letter-spacing: -.2px; color: #f1feff; padding-right: 96px; }
+  .flag { width: 15px; height: 10px; flex: none; border-radius: 2px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 2px 4px rgba(0, 0, 0, .25); background: linear-gradient(180deg, #fff 0 33.33%, #1d4ed8 33.33% 66.66%, #dc2626 66.66% 100%); }
+  .ph-email { margin-top: 2px; font-size: 8.8px; line-height: 1.25; color: #8bb4c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ph-bday { margin-top: 1.5px; font-size: 8.4px; line-height: 1.25; color: #7da7ba; white-space: nowrap; }
+  .profile-id { position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px 0 8px; border-radius: 999px; background: rgba(13, 148, 136, .17); border: 1px solid rgba(94, 234, 212, .24); color: #8de9dd; font-size: 7.8px; font-weight: 800; letter-spacing: .035em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+  .profile-id .ic { width: 9px; height: 9px; opacity: .78; color: #7dd3fc; }
+  .ph-divider { height: 1px; margin: 8px 0 7px; background: linear-gradient(90deg, transparent, rgba(94, 234, 212, .15) 12%, rgba(94, 234, 212, .15) 88%, transparent); }
+
+  .pulse-row { display: flex; align-items: flex-start; gap: 7px; }
+  .icon-tile { width: 27px; height: 27px; flex: none; display: grid; place-items: center; border-radius: 8px; color: var(--c, #5eead4); background: color-mix(in srgb, var(--c, #5eead4) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c, #5eead4) 20%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+  .icon-tile .ic { width: 13px; height: 13px; }
+  .pulse-main { flex: 1; min-width: 0; }
+  .pulse-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .pulse-title { font-size: 10.4px; font-weight: 700; color: #e8fcff; line-height: 13px; }
+  .pulse-pill { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 999px; background: rgba(45, 212, 191, .15); border: 1px solid rgba(94, 234, 212, .22); color: #5eead4; font-size: 7.8px; font-weight: 800; letter-spacing: .02em; }
+  .pulse-line { display: flex; align-items: baseline; gap: 4px; margin-top: 1px; font-size: 8.6px; color: #8bb4c6; line-height: 14px; white-space: nowrap; }
+  .pulse-line .num { font-size: 11.2px; font-weight: 800; color: #eefdff; letter-spacing: -.1px; }
+  .pulse-line .inf { font-size: 13px; font-weight: 800; color: #eefdff; line-height: 1; }
+  .pulse-line .dot { color: #4f7b8f; }
+  .pulse-bar { height: 3.5px; margin-top: 5px; border-radius: 999px; background: rgba(94, 234, 212, .11); overflow: hidden; }
+  .pulse-bar i { display: block; height: 100%; width: 22%; border-radius: inherit; background: linear-gradient(90deg, #2dd4bf, #38bdf8); box-shadow: 0 0 8px rgba(45, 212, 191, .65); }
+  .pulse-note { margin-top: 4px; font-size: 8.2px; line-height: 11px; color: #7da7ba; }
+
+  .nums-head { display: flex; align-items: center; gap: 6px; height: 20px; margin-top: 6px; }
+  .nums-head .icon-tile { width: 20px; height: 20px; border-radius: 6px; }
+  .nums-head .icon-tile .ic { width: 11px; height: 11px; }
+  .nums-title { font-size: 10.4px; font-weight: 700; color: #e8fcff; }
+  .num-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 1px; }
+  .num-tile { position: relative; height: 43px; display: flex; align-items: center; gap: 6px; padding: 0 7px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 12%, #0a1c2a), #0a1c2a 78%); border: 1px solid color-mix(in srgb, var(--c) 21%, transparent); }
+  .num-tile::after { content: ""; position: absolute; width: 38px; height: 38px; right: -16px; top: -18px; border-radius: 50%; background: color-mix(in srgb, var(--c) 15%, transparent); }
+  .num-tile > .ic { width: 12px; height: 12px; color: var(--c); position: relative; z-index: 1; }
+  .num-body { position: relative; z-index: 1; min-width: 0; }
+  .num-val { display: flex; align-items: baseline; gap: 2px; font-size: 11px; font-weight: 800; line-height: 12px; color: #f0feff; letter-spacing: -.1px; white-space: nowrap; }
+  .num-val small { font-size: 8px; font-weight: 700; color: #bfe4ee; letter-spacing: 0; }
+  .num-lbl { margin-top: 2px; font-size: 7.6px; line-height: 9px; color: #8bb4c6; white-space: nowrap; }
+  .t-green { --c: #34d399; }
+  .t-blue { --c: #38bdf8; }
+  .t-amber { --c: #fbbf24; }
+  .t-violet { --c: #a78bfa; }
+
+  .level-line { display: flex; align-items: center; gap: 7px; height: 29px; margin-top: 7px; padding: 0 8px 0 6px; border-radius: 10px; background: rgba(9, 26, 40, .66); border: 1px solid rgba(94, 234, 212, .11); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025); }
+  .level-line .icon-tile { width: 21px; height: 21px; border-radius: 6px; flex: none; }
+  .level-line .icon-tile .ic { width: 12px; height: 12px; }
+  .level-line > span:not(.icon-tile) { flex: 1; font-size: 9.8px; font-weight: 700; color: #e8fcff; }
+  .level-line .chev { width: 12px; height: 12px; color: #6d96a8; }
+
+  .community-card { display: flex; align-items: center; gap: 6px; height: 32px; margin-top: 6px; padding: 0 9px; border-radius: 12px; border: 1px solid #1a3b4a; border-left: 3px solid #2dd4bf; background: #0c2233; box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 22px -16px rgba(0, 0, 0, .65); }
+  .community-card .icon-tile { width: 20px; height: 20px; border-radius: 6px; }
+  .community-card .icon-tile .ic { width: 11px; height: 11px; }
+  .community-num { font-size: 12px; font-weight: 800; color: #5eead4; letter-spacing: -.1px; }
+  .community-lbl { font-size: 8.6px; color: #8bb4c6; }
+
+  .menu-card { margin-top: 5px; padding: 6px 10px 4px; border-radius: 18px; border: 1px solid #1a3b4a; background: #0c2233; box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 28px -16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .03); }
+  .menu-group { padding-bottom: 3px; margin-bottom: 3px; border-bottom: 1px solid rgba(94, 234, 212, .075); }
+  .menu-group:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+  .menu-title { height: 12px; margin: 0 0 2px 2px; font-size: 6.8px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: #7da7ba; line-height: 12px; }
+  .menu-row { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 1px; color: #dff7fd; font-size: 10.1px; font-weight: 600; }
+  .menu-row .m-ico { width: 23px; height: 23px; flex: none; display: grid; place-items: center; border-radius: 7px; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c) 20%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+  .menu-row .m-ico .ic { width: 12px; height: 12px; }
+  .menu-row .m-label { flex: 1; white-space: nowrap; }
+  .menu-row .m-chev { width: 12px; height: 12px; color: var(--c); opacity: .62; }
+  .menu-row.danger { color: #fda4af; }
+  .menu-row .tag { padding: 2px 5px; border-radius: 999px; font-size: 6.6px; font-weight: 800; letter-spacing: .02em; }
+  .menu-row .tag.ok { color: #6ee7b7; background: rgba(110, 231, 183, .12); border: 1px solid rgba(110, 231, 183, .16); }
+  .c-cat { --c: #7dd3fc; } .c-goals { --c: #6ee7b7; } .c-set { --c: #a5b4fc; } .c-sync { --c: #7dd3fc; }
+  .c-prem { --c: #fbbf24; } .c-out { --c: #fda4af; } .c-share { --c: #f9a8d4; } .c-faq { --c: #5eead4; }
+  .c-upd { --c: #fbbf24; } .c-bug { --c: #a5b4fc; } .c-idea { --c: #c4b5fd; }
+
+  .tg-link {
+    position: relative; display: flex; align-items: center; gap: 8px; height: 37px; margin-top: 8px; padding: 0 7px 0 6px;
+    border-radius: 13px; overflow: hidden; color: #fff;
+    border: 1px solid rgba(168, 228, 255, .55);
+    background: linear-gradient(135deg, #4cc9ff 0%, #2aabee 44%, #1687d9 100%);
+    box-shadow: 0 12px 22px -9px rgba(34, 158, 217, .85), 0 0 0 3px rgba(42, 171, 238, .13), inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -1px 0 rgba(0, 44, 90, .3);
+  }
+  .tg-link::before { content: ""; position: absolute; z-index: 0; right: -48px; top: -62px; width: 180px; height: 132px; border-radius: 50%; background: radial-gradient(closest-side at 46% 58%, rgba(255, 255, 255, .3), rgba(255, 255, 255, .07) 55%, transparent 100%); pointer-events: none; }
+  .tg-link::after { content: ""; position: absolute; z-index: 0; inset: 0; background: linear-gradient(112deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .04) 30%, transparent 46%); pointer-events: none; }
+  .tg-link > * { position: relative; z-index: 1; }
+  .tg-ico { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .23); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1px rgba(255, 255, 255, .16), 0 2px 6px rgba(0, 48, 92, .28); }
+  .tg-ico .ic { width: 12px; height: 12px; stroke-width: 2.1; transform: translate(-.4px, .4px); }
+  .tg-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .tg-text b { font-size: 10.8px; font-weight: 800; line-height: 12px; letter-spacing: .005em; text-shadow: 0 1px 2px rgba(0, 52, 96, .45); white-space: nowrap; }
+  .tg-text i { font-style: normal; font-size: 7.5px; font-weight: 600; line-height: 9px; color: rgba(255, 255, 255, .84); letter-spacing: .01em; white-space: nowrap; }
+  .tg-go { width: 23px; height: 23px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+  .tg-go .ic { width: 11px; height: 11px; stroke-width: 2.6; }
+  .version { margin-top: 5px; text-align: center; font-size: 7.8px; line-height: 10px; color: #6d96a8; letter-spacing: .025em; }
+</style>
+</head>
+<body>
+<!-- SVG-иконки -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+  <symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol>
+  <symbol id="i-trend-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+  <symbol id="i-trend-down" viewBox="0 0 24 24"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+  <symbol id="i-shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+</defs></svg>
+
+<!-- Оболочка интерактивного просмотра -->
+<header class="topbar">
+  <div class="top-brand"><span class="m">M</span><span class="c">yCash</span><span class="p">pro</span><span class="b">BETA</span></div>
+  <div class="doc-title">Макет экранов · тёмная тема MyCashᵖʳᵒ style</div>
+  <div class="controls">
+    <button class="btn icon" id="prev" type="button" aria-label="Предыдущий экран">‹</button>
+    <span class="counter" id="counter">01 / 02</span>
+    <button class="btn icon" id="next" type="button" aria-label="Следующий экран">›</button>
+    <a class="btn primary" href="index.html" title="Открыть презентацию">Презентация</a>
+  </div>
+</header>
+
+<main class="stage">
+  <div class="clip" id="clip">
+    <div class="viewport" id="viewport">
+
+      <!-- ================= ЭКРАН 1 · ГЛАВНАЯ ================= -->
+      <section class="slide" data-slide="home" data-title="Главная страница">
+        <div class="aurora"><i class="ribbon r1"></i><i class="ribbon r2"></i><i class="ribbon r3"></i><i class="ribbon r4"></i></div>
+        <div class="grid-dots"></div>
+        <div class="stars" data-stars="home"></div>
+        <div class="slide-glow"></div>
+        <svg class="horizon" viewBox="0 0 1600 210" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 210V176L120 132L250 168L410 104L560 154L720 118L880 164L1040 122L1210 172L1360 126L1490 158L1600 136V210Z" fill="#041420" opacity=".82"/>
+          <path d="M0 210V192L170 160L330 190L500 148L680 184L850 150L1030 188L1210 156L1400 192L1600 164V210Z" fill="#020b13" opacity=".92"/>
+        </svg>
+
+        <div class="slide-inner">
+          <div class="copy">
+            <div class="slide-brand"><span class="m">M</span><span class="c">yCash</span><span class="p">pro</span><span class="b">BETA</span></div>
+            <div class="eyebrow"><i></i>Главная страница</div>
+            <h1>Все финансы<em>на одном экране</em></h1>
+            <p class="lead">Общий баланс, счета, курсы валют, быстрые действия и последние операции — всё самое важное собрано на главной странице MyCashᵖʳᵒ.</p>
+            <div class="features">
+              <div class="feat" style="--c:#5eead4">
+                <span class="feat-ico"><svg class="ic"><use href="#i-card"/></svg></span>
+                <div><b>4 счёта в одном месте</b><span>Карта, наличные, копилка и валюта</span></div>
+              </div>
+              <div class="feat" style="--c:#7dd3fc">
+                <span class="feat-ico"><svg class="ic"><use href="#i-trend-up"/></svg></span>
+                <div><b>Приход и расход</b><span>Итоги и операции за период</span></div>
+              </div>
+              <div class="feat" style="--c:#6ee7b7">
+                <span class="feat-ico"><svg class="ic"><use href="#i-plus"/></svg></span>
+                <div><b>Добавить в пару касаний</b><span>Новая операция или скан чека QR + OCR</span></div>
+              </div>
+              <div class="feat" style="--c:#c4b5fd">
+                <span class="feat-ico"><svg class="ic"><use href="#i-sparkles"/></svg></span>
+                <div><b>Курсы валют и события</b><span>Курсы, долги, цели, календарь и не только</span></div>
+              </div>
+            </div>
+            <div class="theme-chip">
+              <span class="swatches"><i style="background:#04101a"></i><i style="background:#0f766e"></i><i style="background:#0e7490"></i><i style="background:#1d4ed8"></i><i style="background:#5eead4"></i></span>
+              <span><b>Тёмная тема</b></span><span class="sep">·</span><span class="grad">MyCashᵖʳᵒ style</span>
+            </div>
+          </div>
+
+          <div class="device-area">
+            <div class="device-box">
+              <div class="float-chip">
+                <span class="fc-ico"><svg class="ic"><use href="#i-sparkles"/></svg></span>
+                <div><b>MyCashᵖʳᵒ style</b><span>тёмная тема · Aurora</span></div>
+              </div>
+              <div class="phone">
+                <i class="side s1"></i><i class="side s2"></i><i class="side s3"></i><i class="side s4"></i>
+                <div class="screen">
+                  <div class="island"></div>
+                  <div class="app home-app">
+                    <div class="app-stars"></div>
+                    <div class="status">
+                      <span class="num">9:41</span>
+                      <span class="status-icons">
+                        <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor" aria-hidden="true"><rect x="0" y="6" width="2.4" height="4" rx=".6"/><rect x="3.7" y="4.2" width="2.4" height="5.8" rx=".6"/><rect x="7.4" y="2.2" width="2.4" height="7.8" rx=".6"/><rect x="11.1" y="0" width="2.4" height="10" rx=".6" opacity=".45"/></svg>
+                        <svg width="13" height="13" viewBox="0 0 24 24" class="ic" style="width:13px;height:13px" aria-hidden="true"><use href="#i-wifi"/></svg>
+                        <svg width="21" height="11" viewBox="0 0 25 12" fill="none" aria-hidden="true"><rect x=".6" y="1" width="20" height="10" rx="3" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"/><rect x="2.2" y="2.6" width="15.5" height="6.8" rx="1.8" fill="currentColor"/><path d="M22.4 4.2c1 .3 1.6 1 1.6 1.8s-.6 1.5-1.6 1.8V4.2z" fill="currentColor" opacity=".55"/></svg>
+                      </span>
+                    </div>
+                    <div class="app-pad">
+                      <div class="app-topbar">
+                        <span class="beta-pill"><svg class="ic"><use href="#i-alert"/></svg>Важно</span>
+                        <span class="brand-mock"><span class="m">M</span><span class="c">yCash</span><span class="pro">pro</span><span class="beta">BETA</span></span>
+                        <span class="top-actions">
+                          <span class="h-ico"><svg class="ic"><use href="#i-user"/></svg></span>
+                          <span class="h-ico"><svg class="ic"><use href="#i-eye"/></svg></span>
+                          <span class="h-ico"><svg class="ic"><use href="#i-bell"/></svg></span>
+                        </span>
+                      </div>
+
+                      <div class="tabs-mock">
+                        <span class="tab-mock active"><svg class="ic"><use href="#i-dashboard"/></svg>Общий</span>
+                        <span class="tab-mock"><svg class="ic"><use href="#i-card"/></svg>Карта</span>
+                        <span class="tab-mock"><svg class="ic"><use href="#i-banknote"/></svg>Наличка</span>
+                        <span class="tab-mock"><svg class="ic"><use href="#i-piggy"/></svg>Копилка</span>
+                      </div>
+
+                      <div class="balance-card">
+                        <span class="stash"><svg class="ic"><use href="#i-key"/></svg>Тайник</span>
+                        <div class="bal-title"><svg class="ic"><use href="#i-landmark"/></svg>Общий баланс</div>
+                        <div class="bal-sum num">208 450.50 ₽</div>
+
+                        <div class="bal-carousel">
+                          <span class="nav-arrow"><svg class="ic"><use href="#i-chev-left"/></svg></span>
+                          <div class="bank-card">
+                            <div class="bc-name"><svg class="ic"><use href="#i-card"/></svg>Карта</div>
+                            <div class="bc-sum num">164 450.50 ₽</div>
+                            <div class="bc-cur"><span><i>$</i><b>1 250</b></span><span><i>€</i><b>840</b></span></div>
+                            <div class="bc-flow num"><span class="in">+209 000.00 ₽</span><span class="out">−44 549.50 ₽</span></div>
+                            <span class="mini-plus"><svg class="ic"><use href="#i-plus"/></svg></span>
+                            <svg class="bc-art" viewBox="0 0 80 54" aria-hidden="true" style="transform:rotate(-9deg)">
+                              <rect x="5" y="7" width="64" height="40" rx="7" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.92)" stroke-width="2.5"/>
+                              <rect x="11" y="16" width="19" height="13" rx="3" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"/>
+                              <line x1="36" y1="17" x2="60" y2="17" stroke="rgba(255,255,255,0.88)" stroke-width="2.6" stroke-linecap="round"/>
+                              <line x1="6" y1="39" x2="68" y2="39" stroke="rgba(255,255,255,0.88)" stroke-width="3.2"/>
+                            </svg>
+                          </div>
+                          <span class="nav-arrow"><svg class="ic"><use href="#i-chev-right"/></svg></span>
+                        </div>
+                        <div class="bal-dots"><i class="on"></i><i></i><i></i></div>
+
+                        <div class="stat-row">
+                          <span class="stat-pill inc"><svg class="ic"><use href="#i-trend-up"/></svg>Приход&nbsp;<span class="num">217 200 ₽</span></span>
+                          <span class="stat-pill exp"><svg class="ic"><use href="#i-trend-down"/></svg>Расход&nbsp;<span class="num">45 649.50 ₽</span></span>
+                        </div>
+
+                        <div class="fx-strip">
+                          <span class="fx-title">Курсы валют</span>
+                          <span class="fx-val num"><span><b>$</b>83,54</span><i>·</i><span><b>€</b>89,45</span><i>·</i><span><b>BYN</b>27,33 ₽</span></span>
+                        </div>
+
+                        <div class="add-op"><span class="plus-c"><svg class="ic"><use href="#i-plus"/></svg></span><span>Добавить операцию</span></div>
+                        <div class="scan-btn"><svg class="ic"><use href="#i-camera"/></svg>Сканировать чек</div>
+                      </div>
+
+                      <div class="strips">
+                        <div class="strip" style="--c:#2dd4bf"><span class="strip-ico"><svg class="ic"><use href="#i-pie"/></svg></span><span class="strip-text"><b>Анализ трат</b><span>На что уходит больше всего</span></span><svg class="ic chev"><use href="#i-chev-right"/></svg></div>
+                        <div class="strip" style="--c:#f59e0b"><span class="strip-ico"><svg class="ic"><use href="#i-scale"/></svg></span><span class="strip-text"><b>Долги</b><span>Кто кому должен</span></span><span class="debt-sum">—</span><svg class="ic chev"><use href="#i-chev-right"/></svg></div>
+                        <div class="strip" style="--c:#f472b6"><span class="strip-ico"><svg class="ic"><use href="#i-paw"/></svg></span><span class="strip-text"><b>Питомцы</b><span>Паспорт и здоровье</span></span><svg class="ic chev"><use href="#i-chev-right"/></svg></div>
+                        <div class="strip" style="--c:#fb923c"><span class="strip-ico"><svg class="ic"><use href="#i-car"/></svg></span><span class="strip-text"><b>Гараж</b><span>Машины, пробег и расходы</span></span><svg class="ic chev"><use href="#i-chev-right"/></svg></div>
+                        <div class="strip" style="--c:#38bdf8"><span class="strip-ico"><svg class="ic"><use href="#i-target"/></svg></span><span class="strip-text"><b>Цели</b><span>Цели и накопления</span></span><svg class="ic chev"><use href="#i-chev-right"/></svg></div>
+                        <div class="strip" style="--c:#34d399"><span class="strip-ico"><svg class="ic"><use href="#i-house"/></svg></span><span class="strip-text"><b>Недвижимость</b><span>Счётчики, тарифы и платежи</span></span><svg class="ic chev"><use href="#i-chev-right"/></svg></div>
+                        <div class="strip" style="--c:#a78bfa"><span class="strip-ico"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="strip-text"><b>Календарь</b><span>Сегодня событий нет · 1 янв.: Новый год</span></span><svg class="ic chev"><use href="#i-chev-right"/></svg></div>
+                      </div>
+
+                      <div class="ops-card">
+                        <div class="ops-head"><svg class="ic"><use href="#i-receipt"/></svg>Все операции<svg class="ic chev"><use href="#i-chev-right"/></svg></div>
+                        <div class="op-row">
+                          <span class="op-ico" style="--c:#fbbf24"><svg class="ic"><use href="#i-cart"/></svg></span>
+                          <span class="op-main"><span class="op-title">Продукты<span class="op-chip">Карта</span></span><span class="op-sub">18 дек, 13:13 · Пятёрочка</span></span>
+                          <span class="op-amt exp num">−4 280.50 ₽</span>
+                        </div>
+                        <div class="op-row">
+                          <span class="op-ico" style="--c:#6ee7b7"><svg class="ic"><use href="#i-briefcase"/></svg></span>
+                          <span class="op-main"><span class="op-title">Зарплата<span class="op-chip">Карта</span></span><span class="op-sub">15 дек, 13:15</span></span>
+                          <span class="op-amt inc num">+185 000 ₽</span>
+                        </div>
+                      </div>
+                    </div>
+                    <svg class="app-horizon" viewBox="0 0 390 92" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92V66L52 42L103 66L151 28L200 60L252 38L300 68L346 48L390 62V92Z" fill="#020c14" opacity=".85"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer"><span>MyCashᵖʳᵒ · Главная страница</span><span>01 / 02</span></div>
+      </section>
+      <!-- ================= ЭКРАН 2 · ПРОФИЛЬ ================= -->
+      <section class="slide" data-slide="profile" data-title="Профиль">
+        <div class="aurora"><i class="ribbon r1"></i><i class="ribbon r2"></i><i class="ribbon r3"></i><i class="ribbon r4"></i></div>
+        <div class="grid-dots"></div>
+        <div class="stars" data-stars="profile"></div>
+        <div class="slide-glow"></div>
+        <svg class="horizon" viewBox="0 0 1600 210" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 210V176L120 132L250 168L410 104L560 154L720 118L880 164L1040 122L1210 172L1360 126L1490 158L1600 136V210Z" fill="#041420" opacity=".82"/>
+          <path d="M0 210V192L170 160L330 190L500 148L680 184L850 150L1030 188L1210 156L1400 192L1600 164V210Z" fill="#020b13" opacity=".92"/>
+        </svg>
+
+        <div class="slide-inner">
+          <div class="copy">
+            <div class="slide-brand"><span class="m">M</span><span class="c">yCash</span><span class="p">pro</span><span class="b">BETA</span></div>
+            <div class="eyebrow"><i></i>Страница профиля</div>
+            <h1>Личный прогресс<em>в одной карточке</em></h1>
+            <p class="lead">Финансовый пульс, статистика, уровень и достижения, а также все разделы аккаунта — в удобном и наглядном профиле MyCashᵖʳᵒ.</p>
+            <div class="features">
+              <div class="feat" style="--c:#5eead4">
+                <span class="feat-ico"><svg class="ic"><use href="#i-heart"/></svg></span>
+                <div><b>Финансовый пульс</b><span>Серия дней, подушка безопасности и уровни</span></div>
+              </div>
+              <div class="feat" style="--c:#7dd3fc">
+                <span class="feat-ico"><svg class="ic"><use href="#i-target"/></svg></span>
+                <div><b>В цифрах</b><span>Бюджет, записи, макс. операция и первая запись</span></div>
+              </div>
+              <div class="feat" style="--c:#fbbf24">
+                <span class="feat-ico"><svg class="ic"><use href="#i-award"/></svg></span>
+                <div><b>Уровень и достижения</b><span>XP, награды и прогресс за регулярный учёт</span></div>
+              </div>
+              <div class="feat" style="--c:#a78bfa">
+                <span class="feat-ico"><svg class="ic"><use href="#i-settings"/></svg></span>
+                <div><b>Всё под рукой</b><span>Категории, цели, настройки и синхронизация</span></div>
+              </div>
+            </div>
+            <div class="theme-chip">
+              <span class="swatches"><i style="background:#04101a"></i><i style="background:#0f766e"></i><i style="background:#0e7490"></i><i style="background:#1d4ed8"></i><i style="background:#5eead4"></i></span>
+              <span><b>Тёмная тема</b></span><span class="sep">·</span><span class="grad">MyCashᵖʳᵒ style</span>
+            </div>
+          </div>
+
+          <div class="device-area">
+            <div class="device-box">
+              <div class="float-chip">
+                <span class="fc-ico"><svg class="ic"><use href="#i-shield"/></svg></span>
+                <div><b>Данные защищены</b><span>синхронизация активна</span></div>
+              </div>
+              <div class="float-chip alt">
+                <span class="fc-ico"><svg class="ic"><use href="#i-award"/></svg></span>
+                <div><b>Разгон · 0 дней</b><span>подушка ∞</span></div>
+              </div>
+              <div class="phone">
+                <i class="side s1"></i><i class="side s2"></i><i class="side s3"></i><i class="side s4"></i>
+                <div class="screen">
+                  <div class="island"></div>
+                  <div class="app profile-app">
+                    <div class="app-stars"></div>
+                    <div class="status">
+                      <span class="num">9:41</span>
+                      <span class="status-icons">
+                        <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor" aria-hidden="true"><rect x="0" y="6" width="2.4" height="4" rx=".6"/><rect x="3.7" y="4.2" width="2.4" height="5.8" rx=".6"/><rect x="7.4" y="2.2" width="2.4" height="7.8" rx=".6"/><rect x="11.1" y="0" width="2.4" height="10" rx=".6" opacity=".45"/></svg>
+                        <svg width="13" height="13" viewBox="0 0 24 24" class="ic" style="width:13px;height:13px" aria-hidden="true"><use href="#i-wifi"/></svg>
+                        <svg width="21" height="11" viewBox="0 0 25 12" fill="none" aria-hidden="true"><rect x=".6" y="1" width="20" height="10" rx="3" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"/><rect x="2.2" y="2.6" width="15.5" height="6.8" rx="1.8" fill="currentColor"/><path d="M22.4 4.2c1 .3 1.6 1 1.6 1.8s-.6 1.5-1.6 1.8V4.2z" fill="currentColor" opacity=".55"/></svg>
+                      </span>
+                    </div>
+                    <div class="app-pad">
+                      <div class="profile-topbar">
+                        <span class="back-link"><svg class="ic"><use href="#i-chev-left"/></svg>Назад</span>
+                        <span class="pt-title">Профиль</span>
+                        <span class="pt-spacer"></span>
+                      </div>
+
+                      <div class="profile-card">
+                        <div class="ph-head">
+                          <div class="avatar-col">
+                            <div class="avatar">
+                              <div class="avatar-face">
+                                <svg viewBox="0 0 64 64" aria-hidden="true">
+                                  <rect width="64" height="64" fill="#8ddcf8"/>
+                                  <circle cx="48" cy="12" r="16" fill="#c7f3ff" opacity=".45"/>
+                                  <path d="M11 64c2.2-11.5 10.2-17 21-17s18.8 5.5 21 17z" fill="#1e3a5a"/>
+                                  <path d="M26.4 45.4 32 52l5.6-6.6 4.2 3.1L32 62.2 22.2 48.5z" fill="#e8f6fb"/>
+                                  <rect x="27.4" y="37" width="9.2" height="10.5" rx="4" fill="#e2ab83"/>
+                                  <ellipse cx="32" cy="28" rx="11.8" ry="14" fill="#f7caa4"/>
+                                  <circle cx="19.8" cy="29.5" r="2.4" fill="#f2bd94"/><circle cx="44.2" cy="29.5" r="2.4" fill="#f2bd94"/>
+                                  <path d="M19.6 28.6c-1-11 5-17.2 13-17.2 8.2 0 13.8 6 12.8 17.2-2.2-4.6-5.2-7.3-9-8-4.2 2.3-9.2 3.6-13 5.5-1.6.7-2.9 1.5-3.8 2.5z" fill="#6b4226"/>
+                                  <path d="M23.6 26c1.8-1.4 4.6-1.4 6.4 0" fill="none" stroke="#4a2d18" stroke-width="1.3" stroke-linecap="round"/>
+                                  <path d="M34 26c1.8-1.4 4.6-1.4 6.4 0" fill="none" stroke="#4a2d18" stroke-width="1.3" stroke-linecap="round"/>
+                                  <circle cx="26.8" cy="29" r="1.35" fill="#2b1d12"/><circle cx="37.2" cy="29" r="1.35" fill="#2b1d12"/>
+                                  <circle cx="26.4" cy="28.6" r=".45" fill="#fff"/><circle cx="36.8" cy="28.6" r=".45" fill="#fff"/>
+                                  <path d="M32 30c-.8 1.8-.5 2.9.6 3.1" fill="none" stroke="#d99a76" stroke-width="1.1" stroke-linecap="round"/>
+                                  <path d="M28 35.4c2.4 2 5.6 2 8 0" fill="none" stroke="#a85a44" stroke-width="1.4" stroke-linecap="round"/>
+                                </svg>
+                              </div>
+                              <span class="avatar-badge"><svg class="ic"><use href="#i-pencil"/></svg></span>
+                            </div>
+                            <span class="plan-chip">MyCash</span>
+                          </div>
+                          <div class="ph-info">
+                            <div class="ph-name"><span class="flag"></span>Виктор</div>
+                            <div class="ph-email">viktorkyxlenkov@gmail.com</div>
+                            <div class="ph-bday">День рождения: 28 июля 1988 г.</div>
+                          </div>
+                          <span class="profile-id">MC-8FA9UKWD<svg class="ic"><use href="#i-copy"/></svg></span>
+                        </div>
+
+                        <div class="ph-divider"></div>
+
+                        <div class="pulse-row">
+                          <span class="icon-tile" style="--c:#2dd4bf"><svg class="ic"><use href="#i-heart"/></svg></span>
+                          <div class="pulse-main">
+                            <div class="pulse-head"><span class="pulse-title">Финансовый пульс</span><span class="pulse-pill">Разгон</span></div>
+                            <div class="pulse-line"><span class="num">0 дней</span><span class="dot">·</span><span>подушка</span><span class="inf">∞</span></div>
+                          </div>
+                        </div>
+                        <div class="pulse-bar"><i></i></div>
+                        <div class="pulse-note">До уровня «В ритме» — ещё 3 дня регулярного учёта.</div>
+
+                        <div class="nums-head"><span class="icon-tile" style="--c:#2dd4bf"><svg class="ic"><use href="#i-target"/></svg></span><span class="nums-title">В цифрах</span></div>
+                        <div class="num-grid">
+                          <div class="num-tile t-green"><svg class="ic"><use href="#i-calendar"/></svg><div class="num-body"><div class="num-val">1<small>мес.</small></div><div class="num-lbl">с бюджетом</div></div></div>
+                          <div class="num-tile t-blue"><svg class="ic"><use href="#i-receipt"/></svg><div class="num-body"><div class="num-val">1</div><div class="num-lbl">записей</div></div></div>
+                          <div class="num-tile t-amber"><svg class="ic"><use href="#i-trend-up"/></svg><div class="num-body"><div class="num-val">868 ₽</div><div class="num-lbl">макс. операция</div></div></div>
+                          <div class="num-tile t-violet"><svg class="ic"><use href="#i-calendar"/></svg><div class="num-body"><div class="num-val">11 дек.</div><div class="num-lbl">первая запись</div></div></div>
+                        </div>
+
+                        <div class="level-line">
+                          <span class="icon-tile" style="--c:#2dd4bf"><svg class="ic"><use href="#i-award"/></svg></span>
+                          <span>Уровень и достижения</span>
+                          <svg class="ic chev"><use href="#i-chev-right"/></svg>
+                        </div>
+                      </div>
+
+                      <div class="community-card">
+                        <span class="icon-tile" style="--c:#2dd4bf"><svg class="ic"><use href="#i-users"/></svg></span>
+                        <span class="community-num num">10</span>
+                        <span class="community-lbl">зарегистрированных пользователей</span>
+                      </div>
+
+                      <div class="menu-card">
+                        <div class="menu-group">
+                          <div class="menu-title">Мои данные</div>
+                          <div class="menu-row c-cat"><span class="m-ico"><svg class="ic"><use href="#i-shapes"/></svg></span><span class="m-label">Категории</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                          <div class="menu-row c-goals"><span class="m-ico"><svg class="ic"><use href="#i-target"/></svg></span><span class="m-label">Цели</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                        </div>
+                        <div class="menu-group">
+                          <div class="menu-title">Аккаунт</div>
+                          <div class="menu-row c-set"><span class="m-ico"><svg class="ic"><use href="#i-settings"/></svg></span><span class="m-label">Настройки</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                          <div class="menu-row c-sync"><span class="m-ico"><svg class="ic"><use href="#i-cloud"/></svg></span><span class="m-label">Синхронизация</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                          <div class="menu-row c-prem"><span class="m-ico"><svg class="ic"><use href="#i-crown"/></svg></span><span class="m-label">Премиум</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                          <div class="menu-row c-out danger"><span class="m-ico"><svg class="ic"><use href="#i-logout"/></svg></span><span class="m-label">Выйти</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                        </div>
+                        <div class="menu-group">
+                          <div class="menu-title">Помощь</div>
+                          <div class="menu-row c-share"><span class="m-ico"><svg class="ic"><use href="#i-send"/></svg></span><span class="m-label">Поделиться приложением</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                          <div class="menu-row c-faq"><span class="m-ico"><svg class="ic"><use href="#i-book"/></svg></span><span class="m-label">FAQ</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                          <div class="menu-row c-upd"><span class="m-ico"><svg class="ic"><use href="#i-megaphone"/></svg></span><span class="m-label">Что нового</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                          <div class="menu-row c-bug"><span class="m-ico"><svg class="ic"><use href="#i-bug"/></svg></span><span class="m-label">Сообщить об ошибке</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                          <div class="menu-row c-idea"><span class="m-ico"><svg class="ic"><use href="#i-sparkles"/></svg></span><span class="m-label">Идеи</span><svg class="ic m-chev"><use href="#i-chev-right"/></svg></div>
+                        </div>
+                      </div>
+
+                      <div class="tg-link">
+                        <span class="tg-ico"><svg class="ic"><use href="#i-send"/></svg></span>
+                        <span class="tg-text"><b>Наша группа в Telegram</b><i>Присоединяйтесь к сообществу</i></span>
+                        <span class="tg-go"><svg class="ic"><use href="#i-arrow-ur"/></svg></span>
+                      </div>
+                      <div class="version">MyCashᵖʳᵒ · Версия v0.0.18</div>
+                    </div>
+                    <svg class="app-horizon" viewBox="0 0 390 92" preserveAspectRatio="none" aria-hidden="true"><path d="M0 92V66L52 42L103 66L151 28L200 60L252 38L300 68L346 48L390 62V92Z" fill="#020c14" opacity=".85"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer"><span>MyCashᵖʳᵒ · Профиль</span><span>02 / 02</span></div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<nav class="thumbs" id="thumbs" aria-label="Экраны"></nav>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var clip = document.getElementById("clip");
+  var viewport = document.getElementById("viewport");
+  var counter = document.getElementById("counter");
+  var prevBtn = document.getElementById("prev");
+  var nextBtn = document.getElementById("next");
+  var thumbsEl = document.getElementById("thumbs");
+  var params = new URLSearchParams(location.search);
+  var exp = params.get("export");
+  var cur = 0;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function makeStars() {
+    var rnd = mulberry32(20261219);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-stars]"), function (box) {
+      var html = "";
+      for (var i = 0; i < 78; i++) {
+        var x, y;
+        if (i < 50) { x = 52 + rnd() * 48; y = rnd() * 92; }
+        else { x = rnd() * 100; y = rnd() * 100; }
+        var big = i % 11 === 0;
+        var size = big ? (11 + rnd() * 9) : (1.4 + rnd() * 2.3);
+        var sky = i % 5 === 0;
+        html += '<i class="' + (big ? "big " : "") + (sky ? "sky" : "") + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;--o:' + (0.28 + rnd() * 0.62).toFixed(2) + ';--d:' + (rnd() * 3.5).toFixed(2) + 's;--dur:' + (2.6 + rnd() * 2.6).toFixed(2) + 's"></i>';
+      }
+      box.innerHTML = html;
+    });
+  }
+
+  slides.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "thumb";
+    b.textContent = s.getAttribute("data-title");
+    b.addEventListener("click", function () { go(i); });
+    thumbsEl.appendChild(b);
+  });
+  var thumbEls = Array.prototype.slice.call(thumbsEl.children);
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function fit() {
+    if (exp) {
+      clip.style.width = "1600px"; clip.style.height = "900px"; viewport.style.transform = "none";
+      return;
+    }
+    var stage = document.querySelector(".stage");
+    var aw = stage.clientWidth - 48, ah = stage.clientHeight - 22;
+    var s = Math.min(aw / 1600, ah / 900);
+    if (!(s > 0)) s = 1;
+    clip.style.width = Math.round(1600 * s) + "px";
+    clip.style.height = Math.round(900 * s) + "px";
+    viewport.style.transform = "scale(" + s + ")";
+  }
+  function render() {
+    slides.forEach(function (s, i) { s.classList.toggle("on", i === cur); });
+    thumbEls.forEach(function (t, i) { t.classList.toggle("active", i === cur); });
+    counter.textContent = pad(cur + 1) + " / " + pad(slides.length);
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === slides.length - 1;
+    document.title = "MyCashᵖʳᵒ — " + slides[cur].getAttribute("data-title") + " · тёмная тема";
+    fit();
+  }
+  function go(n) {
+    cur = Math.max(0, Math.min(slides.length - 1, n));
+    if (!exp) {
+      var h = "#" + slides[cur].getAttribute("data-slide");
+      if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) { location.hash = h; } }
+    }
+    render();
+  }
+
+  prevBtn.addEventListener("click", function () { go(cur - 1); });
+  nextBtn.addEventListener("click", function () { go(cur + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Home") { e.preventDefault(); go(0); }
+    else if (e.key === "End") { e.preventDefault(); go(slides.length - 1); }
+  });
+  window.addEventListener("resize", fit);
+
+  makeStars();
+  if (exp) {
+    document.body.classList.add("export");
+    var idx = -1;
+    slides.forEach(function (s, i) { if (s.getAttribute("data-slide") === exp) idx = i; });
+    cur = idx < 0 ? 0 : idx;
+  } else {
+    var h = (location.hash || "").replace("#", "");
+    slides.forEach(function (s, i) { if (s.getAttribute("data-slide") === h) cur = i; });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
