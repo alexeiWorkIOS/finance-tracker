@@ -1135,7 +1135,7 @@
         <label class="receipt-drop" for="receipt-file">
           <span class="receipt-drop-ico" data-icon="camera" data-icon-size="26"></span>
           <b>Сфотографируйте или выберите чек</b>
-          <span>Товары, цены и разделы распознаются на устройстве. QR-код с чека тоже поддерживается</span>
+          <span>Товары, цены и разделы распознаются на устройстве. QR-код чека тоже поддерживается: фискальный QR проверяется в онлайн-базе.</span>
         </label>
         <input type="file" id="receipt-file" accept="image/*" capture="environment" hidden>
         <div class="receipt-prev" id="receipt-prev" hidden><img id="receipt-img" alt="Фото чека"></div>
@@ -1147,6 +1147,15 @@
         <div class="receipt-status" id="receipt-status" role="status" aria-live="polite"></div>
         <button class="link-btn receipt-qr-cam" id="receipt-qr-cam" type="button">Сканировать QR-код камерой</button>
         <button class="main-btn" id="receipt-scan" type="button" disabled>Распознать чек</button>
+        <details class="receipt-api" id="receipt-api-box">
+          <summary>Проверка фискального QR</summary>
+          <p class="receipt-api-note">Фискальный QR с чека отправляется на proverkacheka.com, чтобы получить список товаров. Фото и текст по-прежнему распознаются на устройстве. Без токена действует бесплатный лимит проверок.</p>
+          <div class="receipt-api-row">
+            <input id="receipt-api-token" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="API-токен proverkacheka.com">
+            <button class="link-btn" id="receipt-api-save" type="button">Сохранить</button>
+          </div>
+          <div class="receipt-api-state" id="receipt-api-state" aria-live="polite"></div>
+        </details>
       </div>
       <div id="receipt-step-result" hidden>
         <div class="receipt-summary">
@@ -1796,7 +1805,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261218k"></script>
+  <script type="module" src="./src/main.js?v=20261218l"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

@@ -9,6 +9,9 @@ import { svgIcon } from "../utils/icons.js";
 
 const TESSERACT_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js";
 const JSQR_SRC = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+const FISCAL_API_URL = "https://proverkacheka.com/api/v1/check/get";
+const RECEIPT_API_TOKEN_KEY = "receiptApiToken";
+const RECEIPT_QR_CACHE_KEY = "receiptQrCacheV1";
 
 let tesseractLoading = null;
 let jsqrLoading = null;
@@ -329,6 +332,224 @@ async function fetchItemsByQrUrl(url) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/* ===== Фискальный QR: проверка чека через proverkacheka.com ===== */
+
+const MD5_SHIFTS = [
+  7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+  5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+  4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+  6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+];
+let md5K = null;
+
+function md5Hex(str) {
+  if (!md5K) {
+    md5K = new Int32Array(64);
+    for (let i = 0; i < 64; i++) md5K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0;
+  }
+  const bytes = new TextEncoder().encode(String(str));
+  const len = bytes.length;
+  const bitLen = len * 8;
+  const totalLen = (((len + 8) >> 6) + 1) * 64;
+  const buf = new Uint8Array(totalLen);
+  buf.set(bytes);
+  buf[len] = 0x80;
+  const view = new DataView(buf.buffer);
+  view.setUint32(totalLen - 8, bitLen >>> 0, true);
+  view.setUint32(totalLen - 4, Math.floor(bitLen / 4294967296) >>> 0, true);
+  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  const M = new Int32Array(16);
+  for (let off = 0; off < totalLen; off += 64) {
+    for (let i = 0; i < 16; i++) M[i] = view.getInt32(off + i * 4, true);
+    let A = a0, B = b0, C = c0, D = d0;
+    for (let i = 0; i < 64; i++) {
+      let F, g;
+      if (i < 16) { F = (B & C) | (~B & D); g = i; }
+      else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+      else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+      else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+      F = (F + A + md5K[i] + M[g]) | 0;
+      A = D; D = C; C = B;
+      B = (B + ((F << MD5_SHIFTS[i]) | (F >>> (32 - MD5_SHIFTS[i])))) | 0;
+    }
+    a0 = (a0 + A) | 0; b0 = (b0 + B) | 0; c0 = (c0 + C) | 0; d0 = (d0 + D) | 0;
+  }
+  const out = new Uint8Array(16);
+  const ov = new DataView(out.buffer);
+  ov.setInt32(0, a0, true); ov.setInt32(4, b0, true);
+  ov.setInt32(8, c0, true); ov.setInt32(12, d0, true);
+  let hex = "";
+  for (let i = 0; i < 16; i++) hex += (out[i] < 16 ? "0" : "") + out[i].toString(16);
+  return hex;
+}
+
+function parseFiscalQr(text) {
+  const raw = String(text || "").trim();
+  if (!raw || /^https?:\/\//i.test(raw)) return null;
+  const clean = raw.replace(/^[?&]+/, "");
+  if (!/[=&]/.test(clean)) return null;
+  const params = {};
+  for (const part of clean.split("&")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    params[part.slice(0, idx).trim().toLowerCase()] = part.slice(idx + 1).trim();
+  }
+  const valid = {
+    t: v => /^\d{8}[tT]\d{4}$/.test(v),
+    s: v => /^\d+(?:[.,]\d{1,2})?$/.test(v),
+    fn: v => /^\d{10,20}$/.test(v),
+    i: v => /^\d{1,20}$/.test(v),
+    fp: v => /^\d{1,20}$/.test(v),
+    n: v => /^\d{1,5}$/.test(v)
+  };
+  for (const key of Object.keys(valid)) {
+    const v = params[key];
+    if (!v || !valid[key](v)) return null;
+  }
+  return params;
+}
+
+function getFiscalApiToken() {
+  try { return (localStorage.getItem(RECEIPT_API_TOKEN_KEY) || "").trim(); } catch (_) { return ""; }
+}
+
+function autoFiscalToken(qrraw) {
+  // Сервис просит token вида "0.N", где N — первое число, при котором
+  // MD5(qrraw + "3" + N) содержит больше четырёх нулей (как в их веб-клиенте).
+  const base = qrraw + "3";
+  for (let i = 0; i < 10000; i++) {
+    const h = md5Hex(base + i);
+    let zeros = 0;
+    for (let j = 0; j < h.length; j++) if (h.charCodeAt(j) === 48) zeros++;
+    if (zeros > 4) return "0." + i;
+  }
+  return "0.0";
+}
+
+function readFiscalCache() {
+  try {
+    const obj = JSON.parse(localStorage.getItem(RECEIPT_QR_CACHE_KEY) || "{}");
+    return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveFiscalCache(key, items) {
+  try {
+    const cache = readFiscalCache();
+    cache[key] = { items, at: Date.now() };
+    const keys = Object.keys(cache).sort((a, b) => (cache[b].at || 0) - (cache[a].at || 0));
+    keys.slice(30).forEach(k => delete cache[k]);
+    localStorage.setItem(RECEIPT_QR_CACHE_KEY, JSON.stringify(cache));
+  } catch (_) {}
+}
+
+async function decryptFiscalPayload(buf) {
+  if (!(window.crypto && window.crypto.subtle)) throw new Error("crypto unavailable");
+  // Публичный ключ веб-клиента proverkacheka.com: SHA-256(crypto + localPassword).
+  const keyBytes = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode("38s91f65nm"));
+  const key = await window.crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["decrypt"]);
+  const u8 = new Uint8Array(buf);
+  if (u8.length <= 12) throw new Error("bad payload");
+  const plain = await window.crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: u8.slice(u8.length - 12) },
+    key,
+    u8.slice(0, u8.length - 12)
+  );
+  return new TextDecoder().decode(plain);
+}
+
+async function requestFiscalCheck(qrraw, token) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const body = new URLSearchParams();
+    body.append("qrraw", qrraw);
+    body.append("qr", "3");
+    body.append("status", "");
+    body.append("token", token);
+    const res = await fetch(FISCAL_API_URL, {
+      method: "POST",
+      body,
+      credentials: "omit",
+      signal: ctrl.signal
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const ct = res.headers.get("Content-Type") || "";
+    const buf = await res.arrayBuffer();
+    const text = ct.includes("+crypto")
+      ? await decryptFiscalPayload(buf)
+      : new TextDecoder().decode(buf);
+    try {
+      return JSON.parse(text);
+    } catch (_) {
+      return { code: 0, data: htmlToText(text) };
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function itemsFromFiscalCheck(payload) {
+  const data = payload && payload.data;
+  const json = data && data.json;
+  const rawItems = json && Array.isArray(json.items) ? json.items : [];
+  const out = [];
+  for (const it of rawItems) {
+    if (!it) continue;
+    const name = String(it.name || it.title || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!name) continue;
+    const sum = Number(it.sum);
+    const price = Number(it.price);
+    const qty = Number(it.quantity);
+    let value = NaN;
+    if (Number.isFinite(sum) && sum > 0) value = sum / 100;
+    else if (Number.isFinite(price) && price > 0) value = (price * (Number.isFinite(qty) && qty > 0 ? qty : 1)) / 100;
+    value = round2(value);
+    if (!(value > 0 && value < 10000000)) continue;
+    out.push({ name, price: value });
+  }
+  return out;
+}
+
+function fiscalErrorMessage(payload) {
+  const code = Number(payload && payload.code);
+  const raw = payload && typeof payload.data === "string" ? payload.data.trim() : "";
+  if (code === 401 || code === 403) return "Сервис проверки QR не принял API-токен.";
+  if (code === 4) return "Сервис проверки QR попросил подождать несколько секунд.";
+  if (code === 2 || code === 3 || code === 5) return "Лимит бесплатных проверок QR исчерпан — можно указать API-токен.";
+  if (code === 0) return raw || "Чек не найден в базе.";
+  return raw || "Не удалось проверить чек в базе.";
+}
+
+async function lookupFiscalCheck(qrraw) {
+  const key = qrraw.replace(/\s+/g, "").toLowerCase();
+  const cache = readFiscalCache();
+  const hit = cache[key];
+  if (hit && Array.isArray(hit.items) && hit.items.length) {
+    const cached = hit.items
+      .filter(it => it && typeof it.name === "string" && Number(it.price) > 0)
+      .map(it => ({ name: it.name, price: round2(it.price) }));
+    if (cached.length) return { items: cached };
+  }
+  const savedToken = getFiscalApiToken();
+  let payload = savedToken
+    ? await requestFiscalCheck(qrraw, savedToken)
+    : await requestFiscalCheck(qrraw, autoFiscalToken(qrraw));
+  const code = Number(payload && payload.code);
+  if (savedToken && (code === 401 || code === 403)) {
+    payload = await requestFiscalCheck(qrraw, autoFiscalToken(qrraw));
+  }
+  if (Number(payload && payload.code) !== 1) {
+    return { items: [], message: fiscalErrorMessage(payload) };
+  }
+  const found = itemsFromFiscalCheck(payload);
+  if (!found.length) return { items: [], message: "В чеке не нашлось товаров с ценами." };
+  saveFiscalCache(key, found);
+  return { items: found };
 }
 
 function stopQrCamera() {
@@ -916,6 +1137,7 @@ async function scanReceipt(preQr) {
   let worker = null;
   try {
     let parsedItems = null;
+    let qrProblem = "";
 
     // 1. Сначала пробуем QR-код с чека.
     let qr = typeof preQr === "string" ? preQr : "";
@@ -927,24 +1149,40 @@ async function scanReceipt(preQr) {
       } catch (_) { qr = ""; }
     }
     if (qr) {
-      showQrBlock(qr);
+      const qrText = qr.trim();
+      showQrBlock(qrText);
       setStatus("QR-код найден, получаем позиции…");
       let qrItems = [];
-      if (/^https?:\/\//i.test(qr.trim())) {
-        qrItems = await fetchItemsByQrUrl(qr.trim());
+      if (/^https?:\/\//i.test(qrText)) {
+        qrItems = await fetchItemsByQrUrl(qrText);
       }
-      if (!qrItems.length) qrItems = decodeQrPayload(qr);
+      if (!qrItems.length) qrItems = decodeQrPayload(qrText);
       if (!qrItems.length) {
-        const direct = parseReceiptText(qr);
+        const direct = parseReceiptText(qrText);
         qrItems = direct.items.filter(it => it.name !== "Покупка по чеку");
+      }
+      if (!qrItems.length && parseFiscalQr(qrText)) {
+        setStatus("Проверяем фискальный чек в базе…");
+        try {
+          const found = await lookupFiscalCheck(qrText);
+          if (found.items.length) qrItems = found.items;
+          else qrProblem = found.message || "Чек не найден в базе.";
+        } catch (e) {
+          qrProblem = e && e.name === "AbortError"
+            ? "Сервис проверки QR не ответил вовремя."
+            : "Не удалось проверить QR в онлайн-базе.";
+        }
       }
       if (qrItems.length) parsedItems = { items: qrItems };
     }
 
     // 2. Если QR не дал позиций — распознаём текст на фото.
     if (!parsedItems) {
-      if (qr) setStatus("QR-код не дал список товаров. Распознаём текст на фото…");
-      else setStatus("Загружаем распознавание…");
+      if (qr) {
+        setStatus((qrProblem ? qrProblem + " " : "") + "Распознаём текст на фото…");
+      } else {
+        setStatus("Загружаем распознавание…");
+      }
       const T = await loadTesseract();
       worker = await T.createWorker("rus+eng", 1, {
         logger: m => {
@@ -962,7 +1200,7 @@ async function scanReceipt(preQr) {
     items = parsedItems.items.map(it => ({ name: it.name, price: it.price, catId: defaultCat, checked: true }));
     if (!items.length) {
       setStatus(qr
-        ? "QR-код найден, но сайт не отдал список товаров. Сфотографируйте весь чек — попробуем распознать текст."
+        ? (qrProblem ? qrProblem + " " : "") + "Сфотографируйте чек целиком и ближе — попробуем распознать текст на устройстве."
         : "Позиции не распознаны. Попробуйте сфотографировать чек ближе и ровнее.");
       showStep("pick");
       return;
@@ -1079,6 +1317,22 @@ function initReceipt() {
 
   const saveBtn = document.getElementById("receipt-save");
   if (saveBtn) saveBtn.onclick = saveReceipt;
+
+  const tokenInput = document.getElementById("receipt-api-token");
+  const tokenSave = document.getElementById("receipt-api-save");
+  const tokenState = document.getElementById("receipt-api-state");
+  if (tokenInput) tokenInput.value = getFiscalApiToken();
+  if (tokenSave) tokenSave.onclick = () => {
+    const val = tokenInput ? tokenInput.value.trim() : "";
+    try {
+      if (val) localStorage.setItem(RECEIPT_API_TOKEN_KEY, val);
+      else localStorage.removeItem(RECEIPT_API_TOKEN_KEY);
+    } catch (_) {}
+    if (tokenInput) tokenInput.value = val;
+    if (tokenState) tokenState.textContent = val
+      ? "Токен сохранён — QR-чеки проверяются с вашим лимитом."
+      : "Токен удалён — используется бесплатная проверка.";
+  };
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && ov && ov.style.display === "flex") closeOverlay();
