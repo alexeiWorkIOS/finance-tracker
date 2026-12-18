@@ -103,10 +103,11 @@ function deadTokensPatch(dead, legacyToken) {
   return patch;
 }
 
-/* Коллекция регулярных платежей: общая (spaces/<code>) или личная.
+/* Где лежат общие коллекции пользователя (pets, petEvents, petMeds, cars, events,
+   recurring): в общем пространстве spaces/<code> или в личных users/<uid>.
    Код общего пространства хранится в profiles/<uid>.syncCode. */
-async function recCollectionFor(db, uid) {
-  const personal = db.collection("users").doc(uid).collection("recurring");
+async function dataBaseFor(db, uid) {
+  const personal = { root: db.collection("users").doc(uid), owner: uid };
   let code = "";
   try {
     const prof = await db.collection("profiles").doc(uid).get();
@@ -120,12 +121,16 @@ async function recCollectionFor(db, uid) {
     const space = await db.collection("spaces").doc(code).get();
     const members = space.exists ? (space.data().members || []) : [];
     if (space.exists && members.includes(uid)) {
-      return db.collection("spaces").doc(code).collection("recurring");
+      return { root: db.collection("spaces").doc(code), owner: code };
     }
   } catch (e) {
     console.error("space load failed for " + code, e);
   }
   return personal;
+}
+
+function colIn(base, name) {
+  return base.root.collection(name);
 }
 
 function sendPush(token, title, body, tag) {
@@ -503,19 +508,23 @@ async function sendReminders(db) {
       continue;
     }
 
-    let cars = [];
-    if (data.carEnabled) {
+    const base = await dataBaseFor(db, docSnap.id);
+    const loadCol = async (name, label) => {
       try {
-        const carsSnap = await db.collection("users").doc(docSnap.id).collection("cars").get();
-        cars = carsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const s = await colIn(base, name).get();
+        return s.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (e) {
-        console.error("cars load failed for " + docSnap.id, e);
+        console.error(label + " load failed for " + docSnap.id, e);
+        return [];
       }
-    }
+    };
+
+    let cars = [];
+    if (data.carEnabled) cars = await loadCol("cars", "cars");
 
     let recs = [];
     try {
-      const recSnap = await recCollectionFor(db, docSnap.id).get();
+      const recSnap = await colIn(base, "recurring").get();
       recs = recSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     } catch (e) {
       console.error("recurring load failed for " + docSnap.id, e);
@@ -524,34 +533,12 @@ async function sendReminders(db) {
     let pets = [];
     let petEvents = [];
     let petMeds = [];
-    if (data.petEnabled) {
-      try {
-        const petsSnap = await db.collection("users").doc(docSnap.id).collection("pets").get();
-        pets = petsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      } catch (e) {
-        console.error("pets load failed for " + docSnap.id, e);
-      }
-      try {
-        const eventsSnap = await db.collection("users").doc(docSnap.id).collection("petEvents").get();
-        petEvents = eventsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      } catch (e) {
-        console.error("petEvents load failed for " + docSnap.id, e);
-      }
-      try {
-        const medsSnap = await db.collection("users").doc(docSnap.id).collection("petMeds").get();
-        petMeds = medsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      } catch (e) {
-        console.error("petMeds load failed for " + docSnap.id, e);
-      }
-    }
     let customEvents = [];
     if (data.petEnabled) {
-      try {
-        const eventsSnap = await db.collection("users").doc(docSnap.id).collection("events").get();
-        customEvents = eventsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      } catch (e) {
-        console.error("events load failed for " + docSnap.id, e);
-      }
+      pets = await loadCol("pets", "pets");
+      petEvents = await loadCol("petEvents", "petEvents");
+      petMeds = await loadCol("petMeds", "petMeds");
+      customEvents = await loadCol("events", "events");
     }
 
     let birthday = "";

@@ -14,6 +14,25 @@ const ADD_ACCOUNTS = {
   savings: { icon: "piggy-bank", label: "Копилка" }
 };
 
+function spawnTypeSparks(btn, type) {
+  if (!btn || btn.offsetParent === null) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const dir = type === "income" ? -1 : 1;
+  const color = type === "income" ? "var(--green)" : "var(--red)";
+  for (let i = 0; i < 7; i++) {
+    const spark = document.createElement("span");
+    spark.className = "add-type-spark";
+    const spread = (i - 3) * 6.5 + (Math.random() * 6 - 3);
+    const dist = 15 + Math.random() * 14;
+    spark.style.setProperty("--dx", spread.toFixed(1) + "px");
+    spark.style.setProperty("--dy", (dir * dist).toFixed(1) + "px");
+    spark.style.color = color;
+    spark.style.animationDelay = (i * 14) + "ms";
+    btn.appendChild(spark);
+    setTimeout(() => spark.remove(), 780);
+  }
+}
+
 export function syncAddForm() {
   const accountEl = document.getElementById("account");
   const typeEl = document.getElementById("type");
@@ -29,12 +48,15 @@ export function syncAddForm() {
   }
   if (accLabel) accLabel.textContent = acc.label;
 
+  const prevActive = document.querySelector("#add-type .add-type-btn.active");
+  const prevType = prevActive ? prevActive.dataset.typeVal : "";
   document.querySelectorAll("#add-type .add-type-btn").forEach(btn => {
     const on = btn.dataset.typeVal === typeEl.value;
     btn.classList.toggle("active", on);
     btn.classList.toggle("exp", on && typeEl.value === "expense");
     btn.classList.toggle("inc", on && typeEl.value === "income");
     btn.setAttribute("aria-pressed", on ? "true" : "false");
+    if (on && prevType && prevType !== typeEl.value) spawnTypeSparks(btn, typeEl.value);
   });
 
   const cat = state.categories.find(c => c.id === catEl.value);
