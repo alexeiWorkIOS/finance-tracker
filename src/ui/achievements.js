@@ -62,6 +62,7 @@ export function achievementById(id) {
 
 let achHint = "";
 let achHintOn = false;
+let selectedAchId = null;
 const popupQueue = [];
 
 function showNextPopup() {
@@ -164,14 +165,25 @@ export function renderAchievements() {
         const a = achievementById(btn.dataset.ach);
         if (!a) return;
         const on = !!earned[a.id];
+        selectedAchId = a.id;
         achHint = "«" + a.title + "» · " + a.desc + " · +" + a.xp + " XP" + (a.reward ? " · " + a.reward : "") + (on ? " · получено" : " · пока не получено");
         achHintOn = on;
         renderAchievements();
       };
     });
   }
+  if (selectedAchId === null) {
+    const done = ACHIEVEMENTS.filter(a => earned[a.id]);
+    if (done.length) {
+      achHint = done.map(a => "«" + a.title + "» · " + a.desc + " · +" + a.xp + " XP · получено").join("   ");
+      achHintOn = true;
+    } else {
+      achHint = "10 достижений за регулярный учёт. За серии дней открываются рамки аватара.";
+      achHintOn = false;
+    }
+  }
   if (hint) {
     hint.textContent = achHint || "10 достижений за регулярный учёт. За серии дней открываются рамки аватара.";
-    hint.style.color = achHint && achHintOn ? "var(--brand)" : "var(--muted)";
+    hint.style.color = achHintOn ? "var(--brand)" : "var(--muted)";
   }
 }
