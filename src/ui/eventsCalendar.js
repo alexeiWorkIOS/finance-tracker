@@ -221,17 +221,44 @@ export function eventsForMonth(y, m) {
     });
   });
 
+  const petRepeatText = r => r === "monthly" ? "Каждый месяц" : r === "yearly" ? "Каждый год" : "";
   (state.petEventDocs || []).forEach(e => {
     const ts = Number(e.date) || 0;
     if (!ts) return;
     const dt = new Date(ts);
-    if (dt.getFullYear() !== y || dt.getMonth() !== m) return;
+    const rep = e.repeat || "none";
+    let day = null;
+    if (rep === "monthly") day = Math.min(dt.getDate(), dim);
+    else if (rep === "yearly") day = dt.getMonth() === m ? Math.min(dt.getDate(), dim) : null;
+    else day = dt.getFullYear() === y && dt.getMonth() === m ? dt.getDate() : null;
+    if (!day) return;
     const p = (state.petDocs || []).find(x => x.id === e.petId);
     const petName = p ? [(p.avatar || ""), (p.name || "Питомец")].filter(Boolean).join(" ") : "Питомец";
-    add(dt.getDate(), {
-      kind: "pet", id: e.id, icon: "paw-print", color: COLOR.pet,
-      title: e.title || "Событие", sub: petName,
+    const days = daysDiff(y, m, day);
+    const overdue = days < 0 && rep === "none";
+    const subParts = [petName];
+    if (petRepeatText(rep)) subParts.push(petRepeatText(rep));
+    if (overdue) subParts.push("просрочено на " + Math.abs(days) + " дн.");
+    add(day, {
+      kind: "pet", cat: "pet", id: e.id, icon: "paw-print", color: COLOR.pet,
+      title: e.title || "Событие", sub: subParts.join(" · "), overdue,
       link: { type: "pet", petId: e.petId }
+    });
+  });
+
+  const petYearsWord = n => { const d = n % 10, h = n % 100; if (d === 1 && h !== 11) return "год"; if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "года"; return "лет"; };
+  (state.petDocs || []).forEach(p => {
+    const bm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.birthDate || ""));
+    if (!bm) return;
+    if (Number(bm[2]) - 1 !== m) return;
+    const day = Math.min(Math.max(1, Number(bm[3]) || 1), dim);
+    const age = y - Number(bm[1]);
+    const petName = [p.avatar || "", p.name || "Питомец"].filter(Boolean).join(" ");
+    add(day, {
+      kind: "pet", cat: "pet", id: "petbday-" + p.id, icon: "cake", color: COLOR.profile,
+      title: "День рождения: " + (p.name || "Питомец"),
+      sub: petName + (age >= 0 && age <= 40 ? " · " + age + " " + petYearsWord(age) : ""),
+      link: { type: "pet", petId: p.id }
     });
   });
 

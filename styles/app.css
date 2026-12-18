@@ -500,6 +500,43 @@
     .pet-visit-date { font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; }
     .pet-visit-reason { font-size: calc(13.5px * var(--fs, 1)); font-weight: 700; margin-top: 4px; }
     .pet-visit-treat { font-size: calc(12px * var(--fs, 1)); color: var(--text); line-height: 1.5; margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+    .pet-visit-cost { font-size: calc(12px * var(--fs, 1)); font-weight: 700; margin-top: 6px; color: #db2777; }
+    .pet-visit-att { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .pet-file-thumb { width: 56px; height: 56px; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--line); display: block; flex-shrink: 0; }
+    .pet-file-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pet-file-link { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 6px 9px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--soft); color: var(--text); font-size: calc(12px * var(--fs, 1)); font-weight: 700; text-decoration: none; }
+    .pet-file-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+    .pet-spend { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 9px 11px; border-radius: var(--r-md); background: linear-gradient(120deg, rgba(236, 72, 153, 0.12), transparent 78%); border: 1px solid var(--line); font-size: calc(12.5px * var(--fs, 1)); color: var(--text); }
+    .pet-spend-ico { color: #db2777; display: flex; flex-shrink: 0; }
+    .pet-spend b { font-weight: 800; }
+    .pet-card-fields + .pet-field-wide { margin-top: 8px; }
+    .pet-form select { width: 100%; margin-top: 9px; padding: 11px 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--field); color: var(--text); font-size: calc(15px * var(--fs, 1)); }
+    .pet-form input[type="file"] { padding: 9px; font-size: calc(13px * var(--fs, 1)); margin-top: 6px; width: 100%; border: 1px dashed var(--line); border-radius: var(--r-sm); background: var(--field); color: var(--text); }
+    .pet-row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pet-row-btns .debts-closed-toggle { flex: 1 1 46%; margin-top: 6px; }
+    .pet-row-btns .debts-closed-toggle.on { color: #db2777; }
+    .pet-weight-chart { display: block; width: 100%; height: auto; margin: 4px 0 8px; background: var(--soft); border: 1px solid var(--line); border-radius: var(--r-sm); }
+    .pet-weight-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: calc(12.5px * var(--fs, 1)); }
+    .pet-weight-date { color: var(--muted); flex: 1; }
+    .pet-weight-kg { font-weight: 800; }
+    .pet-weight-row .del, .pet-med .del { flex-shrink: 0; }
+    .pet-med { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--soft); margin-bottom: 8px; }
+    .pet-med.active { border-color: rgba(236, 72, 153, 0.45); }
+    .pet-med-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .pet-med-name { display: inline-flex; align-items: center; gap: 5px; font-size: calc(13.5px * var(--fs, 1)); font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pet-med-dose { font-size: calc(12.5px * var(--fs, 1)); margin-top: 3px; }
+    .pet-med-sub { font-size: calc(11.5px * var(--fs, 1)); color: var(--muted); margin-top: 3px; }
+    .pet-med-bar { height: 5px; border-radius: 999px; background: var(--chip); overflow: hidden; margin-top: 7px; }
+    .pet-med-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #db2777, #f472b6); }
+    .pet-file-hint { font-size: calc(11.5px * var(--fs, 1)); color: var(--muted); margin-top: 8px; }
+    .pet-files-pick { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .pet-files-pick:empty { display: none; }
+    .pet-file-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line); font-size: calc(12px * var(--fs, 1)); font-weight: 700; }
+    .pet-file-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pet-file-chip button { border: none; background: none; color: var(--muted); cursor: pointer; display: inline-flex; padding: 2px; flex-shrink: 0; }
+    .pet-visit-cost-row { display: flex; gap: 8px; margin-top: 9px; align-items: stretch; }
+    .pet-visit-cost-row input { margin-top: 0; flex: 1; min-width: 0; }
+    .pet-visit-cost-row select { margin-top: 0; width: auto; flex-shrink: 0; }
 
     .cars-sheet { max-width: 440px; }
     .car-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 2px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(249, 115, 22, 0.12), transparent 78%); border-radius: var(--r-md); color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }

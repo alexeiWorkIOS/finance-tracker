@@ -7,6 +7,7 @@ import { renderAnalytics } from "./analytics.js";
 import { renderProfileStats } from "./profileStats.js";
 import { renderAchievements } from "./achievements.js";
 import { refreshEventsCalendar } from "./eventsCalendar.js";
+import { renderPetSpend } from "./pets.js";
 import { opRow } from "./updateVotes.js";
 import { fmt, fmtCompact, HIDE_MASK } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
@@ -88,6 +89,7 @@ export function render() {
   renderList();
   renderProfileStats();
   renderAchievements();
+  renderPetSpend();
   if (document.getElementById("analytics-view").style.display !== "none") renderAnalytics();
   if (document.getElementById("calendar-view").style.display !== "none") renderHeatmap();
   refreshEventsCalendar();

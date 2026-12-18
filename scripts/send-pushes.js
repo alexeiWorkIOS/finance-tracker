@@ -273,9 +273,24 @@ function customEventDate(ev, now) {
   return ev.date;
 }
 
+function petEventDateStr(ev, now, tz) {
+  const base = dateStrOfTs(ev.date, tz);
+  if (!base) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(base);
+  if (!m) return null;
+  const repeat = ev.repeat || "none";
+  if (repeat === "none") return base;
+  const parts = now.date.split("-").map(Number);
+  const dim = new Date(Date.UTC(parts[0], parts[1], 0)).getUTCDate();
+  const day = Math.min(Math.max(1, Number(m[3]) || 1), dim);
+  if (repeat === "monthly") return parts[0] + "-" + String(parts[1]).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+  if (repeat === "yearly") return Number(m[2]) === parts[1] ? parts[0] + "-" + String(parts[1]).padStart(2, "0") + "-" + String(day).padStart(2, "0") : null;
+  return base;
+}
+
 function buildPetQueue(data, now, pets, petEvents, tz) {
   const queue = [];
-  if (!data.petEnabled || !petEvents || !petEvents.length) return queue;
+  if (!data.petEnabled) return queue;
   const target = parseTime(data.petTime, "10:00");
   if (now.hour * 60 + now.minute < target.hour * 60 + target.minute) return queue;
   const sent = (data.petSent && typeof data.petSent === "object") ? data.petSent : {};
@@ -283,8 +298,8 @@ function buildPetQueue(data, now, pets, petEvents, tz) {
   (pets || []).forEach(p => { petById[p.id] = p; });
   const steps = leadSteps(data);
 
-  petEvents.forEach(ev => {
-    const dateStr = dateStrOfTs(ev.date, tz);
+  (petEvents || []).forEach(ev => {
+    const dateStr = petEventDateStr(ev, now, tz);
     if (!dateStr) return;
     const days = daysUntil(dateStr, now);
     if (days === null || days < 0) return;
@@ -305,6 +320,64 @@ function buildPetQueue(data, now, pets, petEvents, tz) {
     });
   });
 
+  (pets || []).forEach(p => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.birthDate || ""));
+    if (!m) return;
+    const parts = now.date.split("-").map(Number);
+    if (Number(m[2]) !== parts[1]) return;
+    const dim = new Date(Date.UTC(parts[0], parts[1], 0)).getUTCDate();
+    const day = Math.min(Math.max(1, Number(m[3]) || 1), dim);
+    const dateStr = parts[0] + "-" + String(parts[1]).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    const days = daysUntil(dateStr, now);
+    if (days === null || days < 0) return;
+    let step = null;
+    for (const s of steps) if (days <= s) step = s;
+    if (step === null) return;
+    const key = "petbday|" + p.id + "|" + dateStr + "|" + step;
+    if (sent[key]) return;
+    const petName = [p.avatar || "", p.name || "Питомец"].filter(Boolean).join(" ");
+    const dayLabel = dateStr.slice(8, 10) + "." + dateStr.slice(5, 7);
+    queue.push({
+      field: "petSent." + key,
+      title: "День рождения питомца",
+      body: petName + " — " + (days === 0 ? "сегодня день рождения 🎉" : "день рождения " + dayText(days) + " (" + dayLabel + ")."),
+      tag: "pet-event"
+    });
+  });
+
+  return queue;
+}
+
+function buildPetMedQueue(data, now, pets, meds) {
+  const queue = [];
+  if (!data.petEnabled || !meds || !meds.length) return queue;
+  const target = parseTime(data.petTime, "10:00");
+  if (now.hour * 60 + now.minute < target.hour * 60 + target.minute) return queue;
+  const sent = (data.medSent && typeof data.medSent === "object") ? data.medSent : {};
+  if (sent[now.date]) return queue;
+  const petById = {};
+  (pets || []).forEach(p => { petById[p.id] = p; });
+  const nowMs = Date.parse(now.date + "T00:00:00Z");
+  const active = [];
+  meds.forEach(m => {
+    const start = dateStrOfTs(m.start, data.tz);
+    if (!start) return;
+    const days = Math.max(1, Math.round(Number(m.days) || 1));
+    const startMs = Date.parse(start + "T00:00:00Z");
+    if (isNaN(startMs)) return;
+    const idx = Math.round((nowMs - startMs) / 86400000) + 1;
+    if (idx < 1 || idx > days) return;
+    const p = petById[m.petId];
+    const petName = p ? [p.avatar || "", p.name || "Питомец"].filter(Boolean).join(" ") : "Питомец";
+    active.push(petName + ": " + (m.name || "Лекарство") + (m.dose ? " — " + m.dose : "") + " (" + idx + "/" + days + ")");
+  });
+  if (!active.length) return queue;
+  queue.push({
+    field: "medSent." + now.date,
+    title: "Лекарства питомцу",
+    body: shortenText(active.join("; "), 180),
+    tag: "pet-meds"
+  });
   return queue;
 }
 
@@ -370,7 +443,7 @@ function buildBirthdayQueue(data, now, birthday) {
   return queue;
 }
 
-function buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday) {
+function buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday, petMeds) {
   const queue = [];
   const dailyEnabled = data.daily !== undefined ? !!data.daily : !!data.enabled;
 
@@ -404,6 +477,7 @@ function buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents
   queue.push(...buildCarQueue(data, now, cars || []));
   queue.push(...buildRecurringQueue(data, now, recs || []));
   queue.push(...buildPetQueue(data, now, pets || [], petEvents || [], data.tz));
+  queue.push(...buildPetMedQueue(data, now, pets || [], petMeds || []));
   queue.push(...buildCustomEventQueue(data, now, customEvents || []));
   queue.push(...buildBirthdayQueue(data, now, birthday || ""));
 
@@ -449,6 +523,7 @@ async function sendReminders(db) {
 
     let pets = [];
     let petEvents = [];
+    let petMeds = [];
     if (data.petEnabled) {
       try {
         const petsSnap = await db.collection("users").doc(docSnap.id).collection("pets").get();
@@ -461,6 +536,12 @@ async function sendReminders(db) {
         petEvents = eventsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (e) {
         console.error("petEvents load failed for " + docSnap.id, e);
+      }
+      try {
+        const medsSnap = await db.collection("users").doc(docSnap.id).collection("petMeds").get();
+        petMeds = medsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        console.error("petMeds load failed for " + docSnap.id, e);
       }
     }
     let customEvents = [];
@@ -483,7 +564,7 @@ async function sendReminders(db) {
       }
     }
 
-    const queue = buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday);
+    const queue = buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday, petMeds);
     if (!queue.length) continue;
 
     tasks.push((async () => {

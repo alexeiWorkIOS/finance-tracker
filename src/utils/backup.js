@@ -16,7 +16,7 @@ import {
   getRecCol
 } from "../services/firestore.js";
 import { getStashCol } from "../ui/stash.js";
-import { getPetCol, getPetEventCol, getPetVisitCol } from "../ui/pets.js";
+import { getPetCol, getPetEventCol, getPetVisitCol, getPetWeightCol, getPetMedCol } from "../ui/pets.js";
 import { getCarCol, getCarExpenseCol } from "../ui/cars.js";
 import { state } from "../state/store.js";
 
@@ -51,6 +51,8 @@ function collections() {
     pets: getPetCol(),
     petEvents: getPetEventCol(),
     petVisits: getPetVisitCol(),
+    petWeights: getPetWeightCol(),
+    petMeds: getPetMedCol(),
     cars: getCarCol(),
     carExpenses: getCarExpenseCol(),
     recurring: getRecCol()
@@ -70,6 +72,8 @@ const fromState = {
   pets: () => state.petDocs,
   petEvents: () => state.petEventDocs,
   petVisits: () => state.petVisitDocs,
+  petWeights: () => state.petWeightDocs || [],
+  petMeds: () => state.petMedDocs || [],
   cars: () => state.carDocs,
   carExpenses: () => state.carExpenseDocs,
   recurring: () => state.recDocs
@@ -242,7 +246,8 @@ export async function restoreBackup(backup, mode) {
     if (item.col === "propertyBills" || item.col === "propertyMeters" || item.col === "propertyRequisites") {
       link(item, "propertyId", "properties");
     }
-    if (item.col === "petEvents" || item.col === "petVisits") link(item, "petId", "pets");
+    if (item.col === "petEvents" || item.col === "petVisits" || item.col === "petWeights" || item.col === "petMeds") link(item, "petId", "pets");
+    if (item.col === "petVisits") link(item, "opId", "transactions");
     if (item.col === "carExpenses") link(item, "carId", "cars");
   });
 

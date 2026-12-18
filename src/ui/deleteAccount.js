@@ -23,7 +23,7 @@ import { state } from "../state/store.js";
 const USER_COLLECTIONS = [
   "transactions", "categories", "debts", "goals", "properties",
   "propertyBills", "propertyMeters", "propertyRequisites",
-  "stash", "pets", "petEvents", "petVisits", "cars", "carExpenses", "recurring"
+  "stash", "pets", "petEvents", "petVisits", "petWeights", "petMeds", "cars", "carExpenses", "recurring"
 ];
 
 const SPACE_COLLECTIONS = [

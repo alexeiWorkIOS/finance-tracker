@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261218r">
+  <link rel="stylesheet" href="./styles/app.css?v=20261218s">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -751,17 +751,28 @@
       </div>
       <div class="pet-switcher" id="pet-switcher"></div>
       <div id="pet-card"></div>
+      <div id="pet-spend" class="pet-spend" style="display:none;"></div>
       <div id="pet-form" class="pet-form" style="display:none;">
         <div class="field-label">Аватар</div>
         <div class="pet-avatar-grid" id="pet-avatar-grid"></div>
-        <div class="field-label">Имя питомца</div>
+        <div class="field-label">Кличка</div>
         <input type="text" id="pet-name" placeholder="Кличка" maxlength="40">
-        <div class="field-label">Возраст</div>
+        <div class="field-label">Порода</div>
+        <input type="text" id="pet-breed" placeholder="Например, лабрадор" maxlength="40">
+        <div class="field-label">Дата рождения</div>
+        <input type="date" id="pet-birth" aria-label="Дата рождения питомца">
+        <div class="field-label">Возраст (если дата рождения не указана)</div>
         <input type="text" id="pet-age" placeholder="3 года" maxlength="30">
         <div class="field-label">Вес</div>
         <input type="text" id="pet-weight" placeholder="12 кг" maxlength="30">
         <div class="field-label">Номер чипа</div>
         <input type="text" id="pet-chip" placeholder="0000 0000 0000 000" maxlength="30">
+        <div class="field-label">Клеймо / родословная</div>
+        <input type="text" id="pet-stigma" placeholder="Номер клейма или родословной" maxlength="40">
+        <div class="field-label">Номер ветпаспорта</div>
+        <input type="text" id="pet-vetpass" placeholder="Номер ветпаспорта" maxlength="40">
+        <div class="field-label">Ветклиника</div>
+        <input type="text" id="pet-vet" placeholder="Название и телефон клиники" maxlength="80">
         <div class="pet-form-actions">
           <button class="main-btn" id="pet-save">Сохранить</button>
           <button class="sec-btn" id="pet-cancel">Отмена</button>
@@ -773,6 +784,11 @@
         <div class="pet-form" id="pet-event-form" style="display:none;">
           <input type="text" id="pet-event-title" placeholder="Название (Прививка, обработка…)" maxlength="60">
           <input type="date" id="pet-event-date">
+          <select id="pet-event-repeat" aria-label="Повтор события">
+            <option value="none">Не повторять</option>
+            <option value="monthly">Каждый месяц</option>
+            <option value="yearly">Каждый год</option>
+          </select>
           <div class="pet-form-actions">
             <button class="main-btn" id="pet-event-add">Добавить событие</button>
             <button class="sec-btn" id="pet-event-cancel">Отмена</button>
@@ -780,12 +796,52 @@
         </div>
         <button class="debts-closed-toggle" id="pet-event-show">Добавить событие</button>
 
+        <div class="pet-sec-head"><span>Вес и график</span><span id="pet-weight-now"></span></div>
+        <div id="pet-weights"></div>
+        <div class="pet-form" id="pet-weight-form" style="display:none;">
+          <input type="date" id="pet-weight-date" aria-label="Дата взвешивания">
+          <input type="number" id="pet-weight-kg" placeholder="Вес, кг" step="0.1" min="0.1" inputmode="decimal">
+          <div class="pet-form-actions">
+            <button class="main-btn" id="pet-weight-add">Записать вес</button>
+            <button class="sec-btn" id="pet-weight-cancel">Отмена</button>
+          </div>
+        </div>
+        <div class="pet-row-btns">
+          <button class="debts-closed-toggle" id="pet-weight-show">Записать вес</button>
+          <button class="debts-closed-toggle" id="pet-weight-remind">Напоминать взвешивать раз в месяц</button>
+        </div>
+
+        <div class="pet-sec-head"><span>Лекарства и курс лечения</span></div>
+        <div id="pet-meds"></div>
+        <div class="pet-form" id="pet-med-form" style="display:none;">
+          <input type="text" id="pet-med-name" placeholder="Название лекарства" maxlength="60">
+          <input type="text" id="pet-med-dose" placeholder="Доза (например, 1 таблетка)" maxlength="40">
+          <input type="date" id="pet-med-start" aria-label="Начало курса">
+          <input type="number" id="pet-med-days" placeholder="Сколько дней" min="1" max="365" inputmode="numeric">
+          <div class="pet-form-actions">
+            <button class="main-btn" id="pet-med-add">Добавить курс</button>
+            <button class="sec-btn" id="pet-med-cancel">Отмена</button>
+          </div>
+        </div>
+        <button class="debts-closed-toggle" id="pet-med-show">Добавить лекарство</button>
+
         <div class="pet-sec-head"><span>Журнал визитов к ветеринару</span></div>
         <div id="pet-visits"></div>
         <div class="pet-form" id="pet-visit-form" style="display:none;">
           <input type="date" id="pet-visit-date">
           <input type="text" id="pet-visit-reason" placeholder="Причина обращения" maxlength="120">
           <textarea id="pet-visit-treatment" placeholder="Назначенное лечение" rows="2"></textarea>
+          <div class="pet-visit-cost-row">
+            <input type="number" id="pet-visit-cost" placeholder="Стоимость, необязательно" step="0.01" min="0" inputmode="decimal" aria-label="Стоимость визита">
+            <select id="pet-visit-account" aria-label="Счёт для расхода">
+              <option value="card">Карта</option>
+              <option value="cash">Наличка</option>
+              <option value="savings">Копилка</option>
+            </select>
+          </div>
+          <div class="pet-file-hint">Фото и PDF до 500 КБ. Можно прикрепить несколько.</div>
+          <input type="file" id="pet-visit-files" accept="image/*,application/pdf" multiple aria-label="Фото и PDF к визиту">
+          <div class="pet-files-pick" id="pet-visit-files-pick"></div>
           <div class="pet-form-actions">
             <button class="main-btn" id="pet-visit-add">Добавить визит</button>
             <button class="sec-btn" id="pet-visit-cancel">Отмена</button>
@@ -1812,7 +1868,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261218p"></script>
+  <script type="module" src="./src/main.js?v=20261218t"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
