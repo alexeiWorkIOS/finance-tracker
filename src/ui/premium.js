@@ -76,7 +76,7 @@ export function syncPremiumUi() {
   if (planBadge) {
     planBadge.classList.toggle("pro", active);
     planBadge.innerHTML = active
-      ? '<span class="plan-flame" aria-hidden="true">' + svgIcon("flame", 14) + '</span><span class="plan-text">MyCash<span class="plan-pro">pro</span></span>'
+      ? '<span class="plan-text">MyCash<span class="plan-pro">pro</span></span>'
       : "MyCash";
     const label = active ? "Текущий тариф: MyCash Pro" : "Текущий тариф: MyCash";
     planBadge.title = label;
