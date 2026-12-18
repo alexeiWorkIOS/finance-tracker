@@ -1099,7 +1099,12 @@
     body[data-theme="dark"] .menu-row .ico-share, body[data-theme="custom"].custom-dark .menu-row .ico-share { background: linear-gradient(145deg, rgba(249,168,212,0.22), rgba(249,168,212,0.08)); }
     body[data-theme="dark"] .menu-row .ico-sync, body[data-theme="custom"].custom-dark .menu-row .ico-sync { background: linear-gradient(145deg, rgba(56,189,248,0.22), rgba(56,189,248,0.08)); }
     body[data-theme="dark"] .menu-row .ico-settings, body[data-theme="custom"].custom-dark .menu-row .ico-settings { background: linear-gradient(145deg, rgba(148,163,184,0.22), rgba(148,163,184,0.08)); }
-    .profile-version { padding: 20px 0 6px; text-align: center; font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; letter-spacing: 0.2px; color: var(--muted); }
+    .profile-version { padding: 12px 0 6px; text-align: center; font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; letter-spacing: 0.2px; color: var(--muted); }
+    .profile-tg { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; margin: 8px auto 0; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--muted); font-size: calc(12px * var(--fs, 1)); font-weight: 700; text-decoration: none; transition: border-color .2s ease, background .2s ease, opacity .15s ease; }
+    .profile-tg:hover { border-color: #229ed9; background: rgba(34, 158, 217, 0.10); color: var(--text); }
+    .profile-tg:active { opacity: .7; }
+    .profile-tg-ico { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(145deg, #37b3ea, #229ed9); color: #fff; flex-shrink: 0; }
+    .profile-tg-ico svg { display: block; }
 
     /* Старое меню профиля (включается вместе со старым меню настроек) */
     .profile-menu.profile-old { padding: 4px 12px; }
