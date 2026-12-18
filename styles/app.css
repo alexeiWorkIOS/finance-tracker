@@ -1248,6 +1248,46 @@
     .ns-target[data-name-style="gold"] { --ns1: #fbbf24; --ns2: #d97706; --ns3: #f59e0b; --nsglow: rgba(245, 158, 11, 0.5); }
     .ns-target[data-name-style="neon"] { --ns1: #22d3ee; --ns2: #a855f7; --ns3: #ec4899; --nsglow: rgba(168, 85, 247, 0.55); }
     .ns-target[data-name-style="fire"] { --ns1: #fde047; --ns2: #f97316; --ns3: #dc2626; --nsglow: rgba(249, 115, 22, 0.55); }
+    /* Пламя: премиум-стиль имени — текст горит огнём */
+    .ns-target.ns-target[data-name-style="fire"] {
+      --ns-grad: linear-gradient(0deg, #fffbe6 0%, #fde047 16%, #fbbf24 34%, #fb923c 50%, #f97316 66%, #dc2626 86%, #991b1b 100%);
+      background-image:
+        radial-gradient(ellipse 22% 30% at 16% 50%, rgba(255, 251, 230, .95), rgba(253, 224, 71, .55) 46%, transparent 74%),
+        radial-gradient(ellipse 18% 38% at 38% 50%, rgba(255, 255, 255, .92), rgba(251, 191, 36, .5) 48%, transparent 76%),
+        radial-gradient(ellipse 24% 28% at 62% 50%, rgba(255, 247, 204, .92), rgba(249, 115, 22, .5) 46%, transparent 74%),
+        radial-gradient(ellipse 16% 36% at 84% 50%, rgba(255, 251, 230, .92), rgba(251, 146, 60, .5) 46%, transparent 74%),
+        var(--ns-grad);
+      background-size: 100% 200%, 100% 200%, 100% 200%, 100% 200%, 100% 100%;
+      background-position: 0 0%, 0 0%, 0 0%, 0 0%, 50% 50%;
+      background-repeat: no-repeat;
+      animation: nameFireBurn 1.4s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 5px rgba(251, 146, 60, .7)) drop-shadow(0 0 13px rgba(220, 38, 38, .4));
+    }
+    @keyframes nameFireBurn {
+      0% {
+        background-position: 0 0%, 0 0%, 0 0%, 0 0%, 50% 50%;
+        filter: drop-shadow(0 0 5px rgba(251, 146, 60, .65)) drop-shadow(0 0 12px rgba(220, 38, 38, .35)) brightness(1);
+      }
+      30% {
+        background-position: 0 55%, 0 40%, 0 62%, 0 48%, 50% 50%;
+        filter: drop-shadow(0 0 8px rgba(253, 224, 71, .9)) drop-shadow(0 0 18px rgba(249, 115, 22, .6)) brightness(1.14);
+      }
+      55% {
+        background-position: 0 78%, 0 66%, 0 84%, 0 70%, 50% 50%;
+        filter: drop-shadow(0 0 6px rgba(249, 115, 22, .8)) drop-shadow(0 0 14px rgba(220, 38, 38, .5)) brightness(1.05);
+      }
+      80% {
+        background-position: 0 100%, 0 92%, 0 100%, 0 96%, 50% 50%;
+        filter: drop-shadow(0 0 9px rgba(253, 224, 71, .85)) drop-shadow(0 0 16px rgba(249, 115, 22, .55)) brightness(1.1);
+      }
+      100% {
+        background-position: 0 0%, 0 0%, 0 0%, 0 0%, 50% 50%;
+        filter: drop-shadow(0 0 5px rgba(251, 146, 60, .65)) drop-shadow(0 0 12px rgba(220, 38, 38, .35)) brightness(1);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ns-target.ns-target[data-name-style="fire"] { animation: none; filter: drop-shadow(0 0 6px rgba(249, 115, 22, .7)); }
+    }
     .ns-target[data-name-style="rainbow"] { --ns-grad: linear-gradient(100deg, #f87171, #fbbf24, #34d399, #3b82f6, #a855f7, #f87171); --nsglow: rgba(139, 92, 246, 0.45); }
 
     /* Профиль: флаг страны */
@@ -1922,15 +1962,25 @@
     .profile-crown svg { display: block; }
     body[data-theme="dark"] .profile-crown, body[data-theme="custom"].custom-dark .profile-crown { color: #fbbf24; }
     /* Бейдж текущего тарифа возле аватара */
-    .plan-badge { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--muted); font-size: calc(10px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.01em; line-height: 1.2; white-space: nowrap; transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .plan-badge { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--muted); font-size: calc(10px * var(--fs, 1)); font-weight: 800; letter-spacing: 0.01em; line-height: 1.2; white-space: nowrap; transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; }
     .plan-badge .plan-pro { margin-left: 1px; font-size: 0.72em; font-weight: 800; letter-spacing: 0; vertical-align: super; line-height: 1; }
-    .plan-badge.pro { border-color: rgba(245, 158, 11, 0.7); background: linear-gradient(135deg, #fef3c7 0%, #fde68a 45%, #fbbf24 100%); color: #78350f; box-shadow: inset 0 0 0 1px rgba(255, 251, 235, 0.55), 0 0 10px rgba(251, 191, 36, 0.55), 0 2px 6px rgba(180, 83, 9, 0.22); animation: planProGlow 2.4s ease-in-out infinite; }
-    .plan-badge.pro .plan-pro { color: #92400e; }
-    @keyframes planProGlow {
-      0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 251, 235, 0.55), 0 0 8px rgba(251, 191, 36, 0.42), 0 2px 6px rgba(180, 83, 9, 0.18); }
-      50% { box-shadow: inset 0 0 0 1px rgba(255, 251, 235, 0.8), 0 0 15px rgba(251, 191, 36, 0.85), 0 2px 8px rgba(180, 83, 9, 0.3); }
+    .plan-badge.pro { margin-top: 5px; border-color: #f97316; background: linear-gradient(100deg, #fb923c 0%, #fbbf24 18%, #fde047 34%, #fbbf24 50%, #fb923c 66%, #fbbf24 82%, #fb923c 100%); background-size: 240% 100%; color: #7c2d12; text-shadow: 0 1px 0 rgba(255, 251, 235, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 247, 237, 0.55), inset 0 -3px 5px rgba(194, 65, 12, 0.32), 0 0 8px rgba(251, 146, 60, 0.75), 0 0 18px rgba(239, 68, 68, 0.42), 0 2px 6px rgba(124, 45, 18, 0.25); animation: planFireFlow 2.8s linear infinite, planFireGlow 1s ease-in-out infinite alternate; }
+    .plan-badge.pro .plan-pro { color: #9a3412; }
+    .plan-badge.pro::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(110deg, transparent 25%, rgba(255, 251, 235, 0.6) 45%, transparent 64%); background-size: 220% 100%; animation: planFireSheen 2.2s linear infinite; }
+    .plan-text { position: relative; z-index: 1; }
+    .plan-flame { position: absolute; left: 50%; top: -11px; width: 14px; height: 14px; margin-left: -7px; z-index: 2; display: block; color: #fde047; pointer-events: none; transform-origin: 50% 100%; filter: drop-shadow(0 0 3px rgba(251, 146, 60, 0.95)) drop-shadow(0 0 6px rgba(239, 68, 68, 0.75)); animation: planFlameDance 0.55s ease-in-out infinite alternate; }
+    .plan-flame svg { display: block; width: 14px; height: 14px; fill: currentColor; stroke: #fff7ed; stroke-width: 1.4; }
+    @keyframes planFireFlow { from { background-position: 0% 50%; } to { background-position: 240% 50%; } }
+    @keyframes planFireGlow {
+      0% { box-shadow: inset 0 0 0 1px rgba(255, 247, 237, 0.5), inset 0 -3px 5px rgba(194, 65, 12, 0.3), 0 0 6px rgba(251, 146, 60, 0.6), 0 0 14px rgba(239, 68, 68, 0.32), 0 2px 5px rgba(124, 45, 18, 0.2); }
+      100% { box-shadow: inset 0 0 0 1px rgba(255, 247, 237, 0.72), inset 0 -3px 5px rgba(194, 65, 12, 0.42), 0 0 12px rgba(251, 146, 60, 0.95), 0 0 24px rgba(239, 68, 68, 0.55), 0 2px 8px rgba(124, 45, 18, 0.3); }
     }
-    @media (prefers-reduced-motion: reduce) { .plan-badge.pro { animation: none; } }
+    @keyframes planFireSheen { from { background-position: 180% 0; } to { background-position: -80% 0; } }
+    @keyframes planFlameDance {
+      0% { transform: scale(0.92) rotate(-6deg); opacity: 0.88; }
+      100% { transform: scale(1.12) rotate(5deg) translateY(-1px); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .plan-badge.pro, .plan-badge.pro::after, .plan-flame { animation: none; } }
     .menu-row .ico-premium { background: linear-gradient(145deg, rgba(251,191,36,0.30), rgba(251,191,36,0.12)); color: #d97706; }
     body[data-theme="dark"] .menu-row .ico-premium, body[data-theme="custom"].custom-dark .menu-row .ico-premium { color: #fbbf24; background: linear-gradient(145deg, rgba(251,191,36,0.24), rgba(251,191,36,0.08)); }
     .menu-premium-tag { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: rgba(251, 191, 36, 0.18); color: #b45309; font-size: calc(9.5px * var(--fs, 1)); font-weight: 800; letter-spacing: .02em; line-height: 1.3; }
