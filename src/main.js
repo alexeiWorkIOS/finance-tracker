@@ -31,6 +31,7 @@ import "./ui/receipt.js";
 import "./utils/csv.js";
 import "./utils/backup.js";
 import "./ui/settings.js";
+import "./ui/voiceAmount.js";
 import { unsubscribeCustomEvents } from "./ui/eventsCalendar.js";
 
 onAuthStateChanged(auth, user => {

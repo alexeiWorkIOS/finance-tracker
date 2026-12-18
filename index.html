@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261219c">
+  <link rel="stylesheet" href="./styles/app.css?v=20261219d">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -186,6 +186,7 @@
           <input type="number" id="amount" placeholder="Введите сумму" step="0.01" inputmode="decimal" aria-label="Сумма">
           <span class="add-cur" id="add-cur" aria-hidden="true">₽</span>
         </div>
+        <button type="button" class="add-mic" id="add-mic" aria-label="Голосовой ввод суммы" title="Голосовой ввод суммы" hidden><span data-icon="mic" data-icon-size="18" aria-hidden="true"></span></button>
         <div class="add-type" id="add-type" role="group" aria-label="Тип операции">
           <button type="button" class="add-type-btn active exp" data-type-val="expense" aria-label="Расход" aria-pressed="true" title="Расход"><span data-icon="trending-down" data-icon-size="16"></span></button>
           <button type="button" class="add-type-btn" data-type-val="income" aria-label="Приход" aria-pressed="false" title="Приход"><span data-icon="trending-up" data-icon-size="16"></span></button>
@@ -1927,7 +1928,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261219c"></script>
+  <script type="module" src="./src/main.js?v=20261219e"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
