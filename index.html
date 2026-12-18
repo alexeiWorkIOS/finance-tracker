@@ -1917,8 +1917,6 @@
         box.appendChild(form);
         modal.hidden = false;
         document.body.classList.add("sheet-open");
-        var a = document.getElementById("amount");
-        if (a) setTimeout(function () { a.focus(); }, 60);
       }
       function closeModal() {
         if (modal.hidden) return;
@@ -1963,10 +1961,6 @@
         bar.appendChild(x);
         form.insertBefore(bar, form.firstChild);
       }
-      var t = setInterval(function () {
-        var a = document.getElementById("amount");
-        if (a && a.offsetParent !== null) { a.focus(); clearInterval(t); }
-      }, 150);
     })();
   </script>
 </body>
