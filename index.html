@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261219b">
+  <link rel="stylesheet" href="./styles/app.css?v=20261219c">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -756,6 +756,7 @@
           <div class="debt-receipt-row"><span>Кому</span><b id="debt-receipt-person"></b></div>
           <div class="debt-receipt-row"><span>Срок</span><b id="debt-receipt-due"></b></div>
           <div class="debt-receipt-row"><span>Основание</span><b id="debt-receipt-type"></b></div>
+          <div class="debt-receipt-row" id="debt-receipt-paid-row" style="display:none;"><span>Возвращено</span><b id="debt-receipt-paid"></b></div>
           <div class="debt-receipt-total"><span>Итого</span><b id="debt-receipt-amount"></b></div>
           <div class="debt-receipt-msg" id="debt-receipt-msg"></div>
           <div class="debt-receipt-bars" aria-hidden="true"></div>
@@ -766,6 +767,38 @@
         <button type="button" class="sec-btn debt-receipt-share" id="debt-reminder-share"><span data-icon="send" data-icon-size="15"></span>Отправить</button>
       </div>
       <div class="debt-receipt-hint" id="debt-reminder-hint">Вставьте текст в Telegram, WhatsApp или SMS</div>
+    </div>
+  </div>
+
+  <div id="debt-pay-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="debt-pay-title">
+    <div class="sheet debt-pay-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="debt-pay-title"><span class="ico-wrap" data-icon="hand-coins" data-icon-size="18"></span>Погашение долга</div>
+        <button class="close-btn" id="debt-pay-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="debt-pay-card">
+        <div class="debt-pay-person" id="debt-pay-person"></div>
+        <div class="debt-pay-rest-row"><span id="debt-pay-rest-label">Осталось вернуть</span><b id="debt-pay-rest"></b></div>
+        <div class="debt-pay-progress"><i id="debt-pay-progress-bar"></i></div>
+        <div class="debt-pay-paid" id="debt-pay-paid"></div>
+      </div>
+      <div class="field-label" style="margin-top:12px;">Сумма платежа</div>
+      <div class="debt-pay-input-wrap">
+        <input type="number" id="debt-pay-amount" placeholder="0" step="0.01" min="0" inputmode="decimal" aria-label="Сумма платежа">
+        <span class="debt-pay-cur" id="debt-pay-cur"></span>
+      </div>
+      <div class="debt-pay-chips">
+        <button type="button" class="debt-pay-chip" id="debt-pay-half">Половина</button>
+        <button type="button" class="debt-pay-chip" id="debt-pay-full">Вся сумма</button>
+      </div>
+      <div class="debt-pay-preview" id="debt-pay-preview"></div>
+      <div class="debt-pay-error" id="debt-pay-error" hidden></div>
+      <button type="button" class="main-btn" id="debt-pay-submit">Внести платёж</button>
+      <div class="debt-pay-history" id="debt-pay-history" style="display:none;">
+        <div class="debt-pay-history-title">История платежей</div>
+        <div id="debt-pay-history-list"></div>
+        <button type="button" class="debt-pay-undo" id="debt-pay-undo">Отменить последний платёж</button>
+      </div>
     </div>
   </div>
 
@@ -1894,7 +1927,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261219b"></script>
+  <script type="module" src="./src/main.js?v=20261219c"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

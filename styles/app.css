@@ -471,6 +471,43 @@
     .debt-receipt-actions .main-btn.copied { background: #16a34a; }
     .debt-receipt-actions svg { display: block; }
     .debt-receipt-hint { margin-top: 8px; text-align: center; font-size: calc(10.5px * var(--fs, 1)); font-weight: 600; color: var(--muted); }
+    .debt-act.pay { color: var(--accent); }
+    .debt-act.pay:hover { background: var(--accent-soft); }
+    .debt-progress { margin-top: 5px; }
+    .debt-progress-bar { height: 4px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+    .debt-progress-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #10b981, #34d399); }
+    .debt-row.borrowed .debt-progress-bar i { background: linear-gradient(90deg, #db2777, #f472b6); }
+    .debt-progress-text { margin-top: 3px; font-size: calc(10.5px * var(--fs, 1)); color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .debt-pay-sheet { max-width: 400px; }
+    .debt-pay-card { padding: 12px; border-radius: var(--r-md); background: var(--soft); border: 1px solid var(--line); }
+    .debt-pay-person { font-size: calc(13.5px * var(--fs, 1)); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .debt-pay-rest-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 6px; font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
+    .debt-pay-rest-row b { font-size: calc(18px * var(--fs, 1)); font-weight: 800; color: var(--text); letter-spacing: -.3px; white-space: nowrap; }
+    .debt-pay-progress { height: 6px; border-radius: 999px; background: var(--chip); overflow: hidden; margin-top: 8px; }
+    .debt-pay-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #10b981, #34d399); transition: width .3s ease; }
+    .debt-pay-card.borrowed .debt-pay-progress i { background: linear-gradient(90deg, #db2777, #f472b6); }
+    .debt-pay-paid { margin-top: 6px; font-size: calc(11px * var(--fs, 1)); color: var(--muted); font-weight: 600; }
+    .debt-pay-input-wrap { position: relative; margin-top: 6px; }
+    .debt-pay-input-wrap input { margin-top: 0; padding-right: 46px; font-size: calc(17px * var(--fs, 1)); font-weight: 700; }
+    .debt-pay-input-wrap input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    .debt-pay-input-wrap input::-webkit-outer-spin-button, .debt-pay-input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .debt-pay-cur { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); font-size: calc(14px * var(--fs, 1)); font-weight: 700; color: var(--muted); pointer-events: none; }
+    .debt-pay-chips { display: flex; gap: 6px; margin-top: 8px; }
+    .debt-pay-chip { flex: 1; padding: 8px 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); color: var(--text); font: inherit; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .12s ease; }
+    .debt-pay-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .debt-pay-chip:active { transform: scale(.97); }
+    .debt-pay-preview { margin-top: 9px; min-height: 16px; font-size: calc(11.5px * var(--fs, 1)); line-height: 1.4; font-weight: 600; color: var(--muted); }
+    .debt-pay-preview.ok { color: var(--green); }
+    .debt-pay-preview.warn { color: var(--red); }
+    .debt-pay-error { margin-top: 6px; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--red); }
+    .debt-pay-sheet #debt-pay-submit { margin-top: 10px; font-size: calc(14px * var(--fs, 1)); font-weight: 700; }
+    .debt-pay-history { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); }
+    .debt-pay-history-title { font-size: calc(10.5px * var(--fs, 1)); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .debt-pay-history-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: calc(11.5px * var(--fs, 1)); color: var(--muted); border-bottom: 1px dotted var(--line); }
+    .debt-pay-history-row:last-child { border-bottom: none; }
+    .debt-pay-history-row b { color: var(--text); font-weight: 700; white-space: nowrap; }
+    .debt-pay-undo { display: block; margin: 6px auto 0; padding: 6px 8px; border: none; background: none; color: var(--accent); font: inherit; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; cursor: pointer; }
+    .debt-pay-undo:hover { text-decoration: underline; }
 
     .pets-sheet { max-width: 440px; }
     .pet-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 2px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(236, 72, 153, 0.12), transparent 78%); border-radius: var(--r-md); color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }

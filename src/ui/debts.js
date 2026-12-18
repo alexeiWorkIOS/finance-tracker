@@ -18,6 +18,17 @@ export function debtWord(n) {
 
 const curOf = d => d.currency || state.currency;
 
+function paidOf(d) {
+  const amount = Number(d.amount) || 0;
+  const paid = Number(d.paidAmount) || 0;
+  return Math.max(0, Math.min(amount, paid));
+}
+
+function remainingOf(d) {
+  if (d.paid) return 0;
+  return Math.max(0, (Number(d.amount) || 0) - paidOf(d));
+}
+
 function toMain(amount, from) {
   if (from === state.currency) return amount;
   const v = convertAmount(amount, from, state.currency);
@@ -27,8 +38,8 @@ function toMain(amount, from) {
 export function renderDebts() {
   const active = state.debtDocs.filter(d => !d.paid);
   const closed = state.debtDocs.filter(d => d.paid);
-  const lent = active.filter(d => d.type !== "borrowed").reduce((s, d) => s + toMain(Number(d.amount) || 0, curOf(d)), 0);
-  const borrowed = active.filter(d => d.type === "borrowed").reduce((s, d) => s + toMain(Number(d.amount) || 0, curOf(d)), 0);
+  const lent = active.filter(d => d.type !== "borrowed").reduce((s, d) => s + toMain(remainingOf(d), curOf(d)), 0);
+  const borrowed = active.filter(d => d.type === "borrowed").reduce((s, d) => s + toMain(remainingOf(d), curOf(d)), 0);
   const net = lent - borrowed;
 
   const setText = (id, text) => {
@@ -67,6 +78,7 @@ export function renderDebts() {
     if (state.debtsShowClosed) closed.forEach(d => closedList.appendChild(debtRow(d)));
   }
   if (reminderDebtId && !state.debtDocs.some(d => d.id === reminderDebtId)) closeDebtReminder();
+  if (payDebtId && !state.debtDocs.some(d => d.id === payDebtId && !d.paid)) closeDebtPay();
   refreshEventsCalendar();
 }
 
@@ -82,14 +94,36 @@ export function debtRow(d) {
   const due = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d.dueDate || ""));
   if (due && !d.paid) dueStr = " · до " + due[3] + "." + due[2];
   const meta = dateStr + dueStr + (d.note ? " · " + d.note : "");
+  const amount = Number(d.amount) || 0;
+  const paid = paidOf(d);
+  const rest = remainingOf(d);
+  const hasPartial = !d.paid && paid > 0.005 && rest > 0.005;
+  const shownAmount = d.paid ? amount : (hasPartial ? rest : amount);
+  let progressHtml = "";
+  if (hasPartial && amount > 0) {
+    const pct = Math.max(0, Math.min(100, Math.round((paid / amount) * 100)));
+    progressHtml = "<div class='debt-progress'><div class='debt-progress-bar'><i style='width:" + pct + "%'></i></div>" +
+      "<div class='debt-progress-text'>" + (borrowed ? "Выплачено " : "Возвращено ") +
+      esc(fmtDebtSum(paid, curOf(d))) + " из " + esc(fmtDebtSum(amount, curOf(d))) + "</div></div>";
+  }
   row.innerHTML = "<div class='debt-avatar'>" + esc(initials) + "</div>" +
     "<div class='debt-main'><div class='debt-person'>" + esc(person) + "</div>" +
-    "<div class='debt-meta'>" + esc(meta) + "</div>" +
+    "<div class='debt-meta'>" + esc(meta) + "</div>" + progressHtml +
     (d.paid ? "<span class='debt-stamp'>Закрыт!</span>" : "") + "</div>" +
     "<div class='debt-side'><span class='debt-amount " + (borrowed ? "borrowed" : "lent") + "'>" +
-    (borrowed ? "−" : "+") + fmt(Number(d.amount) || 0, curOf(d)) + "</span>" +
+    (borrowed ? "−" : "+") + fmt(shownAmount, curOf(d)) + "</span>" +
     "<div class='debt-actions'></div></div>";
   const actions = row.querySelector(".debt-actions");
+  if (!d.paid) {
+    const payBtn = document.createElement("button");
+    payBtn.type = "button";
+    payBtn.className = "debt-act pay";
+    payBtn.title = borrowed ? "Частично выплатить" : "Частично вернуть";
+    payBtn.setAttribute("aria-label", borrowed ? "Частично выплатить долг" : "Частично вернуть долг");
+    payBtn.innerHTML = svgIcon("hand-coins", 15);
+    payBtn.onclick = () => openDebtPay(d);
+    actions.appendChild(payBtn);
+  }
   if (!d.paid && !borrowed) {
     const remindBtn = document.createElement("button");
     remindBtn.type = "button";
@@ -103,8 +137,8 @@ export function debtRow(d) {
   const checkBtn = document.createElement("button");
   checkBtn.type = "button";
   checkBtn.className = "debt-act paid" + (d.paid ? " undo" : "");
-  checkBtn.title = d.paid ? "Вернуть в активные" : "Погасить";
-  checkBtn.setAttribute("aria-label", d.paid ? "Вернуть долг в активные" : "Погасить долг");
+  checkBtn.title = d.paid ? "Вернуть в активные" : "Погасить полностью";
+  checkBtn.setAttribute("aria-label", d.paid ? "Вернуть долг в активные" : "Погасить долг полностью");
   checkBtn.innerHTML = svgIcon("check", 15);
   checkBtn.onclick = () => (d.paid ? unmarkDebtPaid(d) : markDebtPaid(d));
   actions.appendChild(checkBtn);
@@ -142,6 +176,7 @@ export function closeDebts() {
   const ov = document.getElementById("debts-overlay");
   if (!ov || ov.style.display !== "flex") return;
   closeDebtReminder();
+  closeDebtPay();
   ov.style.display = "none";
   document.body.classList.remove("sheet-open");
 }
@@ -149,6 +184,9 @@ export function closeDebts() {
 let reminderDebtId = null;
 let reminderText = "";
 let reminderCopyTimer = 0;
+let payDebtId = null;
+let payDebtData = null;
+let payBusy = false;
 
 function fmtDebtSum(amount, cur) {
   if (state.amountsHidden) return fmt(amount, cur);
@@ -171,12 +209,17 @@ function debtDueLabel(dueDate) {
 
 function buildDebtReminder(d) {
   const person = d.person || "Без имени";
-  const sum = fmtDebtSum(Number(d.amount) || 0, curOf(d));
+  const total = Number(d.amount) || 0;
+  const paid = paidOf(d);
+  const rest = remainingOf(d);
+  const sum = fmtDebtSum(rest, curOf(d));
+  const paidSum = paid > 0.005 ? fmtDebtSum(paid, curOf(d)) : "";
   const due = debtDueLabel(d.dueDate);
-  const msg = "Привет, " + person + "! Напоминаю про долг " + sum +
+  const phrase = paid > 0.005 ? "про оставшуюся часть долга " : "про долг ";
+  const msg = "Привет, " + person + "! Напоминаю " + phrase + sum +
     (due ? " — вернуть до " + due : "") +
     ". Если уже оплатил, просто напиши. Спасибо!";
-  return { person, sum, due, msg };
+  return { person, sum, paidSum, paid, due, msg };
 }
 
 function resetReminderCopyUi() {
@@ -202,6 +245,9 @@ export function openDebtReminder(d) {
   setText("debt-receipt-person", info.person);
   setText("debt-receipt-due", info.due || "не указан");
   setText("debt-receipt-type", "Долг · мне должны" + (d.note ? " · " + d.note : ""));
+  const paidRow = document.getElementById("debt-receipt-paid-row");
+  if (paidRow) paidRow.style.display = info.paid > 0.005 ? "" : "none";
+  setText("debt-receipt-paid", info.paidSum);
   setText("debt-receipt-amount", info.sum);
   setText("debt-receipt-msg", info.msg);
   resetReminderCopyUi();
@@ -285,6 +331,211 @@ document.addEventListener("keydown", e => {
   if (ov && ov.style.display === "flex") closeDebtReminder();
 });
 
+function renderPaySheet(d) {
+  const borrowed = d.type === "borrowed";
+  const amount = Number(d.amount) || 0;
+  const paid = paidOf(d);
+  const rest = Math.max(0, amount - paid);
+  const cur = curOf(d);
+  const pct = amount > 0 ? Math.max(0, Math.min(100, Math.round((paid / amount) * 100))) : 0;
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  const card = document.querySelector("#debt-pay-overlay .debt-pay-card");
+  if (card) card.classList.toggle("borrowed", borrowed);
+  setText("debt-pay-person", (d.person || "Без имени") + (borrowed ? " · я должен" : " · мне должны"));
+  setText("debt-pay-rest-label", borrowed ? "Осталось выплатить" : "Осталось вернуть");
+  setText("debt-pay-rest", fmtDebtSum(rest, cur));
+  const bar = document.getElementById("debt-pay-progress-bar");
+  if (bar) bar.style.width = pct + "%";
+  setText("debt-pay-paid", paid > 0.005
+    ? (borrowed ? "Выплачено " : "Возвращено ") + fmtDebtSum(paid, cur) + " из " + fmtDebtSum(amount, cur)
+    : "Платежей ещё не было");
+  setText("debt-pay-cur", cur);
+
+  const history = document.getElementById("debt-pay-history");
+  const list = document.getElementById("debt-pay-history-list");
+  const payments = Array.isArray(d.payments) ? d.payments.filter(p => p && Number(p.amount) > 0) : [];
+  if (history && list) {
+    if (payments.length) {
+      history.style.display = "block";
+      list.innerHTML = "";
+      payments.slice().reverse().forEach(p => {
+        const row = document.createElement("div");
+        row.className = "debt-pay-history-row";
+        const dt = new Date(p.at || Date.now());
+        const dateStr = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) +
+          (dt.getFullYear() !== new Date().getFullYear() ? " " + dt.getFullYear() : "");
+        row.innerHTML = "<span>" + esc(dateStr) + "</span><b>" + esc(fmtDebtSum(Number(p.amount) || 0, cur)) + "</b>";
+        list.appendChild(row);
+      });
+    } else {
+      history.style.display = "none";
+      list.innerHTML = "";
+    }
+  }
+}
+
+function updateDebtPayPreview(d) {
+  const input = document.getElementById("debt-pay-amount");
+  const preview = document.getElementById("debt-pay-preview");
+  if (!input || !preview) return;
+  const rest = remainingOf(d);
+  const cur = curOf(d);
+  preview.classList.remove("ok", "warn");
+  const raw = String(input.value).trim().replace(",", ".");
+  if (!raw) {
+    preview.textContent = "Можно внести часть суммы или весь остаток";
+    return;
+  }
+  const val = parseFloat(raw);
+  if (!isFinite(val) || val <= 0) {
+    preview.textContent = "Сумма должна быть больше нуля";
+    preview.classList.add("warn");
+    return;
+  }
+  if (val > rest + 0.005) {
+    preview.textContent = "Больше остатка (" + fmtDebtSum(rest, cur) + ") внести нельзя";
+    preview.classList.add("warn");
+    return;
+  }
+  if (val >= rest - 0.005) {
+    preview.textContent = "Долг будет закрыт полностью ✓";
+    preview.classList.add("ok");
+    return;
+  }
+  preview.textContent = "После платежа останется: " + fmtDebtSum(rest - val, cur);
+}
+
+function hideDebtPayError() {
+  const el = document.getElementById("debt-pay-error");
+  if (!el) return;
+  el.hidden = true;
+  el.textContent = "";
+}
+
+function showDebtPayError(msg) {
+  const el = document.getElementById("debt-pay-error");
+  if (!el) return;
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+export function openDebtPay(d) {
+  if (!d || d.paid) return;
+  const ov = document.getElementById("debt-pay-overlay");
+  if (!ov) return;
+  payDebtId = d.id || "";
+  payDebtData = d;
+  renderPaySheet(d);
+  const input = document.getElementById("debt-pay-amount");
+  if (input) input.value = "";
+  const preview = document.getElementById("debt-pay-preview");
+  if (preview) {
+    preview.textContent = "Можно внести часть суммы или весь остаток";
+    preview.classList.remove("ok", "warn");
+  }
+  hideDebtPayError();
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+  setTimeout(() => { if (input && ov.style.display === "flex") input.focus(); }, 60);
+}
+
+export function closeDebtPay() {
+  const ov = document.getElementById("debt-pay-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  payDebtId = null;
+  payDebtData = null;
+  payBusy = false;
+  const debtsOv = document.getElementById("debts-overlay");
+  const remOv = document.getElementById("debt-reminder-overlay");
+  if ((!debtsOv || debtsOv.style.display !== "flex") && (!remOv || remOv.style.display !== "flex")) {
+    document.body.classList.remove("sheet-open");
+  }
+}
+
+document.getElementById("debt-pay-close").onclick = closeDebtPay;
+
+document.getElementById("debt-pay-overlay").onclick = (e) => {
+  if (e.target.id === "debt-pay-overlay") closeDebtPay();
+};
+
+document.getElementById("debt-pay-amount").addEventListener("input", () => {
+  if (payDebtData) updateDebtPayPreview(payDebtData);
+  hideDebtPayError();
+});
+
+document.getElementById("debt-pay-amount").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    document.getElementById("debt-pay-submit").click();
+  }
+});
+
+document.getElementById("debt-pay-half").onclick = () => {
+  if (!payDebtData) return;
+  const rest = remainingOf(payDebtData);
+  const val = Math.round((rest / 2) * 100) / 100;
+  const input = document.getElementById("debt-pay-amount");
+  if (input) input.value = String(val);
+  updateDebtPayPreview(payDebtData);
+  hideDebtPayError();
+};
+
+document.getElementById("debt-pay-full").onclick = () => {
+  if (!payDebtData) return;
+  const input = document.getElementById("debt-pay-amount");
+  if (input) input.value = String(Math.round(remainingOf(payDebtData) * 100) / 100);
+  updateDebtPayPreview(payDebtData);
+  hideDebtPayError();
+};
+
+document.getElementById("debt-pay-submit").onclick = async () => {
+  const d = payDebtData;
+  if (!d || payBusy) return;
+  const input = document.getElementById("debt-pay-amount");
+  const rest = remainingOf(d);
+  const val = parseFloat(String(input ? input.value : "").trim().replace(",", "."));
+  if (!isFinite(val) || val <= 0) return showDebtPayError("Введите сумму больше нуля");
+  if (val > rest + 0.005) return showDebtPayError("Сумма больше остатка долга (" + fmtDebtSum(rest, curOf(d)) + ")");
+  hideDebtPayError();
+  payBusy = true;
+  const btn = document.getElementById("debt-pay-submit");
+  if (btn) btn.disabled = true;
+  try {
+    await addDebtPayment(d, val);
+    closeDebtPay();
+  } catch (e) {
+    payBusy = false;
+    if (btn) btn.disabled = false;
+    showDebtPayError("Не удалось сохранить платёж: " + (e && e.message ? e.message : "ошибка"));
+  }
+};
+
+document.getElementById("debt-pay-undo").onclick = async () => {
+  const d = payDebtData;
+  if (!d || payBusy) return;
+  const payments = Array.isArray(d.payments) ? d.payments.slice() : [];
+  if (!payments.length) return;
+  payments.pop();
+  const amount = Number(d.amount) || 0;
+  const paidSum = Math.min(amount, payments.reduce((s, p) => s + (Number(p && p.amount) || 0), 0));
+  try {
+    await updateDoc(doc(getDebtCol(), d.id), { payments, paidAmount: paidSum, paid: false, paidAt: null });
+    closeDebtPay();
+  } catch (e) {
+    showDebtPayError("Не удалось отменить платёж: " + (e && e.message ? e.message : "ошибка"));
+  }
+};
+
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const ov = document.getElementById("debt-pay-overlay");
+  if (ov && ov.style.display === "flex") closeDebtPay();
+});
+
 export async function addDebt() {
   if (!state.currentUser) return;
   const person = document.getElementById("debt-person").value.trim().slice(0, 40);
@@ -295,7 +546,7 @@ export async function addDebt() {
   if (!person) return alert("Введите имя человека");
   if (!amount || amount <= 0) return alert("Введите сумму");
   try {
-    await addDoc(getDebtCol(), { type: state.debtType, person, amount, currency: state.debtCurrency || state.currency, note, dueDate, paid: false, paidAt: null, createdAt: Date.now() });
+    await addDoc(getDebtCol(), { type: state.debtType, person, amount, currency: state.debtCurrency || state.currency, note, dueDate, paid: false, paidAt: null, paidAmount: 0, payments: [], createdAt: Date.now() });
     document.getElementById("debt-person").value = "";
     document.getElementById("debt-amount").value = "";
     document.getElementById("debt-note").value = "";
@@ -304,15 +555,47 @@ export async function addDebt() {
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 }
 
+export async function addDebtPayment(d, paymentAmount) {
+  const amount = Number(d.amount) || 0;
+  const paidBefore = paidOf(d);
+  const rest = Math.max(0, amount - paidBefore);
+  const val = Math.round((Number(paymentAmount) || 0) * 100) / 100;
+  if (!isFinite(val) || val <= 0) throw new Error("Введите сумму больше нуля");
+  if (val > rest + 0.005) throw new Error("Сумма больше остатка долга");
+  const fully = rest - val <= 0.005;
+  const nextPaid = fully ? amount : Math.min(amount, Math.round((paidBefore + val) * 100) / 100);
+  const payments = Array.isArray(d.payments) ? d.payments.slice() : [];
+  payments.push({ amount: fully ? Math.min(val, rest) : val, at: Date.now() });
+  await updateDoc(doc(getDebtCol(), d.id), {
+    paidAmount: nextPaid,
+    payments,
+    paid: fully,
+    paidAt: fully ? Date.now() : null
+  });
+  return { fully, remaining: fully ? 0 : Math.max(0, amount - nextPaid) };
+}
+
 export async function markDebtPaid(d) {
+  const amount = Number(d.amount) || 0;
+  const paidBefore = paidOf(d);
+  const rest = Math.max(0, amount - paidBefore);
+  const payments = Array.isArray(d.payments) ? d.payments.slice() : [];
+  if (rest > 0.005) payments.push({ amount: rest, at: Date.now() });
   try {
-    await updateDoc(doc(getDebtCol(), d.id), { paid: true, paidAt: Date.now() });
+    await updateDoc(doc(getDebtCol(), d.id), { paid: true, paidAt: Date.now(), paidAmount: amount, payments });
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 }
 
 export async function unmarkDebtPaid(d) {
+  const amount = Number(d.amount) || 0;
+  const payments = Array.isArray(d.payments) ? d.payments.slice() : [];
+  let restored = 0;
+  if (payments.length) {
+    const last = payments.pop();
+    restored = Math.max(0, Math.min(amount, paidOf(d) - (Number(last && last.amount) || 0)));
+  }
   try {
-    await updateDoc(doc(getDebtCol(), d.id), { paid: false, paidAt: null });
+    await updateDoc(doc(getDebtCol(), d.id), { paid: false, paidAt: null, paidAmount: restored, payments });
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 }
 
