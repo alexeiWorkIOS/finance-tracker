@@ -828,6 +828,9 @@
     .del-body .field-label { margin-top: 10px; }
     .del-body input { margin-top: 6px; }
     .del-status { min-height: 16px; margin-top: 8px; font-size: calc(12px * var(--fs, 1)); line-height: 1.4; }
+    .backup-last { margin-top: 8px; font-size: calc(12px * var(--fs, 1)); line-height: 1.4; color: var(--muted); }
+    .backup-last.err { color: var(--red); }
+    .settings-sheet .sec-btn:disabled { opacity: .45; cursor: default; }
     .del-status.err { color: var(--red); }
     .del-status.ok { color: var(--green); }
     .faq-sheet { max-width: 460px; }

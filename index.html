@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261218m">
+  <link rel="stylesheet" href="./styles/app.css?v=20261218n">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -1533,7 +1533,9 @@
           <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
         </summary>
         <div class="set-body">
-          <div class="sync-hint">Копия — один файл со всеми операциями, категориями, целями, долгами, коммунальными записями, тайником и питомцами.</div>
+          <div class="sync-hint">Копия — один файл со всеми операциями, категориями, целями, долгами, коммунальными записями, тайником и питомцами. Приложение также само хранит свежую копию на этом устройстве.</div>
+          <div class="backup-last" id="backup-last" role="status" aria-live="polite"></div>
+          <button class="sec-btn" id="backup-restore-local" type="button" disabled><span class="ico-wrap" data-icon="archive" data-icon-size="15"></span>Восстановить из копии на устройстве</button>
           <button class="sec-btn" id="backup-export" type="button"><span class="ico-wrap" data-icon="download" data-icon-size="15"></span>Скачать копию в файл</button>
           <button class="sec-btn" id="backup-import" type="button"><span class="ico-wrap" data-icon="upload" data-icon-size="15"></span>Загрузить копию из файла</button>
           <input type="file" id="backup-file" accept="application/json,.json" hidden>
@@ -1808,7 +1810,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261218n"></script>
+  <script type="module" src="./src/main.js?v=20261218o"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

@@ -22,6 +22,13 @@ import { state } from "../state/store.js";
 
 const FORMAT = 1;
 const SETTINGS_KEYS = ["theme", "shirt", "currency", "gender"];
+const LOCAL_KEY = "mycash_auto_backup";
+const LOCAL_ERR_KEY = "mycash_auto_backup_err";
+let restoring = false;
+
+function formatWhen(ts) {
+  return new Date(ts).toLocaleString("ru-RU", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
 
 function setStatus(text, kind) {
   const el = document.getElementById("backup-status");
@@ -108,6 +115,62 @@ export function downloadBackup() {
 export function backupCount(backup) {
   const data = (backup && backup.data) || {};
   return Object.keys(data).reduce((sum, key) => sum + (Array.isArray(data[key]) ? data[key].length : 0), 0);
+}
+
+function readLocalBackup() {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if (!raw) return null;
+    return parseBackup(raw);
+  } catch (_) {
+    return null;
+  }
+}
+
+/** Saves a fresh copy on this device. Empty data never overwrites a good copy. */
+export function saveAutoBackup(force) {
+  if (restoring) return false;
+  try {
+    const backup = buildBackup();
+    const total = backupCount(backup);
+    const existing = readLocalBackup();
+    if (total === 0 && existing && backupCount(existing) > 0) return false;
+    if (!force && existing && JSON.stringify(existing.data) === JSON.stringify(backup.data)) {
+      localStorage.removeItem(LOCAL_ERR_KEY);
+      return false;
+    }
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(backup));
+    localStorage.removeItem(LOCAL_ERR_KEY);
+    renderBackupInfo();
+    return true;
+  } catch (_) {
+    try { localStorage.setItem(LOCAL_ERR_KEY, "1"); } catch (__) {}
+    renderBackupInfo();
+    return false;
+  }
+}
+
+export function renderBackupInfo() {
+  const el = document.getElementById("backup-last");
+  const btn = document.getElementById("backup-restore-local");
+  if (!el) return;
+  const local = readLocalBackup();
+  const failed = localStorage.getItem(LOCAL_ERR_KEY) === "1";
+  if (local && local.exportedAt) {
+    el.textContent = failed
+      ? "Копия на устройстве не обновляется: не хватает памяти. Скачайте копию в файл."
+      : "Последняя копия сохранена: " + formatWhen(local.exportedAt) + " · записей: " + backupCount(local) + ".";
+    el.className = "backup-last" + (failed ? " err" : "");
+    if (btn) btn.disabled = false;
+  } else if (failed) {
+    el.textContent = "Копия на устройстве не сохраняется: не хватает памяти. Скачайте копию в файл.";
+    el.className = "backup-last err";
+    if (btn) btn.disabled = true;
+  } else {
+    el.textContent = "Копия ещё не сохранялась. Она сохранится сама, когда появятся данные.";
+    el.className = "backup-last";
+    if (btn) btn.disabled = true;
+  }
 }
 
 function parseBackup(text) {
@@ -198,6 +261,7 @@ let pending = null;
 document.getElementById("backup-export").onclick = () => {
   try {
     const backup = downloadBackup();
+    saveAutoBackup(true);
     const n = backupCount(backup);
     setStatus(n + " записей сохранены в файл.", "ok");
   } catch (e) {
@@ -212,18 +276,7 @@ document.getElementById("backup-file").onchange = async (e) => {
   if (!file) return;
   try {
     const text = await file.text();
-    pending = parseBackup(text);
-    const n = backupCount(pending);
-    const when = pending.exportedAt
-      ? new Date(pending.exportedAt).toLocaleString("ru-RU", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })
-      : "дата неизвестна";
-    const ov = document.getElementById("restore-overlay");
-    document.getElementById("restore-info").textContent =
-      "Копия от " + when + ". Записей: " + n + "." + (pending.space ? " Сделана в общей базе." : " Сделана в личном кабинете.");
-    document.getElementById("restore-status").textContent = "";
-    document.getElementById("restore-add").disabled = false;
-    document.getElementById("restore-replace").disabled = false;
-    ov.style.display = "flex";
+    openRestore(parseBackup(text));
   } catch (err) {
     setStatus(err.message || "Не удалось прочитать файл.", "err");
   }
@@ -233,6 +286,29 @@ document.getElementById("backup-import").onclick = () => {
   setStatus("");
   document.getElementById("backup-file").click();
 };
+
+document.getElementById("backup-restore-local").onclick = () => {
+  setStatus("");
+  const local = readLocalBackup();
+  if (!local) {
+    setStatus("Копия на устройстве пока не сохранена.", "err");
+    return;
+  }
+  openRestore(local, "Копия с этого устройства");
+};
+
+function openRestore(backup, sourceNote) {
+  pending = backup;
+  const n = backupCount(pending);
+  const when = pending.exportedAt ? formatWhen(pending.exportedAt) : "дата неизвестна";
+  const ov = document.getElementById("restore-overlay");
+  document.getElementById("restore-info").textContent =
+    (sourceNote ? sourceNote + ". " : "") + "Копия от " + when + ". Записей: " + n + "." + (pending.space ? " Сделана в общей базе." : " Сделана в личном кабинете.");
+  document.getElementById("restore-status").textContent = "";
+  document.getElementById("restore-add").disabled = false;
+  document.getElementById("restore-replace").disabled = false;
+  ov.style.display = "flex";
+}
 
 function closeRestore() {
   const ov = document.getElementById("restore-overlay");
@@ -253,6 +329,7 @@ async function runRestore(mode, btn) {
   const label = btn.textContent;
   btn.textContent = "Загружаем…";
   const status = document.getElementById("restore-status");
+  restoring = true;
   try {
     const n = await restoreBackup(pending, mode);
     setStatus("Восстановлено записей: " + n + ".", "ok");
@@ -260,6 +337,7 @@ async function runRestore(mode, btn) {
     setStatus("Данные загружены. Обновляем страницу…", "ok");
     setTimeout(() => location.reload(), 900);
   } catch (e) {
+    restoring = false;
     status.className = "del-status err";
     status.textContent = "Ошибка загрузки: " + (e.message || "неизвестная ошибка") + ". Если это отказ доступа, загрузите правила базы.";
     console.error("restore backup", e);
@@ -270,3 +348,10 @@ async function runRestore(mode, btn) {
 
 document.getElementById("restore-add").onclick = (e) => runRestore("merge", e.currentTarget);
 document.getElementById("restore-replace").onclick = (e) => runRestore("replace", e.currentTarget);
+
+// Keep a fresh copy on this device automatically.
+renderBackupInfo();
+setTimeout(() => saveAutoBackup(), 4000);
+setInterval(() => saveAutoBackup(), 30000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveAutoBackup(); });
+window.addEventListener("beforeunload", () => { saveAutoBackup(); });

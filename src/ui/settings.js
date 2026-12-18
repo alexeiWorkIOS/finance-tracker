@@ -8,6 +8,7 @@ import { applyHomeSections, renderHomeSectionsSettings } from "./homeSections.js
 import { loadNotificationSettings } from "./notifications.js";
 import { setCurrency, setGender, updateSettingsSummaries } from "./theme.js";
 import { exportCsv } from "../utils/csv.js";
+import { renderBackupInfo } from "../utils/backup.js";
 
 const SETTINGS_VIEW_KEY = "settingsMenu";
 const settingsSheet = document.querySelector("#settings-overlay .settings-sheet");
@@ -71,6 +72,7 @@ function openSettings(expandGroupId) {
   applyHomeSections();
   loadNotificationSettings();
   updateSettingsSummaries();
+  renderBackupInfo();
   document.getElementById("settings-overlay").style.display = "flex";
   const target = expandGroupId ? document.getElementById(expandGroupId) : null;
   if (settingsView === "old") {
