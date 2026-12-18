@@ -2,7 +2,7 @@
  * MyCashᵖʳᵒ: ui/pets.
  */
 import { addDoc, collection, db, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
-import { getCatCol, getCol } from "../services/firestore.js";
+import { getCatCol, getCol, getUserCol } from "../services/firestore.js";
 import { state } from "../state/store.js";
 import { hexToRgb } from "./theme.js";
 import { esc, fmt } from "../utils/format.js";
@@ -17,15 +17,15 @@ const WEIGHT_REMINDER_TITLE = "Взвесить питомца";
 const ACC_LABEL = { card: "Карта", cash: "Наличка", savings: "Копилка" };
 const MAX_FILE_TOTAL = 700000;
 
-export const getPetCol = () => collection(db, "users", state.currentUser.uid, "pets");
+export const getPetCol = () => getUserCol("pets");
 
-export const getPetEventCol = () => collection(db, "users", state.currentUser.uid, "petEvents");
+export const getPetEventCol = () => getUserCol("petEvents");
 
-export const getPetVisitCol = () => collection(db, "users", state.currentUser.uid, "petVisits");
+export const getPetVisitCol = () => getUserCol("petVisits");
 
-export const getPetWeightCol = () => collection(db, "users", state.currentUser.uid, "petWeights");
+export const getPetWeightCol = () => getUserCol("petWeights");
 
-export const getPetMedCol = () => collection(db, "users", state.currentUser.uid, "petMeds");
+export const getPetMedCol = () => getUserCol("petMeds");
 
 let petDraft = { avatar: "🐶", color: "#f59e0b" };
 

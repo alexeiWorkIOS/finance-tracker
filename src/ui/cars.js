@@ -4,6 +4,7 @@
  */
 import { addDoc, collection, db, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
 import { state } from "../state/store.js";
+import { getUserCol } from "../services/firestore.js";
 import { esc, fmt } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
 import { CAR_BRANDS, carBrandById, carIconHtml } from "../utils/carBrands.js";
@@ -46,9 +47,9 @@ export const CAR_REMINDER_LABELS = { osago: "ОСАГО", tech: "Техосмо�
 
 export const CAR_REMINDER_FIELDS = ["osago", "tech", "tires"];
 
-export const getCarCol = () => collection(db, "users", state.currentUser.uid, "cars");
+export const getCarCol = () => getUserCol("cars");
 
-export const getCarExpenseCol = () => collection(db, "users", state.currentUser.uid, "carExpenses");
+export const getCarExpenseCol = () => getUserCol("carExpenses");
 
 export function carExpenseType(id) { return CAR_EXPENSE_TYPES.find(t => t.id === id) || CAR_EXPENSE_TYPES[CAR_EXPENSE_TYPES.length - 1]; }
 

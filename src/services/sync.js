@@ -128,16 +128,37 @@ export async function commitWrites(ops) {
   }
 }
 
-export async function copyToSpace(code, srcCats, srcDocs, merge) {
-  const catCol = collection(db, "spaces", code, "categories");
-  const txCol = collection(db, "spaces", code, "transactions");
+/** Все разделы, которые становятся общими в синхронизации. Тайник сюда не входит. */
+const SYNC_COLLECTIONS = [
+  "transactions", "recurring", "debts", "goals", "properties", "propertyBills", "propertyMeters", "propertyRequisites",
+  "pets", "petEvents", "petVisits", "petWeights", "petMeds", "cars", "carExpenses", "events"
+];
+
+/** Переносит личные данные аккаунта в общее пространство (все разделы, кроме Тайника). */
+export async function copyToSpace(code, merge) {
+  const uid = state.currentUser.uid;
+  const userCol = name => collection(db, "users", uid, name);
+  const spaceCol = name => collection(db, "spaces", code, name);
+  const catCol = spaceCol("categories");
+
+  const src = {};
+  await Promise.all(["categories", ...SYNC_COLLECTIONS].map(async name => {
+    const snap = await getDocs(userCol(name));
+    src[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }));
+
+  let srcCats = src.categories;
+  if (!srcCats.length && !merge) {
+    srcCats = DEFAULT_CATS.map((c, i) => ({ ...c, id: "default-" + i, parentId: null, createdAt: Date.now() + i }));
+  }
+
   let existing = [];
   if (merge) {
     const snap = await getDocs(catCol);
     existing = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   }
 
-  const idMap = {};
+  const catMap = {};
   const catOps = [];
   const addOrMatch = (c, parentId) => {
     let match = existing.find(e => e.type === c.type && e.name === c.name && (e.parentId || null) === parentId);
@@ -151,18 +172,50 @@ export async function copyToSpace(code, srcCats, srcDocs, merge) {
       match = { id: ref.id, ...data };
       existing.push(match);
     }
-    idMap[c.id] = match.id;
+    catMap[c.id] = match.id;
   };
   srcCats.filter(c => !c.parentId).forEach(c => addOrMatch(c, null));
-  srcCats.filter(c => c.parentId).forEach(c => addOrMatch(c, idMap[c.parentId] || null));
+  srcCats.filter(c => c.parentId).forEach(c => addOrMatch(c, catMap[c.parentId] || null));
   await commitWrites(catOps);
 
-  const txOps = srcDocs.map(t => {
-    const { id, ...data } = t;
-    data.categoryId = (data.categoryId && idMap[data.categoryId]) || null;
-    return { ref: doc(txCol), data };
+  const maps = { categories: catMap };
+  const copyCol = async (name, link) => {
+    const col = spaceCol(name);
+    const map = {};
+    const ops = (src[name] || []).map(item => {
+      const { id, ...data } = item;
+      if (link) link(data, maps);
+      const ref = doc(col);
+      map[id] = ref.id;
+      return { ref, data };
+    });
+    maps[name] = map;
+    await commitWrites(ops);
+  };
+  const catLink = (data, m) => { data.categoryId = (data.categoryId && m.categories[data.categoryId]) || null; };
+  const propLink = (data, m) => { data.propertyId = (data.propertyId && m.properties[data.propertyId]) || null; };
+  const petLink = (data, m) => { data.petId = (data.petId && m.pets[data.petId]) || null; };
+  const carLink = (data, m) => { data.carId = (data.carId && m.cars[data.carId]) || null; };
+
+  await copyCol("transactions", catLink);
+  await copyCol("recurring", catLink);
+  await copyCol("debts");
+  await copyCol("goals");
+  await copyCol("properties");
+  await copyCol("propertyBills", propLink);
+  await copyCol("propertyMeters", propLink);
+  await copyCol("propertyRequisites", propLink);
+  await copyCol("pets");
+  await copyCol("petEvents", petLink);
+  await copyCol("petVisits", (data, m) => {
+    petLink(data, m);
+    data.opId = (data.opId && m.transactions[data.opId]) || null;
   });
-  await commitWrites(txOps);
+  await copyCol("petWeights", petLink);
+  await copyCol("petMeds", petLink);
+  await copyCol("cars");
+  await copyCol("carExpenses", carLink);
+  await copyCol("events");
 }
 
 export function persistSyncCode(code) {
@@ -198,11 +251,6 @@ export function deactivateSyncSpace() {
 
 export async function createSyncSpace() {
   const uid = state.currentUser.uid;
-  let cats = state.categories.slice();
-  const docs = state.allDocs.slice();
-  if (!cats.length) {
-    cats = DEFAULT_CATS.map((c, i) => ({ ...c, id: "default-" + i, parentId: null, createdAt: Date.now() + i }));
-  }
   const code = await uniqueSyncCode();
   const ref = doc(db, "spaces", code);
   await setDoc(ref, {
@@ -213,7 +261,7 @@ export async function createSyncSpace() {
     imported: { [uid]: true }
   });
   try {
-    await copyToSpace(code, cats, docs, false);
+    await copyToSpace(code, false);
   } catch (e) {
     try { await deleteDoc(ref); } catch (_) {}
     throw e;
@@ -234,7 +282,7 @@ export async function joinSyncSpace(rawCode) {
   if (!imported) {
     await updateDoc(ref, { members: arrayUnion(uid), ["imported." + uid]: true });
     try {
-      await copyToSpace(code, state.categories.slice(), state.allDocs.slice(), true);
+      await copyToSpace(code, true);
     } catch (e) {
       await updateDoc(ref, { members: arrayRemove(uid), ["imported." + uid]: false }).catch(() => {});
       throw e;

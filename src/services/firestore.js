@@ -14,3 +14,6 @@ export const getPropertyBillCol = () => state.syncCode ? collection(db, "spaces"
 export const getPropertyMeterCol = () => state.syncCode ? collection(db, "spaces", state.syncCode, "propertyMeters") : collection(db, "users", state.currentUser.uid, "propertyMeters");
 export const getPropertyRequisiteCol = () => state.syncCode ? collection(db, "spaces", state.syncCode, "propertyRequisites") : collection(db, "users", state.currentUser.uid, "propertyRequisites");
 export const getRecCol = () => state.syncCode ? collection(db, "spaces", state.syncCode, "recurring") : collection(db, "users", state.currentUser.uid, "recurring");
+
+/** Общая коллекция раздела: в синхронизации — пространство, иначе — личные данные. */
+export const getUserCol = name => state.syncCode ? collection(db, "spaces", state.syncCode, name) : collection(db, "users", state.currentUser.uid, name);

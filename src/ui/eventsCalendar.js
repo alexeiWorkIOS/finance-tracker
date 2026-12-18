@@ -5,6 +5,7 @@
  */
 import { addDoc, collection, db, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, updateDoc } from "../config/firebase.js";
 import { state } from "../state/store.js";
+import { getUserCol } from "../services/firestore.js";
 import { esc, fmt } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
 
@@ -107,13 +108,16 @@ function toggleDone(key) {
 
 /* ===== Свои события: users/<uid>/events ===== */
 
-function getEventCol() { return collection(db, "users", state.currentUser.uid, "events"); }
+function getEventCol() { return getUserCol("events"); }
+
+function eventsScopeKey() { return state.currentUser.uid + "|" + (state.syncCode || ""); }
 
 function ensureEventsSub() {
   if (!state.currentUser) return;
-  if (eventsUid === state.currentUser.uid && unsubEvents) return;
+  const key = eventsScopeKey();
+  if (eventsUid === key && unsubEvents) return;
   if (unsubEvents) { unsubEvents(); unsubEvents = null; }
-  eventsUid = state.currentUser.uid;
+  eventsUid = key;
   state.eventDocs = [];
   try {
     unsubEvents = onSnapshot(query(getEventCol(), orderBy("createdAt", "asc")), snap => {
@@ -718,7 +722,7 @@ function eventsWord(n) {
 }
 
 export function renderEventsStrip() {
-  if (state.currentUser && eventsUid !== state.currentUser.uid) ensureEventsSub();
+  if (state.currentUser && eventsUid !== eventsScopeKey()) ensureEventsSub();
   const sub = document.getElementById("events-strip-sub");
   if (!sub) return;
   const countEl = document.getElementById("events-strip-count");
