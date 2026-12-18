@@ -9,6 +9,7 @@ import { loadNotificationSettings } from "./notifications.js";
 import { setCurrency, setGender, updateSettingsSummaries } from "./theme.js";
 import { exportCsv } from "../utils/csv.js";
 import { renderBackupInfo } from "../utils/backup.js";
+import { showSuggestionToast } from "./suggestions.js";
 
 const SETTINGS_VIEW_KEY = "settingsMenu";
 const settingsSheet = document.querySelector("#settings-overlay .settings-sheet");
@@ -123,6 +124,48 @@ document.querySelectorAll("#settings-overlay .set-group-head").forEach(head => {
 });
 
 document.getElementById("menu-faq").onclick = openFaq;
+
+const SHARE_APP_TEXT = "MyCashᵖʳᵒ — учёт доходов и расходов, цели, долги, коммуналка и питомцы в одном приложении.";
+
+async function copyShareLink(url) {
+  try {
+    await navigator.clipboard.writeText(url);
+    return true;
+  } catch (_) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (__) {
+      return false;
+    }
+  }
+}
+
+document.getElementById("menu-share").onclick = async () => {
+  const url = location.origin + location.pathname;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "MyCashᵖʳᵒ", text: SHARE_APP_TEXT, url });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  const ok = await copyShareLink(url);
+  showSuggestionToast({
+    kind: "info",
+    title: ok ? "Ссылка на приложение скопирована" : "Ссылка на приложение",
+    text: ok ? "Отправьте её другу: " + url : url,
+    hold: 5000
+  });
+};
 
 document.getElementById("faq-close").onclick = closeFaq;
 
