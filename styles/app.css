@@ -175,6 +175,7 @@
     .add-card .add-amount { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 5px; }
     .add-card .add-amount input { width: auto; field-sizing: content; min-width: 3ch; max-width: 100%; margin: 0; padding: 2px 0; border: none; background: none; color: var(--text); font-size: calc(26px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.4px; }
     .add-card .add-amount input:focus { outline: none; }
+    .add-card .add-amount input::placeholder { color: var(--muted); font-size: calc(15px * var(--fs, 1)); font-weight: 600; opacity: .8; }
     .add-card .add-amount input::-webkit-outer-spin-button,
     .add-card .add-amount input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .add-card .add-amount input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
