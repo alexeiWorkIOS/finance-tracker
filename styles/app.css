@@ -447,6 +447,30 @@
     .debt-row.closed .debt-person { text-decoration: line-through; }
     .debts-empty { text-align: center; color: var(--muted); font-size: calc(13px * var(--fs, 1)); padding: 14px 0 6px; }
     .debts-closed-toggle { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 8px; padding: 8px; border: none; background: none; color: var(--accent); font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; cursor: pointer; }
+    .debt-act.remind { color: #d97706; }
+    .debt-act.remind:hover { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+    body[data-theme="dark"] .debt-act.remind, body.custom-dark .debt-act.remind { color: #fbbf24; }
+    .debt-reminder-sheet { max-width: 400px; }
+    .debt-receipt-wrap { filter: drop-shadow(0 10px 16px rgba(15,23,42,.14)); margin-bottom: 13px; }
+    .debt-receipt { position: relative; background: #fffdf6; color: #1f2937; padding: 16px 15px 13px; border: 1px solid #e7dfc8; border-bottom: none; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    .debt-receipt::after { content: ""; display: block; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: linear-gradient(45deg, #fffdf6 25%, transparent 25%) -6px 0, linear-gradient(-45deg, #fffdf6 25%, transparent 25%) -6px 0; background-size: 12px 12px; filter: drop-shadow(0 1px 0 #e7dfc8); }
+    .debt-receipt-stamp { position: absolute; right: 10px; top: 10px; transform: rotate(-8deg); padding: 2px 6px; border: 2px solid rgba(220,38,38,.55); border-radius: 5px; color: rgba(220,38,38,.75); font-size: calc(8px * var(--fs, 1)); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; pointer-events: none; white-space: nowrap; }
+    .debt-receipt-head { text-align: center; padding: 0 0 9px; border-bottom: 1px dashed #c9bfa4; }
+    .debt-receipt-head b { display: block; font-size: calc(12.5px * var(--fs, 1)); letter-spacing: .14em; text-transform: uppercase; }
+    .debt-receipt-head small { display: block; font-size: calc(9.5px * var(--fs, 1)); color: #8c826a; margin-top: 3px; letter-spacing: .04em; }
+    .debt-receipt-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: calc(11.5px * var(--fs, 1)); border-bottom: 1px dotted #ddd3bb; }
+    .debt-receipt-row span { color: #8c826a; flex-shrink: 0; }
+    .debt-receipt-row b { font-weight: 700; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+    .debt-receipt-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-top: 10px; }
+    .debt-receipt-total span { font-size: calc(10px * var(--fs, 1)); letter-spacing: .08em; text-transform: uppercase; color: #8c826a; }
+    .debt-receipt-total b { font-size: calc(20px * var(--fs, 1)); font-weight: 800; letter-spacing: -.4px; white-space: nowrap; }
+    .debt-receipt-msg { margin-top: 9px; padding: 9px 10px; border: 1px dashed #c9bfa4; border-radius: 6px; font-size: calc(11px * var(--fs, 1)); line-height: 1.5; color: #4b5563; background: rgba(255,255,255,.55); overflow-wrap: anywhere; }
+    .debt-receipt-bars { margin-top: 10px; width: 62%; height: 22px; opacity: .55; background: repeating-linear-gradient(90deg, #3f3a2e 0 2px, transparent 2px 4px, #3f3a2e 4px 7px, transparent 7px 9px, #3f3a2e 9px 10px, transparent 10px 13px); }
+    .debt-receipt-actions { display: flex; gap: 8px; }
+    .debt-receipt-actions .main-btn, .debt-receipt-actions .sec-btn { margin-top: 0; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 8px; font-size: calc(13px * var(--fs, 1)); font-weight: 700; }
+    .debt-receipt-actions .main-btn.copied { background: #16a34a; }
+    .debt-receipt-actions svg { display: block; }
+    .debt-receipt-hint { margin-top: 8px; text-align: center; font-size: calc(10.5px * var(--fs, 1)); font-weight: 600; color: var(--muted); }
 
     .pets-sheet { max-width: 440px; }
     .pet-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 2px; padding: 9px 10px; border: 1px solid var(--line); background: linear-gradient(120deg, rgba(236, 72, 153, 0.12), transparent 78%); border-radius: var(--r-md); color: var(--text); cursor: pointer; text-align: left; transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease; }

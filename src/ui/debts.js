@@ -66,6 +66,7 @@ export function renderDebts() {
     toggle.textContent = (state.debtsShowClosed ? "Скрыть закрытые" : "Показать закрытые") + " (" + closed.length + ")";
     if (state.debtsShowClosed) closed.forEach(d => closedList.appendChild(debtRow(d)));
   }
+  if (reminderDebtId && !state.debtDocs.some(d => d.id === reminderDebtId)) closeDebtReminder();
   refreshEventsCalendar();
 }
 
@@ -89,6 +90,16 @@ export function debtRow(d) {
     (borrowed ? "−" : "+") + fmt(Number(d.amount) || 0, curOf(d)) + "</span>" +
     "<div class='debt-actions'></div></div>";
   const actions = row.querySelector(".debt-actions");
+  if (!d.paid && !borrowed) {
+    const remindBtn = document.createElement("button");
+    remindBtn.type = "button";
+    remindBtn.className = "debt-act remind";
+    remindBtn.title = "Напоминание должнику";
+    remindBtn.setAttribute("aria-label", "Напоминание должнику");
+    remindBtn.innerHTML = svgIcon("bell", 15);
+    remindBtn.onclick = () => openDebtReminder(d);
+    actions.appendChild(remindBtn);
+  }
   const checkBtn = document.createElement("button");
   checkBtn.type = "button";
   checkBtn.className = "debt-act paid" + (d.paid ? " undo" : "");
@@ -130,9 +141,149 @@ export function openDebts() {
 export function closeDebts() {
   const ov = document.getElementById("debts-overlay");
   if (!ov || ov.style.display !== "flex") return;
+  closeDebtReminder();
   ov.style.display = "none";
   document.body.classList.remove("sheet-open");
 }
+
+let reminderDebtId = null;
+let reminderText = "";
+let reminderCopyTimer = 0;
+
+function fmtDebtSum(amount, cur) {
+  if (state.amountsHidden) return fmt(amount, cur);
+  try {
+    return Number(amount).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + cur;
+  } catch (e) {
+    return fmt(amount, cur);
+  }
+}
+
+function debtDueLabel(dueDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dueDate || ""));
+  if (!m) return "";
+  const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (isNaN(dt.getTime())) return "";
+  const opts = { day: "numeric", month: "long" };
+  if (dt.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  return dt.toLocaleDateString("ru-RU", opts);
+}
+
+function buildDebtReminder(d) {
+  const person = d.person || "Без имени";
+  const sum = fmtDebtSum(Number(d.amount) || 0, curOf(d));
+  const due = debtDueLabel(d.dueDate);
+  const msg = "Привет, " + person + "! Напоминаю про долг " + sum +
+    (due ? " — вернуть до " + due : "") +
+    ". Если уже оплатил, просто напиши. Спасибо!";
+  return { person, sum, due, msg };
+}
+
+function resetReminderCopyUi() {
+  const label = document.getElementById("debt-reminder-copy-label");
+  const btn = document.getElementById("debt-reminder-copy");
+  const hint = document.getElementById("debt-reminder-hint");
+  if (label) label.textContent = "Скопировать текст";
+  if (btn) btn.classList.remove("copied");
+  if (hint) hint.textContent = "Вставьте текст в Telegram, WhatsApp или SMS";
+}
+
+export function openDebtReminder(d) {
+  if (!d) return;
+  const ov = document.getElementById("debt-reminder-overlay");
+  if (!ov) return;
+  const info = buildDebtReminder(d);
+  reminderDebtId = d.id || "";
+  reminderText = info.msg;
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setText("debt-receipt-person", info.person);
+  setText("debt-receipt-due", info.due || "не указан");
+  setText("debt-receipt-type", "Долг · мне должны" + (d.note ? " · " + d.note : ""));
+  setText("debt-receipt-amount", info.sum);
+  setText("debt-receipt-msg", info.msg);
+  resetReminderCopyUi();
+  ov.style.display = "flex";
+  document.body.classList.add("sheet-open");
+}
+
+export function closeDebtReminder() {
+  const ov = document.getElementById("debt-reminder-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  ov.style.display = "none";
+  reminderDebtId = null;
+  const debtsOv = document.getElementById("debts-overlay");
+  if (!debtsOv || debtsOv.style.display !== "flex") document.body.classList.remove("sheet-open");
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+
+async function copyReminderToClipboard() {
+  try {
+    await navigator.clipboard.writeText(reminderText);
+    return true;
+  } catch (e) {
+    return fallbackCopyText(reminderText);
+  }
+}
+
+document.getElementById("debt-reminder-close").onclick = closeDebtReminder;
+
+document.getElementById("debt-reminder-overlay").onclick = (e) => {
+  if (e.target.id === "debt-reminder-overlay") closeDebtReminder();
+};
+
+document.getElementById("debt-reminder-copy").onclick = async () => {
+  const ok = await copyReminderToClipboard();
+  const label = document.getElementById("debt-reminder-copy-label");
+  const btn = document.getElementById("debt-reminder-copy");
+  const hint = document.getElementById("debt-reminder-hint");
+  if (!ok) {
+    if (hint) hint.textContent = "Не удалось скопировать — выделите текст в квитанции вручную";
+    return;
+  }
+  if (label) label.textContent = "Скопировано ✓";
+  if (btn) btn.classList.add("copied");
+  if (hint) hint.textContent = "Текст скопирован — вставьте его в чат";
+  clearTimeout(reminderCopyTimer);
+  reminderCopyTimer = setTimeout(resetReminderCopyUi, 2200);
+};
+
+document.getElementById("debt-reminder-share").onclick = async () => {
+  const hint = document.getElementById("debt-reminder-hint");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Напоминание о долге", text: reminderText });
+      if (hint) hint.textContent = "Напоминание отправлено";
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  const ok = await copyReminderToClipboard();
+  if (hint) hint.textContent = ok
+    ? "Текст скопирован — вставьте его в Telegram или WhatsApp"
+    : "Не удалось поделиться — скопируйте текст вручную";
+};
+
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const ov = document.getElementById("debt-reminder-overlay");
+  if (ov && ov.style.display === "flex") closeDebtReminder();
+});
 
 export async function addDebt() {
   if (!state.currentUser) return;
