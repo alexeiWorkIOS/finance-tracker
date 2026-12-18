@@ -1299,6 +1299,8 @@
     .ach-item.locked { opacity: .6; }
     .ach-name { font-size: calc(11px * var(--fs, 1)); font-weight: 700; line-height: 1.2; }
     .ach-xp { font-size: calc(10px * var(--fs, 1)); font-weight: 600; color: var(--muted); }
+    .ach-desc { font-size: calc(9px * var(--fs, 1)); font-weight: 600; color: var(--muted); line-height: 1.2; }
+    .ach-item.on .ach-desc { color: var(--brand); }
     .ach-hint { font-size: calc(11px * var(--fs, 1)); color: var(--muted); line-height: 1.4; min-height: 15px; }
     .ach-toast { position: fixed; left: 12px; right: 12px; bottom: 16px; z-index: 400; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1.5px solid var(--brand); border-radius: var(--r-md, 12px); background: var(--surface); color: var(--text); box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
     .ach-toast-ico { display: inline-flex; flex-shrink: 0; color: var(--brand); }
