@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261219h">
+  <link rel="stylesheet" href="./styles/app.css?v=20261219i">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -111,10 +111,6 @@
         <button class="home-add-op" id="home-add-op" type="button" aria-label="Добавить операцию">
           <span class="home-add-op-ico" data-icon="plus" data-icon-size="16" aria-hidden="true"></span>
           <span>Добавить операцию</span>
-        </button>
-        <button class="home-scan-op" id="receipt-open" type="button" aria-label="Сканировать чек">
-          <span class="home-scan-op-ico" data-icon="camera" data-icon-size="16" aria-hidden="true"></span>
-          <span>Сканировать чек</span>
         </button>
       </div>
       <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат" data-home-section="analytics" data-home-title="Анализ трат">
@@ -1244,61 +1240,6 @@
     </div>
   </div>
 
-  <div id="receipt-overlay" class="overlay" style="display:none;">
-    <div class="sheet receipt-sheet" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
-      <div class="sheet-head">
-        <div class="settings-head-title" id="receipt-title">
-          <span class="settings-head-ico" data-icon="receipt" data-icon-size="18"></span>
-          <span>Скан чека</span>
-        </div>
-        <button class="close-btn" id="receipt-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
-      </div>
-      <div id="receipt-step-pick">
-        <label class="receipt-drop" for="receipt-file">
-          <span class="receipt-drop-ico" data-icon="camera" data-icon-size="26"></span>
-          <b>Сфотографируйте или выберите чек</b>
-          <span>Товары, цены, дата и магазин распознаются на устройстве. QR-код разбирается на устройстве. Фото чека не сохраняется и никуда не отправляется.</span>
-        </label>
-        <input type="file" id="receipt-file" accept="image/*" capture="environment" hidden>
-        <div class="receipt-prev" id="receipt-prev" hidden><img id="receipt-img" alt="Фото чека"></div>
-        <div class="receipt-cam" id="receipt-cam" hidden>
-          <video id="receipt-video" playsinline muted></video>
-          <div class="receipt-cam-hint">Наведите камеру на QR-код чека</div>
-        </div>
-        <div class="receipt-qr" id="receipt-qr" hidden></div>
-        <div class="receipt-status" id="receipt-status" role="status" aria-live="polite"></div>
-        <button class="link-btn receipt-qr-cam" id="receipt-qr-cam" type="button">Сканировать QR-код камерой</button>
-        <button class="main-btn" id="receipt-scan" type="button" disabled>Распознать чек</button>
-        <div class="receipt-api">
-          <p class="receipt-api-note">Онлайн-проверка чека РБ недоступна: открытого API для покупателей нет. QR-код разбирается на устройстве — из него берутся ID, сумма и дата. Фото распознаётся на устройстве и не сохраняется; поля можно поправить вручную.</p>
-        </div>
-      </div>
-      <div id="receipt-step-result" hidden>
-        <div class="receipt-origin" id="receipt-origin" hidden></div>
-        <div class="receipt-id" id="receipt-id" hidden></div>
-        <div class="receipt-meta" id="receipt-meta">
-          <label class="receipt-meta-row"><span>Магазин</span><input id="receipt-shop" type="text" maxlength="80" placeholder="Не распознан"></label>
-          <label class="receipt-meta-row"><span>Дата</span><input id="receipt-date" type="date"></label>
-          <label class="receipt-meta-row"><span>УНП</span><input id="receipt-unp" type="text" inputmode="numeric" maxlength="9" placeholder="Не распознан"></label>
-          <label class="receipt-meta-row"><span>Чек №</span><input id="receipt-number" type="text" maxlength="24" placeholder="Не распознан"></label>
-        </div>
-        <div class="receipt-confirm-note" id="receipt-confirm-note" hidden></div>
-        <div class="receipt-summary">
-          <span>Сумма по выбранным позициям</span>
-          <b id="receipt-total">0 ₽</b>
-        </div>
-        <div class="receipt-sections" id="receipt-sections"></div>
-        <div class="receipt-items" id="receipt-items"></div>
-        <button class="link-btn receipt-add-line" id="receipt-add-line" type="button">＋ Добавить позицию</button>
-        <div class="receipt-actions receipt-actions-3">
-          <button class="sec-btn" id="receipt-rescan" type="button">Сканировать заново</button>
-          <button class="sec-btn" id="receipt-edit" type="button">Исправить</button>
-          <button class="main-btn" id="receipt-save" type="button">Сохранить операцию</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="settings-overlay" class="overlay" style="display:none;">
     <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="sheet-head settings-head">
@@ -1933,7 +1874,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261219i"></script>
+  <script type="module" src="./src/main.js?v=20261219j"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
