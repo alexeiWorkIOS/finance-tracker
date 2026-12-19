@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261219j">
+  <link rel="stylesheet" href="./styles/app.css?v=20261219k">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -915,6 +915,12 @@
         <button class="close-btn" id="cars-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
       </div>
       <div class="car-switcher" id="car-switcher"></div>
+      <div id="car-empty" class="car-empty" style="display:none;">
+        <div class="car-empty-ico" aria-hidden="true"><span data-icon="car" data-icon-size="28"></span></div>
+        <div class="car-empty-title">Гараж пока пуст</div>
+        <div class="car-empty-text">Добавьте машину — и ведите пробег, расход топлива, расходы и напоминания в одном месте.</div>
+        <button class="main-btn" id="car-empty-add" type="button">Добавить машину</button>
+      </div>
       <div id="car-card"></div>
       <div id="car-form" class="car-form" style="display:none;">
         <div class="field-label">Значок</div>
@@ -944,8 +950,15 @@
         <div class="car-sec-head"><span>Пробег и расход</span><span id="car-stats-sub"></span></div>
         <div id="car-stats" class="car-card-fields car-stats"></div>
         <div class="car-sec-head"><span>Расходы на машину</span><span id="car-expenses-total"></span></div>
+        <div id="car-breakdown-wrap">
+          <div class="car-sec-head car-sub-head"><span>По типам</span><span id="car-breakdown-sub"></span></div>
+          <div id="car-breakdown" class="car-breakdown"></div>
+        </div>
+        <div id="car-filter" class="car-filter" style="display:none;"></div>
         <div id="car-expenses"></div>
         <div class="car-form" id="car-expense-form" style="display:none;">
+          <div class="field-label" id="car-expense-form-title">Новый расход</div>
+          <div class="field-label">Тип расхода</div>
           <select id="car-expense-type">
             <option value="fuel">Топливо</option>
             <option value="service">ТО</option>
@@ -955,13 +968,18 @@
             <option value="tires">Шины</option>
             <option value="other">Другое</option>
           </select>
-          <input type="number" id="car-expense-amount" placeholder="Сумма" step="0.01" inputmode="decimal">
+          <div class="field-label">Сумма</div>
+          <input type="number" id="car-expense-amount" placeholder="Например, 3500" step="0.01" inputmode="decimal">
+          <div class="field-label">Дата</div>
           <input type="date" id="car-expense-date">
           <div id="car-expense-fuel" style="display:none;">
-            <input type="number" id="car-expense-liters" placeholder="Литры (например, 40)" step="0.01" inputmode="decimal">
-            <input type="text" id="car-expense-mileage" placeholder="Пробег на одометре, км" maxlength="8" inputmode="numeric">
+            <div class="field-label">Литры</div>
+            <input type="number" id="car-expense-liters" placeholder="Например, 40" step="0.01" inputmode="decimal">
+            <div class="field-label">Пробег на одометре, км</div>
+            <input type="text" id="car-expense-mileage" placeholder="Например, 85200" maxlength="8" inputmode="numeric">
           </div>
-          <input type="text" id="car-expense-note" placeholder="Комментарий (необязательно)" maxlength="80">
+          <div class="field-label">Комментарий</div>
+          <input type="text" id="car-expense-note" placeholder="Необязательно" maxlength="80">
           <div class="car-form-actions">
             <button class="main-btn" id="car-expense-add">Добавить расход</button>
             <button class="sec-btn" id="car-expense-cancel">Отмена</button>
@@ -1874,7 +1892,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261219j"></script>
+  <script type="module" src="./src/main.js?v=20261219k"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

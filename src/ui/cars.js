@@ -89,7 +89,28 @@ export function carExpenseTotal(carId) {
   return state.carExpenseDocs.filter(e => e.carId === carId).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 }
 
+/** Сумма расходов на машину за текущий месяц. */
+export function carMonthTotal(carId) {
+  const now = new Date();
+  return state.carExpenseDocs.filter(e => {
+    if (e.carId !== carId) return false;
+    const d = new Date(Number(e.date) || 0);
+    return !isNaN(d.getTime()) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  }).reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+}
+
+const MONTH_NAMES = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+
+function tsToDateInput(ts) {
+  const d = new Date(Number(ts) || 0);
+  if (isNaN(d.getTime())) return "";
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
 let carDraft = { icon: "other", color: "#64748b" };
+let carExpenseFilter = "all";
+let editingExpenseId = null;
 
 export function carById(id) { return state.carDocs.find(c => c.id === id); }
 
@@ -128,11 +149,15 @@ export function renderCarStats() {
   const c = state.carAdding || state.editingCarId ? null : selectedCar();
   if (!c) { el.innerHTML = ""; if (sub) sub.textContent = ""; return; }
   const s = carFuelStats(c.id);
-  if (sub) sub.textContent = s.km > 0 ? "за " + s.km.toLocaleString("ru-RU") + " км" : "";
+  const subParts = [];
+  if (s.km > 0) subParts.push("за " + s.km.toLocaleString("ru-RU") + " км");
+  if (s.fuelCount) subParts.push(s.fuelCount + " " + (s.fuelCount === 1 ? "заправка" : (s.fuelCount >= 2 && s.fuelCount <= 4 ? "заправки" : "заправок")));
+  if (sub) sub.textContent = subParts.join(" · ");
+  const monthSum = carMonthTotal(c.id);
   const rows = [
     ["Л/100 км", s.per100 ? s.per100.toFixed(1).replace(".", ",") : "—"],
     ["Цена км", s.perKm ? fmt(Math.round(s.perKm)) : "—"],
-    ["Заправки", s.fuelCount ? String(s.fuelCount) : "—"]
+    ["За месяц", monthSum ? fmt(monthSum) : "—"]
   ];
   el.innerHTML = "";
   rows.forEach(([lbl, val]) => {
@@ -159,9 +184,15 @@ export function renderCarStrip() {
   if (!state.carDocs.length) { sub.textContent = "Машины, пробег и расходы"; return; }
   const c = selectedCar() || state.carDocs[0];
   const parts = [c.name || "Без названия"];
-  const km = mileageText(c.mileage);
-  if (km) parts.push(km);
-  else if (state.carDocs.length > 1) parts.push(state.carDocs.length + " " + carWord(state.carDocs.length));
+  const rem = carReminders(c);
+  if (rem.length) {
+    const r = rem.find(x => x.urgent) || rem[0];
+    parts.push(r.label + " " + r.text);
+  } else {
+    const km = mileageText(c.mileage);
+    if (km) parts.push(km);
+    else if (state.carDocs.length > 1) parts.push(state.carDocs.length + " " + carWord(state.carDocs.length));
+  }
   sub.textContent = parts.join(" · ");
 }
 
@@ -181,7 +212,15 @@ export function renderCarSwitcher() {
     s.className = "car-avatar-emoji";
     paintCarIcon(s, c.icon, 28);
     b.appendChild(s);
-    b.onclick = () => { state.selectedCarId = c.id; renderCars(); };
+    b.onclick = () => {
+      if (state.selectedCarId !== c.id) {
+        carExpenseFilter = "all";
+        editingExpenseId = null;
+        toggleCarExpenseForm(false);
+      }
+      state.selectedCarId = c.id;
+      renderCars();
+    };
     el.appendChild(b);
   });
   const add = document.createElement("button");
@@ -197,10 +236,12 @@ export function renderCarCard() {
   const card = document.getElementById("car-card");
   const form = document.getElementById("car-form");
   const sections = document.getElementById("car-sections");
+  const empty = document.getElementById("car-empty");
   if (!card || !form) return;
   if (state.carAdding || state.editingCarId) {
     card.style.display = "none";
     if (sections) sections.style.display = "none";
+    if (empty) empty.style.display = "none";
     form.style.display = "block";
     fillCarForm();
     return;
@@ -210,8 +251,10 @@ export function renderCarCard() {
   if (!c) {
     card.style.display = "none";
     if (sections) sections.style.display = "none";
+    if (empty) empty.style.display = "block";
     return;
   }
+  if (empty) empty.style.display = "none";
   card.style.display = "block";
   if (sections) sections.style.display = "block";
   card.innerHTML = "";
@@ -254,6 +297,16 @@ export function renderCarCard() {
     fields.appendChild(f);
   });
   card.appendChild(fields);
+  const spent = carExpenseTotal(c.id);
+  if (spent > 0) {
+    const month = carMonthTotal(c.id);
+    const spend = document.createElement("div");
+    spend.className = "car-spend";
+    spend.innerHTML = "<span class='car-spend-label'>Потрачено на машину</span>" +
+      "<span class='car-spend-val'>" + esc(fmt(spent)) + "</span>" +
+      (month > 0 ? "<span class='car-spend-month'>в этом месяце " + esc(fmt(month)) + "</span>" : "");
+    card.appendChild(spend);
+  }
   renderCarReminders(card, carReminders(c));
 }
 
@@ -365,46 +418,154 @@ export async function removeCar(c) {
   } catch (e) { alert("Ошибка удаления: " + e.message); }
 }
 
+function carMonthLabel(dt) {
+  if (isNaN(dt.getTime())) return "";
+  return MONTH_NAMES[dt.getMonth()] + " " + dt.getFullYear();
+}
+
+function renderCarBreakdown(items) {
+  const wrap = document.getElementById("car-breakdown-wrap");
+  const el = document.getElementById("car-breakdown");
+  const sub = document.getElementById("car-breakdown-sub");
+  if (!wrap || !el) return;
+  const total = items.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const sums = {};
+  items.forEach(e => { const t = carExpenseType(e.type); sums[t.id] = (sums[t.id] || 0) + (Number(e.amount) || 0); });
+  const rows = CAR_EXPENSE_TYPES.filter(t => sums[t.id] > 0).sort((a, b) => sums[b.id] - sums[a.id]);
+  if (!rows.length || total <= 0) { wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  if (sub) sub.textContent = rows.length + " " + (rows.length === 1 ? "категория" : (rows.length >= 2 && rows.length <= 4 ? "категории" : "категорий"));
+  el.innerHTML = "";
+  rows.forEach(t => {
+    const sum = sums[t.id];
+    const pct = Math.round((sum / total) * 100);
+    const row = document.createElement("div");
+    row.className = "car-bd-row";
+    row.style.setProperty("--c", t.color);
+    row.innerHTML = "<div class='car-bd-top'><span class='car-bd-name'><i></i>" + esc(t.label) + "</span>" +
+      "<span class='car-bd-val'>" + esc(fmt(sum)) + " <b>" + pct + "%</b></span></div>" +
+      "<div class='car-bd-track'><i style='width:" + Math.max(2, pct) + "%'></i></div>";
+    el.appendChild(row);
+  });
+}
+
 export function renderCarExpenses() {
   const list = document.getElementById("car-expenses");
   const totalEl = document.getElementById("car-expenses-total");
+  const filterEl = document.getElementById("car-filter");
+  const bdWrap = document.getElementById("car-breakdown-wrap");
   if (!list) return;
   const c = selectedCar();
   list.innerHTML = "";
+  if (filterEl) { filterEl.innerHTML = ""; filterEl.style.display = "none"; }
   if (totalEl) totalEl.textContent = c ? fmt(carExpenseTotal(c.id)) : "";
-  if (!c || state.carAdding || state.editingCarId) return;
+  if (!c || state.carAdding || state.editingCarId) {
+    if (bdWrap) bdWrap.style.display = "none";
+    return;
+  }
   const items = state.carExpenseDocs.filter(e => e.carId === c.id)
     .sort((a, b) => (Number(b.date) || 0) - (Number(a.date) || 0));
   if (!items.length) {
+    if (bdWrap) bdWrap.style.display = "none";
     list.innerHTML = "<div class='cars-empty'>Расходов пока нет.<br>Добавьте топливо, ТО или страховку.</div>";
     return;
   }
-  items.forEach(e => {
+  renderCarBreakdown(items);
+  const typeSums = {};
+  items.forEach(e => { const t = carExpenseType(e.type); typeSums[t.id] = (typeSums[t.id] || 0) + (Number(e.amount) || 0); });
+  const types = CAR_EXPENSE_TYPES.filter(t => typeSums[t.id] > 0);
+  if (carExpenseFilter !== "all" && !typeSums[carExpenseFilter]) carExpenseFilter = "all";
+  if (filterEl && types.length > 1) {
+    filterEl.style.display = "flex";
+    const mkChip = (id, label) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "car-filter-chip" + (carExpenseFilter === id ? " sel" : "");
+      b.textContent = label;
+      b.onclick = () => { carExpenseFilter = id; renderCarExpenses(); };
+      filterEl.appendChild(b);
+    };
+    mkChip("all", "Все");
+    types.forEach(t => mkChip(t.id, t.label));
+  }
+  const shown = carExpenseFilter === "all" ? items : items.filter(e => carExpenseType(e.type).id === carExpenseFilter);
+  const monthTotals = {};
+  shown.forEach(e => {
+    const dt = new Date(Number(e.date) || 0);
+    const key = isNaN(dt.getTime()) ? "none" : dt.getFullYear() + "-" + dt.getMonth();
+    monthTotals[key] = (monthTotals[key] || 0) + (Number(e.amount) || 0);
+  });
+  let lastKey = null;
+  shown.forEach(e => {
     const t = carExpenseType(e.type);
+    const dt = new Date(Number(e.date) || 0);
+    const key = isNaN(dt.getTime()) ? "none" : dt.getFullYear() + "-" + dt.getMonth();
+    if (key !== lastKey) {
+      lastKey = key;
+      const head = document.createElement("div");
+      head.className = "car-month";
+      head.innerHTML = "<span>" + esc(key === "none" ? "Без даты" : carMonthLabel(dt)) + "</span>" +
+        "<span>" + esc(fmt(monthTotals[key] || 0)) + "</span>";
+      list.appendChild(head);
+    }
     const row = document.createElement("div");
     row.className = "car-expense";
     row.style.setProperty("--c", t.color);
-    const dt = new Date(Number(e.date) || 0);
-    const dateStr = isNaN(dt.getTime()) ? "" : dt.toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" });
+    const dateStr = isNaN(dt.getTime()) ? "" : dt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
     const liters = Number(e.liters) > 0 ? Number(e.liters).toLocaleString("ru-RU") + " л" : "";
     const title = [t.label, liters, e.note].filter(Boolean).join(" · ");
     row.innerHTML = "<span class='car-expense-dot'></span>" +
       "<div class='car-expense-main'><div class='car-expense-title'>" + esc(title) + "</div>" +
       "<div class='car-expense-date'>" + esc([dateStr, mileageText(e.mileage)].filter(Boolean).join(" · ")) + "</div></div>" +
       "<span class='car-expense-sum'>" + esc(fmt(Number(e.amount) || 0)) + "</span>" +
-      "<button class='del' title='Удалить' aria-label='Удалить расход'>" + svgIcon("trash-2", 14) + "</button>";
+      "<span class='car-expense-acts'>" +
+      "<button class='car-act car-exp-edit' title='Изменить' aria-label='Изменить расход'>" + svgIcon("pencil", 14) + "</button>" +
+      "<button class='del' title='Удалить' aria-label='Удалить расход'>" + svgIcon("trash-2", 14) + "</button></span>";
+    row.querySelector(".car-exp-edit").onclick = () => startEditCarExpense(e);
     row.querySelector(".del").onclick = () => removeCarExpense(e);
     list.appendChild(row);
   });
+}
+
+function clearCarExpenseForm() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set("car-expense-type", "fuel");
+  set("car-expense-amount", "");
+  set("car-expense-date", "");
+  set("car-expense-note", "");
+  set("car-expense-liters", "");
+  set("car-expense-mileage", "");
+}
+
+export function startEditCarExpense(e) {
+  editingExpenseId = e.id;
+  toggleCarExpenseForm(true);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set("car-expense-type", carExpenseType(e.type).id);
+  set("car-expense-amount", Number(e.amount) || "");
+  set("car-expense-date", tsToDateInput(e.date));
+  set("car-expense-note", e.note || "");
+  set("car-expense-liters", Number(e.liters) > 0 ? e.liters : "");
+  set("car-expense-mileage", e.mileage || "");
+  toggleFuelFields();
+  const formEl = document.getElementById("car-expense-form");
+  if (formEl && formEl.scrollIntoView) formEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 export function toggleCarExpenseForm(show) {
   const formEl = document.getElementById("car-expense-form");
   const showBtn = document.getElementById("car-expense-show");
   if (!formEl || !showBtn) return;
+  if (!show) editingExpenseId = null;
   formEl.style.display = show ? "block" : "none";
   showBtn.style.display = show ? "none" : "flex";
-  if (show) toggleFuelFields();
+  if (show) {
+    const title = document.getElementById("car-expense-form-title");
+    const saveBtn = document.getElementById("car-expense-add");
+    if (title) title.textContent = editingExpenseId ? "Изменить расход" : "Новый расход";
+    if (saveBtn) saveBtn.textContent = editingExpenseId ? "Сохранить" : "Добавить расход";
+    toggleFuelFields();
+  }
 }
 
 /** Поля литров и одометра нужны только для топлива. */
@@ -425,20 +586,16 @@ export async function addCarExpense() {
   const liters = type === "fuel" ? Math.max(0, Number(String(document.getElementById("car-expense-liters").value || "").replace(",", ".")) || 0) : 0;
   const mileage = String(document.getElementById("car-expense-mileage").value || "").replace(/[^\d]/g, "").slice(0, 8);
   if (!amount || amount <= 0) return alert("Введите сумму расхода");
-  const data = { carId: c.id, type, amount, date, note };
-  if (liters) data.liters = liters;
-  if (mileage) data.mileage = mileage;
+  const data = { carId: c.id, type, amount, date, note, liters, mileage };
   try {
-    await addDoc(getCarExpenseCol(), { ...data, createdAt: Date.now() });
+    if (editingExpenseId) await updateDoc(doc(getCarExpenseCol(), editingExpenseId), data);
+    else await addDoc(getCarExpenseCol(), { ...data, createdAt: Date.now() });
     if (mileage && Number(mileage) > Number(c.mileage || 0)) {
       await updateDoc(doc(getCarCol(), c.id), { mileage });
     }
-    document.getElementById("car-expense-amount").value = "";
-    document.getElementById("car-expense-date").value = "";
-    document.getElementById("car-expense-note").value = "";
-    document.getElementById("car-expense-liters").value = "";
-    document.getElementById("car-expense-mileage").value = "";
+    clearCarExpenseForm();
     toggleCarExpenseForm(false);
+    renderCars();
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
 }
 
@@ -455,6 +612,9 @@ export function openCars() {
   document.body.classList.add("sheet-open");
   state.editingCarId = null;
   state.carAdding = false;
+  carExpenseFilter = "all";
+  editingExpenseId = null;
+  clearCarExpenseForm();
   toggleCarExpenseForm(false);
   if (!state.selectedCarId && state.carDocs.length) state.selectedCarId = state.carDocs[0].id;
   renderCars();
@@ -469,6 +629,8 @@ export function closeCars() {
   document.body.classList.remove("sheet-open");
   state.editingCarId = null;
   state.carAdding = false;
+  carExpenseFilter = "all";
+  editingExpenseId = null;
 }
 
 export function subscribeCars() {
@@ -507,6 +669,12 @@ document.getElementById("car-expense-add").onclick = addCarExpense;
 
 document.getElementById("car-expense-cancel").onclick = () => toggleCarExpenseForm(false);
 
-document.getElementById("car-expense-show").onclick = () => toggleCarExpenseForm(true);
+document.getElementById("car-expense-show").onclick = () => {
+  editingExpenseId = null;
+  clearCarExpenseForm();
+  toggleCarExpenseForm(true);
+};
+
+document.getElementById("car-empty-add").onclick = startAddCar;
 
 document.getElementById("car-expense-type").addEventListener("change", toggleFuelFields);
