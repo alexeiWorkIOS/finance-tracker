@@ -1163,6 +1163,25 @@
     .admin-balance-none { font-size: calc(12.5px * var(--fs, 1)); font-weight: 600; color: var(--muted); }
     .admin-balance-parts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: calc(11.5px * var(--fs, 1)); color: var(--muted); }
     .admin-balance-parts b { color: var(--text); font-weight: 700; }
+    .admin-ops-btn { flex-shrink: 0; width: 30px; height: 30px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--soft); color: var(--muted); cursor: pointer; transition: border-color .2s, color .2s, background .2s; -webkit-tap-highlight-color: transparent; }
+    .admin-ops-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .admin-ops-btn.open { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+    .admin-ops-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .admin-ops { display: grid; gap: 6px; margin: 0 0 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--soft); border: 1px solid var(--line); }
+    .admin-ops-head { font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .admin-ops-list { display: grid; gap: 6px; }
+    .admin-op { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .admin-op-sign { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: calc(13px * var(--fs, 1)); font-weight: 800; line-height: 1; }
+    .admin-op.inc .admin-op-sign { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+    .admin-op.exp .admin-op-sign { background: rgba(220, 38, 38, 0.14); color: var(--red); }
+    .admin-op-main { flex: 1; min-width: 0; }
+    .admin-op-cat { font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-op-meta { margin-top: 1px; font-size: calc(10.5px * var(--fs, 1)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-op-note { color: var(--text); opacity: .8; }
+    .admin-op-amount { flex-shrink: 0; font-size: calc(12px * var(--fs, 1)); font-weight: 800; white-space: nowrap; }
+    .admin-op.inc .admin-op-amount { color: var(--green); }
+    .admin-op.exp .admin-op-amount { color: var(--red); }
+    .admin-ops-empty { font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
     .admin-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; color: #fff; background: linear-gradient(135deg, #047857, #10b981); }
     .admin-user-main { flex: 1; min-width: 0; }
     .admin-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: calc(13.5px * var(--fs, 1)); font-weight: 700; }

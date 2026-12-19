@@ -1,7 +1,7 @@
 /**
  * MyCashᵖʳᵒ: ui/home.
  */
-import { publishBalance } from "../services/profile.js";
+import { publishBalance, publishRecentOps } from "../services/profile.js";
 import { state } from "../state/store.js";
 import { renderAnalytics } from "./analytics.js";
 import { renderProfileStats } from "./profileStats.js";
@@ -94,6 +94,7 @@ export function render() {
   if (document.getElementById("calendar-view").style.display !== "none") renderHeatmap();
   refreshEventsCalendar();
   publishBalance();
+  publishRecentOps();
 }
 
 export function renderHeatmap() {

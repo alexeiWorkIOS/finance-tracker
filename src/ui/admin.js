@@ -137,6 +137,7 @@ export function renderAdmin() {
       ? new Date(u.createdAt).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" })
       : "—";
     const isOpen = state.adminOpenUser === u.id;
+    const isOpsOpen = state.adminOpsUser === u.id;
     const peers = adminPeerAccounts(u);
     const isSynced = peers.length > 0;
     const peerNames = peers.map(p => p.name || "Без имени");
@@ -169,6 +170,7 @@ export function renderAdmin() {
         ? "<div class='admin-sync-with' title='" + esc(peerTitle) + "'>Синхронизация с <b>" +
           esc(peerLabel) + "</b></div>"
         : "") + activityHtml + "</div>" +
+      "<button class='admin-ops-btn" + (isOpsOpen ? " open" : "") + "' type='button' aria-label='Последние операции' title='Последние операции' aria-expanded='" + (isOpsOpen ? "true" : "false") + "'>" + svgIcon("clock", 16) + "</button>" +
       "<div class='admin-time'><div class='admin-time-val'>" + formatDuration(u.totalTime) + "</div>" +
       "<div class='admin-time-sub'>в приложении</div></div>" +
       "<span class='admin-caret'>" + svgIcon("chevron-right", 14) + "</span>";
@@ -196,6 +198,10 @@ export function renderAdmin() {
       item.appendChild(box);
     }
 
+    if (isOpsOpen) {
+      item.appendChild(adminOpsBox(u));
+    }
+
     const toggle = () => {
       state.adminOpenUser = state.adminOpenUser === u.id ? null : u.id;
       renderAdmin();
@@ -207,9 +213,51 @@ export function renderAdmin() {
         toggle();
       }
     });
+    const opsBtn = row.querySelector(".admin-ops-btn");
+    if (opsBtn) {
+      opsBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        state.adminOpsUser = state.adminOpsUser === u.id ? null : u.id;
+        renderAdmin();
+      });
+      opsBtn.addEventListener("keydown", e => e.stopPropagation());
+    }
 
     list.appendChild(item);
   });
+}
+
+const ADMIN_ACCOUNTS = { card: "Карта", cash: "Наличные", savings: "Копилка" };
+
+function adminOpsBox(u) {
+  const box = document.createElement("div");
+  box.className = "admin-ops";
+  const ops = Array.isArray(u.recentOps) ? u.recentOps.slice(0, 5) : [];
+  let html = "<div class='admin-ops-head'>Последние операции</div>";
+  if (!ops.length) {
+    html += "<div class='admin-ops-empty'>Операций пока нет.</div>";
+  } else {
+    html += "<div class='admin-ops-list'>" + ops.map(op => {
+      const inc = op && op.type === "income";
+      const amount = Number(op && op.amount) || 0;
+      const cur = (op && op.currency) || u.currency || state.currency;
+      const amountText = amount.toFixed(2) + " " + cur;
+      const cat = esc((op && op.category) || "Другое");
+      const note = op && op.note ? " · <span class='admin-op-note'>" + esc(op.note) + "</span>" : "";
+      const created = Number(op && op.createdAt) || 0;
+      const when = created
+        ? new Date(created).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+        : "—";
+      const acc = ADMIN_ACCOUNTS[op && op.account] || ADMIN_ACCOUNTS.card;
+      return "<div class='admin-op " + (inc ? "inc" : "exp") + "'>" +
+        "<span class='admin-op-sign' aria-hidden='true'>" + (inc ? "+" : "−") + "</span>" +
+        "<div class='admin-op-main'><div class='admin-op-cat'>" + cat + "</div>" +
+        "<div class='admin-op-meta'>" + esc(when) + " · " + acc + note + "</div></div>" +
+        "<div class='admin-op-amount'>" + (inc ? "+" : "−") + esc(amountText) + "</div></div>";
+    }).join("") + "</div>";
+  }
+  box.innerHTML = html;
+  return box;
 }
 
 export function adminBalanceInfo(u) {
@@ -313,6 +361,7 @@ export function closeAdmin() {
   ov.style.display = "none";
   document.body.classList.remove("sheet-open");
   state.adminOpenUser = null;
+  state.adminOpsUser = null;
   if (state.unsubAdmin) { state.unsubAdmin(); state.unsubAdmin = null; }
   if (state.unsubAdminSpaces) { state.unsubAdminSpaces(); state.unsubAdminSpaces = null; }
   state.adminSpaces = {};

@@ -65,6 +65,31 @@ export function publishBalance(force) {
   });
 }
 
+export function publishRecentOps() {
+  const ref = currentProfileRef();
+  if (!ref) return;
+  const ops = (state.allDocs || [])
+    .slice()
+    .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
+    .slice(0, 5)
+    .map(d => ({
+      type: d.type === "income" ? "income" : "expense",
+      amount: Number(d.amount) || 0,
+      category: String(d.category || "Другое").slice(0, 60),
+      account: d.account || "card",
+      note: String(d.note || "").slice(0, 120),
+      createdAt: Number(d.createdAt) || 0,
+      currency: d.currency || state.currency
+    }));
+  const key = JSON.stringify(ops);
+  if (key === state.lastPublishedOps) return;
+  state.lastPublishedOps = key;
+  updateDoc(ref, { recentOps: ops, recentOpsAt: Date.now() }).catch(e => {
+    console.error("publish recent ops", e);
+    state.lastPublishedOps = "";
+  });
+}
+
 export function sendSessionTime(ms) {
   const ref = currentProfileRef();
   if (!ref || ms < 1000) return;
