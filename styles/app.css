@@ -1183,6 +1183,8 @@
     .admin-op.exp .admin-op-amount { color: var(--red); }
     .admin-ops-empty { font-size: calc(12px * var(--fs, 1)); color: var(--muted); }
     .admin-avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; color: #fff; background: linear-gradient(135deg, #047857, #10b981); }
+    .admin-avatar.has-img { padding: 0; overflow: hidden; background: none; box-shadow: 0 0 0 1px var(--line); }
+    .admin-avatar.has-img svg { display: block; width: 100%; height: 100%; }
     .admin-user-main { flex: 1; min-width: 0; }
     .admin-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: calc(13.5px * var(--fs, 1)); font-weight: 700; }
     .admin-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

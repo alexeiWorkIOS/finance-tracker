@@ -8,6 +8,7 @@ import { state } from "../state/store.js";
 import { updateSuggestionBadges } from "./suggestions.js";
 import { esc, fmtCompact } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
+import { avatarSvg, isAvatarValue } from "./avatar.js";
 
 export function isAdminUser() {
   return !!state.currentUser && makeUserId(state.currentUser.uid) === ADMIN_PUBLIC_ID;
@@ -161,7 +162,10 @@ export function renderAdmin() {
     row.setAttribute("role", "button");
     row.setAttribute("aria-expanded", isOpen ? "true" : "false");
     row.setAttribute("aria-label", name + (isSynced ? " — синхронизация с " + peerLabel : "") + " — показать баланс");
-    row.innerHTML = "<div class='admin-avatar'>" + esc(initials) + "</div>" +
+    const avatarHtml = isAvatarValue(u.avatar)
+      ? "<div class='admin-avatar has-img'>" + avatarSvg(u.avatar, 36) + "</div>"
+      : "<div class='admin-avatar'>" + esc(initials) + "</div>";
+    row.innerHTML = avatarHtml +
       "<div class='admin-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
       "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i></div>" +
       "<div class='admin-id'>" + esc(u.publicId || "—") + "</div>" +
