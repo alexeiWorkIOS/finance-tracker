@@ -13,7 +13,7 @@ const ACC_LABEL = { card: "Карта", cash: "Наличка", savings: "Коп
 const CAR_FIELDS = [["osago", "ОСАГО"], ["tech", "Техосмотр"], ["tires", "Шины"]];
 const MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
 const COLOR = { recurring: "#8b5cf6", car: "#f97316", debt: "#ef4444", pet: "#10b981", custom: "#3b82f6", profile: "#ec4899" };
-const KIND_ORDER = { holiday: -1, recurring: 0, car: 1, debt: 2, pet: 3, profile: 4, custom: 5 };
+const KIND_ORDER = { holiday: -1, recurring: 0, car: 1, debt: 2, utility: 3, pet: 4, profile: 5, custom: 6 };
 const CAT_STYLE = {
   holiday: { color: "#f59e0b", icon: "sparkles" },
   recurring: { color: COLOR.recurring, icon: "calendar-clock" },
@@ -359,8 +359,10 @@ function openEvent(ev) {
   const link = ev.link || {};
   if (link.type === "custom") { openEventForm(ev.id); return; }
   if (link.type === "recurring") {
-    const view = document.getElementById("events-view");
-    if (view) view.style.display = "none";
+    ["events-view", "payments-view"].forEach(id => {
+      const view = document.getElementById(id);
+      if (view) view.style.display = "none";
+    });
     document.getElementById("app-view").style.display = "block";
     const card = document.getElementById("rec-card");
     if (card && card.style.display !== "none") {
@@ -384,9 +386,15 @@ function openEvent(ev) {
     import("./debts.js").then(m => m.openDebts()).catch(() => {});
     return;
   }
+  if (link.type === "property") {
+    import("./property.js").then(m => m.openProperty()).catch(() => {});
+    return;
+  }
   if (link.type === "profile") {
-    const view = document.getElementById("events-view");
-    if (view) view.style.display = "none";
+    ["events-view", "payments-view"].forEach(id => {
+      const view = document.getElementById(id);
+      if (view) view.style.display = "none";
+    });
     document.getElementById("profile-view").style.display = "block";
     import("../services/data.js").then(m => m.fillProfileFields()).catch(() => {});
     window.scrollTo(0, 0);
@@ -770,8 +778,11 @@ export function renderEventsStrip() {
 
 export function refreshEventsCalendar() {
   renderEventsStrip();
+  renderPaymentsStrip();
   const view = document.getElementById("events-view");
   if (view && view.style.display !== "none") renderEventsCalendar();
+  const payView = document.getElementById("payments-view");
+  if (payView && payView.style.display !== "none") renderPaymentsCalendar();
 }
 
 async function loadBirthday() {
@@ -790,7 +801,7 @@ export function openEventsCalendar() {
   viewYear = t.y;
   viewMonth = t.m;
   selectedDay = t.d;
-  ["app-view", "profile-view", "ops-view", "calendar-view", "analytics-view", "updates-view", "premium-view"].forEach(id => {
+  ["app-view", "profile-view", "ops-view", "calendar-view", "analytics-view", "updates-view", "premium-view", "payments-view"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
@@ -821,6 +832,201 @@ function goToday() {
   viewMonth = t.m;
   selectedDay = t.d;
   renderEventsCalendar();
+}
+
+/* ===== Календарь важных платежей ===== */
+
+const PAY_UTILITY_COLOR = "#0ea5e9";
+let payYear = start.getFullYear();
+let payMonth = start.getMonth();
+let payDay = start.getDate();
+
+function payWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "платёж";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "платежа";
+  return "платежей";
+}
+
+/** Важные платежи за месяц: регулярные расходы, сроки машины, мои долги и коммуналка. */
+function paymentsForMonth(y, m) {
+  const raw = eventsForMonth(y, m);
+  const map = {};
+  Object.keys(raw).forEach(day => {
+    const list = raw[day].filter(ev => {
+      if (ev.kind === "recurring") return !ev.income;
+      if (ev.kind === "car") return true;
+      if (ev.kind === "debt") return String(ev.sub || "").indexOf("Я должен") === 0;
+      return false;
+    });
+    if (list.length) map[day] = list.slice();
+  });
+
+  const dim = new Date(y, m + 1, 0).getDate();
+  const monthKey = y + "-" + pad2(m + 1);
+  const rawDue = Number(state.notifPrefs && state.notifPrefs.paymentDay) || 25;
+  const dueDay = Math.min(Math.max(1, Math.round(rawDue)), dim);
+  (state.propertyDocs || []).forEach(p => {
+    const unpaid = (state.propertyBillDocs || []).filter(b => b.propertyId === p.id && b.month === monthKey && !b.paid);
+    if (!unpaid.length) return;
+    const amount = unpaid.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+    const days = daysDiff(y, m, dueDay);
+    const ev = {
+      kind: "utility", cat: "utility", id: p.id, icon: "house", color: PAY_UTILITY_COLOR,
+      title: "Коммуналка: " + (p.name || "Недвижимость"),
+      sub: "Оплатить до " + dueDay + " числа · не оплачено: " + unpaid.length,
+      amount, sumText: fmt(amount, state.currency), income: false,
+      overdue: days < 0,
+      link: { type: "property" }
+    };
+    ev.y = y; ev.m = m; ev.d = dueDay;
+    ev.doneKey = "utility:" + p.id + ":" + dateKey(y, m, dueDay);
+    ev.done = isDone(ev.doneKey);
+    if (!ev.done && ev.overdue) ev.c = "#ef4444";
+    (map[dueDay] = map[dueDay] || []).push(ev);
+  });
+
+  Object.keys(map).forEach(day => {
+    map[day].sort((a, b) => (a.done - b.done) || (KIND_ORDER[a.kind] - KIND_ORDER[b.kind]));
+  });
+  return map;
+}
+
+function renderPaymentsCalendar() {
+  const grid = document.getElementById("pay-grid");
+  const monthEl = document.getElementById("pay-month");
+  if (!grid || !monthEl) return;
+  const map = paymentsForMonth(payYear, payMonth);
+  const dim = new Date(payYear, payMonth + 1, 0).getDate();
+  monthEl.textContent = MONTHS[payMonth] + " " + payYear;
+  const today = todayParts();
+  if (payDay < 1 || payDay > dim) payDay = 1;
+
+  grid.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  const firstDow = (new Date(payYear, payMonth, 1).getDay() + 6) % 7;
+  for (let i = 0; i < firstDow; i++) {
+    const blank = document.createElement("span");
+    blank.className = "ev-blank";
+    frag.appendChild(blank);
+  }
+  for (let d = 1; d <= dim; d++) {
+    const events = map[d] || [];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ev-cell";
+    if (d === payDay) btn.classList.add("sel");
+    if (payYear === today.y && payMonth === today.m && d === today.d) btn.classList.add("today");
+    if (events.length) btn.classList.add("has-ev");
+    if (events.some(ev => ev.overdue && !ev.done)) btn.classList.add("has-overdue");
+    btn.setAttribute("aria-label", d + " " + MONTHS[payMonth].toLowerCase() + ", платежей: " + events.length);
+    let dots = "";
+    events.slice(0, 3).forEach(ev => {
+      const c = ev.overdue && !ev.done ? "#ef4444" : ev.color;
+      dots += "<i style='background:" + c + "'></i>";
+    });
+    btn.innerHTML = "<span class='ev-num'>" + d + "</span><span class='ev-dots'>" + dots + "</span>";
+    btn.onclick = () => { payDay = d; renderPaymentsCalendar(); };
+    frag.appendChild(btn);
+  }
+  grid.appendChild(frag);
+
+  const sumEl = document.getElementById("pay-month-sum");
+  if (sumEl) {
+    let count = 0, total = 0, noSum = 0;
+    Object.keys(map).forEach(day => map[day].forEach(ev => {
+      count++;
+      if (Number(ev.amount) > 0) total += Number(ev.amount);
+      else noSum++;
+    }));
+    if (!count) {
+      sumEl.textContent = "Платежей в этом месяце нет.";
+    } else {
+      let text = "В этом месяце " + count + " " + payWord(count);
+      if (total > 0) text += " на сумму " + fmt(total, state.currency);
+      if (noSum > 0) text += total > 0 ? " · без суммы: " + noSum : " · сумма не указана";
+      sumEl.textContent = text;
+    }
+  }
+
+  const titleEl = document.getElementById("pay-day-title");
+  const listEl = document.getElementById("pay-day-list");
+  const isToday = payYear === today.y && payMonth === today.m && payDay === today.d;
+  if (titleEl) titleEl.textContent = isToday ? "Сегодня, " + dayTitle(payYear, payMonth, payDay).toLowerCase() : dayTitle(payYear, payMonth, payDay);
+  if (listEl) {
+    listEl.innerHTML = "";
+    const events = map[payDay] || [];
+    if (!events.length) listEl.innerHTML = "<div class='ev-empty'>В этот день платежей нет.</div>";
+    else events.forEach(ev => listEl.appendChild(buildRow(ev)));
+  }
+}
+
+function renderPaymentsStrip() {
+  const sub = document.getElementById("pay-strip-sub");
+  if (!sub) return;
+  const countEl = document.getElementById("pay-strip-count");
+  const t = todayParts();
+  const map = paymentsForMonth(t.y, t.m);
+  let count = 0, total = 0;
+  Object.keys(map).forEach(day => map[day].forEach(ev => {
+    if (ev.done) return;
+    count++;
+    if (Number(ev.amount) > 0) total += Number(ev.amount);
+  }));
+  if (countEl) {
+    countEl.textContent = String(count);
+    countEl.style.display = count ? "inline-flex" : "none";
+  }
+  if (!count) {
+    sub.textContent = "Платежей в этом месяце нет";
+    return;
+  }
+  sub.innerHTML = "";
+  const b = document.createElement("b");
+  b.textContent = "К оплате: " + count + " " + payWord(count);
+  sub.appendChild(b);
+  if (total > 0) sub.appendChild(document.createTextNode(" · " + fmt(total, state.currency)));
+}
+
+export function openPaymentsCalendar() {
+  if (!state.currentUser) return;
+  ensureEventsSub();
+  const t = todayParts();
+  payYear = t.y;
+  payMonth = t.m;
+  payDay = t.d;
+  ["app-view", "profile-view", "ops-view", "calendar-view", "analytics-view", "updates-view", "premium-view", "events-view"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+  const view = document.getElementById("payments-view");
+  if (view) view.style.display = "block";
+  renderPaymentsCalendar();
+  window.scrollTo(0, 0);
+}
+
+function shiftPayMonth(delta) {
+  const d = new Date(payYear, payMonth + delta, 1);
+  payYear = d.getFullYear();
+  payMonth = d.getMonth();
+  payDay = 1;
+  renderPaymentsCalendar();
+}
+
+function shiftPayDay(delta) {
+  const d = new Date(payYear, payMonth, payDay + delta);
+  payYear = d.getFullYear();
+  payMonth = d.getMonth();
+  payDay = d.getDate();
+  renderPaymentsCalendar();
+}
+
+function goPayToday() {
+  const t = todayParts();
+  payYear = t.y;
+  payMonth = t.m;
+  payDay = t.d;
+  renderPaymentsCalendar();
 }
 
 /* ===== Форма своего события ===== */
@@ -969,4 +1175,30 @@ if (cancelBtn) cancelBtn.onclick = closeEventForm;
 const delBtn = document.getElementById("ev-f-del");
 if (delBtn) delBtn.onclick = deleteCustomEvent;
 
+const payStripBtn = document.getElementById("open-payments");
+if (payStripBtn) payStripBtn.onclick = openPaymentsCalendar;
+
+const payBackBtn = document.getElementById("payments-back");
+if (payBackBtn) payBackBtn.onclick = () => {
+  document.getElementById("payments-view").style.display = "none";
+  document.getElementById("app-view").style.display = "block";
+  window.scrollTo(0, 0);
+};
+
+const payPrevBtn = document.getElementById("pay-prev");
+if (payPrevBtn) payPrevBtn.onclick = () => shiftPayMonth(-1);
+
+const payNextBtn = document.getElementById("pay-next");
+if (payNextBtn) payNextBtn.onclick = () => shiftPayMonth(1);
+
+const payTodayBtn = document.getElementById("pay-today");
+if (payTodayBtn) payTodayBtn.onclick = goPayToday;
+
+const payDayPrev = document.getElementById("pay-day-prev");
+if (payDayPrev) payDayPrev.onclick = () => shiftPayDay(-1);
+
+const payDayNext = document.getElementById("pay-day-next");
+if (payDayNext) payDayNext.onclick = () => shiftPayDay(1);
+
 renderEventsStrip();
+renderPaymentsStrip();

@@ -139,7 +139,7 @@ export function syncAnaUI() {
 export function openAnalytics() {
   state.anaAccount = state.currentTab === "all" ? "all" : state.currentTab;
   syncAnaUI();
-  ["app-view", "profile-view", "ops-view", "calendar-view", "updates-view", "events-view"].forEach(id => {
+  ["app-view", "profile-view", "ops-view", "calendar-view", "updates-view", "events-view", "payments-view"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
