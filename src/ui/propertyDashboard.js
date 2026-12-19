@@ -3,10 +3,10 @@
  */
 import { state } from "../state/store.js";
 import { tintHex } from "./pets.js";
-import { closePropertyBillForm, copyTextToClipboard, openMeterReading, openPhoto, openPropertyBillForm, removeProperty, removePropertyBill, removePropertyRequisite, startAddMeter, startAddProperty, startAddRequisite, startEditMeter, startEditProperty, startEditRequisite, togglePropertyBillPaid } from "./propertyForms.js";
+import { carryFixedBillsFromPrev, closePropertyBillForm, copyTextToClipboard, markAllPropertyBillsPaid, openMeterReading, openPhoto, openPropertyBillForm, removeProperty, removePropertyBill, removePropertyRequisite, startAddMeter, startAddProperty, startAddRequisite, startEditMeter, startEditProperty, startEditRequisite, togglePropertyBillPaid } from "./propertyForms.js";
 import { esc, fmtShort } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
-import { PROPERTY_ANOMALY_THRESHOLD, PROPERTY_KINDS, propBillKind, propBillWord, propCategory, propEcoStatus, propMeter, propMeterBaseline, propMeterBill, propMeterMonthBill, propMeterName, propMeterSeries, propMeterUnit, propMeters, propMoney, propMonthKey, propMonthLabel, propMonthShort, propMonthShortYear, propMonthStats, propNum, propProperty, propPropertyWord, propRequisite, propRequisites, propShiftMonth, propShortDate, propTariffText } from "../utils/propertyData.js";
+import { PROPERTY_ANOMALY_THRESHOLD, PROPERTY_KINDS, propBillKind, propBillWord, propCarryFixedBills, propCategory, propEcoStatus, propMeter, propMeterBaseline, propMeterBill, propMeterMonthBill, propMeterName, propMeterSeries, propMeterUnit, propMeters, propMoney, propMonthKey, propMonthLabel, propMonthShort, propMonthShortYear, propMonthStats, propNum, propProperty, propPropertyWord, propRequisite, propRequisites, propShiftMonth, propShortDate, propTariffText } from "../utils/propertyData.js";
 
 export function renderPropertyStrip() {
   const sub = document.getElementById("property-strip-sub");
@@ -50,12 +50,12 @@ export function renderPropertySwitcher() {
     return;
   }
   el.style.display = "flex";
-  const nowKey = propMonthKey(new Date());
+  const viewKey = state.propertyMonth || propMonthKey(new Date());
   el.innerHTML = state.propertyDocs.map(p => {
-    const stats = propMonthStats(p.id, nowKey);
-    const dot = stats.anomalies.length ? " warn" : stats.count ? "" : " empty";
+    const stats = propMonthStats(p.id, viewKey);
+    const dot = stats.anomalies.length ? " warn" : stats.count ? "" : " none";
     const frac = stats.count ? '<span class="prop-chip-frac">' + stats.paidCount + "/" + stats.count + '</span>' : "";
-    const title = (p.name || "Объект") + " · " + propMonthLabel(nowKey) + (stats.count ? ": оплачено " + stats.paidCount + " из " + stats.count : ": счетов нет");
+    const title = (p.name || "Объект") + " · " + propMonthLabel(viewKey) + (stats.count ? ": оплачено " + stats.paidCount + " из " + stats.count : ": счетов нет");
     return '<button class="prop-chip' + (p.id === state.selectedPropertyId ? " sel" : "") + '" type="button" data-prop-id="' + p.id + '" title="' + esc(title) + '">' +
       svgIcon(PROPERTY_KINDS[p.kind] ? PROPERTY_KINDS[p.kind].icon : "house", 14) +
       '<span>' + esc(p.name || "Объект") + '</span>' + frac +
@@ -103,10 +103,11 @@ export function propBillRow(bill, anomaly, opts) {
   const photo = bill.photo
     ? '<button class="prop-act photo" type="button" data-bill-photo title="Фото счётчика" aria-label="Фото счётчика"><img src="' + esc(bill.photo) + '" alt=""></button>'
     : "";
+  const label = String(bill.name || "").trim() || cat.label;
   return '<div class="prop-bill' + (bill.paid ? " paid" : "") + (anomaly ? " warn" : "") + '" data-bill-id="' + bill.id + '">' +
     '<span class="prop-bill-ico" style="background:' + tintHex(cat.color, 0.15) + ';color:' + cat.color + '">' + svgIcon(cat.icon, 15) + '</span>' +
     '<div class="prop-bill-main">' +
-      '<div class="prop-bill-top"><span class="prop-bill-name">' + esc(cat.label) + '</span>' +
+      '<div class="prop-bill-top"><span class="prop-bill-name">' + esc(label) + '</span>' +
         '<span class="prop-bill-amount">' + propMoney(Number(bill.amount) || 0) + '</span></div>' +
       '<div class="prop-bill-meta">' + status + reading + usage + '</div>' +
       (anomaly
@@ -172,7 +173,7 @@ export function propMeterCard(meter, month, anomalyMap) {
   const paid = !!(bill && bill.paid);
   const estimated = !!(bill && bill.estimated);
   const cls = ["meter-card"];
-  if (!bill) cls.push("empty");
+  if (!bill) cls.push("no-bill");
   else if (paid) cls.push("paid");
   if (anomaly) cls.push("warn");
 
@@ -182,7 +183,9 @@ export function propMeterCard(meter, month, anomalyMap) {
 
   const metaParts = [propTariffText(meter)];
   if (bill) metaParts.push(estimated ? "расчёт" : "из жировки");
-  if (paid) metaParts.push("оплачен");
+  const metaHtml = esc(metaParts.join(" · ")) + (bill
+    ? ' · <span class="meter-pay-state ' + (paid ? "paid" : "due") + '">' + (paid ? "оплачен" : "не оплачен") + '</span>'
+    : "");
 
   const readingLabel = bill
     ? propNum(baseline.reading) + " → " + propNum(bill.reading)
@@ -217,7 +220,7 @@ export function propMeterCard(meter, month, anomalyMap) {
       '<span class="meter-ico" style="background:' + tintHex(cat.color, 0.15) + ';color:' + cat.color + '">' + svgIcon(cat.icon, 16) + '</span>' +
       '<span class="meter-info">' +
         '<span class="meter-top"><span class="meter-name">' + esc(propMeterName(meter)) + '</span>' + amountHtml + '</span>' +
-        '<span class="meter-meta">' + esc(metaParts.join(" · ")) + '</span>' +
+        '<span class="meter-meta">' + metaHtml + '</span>' +
         '<span class="meter-reading-line"><span class="meter-reading">' + readingLabel + ' <small>' + esc(unit) + '</small></span>' + usagePill + ecoBadge + '</span>' +
         warn + cta +
       '</span>' +
@@ -242,20 +245,24 @@ export function propChartInsight(series) {
   if (withUsage.length < 2) return "";
   const first = withUsage[0], last = withUsage[withUsage.length - 1];
   const du = last.usage / first.usage - 1;
-  const parts = ["<b>Расход " + (du >= 0 ? "+" : "−") + Math.abs(Math.round(du * 100)) + "%</b>"];
+  const duPct = Math.round(du * 100);
+  const usagePart = "Расход <b>" + (duPct === 0 ? "без изменений" : (duPct > 0 ? "+" : "−") + Math.abs(duPct) + "%") + "</b>";
   if (state.amountsHidden) {
-    return parts.join("") + " за период." + (du < 0 ? " Хорошая динамика." : "");
+    const tail = duPct < 0 ? " Хорошая динамика." : duPct > 0 ? " Стоит проверить показания." : "";
+    return usagePart + " за период." + tail;
   }
   const withAmount = series.filter(s => s.amount != null && s.amount > 0);
-  if (withAmount.length < 2) return parts.join("") + " за период.";
+  if (withAmount.length < 2) return usagePart + " за период.";
   const firstA = withAmount[0], lastA = withAmount[withAmount.length - 1];
   const da = lastA.amount / firstA.amount - 1;
-  parts.push("<b>сумма " + (da >= 0 ? "+" : "−") + Math.abs(Math.round(da * 100)) + "%</b>");
+  const daPct = Math.round(da * 100);
+  const amountPart = "сумма <b>" + (daPct === 0 ? "без изменений" : (daPct > 0 ? "+" : "−") + Math.abs(daPct) + "%") + "</b>";
   let tail;
-  if (da - du >= 0.05) tail = " за период — вероятно, тариф вырос.";
+  if (duPct === 0 && daPct === 0) tail = " за период — всё стабильно.";
+  else if (da - du >= 0.05) tail = " за период — вероятно, вырос тариф.";
   else if (du - da >= 0.05) tail = " за период — вероятно, тариф снизился.";
   else tail = " за период — расход и сумма меняются синхронно.";
-  return parts.join(" · ") + tail;
+  return usagePart + " · " + amountPart + tail;
 }
 
 export function propResourceChartHtml(meter, month, meters) {
@@ -264,7 +271,7 @@ export function propResourceChartHtml(meter, month, meters) {
   const unit = propMeterUnit(meter);
   const series = propMeterSeries(meter, month, 6);
   const usagePoints = series.filter(s => s.usage != null);
-  const amountPoints = series.filter(s => s.amount != null);
+  const amountPoints = state.amountsHidden ? [] : series.filter(s => s.amount != null);
   const hasData = usagePoints.length > 0 || amountPoints.length > 0;
   const tabs = meters.length > 1
     ? '<div class="prop-chart-tabs">' + meters.map(m =>
@@ -275,37 +282,56 @@ export function propResourceChartHtml(meter, month, meters) {
   if (!hasData) {
     body = '<div class="prop-yoy-empty">Пока нет данных для графика. Внесите показания за 2–3 месяца.</div>';
   } else {
-    const W = 320, H = 152, padX = 10, topY = 18, baseY = 126;
-    const xAt = i => padX + i * ((W - padX * 2) / Math.max(1, series.length - 1));
-    const maxU = Math.max(1, ...usagePoints.map(s => s.usage));
-    const maxA = Math.max(1, ...amountPoints.map(s => s.amount));
-    const yU = v => baseY - (v / maxU) * (baseY - topY);
-    const yA = v => baseY - (v / maxA) * (baseY - topY);
-    const uPts = [];
+    const W = 320, H = 152, padX = 12, topY = 24, baseY = 118;
+    const plotH = baseY - topY;
+    const step = (W - padX * 2) / series.length;
+    const xAt = i => padX + step * (i + 0.5);
+    const barW = Math.min(20, Math.max(8, step * 0.44));
+    const maxU = Math.max(1, ...usagePoints.map(s => Number(s.usage) || 0));
+    const maxA = Math.max(1, ...amountPoints.map(s => Number(s.amount) || 0));
+    const yA = v => baseY - (v / maxA) * plotH;
+    const midY = baseY - plotH / 2;
+    let bars = "";
     const aPts = [];
     series.forEach((s, i) => {
-      if (s.usage != null) uPts.push({ x: xAt(i), y: yU(s.usage), s });
-      if (!state.amountsHidden && s.amount != null) aPts.push({ x: xAt(i), y: yA(s.amount), s });
+      const x = xAt(i);
+      if (s.usage != null) {
+        const u = Math.max(0, Number(s.usage) || 0);
+        const h = u > 0 ? Math.max(3, (u / maxU) * plotH) : 0;
+        if (h > 0) {
+          const tip = propMonthShortYear(s.month) + ": " + propNum(u) + " " + unit +
+            (state.amountsHidden || s.amount == null ? "" : " · " + propMoney(Number(s.amount) || 0));
+          bars += '<rect class="chart-bar-res" x="' + (x - barW / 2).toFixed(1) + '" y="' + (baseY - h).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="url(#propChartBarGrad)"><title>' + esc(tip) + '</title></rect>';
+        }
+      }
+      if (!state.amountsHidden && s.amount != null) {
+        aPts.push({ x, y: yA(Math.max(0, Number(s.amount) || 0)), s });
+      }
     });
-    let lines = "";
-    if (uPts.length > 1) lines += '<polyline class="chart-line-res" points="' + uPts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ") + '" />';
-    if (aPts.length > 1) lines += '<polyline class="chart-line-money" points="' + aPts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ") + '" />';
-    const dots = uPts.map(p => '<circle class="chart-dot-res" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.7"><title>' + esc(propMonthShortYear(p.s.month) + ": " + propNum(p.s.usage) + " " + unit) + '</title></circle>').join("") +
-      aPts.map(p => '<circle class="chart-dot-money" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.7"><title>' + esc(propMonthShortYear(p.s.month) + ": " + propMoney(p.s.amount)) + '</title></circle>').join("");
+    let money = "";
+    if (aPts.length > 1) money += '<polyline class="chart-line-money" points="' + aPts.map(p => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ") + '" />';
+    aPts.forEach(p => {
+      money += '<circle class="chart-dot-money" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.8"><title>' + esc(propMonthShortYear(p.s.month) + ": " + propMoney(Number(p.s.amount) || 0)) + '</title></circle>';
+    });
     const labels = series.map((s, i) =>
       '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(propMonthShort(s.month)) + '</text>'
     ).join("");
     const maxLabels =
-      '<text x="' + padX + '" y="11" style="fill:' + cat.color + '">' + esc(propNum(maxU) + " " + unit) + '</text>' +
-      (state.amountsHidden ? "" : '<text x="' + (W - padX) + '" y="11" text-anchor="end" style="fill:#8b5cf6">' + esc(fmtShort(maxA)) + '</text>');
+      (usagePoints.length ? '<text x="' + padX + '" y="13" style="fill:' + cat.color + '">' + esc(propNum(maxU) + " " + unit) + '</text>' : '') +
+      (amountPoints.length ? '<text class="chart-money-label" x="' + (W - padX) + '" y="13" text-anchor="end">' + esc(fmtShort(maxA)) + '</text>' : '');
+    const defs = '<defs><linearGradient id="propChartBarGrad" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + cat.color + '" stop-opacity="0.95" />' +
+      '<stop offset="1" stop-color="' + cat.color + '" stop-opacity="0.38" /></linearGradient></defs>';
     body = '<svg class="prop-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" style="--chart-res:' + cat.color + '" role="img" aria-label="' + esc(propMeterName(meter) + ": расход и сумма за 6 месяцев") + '">' +
+      defs +
+      '<line class="chart-grid" x1="' + padX + '" y1="' + midY.toFixed(1) + '" x2="' + (W - padX) + '" y2="' + midY.toFixed(1) + '" />' +
       '<line class="chart-base" x1="' + padX + '" y1="' + baseY + '" x2="' + (W - padX) + '" y2="' + baseY + '" />' +
-      lines + dots + labels + maxLabels +
+      bars + money + labels + maxLabels +
     '</svg>';
   }
   const legend = '<div class="prop-chart-legend">' +
-    '<span style="color:' + cat.color + '"><i></i>Расход, ' + esc(unit) + '</span>' +
-    (state.amountsHidden ? '<span>Суммы скрыты</span>' : '<span style="color:#8b5cf6"><i></i>Сумма, ' + esc(state.currency) + '</span>') +
+    '<span class="res" style="color:' + cat.color + '"><i></i>Расход, ' + esc(unit) + '</span>' +
+    (state.amountsHidden ? '<span>Суммы скрыты</span>' : '<span class="money"><i></i>Сумма, ' + esc(state.currency) + '</span>') +
   '</div>';
   const insight = hasData ? propChartInsight(series) : "";
   return '<div class="prop-chart">' +
@@ -318,7 +344,7 @@ export function propResourceChartHtml(meter, month, meters) {
 export function propYoyHtml(meters, month) {
   const prevMonth = propShiftMonth(month, -12);
   const rows = [];
-  let totalNow = 0, totalPrev = 0, anyTotal = false;
+  let matchedNow = 0, matchedPrev = 0, matchedCount = 0, skipped = 0, anyTotal = false;
   meters.forEach(meter => {
     const now = propMeterMonthBill(meter, month);
     const prev = propMeterMonthBill(meter, prevMonth);
@@ -329,8 +355,14 @@ export function propYoyHtml(meters, month) {
     const prevUsage = prev && prev.usage != null && isFinite(Number(prev.usage)) ? Number(prev.usage) : null;
     const nowAmount = now ? (Number(now.amount) || 0) : null;
     const prevAmount = prev ? (Number(prev.amount) || 0) : null;
-    if (nowAmount != null) { totalNow += nowAmount; anyTotal = true; }
-    if (prevAmount != null) { totalPrev += prevAmount; anyTotal = true; }
+    if (nowAmount != null || prevAmount != null) anyTotal = true;
+    if (nowAmount != null && prevAmount != null) {
+      matchedNow += nowAmount;
+      matchedPrev += prevAmount;
+      matchedCount++;
+    } else if (nowAmount != null || prevAmount != null) {
+      skipped++;
+    }
     let delta = "";
     if (nowUsage != null && prevUsage != null && prevUsage > 0) {
       const d = Math.round((nowUsage / prevUsage - 1) * 100);
@@ -352,13 +384,16 @@ export function propYoyHtml(meters, month) {
     '</div>');
   });
   let totalRow = "";
-  if (anyTotal) {
+  if (matchedCount) {
     let deltaText = "";
-    if (totalPrev > 0) {
-      const d = Math.round((totalNow / totalPrev - 1) * 100);
+    if (matchedPrev > 0) {
+      const d = Math.round((matchedNow / matchedPrev - 1) * 100);
       deltaText = " · " + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d) + "%";
     }
-    totalRow = '<div class="prop-yoy-total"><span>Итого по счётчикам</span><span>' + propMoney(totalNow) + " vs " + propMoney(totalPrev) + deltaText + '</span></div>';
+    totalRow = '<div class="prop-yoy-total"><span>Итого по счётчикам</span><span>' + propMoney(matchedNow) + " vs " + propMoney(matchedPrev) + deltaText + '</span></div>' +
+      (skipped ? '<div class="prop-yoy-note">В итог вошли только счётчики с данными за оба месяца.</div>' : "");
+  } else if (anyTotal) {
+    totalRow = '<div class="prop-yoy-note">Для итога нужны данные за оба месяца.</div>';
   }
   return '<div class="prop-yoy">' +
     '<div class="prop-yoy-head"><span class="prop-yoy-title">Год к году</span><span class="prop-yoy-period">' + esc(propMonthShortYear(month) + " vs " + propMonthShortYear(prevMonth)) + '</span></div>' +
@@ -414,13 +449,14 @@ export function renderPropertyDashboard() {
     ? '<span class="prop-traffic warn"><i></i>Отклонения: ' + stats.anomalies.length + '</span>'
     : stats.count
       ? '<span class="prop-traffic"><i></i>В норме</span>'
-      : '<span class="prop-traffic empty"><i></i>Нет платежей</span>';
+      : '<span class="prop-traffic none"><i></i>Нет платежей</span>';
 
   const mes = propMonthLabel(state.propertyMonth).toLowerCase();
   const meters = propMeters(p.id);
   const fixedBills = stats.bills.filter(b => propBillKind(b) === "fixed");
   const meterBills = stats.bills.filter(b => propBillKind(b) === "meter");
-  const strayMeterBills = meterBills.filter(b => !propMeter(b.meterId));
+  const shownMeterBillIds = new Set(meters.map(m => propMeterBill(m, state.propertyMonth)).filter(Boolean).map(b => b.id));
+  const strayMeterBills = meterBills.filter(b => !shownMeterBillIds.has(b.id));
   const meterTotal = meterBills.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
   const fixedTotal = fixedBills.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
   const meterCards = meters.map(m => propMeterCard(m, state.propertyMonth, anomalyMap)).join("");
@@ -428,9 +464,21 @@ export function renderPropertyDashboard() {
     ? '<div class="stash-sec-head"><span>Показания без счётчика</span><span>' + strayMeterBills.length + '</span></div>' +
       '<div class="prop-bills">' + strayMeterBills.map(b => propBillRow(b, anomalyMap.get(b.id))).join("") + '</div>'
     : "";
+  const carry = propCarryFixedBills(p.id, state.propertyMonth);
+  const carryNames = carry.bills.map(b => String(b.name || "").trim() || propCategory(b.category).label);
+  const carryTitle = carryNames.length
+    ? "Перенести из прошлого месяца: " + carryNames.join(", ")
+    : "";
+  const carryBtn = carry.bills.length
+    ? '<button class="prop-carry" type="button" data-carry-fixed title="' + esc(carryTitle) + '">' +
+        svgIcon("copy", 13) + '<span>Перенести из прошлого месяца: <b>' + esc(carryNames.join(", ")) + '</b></span>' +
+      '</button>'
+    : "";
   const fixedHtml = fixedBills.length
     ? fixedBills.map(b => propBillRow(b, anomalyMap.get(b.id))).join("")
-    : '<div class="prop-bills-empty">Фиксированных платежей за ' + mes + ' пока нет. Добавьте интернет, домофон, капремонт…</div>';
+    : '<div class="prop-bills-empty">Фиксированных платежей за ' + mes + ' пока нет.' + (carry.bills.length ? "" : " Добавьте интернет, домофон, капремонт…") + '</div>';
+  const unpaidCount = stats.count - stats.paidCount;
+  const unpaidTotal = Math.max(0, stats.total - stats.paidTotal);
   const requisites = propRequisites(p.id);
   const reqHtml = requisites.length
     ? requisites.map(propRequisiteCard).join("")
@@ -477,7 +525,11 @@ export function renderPropertyDashboard() {
     '</div>' +
     '<div class="prop-month">' +
       '<button class="prop-month-btn" type="button" data-month-prev aria-label="Предыдущий месяц">' + svgIcon("chevron-left", 16) + '</button>' +
-      '<div><div class="prop-month-label">' + propMonthLabel(state.propertyMonth) + '</div><div class="prop-month-sub">' + (state.propertyMonth === currentMonth ? "текущий месяц" : "история платежей") + '</div></div>' +
+      '<div><div class="prop-month-label">' + propMonthLabel(state.propertyMonth) + '</div><div class="prop-month-sub">' +
+        (state.propertyMonth === currentMonth
+          ? "текущий месяц"
+          : 'история платежей · <button class="prop-month-now" type="button" data-month-now>к текущему</button>') +
+      '</div></div>' +
       '<button class="prop-month-btn" type="button" data-month-next aria-label="Следующий месяц"' + (canNext ? "" : " disabled") + '>' + svgIcon("chevron-right", 16) + '</button>' +
     '</div>' +
     (stats.count
@@ -485,6 +537,10 @@ export function renderPropertyDashboard() {
           '<div class="prop-progress-head"><span>Оплачено ' + stats.paidCount + ' из ' + stats.count + ' ' + propBillWord(stats.count) + '</span><b>' + stats.pct + '%</b></div>' +
           '<div class="prop-progress-bar"><div class="prop-progress-fill" style="width:' + stats.pct + '%"></div></div>' +
           '<div class="prop-progress-sub"><span>на сумму <b>' + fmtShort(stats.paidTotal) + '</b></span><span>из ' + fmtShort(stats.total) + '</span></div>' +
+          (unpaidCount
+            ? '<div class="prop-progress-foot"><span>Осталось оплатить <b>' + fmtShort(unpaidTotal) + '</b></span>' +
+                '<button class="prop-payall" type="button" data-bill-payall>' + svgIcon("check", 12) + 'Отметить все оплаченными</button></div>'
+            : "") +
         '</div>'
       : "") +
     (stats.anomalies.length
@@ -502,7 +558,7 @@ export function renderPropertyDashboard() {
       (fixedTotal ? '<span class="prop-sec-sum">' + fmtShort(fixedTotal) + '</span>' : "") +
       '</span>' +
       '<button class="prop-add-small" type="button" data-bill-add>' + svgIcon("plus", 13) + 'Платёж</button></div>' +
-    '<div class="prop-bills">' + fixedHtml + '</div>' +
+    '<div class="prop-bills">' + fixedHtml + carryBtn + '</div>' +
     '<div class="prop-sec-head"><span class="prop-sec-title-wrap">' +
       '<span class="prop-sec-title">Реквизиты и ЕРИП</span>' +
       (requisites.length ? '<span class="prop-sec-sum">' + requisites.length + '</span>' : "") +
@@ -526,6 +582,12 @@ export function renderPropertyDashboard() {
   if (prev) prev.onclick = () => { state.propertyMonth = propShiftMonth(state.propertyMonth, -1); closePropertyBillForm(); renderProperties(); };
   const next = dash.querySelector("[data-month-next]");
   if (next) next.onclick = () => { state.propertyMonth = propShiftMonth(state.propertyMonth, 1); closePropertyBillForm(); renderProperties(); };
+  const nowBtn = dash.querySelector("[data-month-now]");
+  if (nowBtn) nowBtn.onclick = () => { state.propertyMonth = propMonthKey(new Date()); closePropertyBillForm(); renderProperties(); };
+  const payAllBtn = dash.querySelector("[data-bill-payall]");
+  if (payAllBtn) payAllBtn.onclick = () => markAllPropertyBillsPaid(p.id, state.propertyMonth);
+  const carryBtnEl = dash.querySelector("[data-carry-fixed]");
+  if (carryBtnEl) carryBtnEl.onclick = () => carryFixedBillsFromPrev(p.id, state.propertyMonth);
   dash.querySelectorAll("[data-hist-month]").forEach(btn => {
     btn.onclick = () => { state.propertyMonth = btn.dataset.histMonth; closePropertyBillForm(); renderProperties(); };
   });

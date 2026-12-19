@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261219d">
+  <link rel="stylesheet" href="./styles/app.css?v=20261219f">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -1038,6 +1038,7 @@
       <div class="prop-bill-form" id="property-bill-form" style="display:none;">
         <div class="field-label" id="property-bill-form-title" style="margin-top:0;">Новый счёт</div>
         <select id="property-bill-category"></select>
+        <input type="text" id="property-bill-name" placeholder="Название (необязательно), например «Охрана»" maxlength="40" autocomplete="off">
         <div class="prop-form-grid">
           <input type="number" id="property-bill-amount" placeholder="Сумма" step="0.01" inputmode="decimal">
           <input type="number" id="property-bill-usage" placeholder="Показание" step="0.01" inputmode="decimal">
@@ -1928,7 +1929,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261219e"></script>
+  <script type="module" src="./src/main.js?v=20261219g"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

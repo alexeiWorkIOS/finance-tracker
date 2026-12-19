@@ -8,7 +8,7 @@ import { tintHex } from "./pets.js";
 import { renderProperties, renderPropertyDashboard } from "./propertyDashboard.js";
 import { HIDE_MASK, esc } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
-import { FIXED_CATS, METER_CATS, UTILITY_CATS, propBillKind, propCategory, propMeter, propMeterBaseline, propMeterBill, propMeterName, propMeterUnit, propMoney, propMonthKey, propMonthLabel, propNum, propProperty, propTariffText } from "../utils/propertyData.js";
+import { FIXED_CATS, METER_CATS, UTILITY_CATS, propBillKind, propCarryFixedBills, propCategory, propMeter, propMeterBaseline, propMeterBill, propMeterName, propMeterUnit, propMoney, propMonthKey, propMonthLabel, propNum, propProperty, propTariffText } from "../utils/propertyData.js";
 
 export async function copyTextToClipboard(text) {
   try {
@@ -142,6 +142,14 @@ export function openPropertyBillForm(bill) {
     : "Новый платёж за " + propMonthLabel(state.propertyMonth).toLowerCase();
   sel.value = bill ? bill.category : "internet";
   if (!sel.value) sel.value = cats[0].id;
+  const nameInput = document.getElementById("property-bill-name");
+  if (nameInput) {
+    const fixedScope = state.propertyBillFormScope === "fixed";
+    nameInput.style.display = fixedScope ? "" : "none";
+    const origLabel = bill ? propCategory(bill.category).label : "";
+    const billName = bill && String(bill.name || "").trim();
+    nameInput.value = billName && billName !== origLabel ? billName : "";
+  }
   document.getElementById("property-bill-amount").value = bill ? (Number(bill.amount) || "") : "";
   document.getElementById("property-bill-usage").value = bill && Number(bill.usage) > 0 ? bill.usage : "";
   document.getElementById("property-bill-paid").checked = !!(bill && bill.paid);
@@ -170,12 +178,17 @@ export async function savePropertyBill() {
   const paid = document.getElementById("property-bill-paid").checked;
   const editing = state.editingBillId ? state.propertyBillDocs.find(b => b.id === state.editingBillId) : null;
   const kind = editing ? propBillKind(editing) : state.propertyBillFormScope;
+  const nameInput = document.getElementById("property-bill-name");
+  const customName = kind === "fixed" && nameInput ? nameInput.value.trim().slice(0, 40) : "";
+  const name = kind === "fixed"
+    ? (customName || cat.label)
+    : (editing && String(editing.name || "").trim()) || cat.label;
   const data = {
     propertyId: p.id,
     month: editing ? (editing.month || state.propertyMonth) : state.propertyMonth,
     kind,
     category: catId,
-    name: cat.label,
+    name,
     amount,
     usage: usage == null ? null : usage,
     unit: cat.unit || "",
@@ -201,6 +214,42 @@ export async function togglePropertyBillPaid(bill) {
       paidAt: bill.paid ? null : Date.now()
     });
   } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+export async function markAllPropertyBillsPaid(propertyId, month) {
+  const unpaid = state.propertyBillDocs.filter(b => b.propertyId === propertyId && b.month === month && !b.paid);
+  if (!unpaid.length) return;
+  try {
+    const now = Date.now();
+    await Promise.all(unpaid.map(b => updateDoc(doc(getPropertyBillCol(), b.id), { paid: true, paidAt: now })));
+    renderPropertyDashboard();
+  } catch (e) { alert("Ошибка сохранения: " + e.message); }
+}
+
+export async function carryFixedBillsFromPrev(propertyId, month) {
+  const { bills } = propCarryFixedBills(propertyId, month);
+  if (!bills.length) return;
+  try {
+    const now = Date.now();
+    await Promise.all(bills.map((b, i) => addDoc(getPropertyBillCol(), {
+      propertyId,
+      month,
+      kind: "fixed",
+      category: b.category,
+      name: String(b.name || "").trim() || propCategory(b.category).label,
+      amount: Number(b.amount) || 0,
+      usage: null,
+      unit: b.unit || "",
+      reading: null,
+      meterId: null,
+      estimated: false,
+      photo: null,
+      paid: false,
+      paidAt: null,
+      createdAt: now + i
+    })));
+    renderPropertyDashboard();
+  } catch (e) { alert("Ошибка переноса платежей: " + e.message); }
 }
 
 export async function removePropertyBill(bill) {

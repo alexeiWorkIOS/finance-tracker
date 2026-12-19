@@ -107,9 +107,21 @@ document.getElementById("property-requisite-cancel").onclick = closePropertyRequ
 
 document.getElementById("property-name").addEventListener("keydown", e => { if (e.key === "Enter") saveProperty(); });
 
+["property-address", "property-account"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("keydown", e => { if (e.key === "Enter") saveProperty(); });
+});
+
 document.getElementById("property-bill-amount").addEventListener("keydown", e => { if (e.key === "Enter") savePropertyBill(); });
 
+document.getElementById("property-bill-name").addEventListener("keydown", e => { if (e.key === "Enter") savePropertyBill(); });
+
 document.getElementById("property-bill-usage").addEventListener("keydown", e => { if (e.key === "Enter") savePropertyBill(); });
+
+["property-requisite-provider", "property-requisite-account", "property-requisite-erip"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("keydown", e => { if (e.key === "Enter") savePropertyRequisite(); });
+});
 
 document.getElementById("property-bill-category").onchange = updatePropertyBillUnit;
 
@@ -131,6 +143,11 @@ document.getElementById("meter-overlay").onclick = (e) => {
 };
 
 document.getElementById("meter-name").addEventListener("keydown", e => { if (e.key === "Enter") saveMeter(); });
+
+["meter-tariff", "meter-start"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("keydown", e => { if (e.key === "Enter") saveMeter(); });
+});
 
 document.getElementById("reading-close").onclick = closeMeterReading;
 

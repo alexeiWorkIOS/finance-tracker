@@ -6,9 +6,9 @@ import { HIDE_MASK } from "./format.js";
 
 export const PROPERTY_KINDS = {
   apartment: { label: "Квартира", icon: "house" },
-  dacha: { label: "Дача", icon: "house" },
+  dacha: { label: "Дача", icon: "trees" },
   rent: { label: "Съёмное жильё", icon: "key" },
-  other: { label: "Другое", icon: "house" }
+  other: { label: "Другое", icon: "building-2" }
 };
 
 export const PROPERTY_MONTHS = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
@@ -120,8 +120,7 @@ export function propRequisite(id) {
 }
 
 export function propMeterBill(meter, month) {
-  if (!meter) return null;
-  return state.propertyBillDocs.find(b => b.meterId === meter.id && b.month === month) || null;
+  return propMeterMonthBill(meter, month);
 }
 
 export function propMeterBaseline(meter, month, excludeBillId) {
@@ -221,6 +220,29 @@ export function propBillWord(n) {
 
 export function propBills(propertyId, month) {
   return state.propertyBillDocs.filter(b => b.propertyId === propertyId && b.month === month);
+}
+
+export function propFixedBillKey(bill) {
+  const cat = propCategory(bill && bill.category);
+  const label = String((bill && bill.name) || "").trim() || cat.label;
+  return cat.id + "|" + label.toLowerCase();
+}
+
+export function propCarryFixedBills(propertyId, month) {
+  const prevMonth = propShiftMonth(month, -1);
+  const current = propBills(propertyId, month).filter(b => propBillKind(b) === "fixed");
+  const taken = new Set(current.map(propFixedBillKey));
+  const prev = propBills(propertyId, prevMonth).filter(b => propBillKind(b) === "fixed");
+  const seen = new Set();
+  const bills = [];
+  prev.forEach(b => {
+    const key = propFixedBillKey(b);
+    if (taken.has(key) || seen.has(key)) return;
+    if (!(Number(b.amount) > 0)) return;
+    seen.add(key);
+    bills.push(b);
+  });
+  return { prevMonth, bills };
 }
 
 export function propBillAnomaly(bill) {
