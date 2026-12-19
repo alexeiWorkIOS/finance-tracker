@@ -4,6 +4,7 @@
  */
 import { addDoc } from "../config/firebase.js";
 import { getCol } from "../services/firestore.js";
+import { registerReceiptProvider, verifyReceiptQr, RECEIPT_VERIFY_STATUS } from "../services/receiptProvider.js";
 import { state } from "../state/store.js";
 import { svgIcon } from "../utils/icons.js";
 
@@ -18,6 +19,8 @@ let jsqrLoading = null;
 let qrDetectorPromise = null;
 let currentImage = "";
 let items = [];
+let receiptMeta = { date: "", shop: "", total: 0 };
+let receiptId = null;
 let busy = false;
 let videoStream = null;
 let scanLoop = null;
@@ -552,6 +555,31 @@ async function lookupFiscalCheck(qrraw) {
   return { items: found };
 }
 
+// Необязательный провайдер для фискальных чеков РФ. По умолчанию не активен:
+// активен провайдер-заглушка "unavailable" (OCR + ручной ввод — основной путь).
+registerReceiptProvider({
+  id: "fiscalRu",
+  title: "proverkacheka.com (РФ, неофициально)",
+  isAvailable: () => true,
+  verify: async qrraw => {
+    try {
+      const found = await lookupFiscalCheck(qrraw);
+      if (found.items.length) {
+        return { status: RECEIPT_VERIFY_STATUS.FOUND, items: found.items };
+      }
+      return { status: RECEIPT_VERIFY_STATUS.NOT_FOUND, message: found.message || "Чек не найден в базе.", items: [] };
+    } catch (e) {
+      return {
+        status: RECEIPT_VERIFY_STATUS.ERROR,
+        message: e && e.name === "AbortError"
+          ? "Сервис проверки QR не ответил вовремя."
+          : "Не удалось проверить QR в онлайн-базе.",
+        items: []
+      };
+    }
+  }
+});
+
 function stopQrCamera() {
   if (scanLoop) { cancelAnimationFrame(scanLoop); scanLoop = null; }
   if (videoStream) {
@@ -844,6 +872,94 @@ export function parseReceiptText(text) {
   return { items: itemsOut, total: round2(total || sum), sum };
 }
 
+/* ===== Реквизиты чека из текста (OCR): дата, магазин, сумма ===== */
+
+const META_SKIP_RE = /(кассовый\s*чек|чек\s*№|итог|итого|всего|сумма|к\s*оплате|ндс|\bфн\b|\bфд\b|\bфп\b|инн|кпп|офд|ккт|кассир|касса|телефон|тел\.|сайт|адрес|место\s*расчетов|спасибо|приход|расход|смена|документ|номер|заказ|стол\b|официант|гость|счет\s*№|безналич|наличн|предоплат|постоплат|приложени)/i;
+
+function isoFromParts(day, month, year) {
+  let y = Number(year);
+  if (y < 100) y += 2000;
+  const d = Number(day);
+  const m = Number(month);
+  if (!(y >= 2000 && y <= 2099) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return "";
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return "";
+  return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+}
+
+export function extractDateFromText(text) {
+  const s = String(text || "");
+  let m = s.match(/\b(20\d{2})[-./](\d{1,2})[-./](\d{1,2})\b/);
+  if (m) return isoFromParts(m[3], m[2], m[1]);
+  m = s.match(/\b(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2}|\d{4})\b/);
+  if (m) return isoFromParts(m[1], m[2], m[3]);
+  return "";
+}
+
+export function extractShopFromText(text) {
+  const lines = String(text || "")
+    .split(/\r?\n/)
+    .map(l => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  for (const line of lines.slice(0, 8)) {
+    if (line.length < 2 || line.length > 70) continue;
+    if (META_SKIP_RE.test(line)) continue;
+    if (/\d{2}[.\-/]\d{2}[.\-/]\d{2,4}/.test(line)) continue;
+    const compact = line.replace(/\s/g, "");
+    const letters = (compact.match(/[A-Za-zА-Яа-яЁё]/g) || []).length;
+    if (letters < 3 || letters < compact.length * 0.4) continue;
+    return line.replace(/[|_=*]+/g, " ").replace(/\s+/g, " ").replace(/^[-•·]\s*/, "").trim().slice(0, 80);
+  }
+  return "";
+}
+
+export function extractReceiptMeta(text, parsed) {
+  const p = parsed && Array.isArray(parsed.items) ? parsed : parseReceiptText(text);
+  return {
+    date: extractDateFromText(text),
+    shop: extractShopFromText(text),
+    total: round2(p.total || p.sum || 0)
+  };
+}
+
+/* ===== ID чека из QR ===== */
+
+export function extractReceiptId(qrText) {
+  const raw = String(qrText || "").trim();
+  if (!raw) return null;
+  const fiscal = parseFiscalQr(raw);
+  if (fiscal) {
+    let date = "";
+    let time = "";
+    const t = String(fiscal.t || "");
+    if (/^\d{8}T\d{4}$/.test(t)) {
+      date = isoFromParts(t.slice(6, 8), t.slice(4, 6), t.slice(0, 4));
+      time = t.slice(9, 11) + ":" + t.slice(11, 13);
+    }
+    return {
+      kind: "fiscal",
+      fn: fiscal.fn,
+      fd: fiscal.i,
+      fp: fiscal.fp,
+      fpd: fiscal.n,
+      sum: round2(toNum(fiscal.s)),
+      date,
+      time,
+      raw
+    };
+  }
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const u = new URL(raw);
+      for (const k of ["id", "uuid", "receipt", "receiptid", "code", "key"]) {
+        const v = u.searchParams.get(k);
+        if (v) return { kind: "link", id: v.slice(0, 80), raw };
+      }
+    } catch (_) {}
+  }
+  return { kind: "text", raw };
+}
+
 /* ===== Категории ===== */
 
 function defaultCategoryId() {
@@ -931,6 +1047,70 @@ function showQrBlock(text) {
   };
   links.appendChild(copy);
   el.appendChild(links);
+}
+
+function receiptIdText() {
+  if (!receiptId) return "";
+  if (receiptId.kind === "fiscal") {
+    const parts = ["ФН " + receiptId.fn, "ФД " + receiptId.fd, "ФП " + receiptId.fp];
+    if (receiptId.fpd && receiptId.fpd !== "1") parts.push("ФПД " + receiptId.fpd);
+    return parts.join(" · ");
+  }
+  if (receiptId.kind === "link") return "ID " + receiptId.id;
+  const raw = String(receiptId.raw || "").trim();
+  return raw.length > 60 ? raw.slice(0, 60) + "…" : raw;
+}
+
+function showReceiptId(info) {
+  const el = document.getElementById("receipt-id");
+  if (!el) return;
+  el.innerHTML = "";
+  if (!info) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  const label = document.createElement("span");
+  label.textContent = "ID чека: ";
+  const code = document.createElement("code");
+  code.textContent = receiptIdText();
+  el.appendChild(label);
+  el.appendChild(code);
+  const bits = [];
+  if (info.sum > 0) bits.push("сумма " + money(info.sum));
+  if (info.date) {
+    const d = info.date.split("-").reverse().join(".");
+    bits.push(d + (info.time ? " " + info.time : ""));
+  }
+  if (bits.length) {
+    const sub = document.createElement("div");
+    sub.className = "receipt-id-sub";
+    sub.textContent = bits.join(" · ");
+    el.appendChild(sub);
+  }
+}
+
+function showResultMeta() {
+  const shop = document.getElementById("receipt-shop");
+  const date = document.getElementById("receipt-date");
+  if (shop) shop.value = receiptMeta.shop || "";
+  if (date) date.value = receiptMeta.date || "";
+}
+
+function receiptBaseTime() {
+  if (receiptMeta.date) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(receiptMeta.date);
+    if (m) {
+      const now = new Date();
+      const isToday = now.getFullYear() === Number(m[1]) && now.getMonth() + 1 === Number(m[2]) && now.getDate() === Number(m[3]);
+      const d = isToday
+        ? new Date(now.getTime())
+        : new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+      const t = d.getTime();
+      if (!isNaN(t) && t <= Date.now() + 86400000) return t;
+    }
+  }
+  return Date.now();
 }
 
 function showStep(step) {
@@ -1089,6 +1269,8 @@ function closeOverlay() {
 function resetPick() {
   currentImage = "";
   items = [];
+  receiptMeta = { date: "", shop: "", total: 0 };
+  receiptId = null;
   const img = document.getElementById("receipt-img");
   if (img) img.removeAttribute("src");
   const prev = document.getElementById("receipt-prev");
@@ -1099,6 +1281,8 @@ function resetPick() {
   const scan = document.getElementById("receipt-scan");
   if (scan) scan.disabled = true;
   showQrBlock("");
+  showReceiptId(null);
+  showResultMeta();
   setStatus("");
   showStep("pick");
 }
@@ -1111,9 +1295,12 @@ async function onFilePicked() {
   try {
     currentImage = "";
     items = [];
+    receiptMeta = { date: "", shop: "", total: 0 };
+    receiptId = null;
     if (scan) scan.disabled = true;
     showStep("pick");
     showQrBlock("");
+    showReceiptId(null);
     setStatus("Готовим фото…");
     currentImage = await compressImage(file);
     const img = document.getElementById("receipt-img");
@@ -1138,8 +1325,10 @@ async function scanReceipt(preQr) {
   try {
     let parsedItems = null;
     let qrProblem = "";
+    let meta = { date: "", shop: "", total: 0 };
+    let idInfo = null;
 
-    // 1. Сначала пробуем QR-код с чека.
+    // 1. Ищем QR-код: из него берём ID, сумму и дату.
     let qr = typeof preQr === "string" ? preQr : "";
     if (!qr) {
       setStatus("Ищем QR-код на фото…");
@@ -1150,8 +1339,13 @@ async function scanReceipt(preQr) {
     }
     if (qr) {
       const qrText = qr.trim();
+      idInfo = extractReceiptId(qrText);
+      receiptId = idInfo;
       showQrBlock(qrText);
-      setStatus("QR-код найден, получаем позиции…");
+      showReceiptId(idInfo);
+      if (idInfo && idInfo.date) meta.date = idInfo.date;
+      if (idInfo && idInfo.sum > 0) meta.total = idInfo.sum;
+      setStatus("QR-код найден, разбираем данные…");
       let qrItems = [];
       if (/^https?:\/\//i.test(qrText)) {
         qrItems = await fetchItemsByQrUrl(qrText);
@@ -1161,52 +1355,69 @@ async function scanReceipt(preQr) {
         const direct = parseReceiptText(qrText);
         qrItems = direct.items.filter(it => it.name !== "Покупка по чеку");
       }
+      // 2. Онлайн-проверка по ID — через провайдера. По умолчанию провайдер недоступен.
       if (!qrItems.length && parseFiscalQr(qrText)) {
-        setStatus("Проверяем фискальный чек в базе…");
-        try {
-          const found = await lookupFiscalCheck(qrText);
-          if (found.items.length) qrItems = found.items;
-          else qrProblem = found.message || "Чек не найден в базе.";
-        } catch (e) {
-          qrProblem = e && e.name === "AbortError"
-            ? "Сервис проверки QR не ответил вовремя."
-            : "Не удалось проверить QR в онлайн-базе.";
+        setStatus("Проверяем чек по ID…");
+        const checked = await verifyReceiptQr(qrText);
+        if (checked.status === RECEIPT_VERIFY_STATUS.FOUND && checked.items.length) {
+          qrItems = checked.items;
+        } else if (checked.status === RECEIPT_VERIFY_STATUS.NOT_FOUND || checked.status === RECEIPT_VERIFY_STATUS.ERROR) {
+          qrProblem = checked.message || "Чек не найден в базе.";
         }
       }
       if (qrItems.length) parsedItems = { items: qrItems };
     }
 
-    // 2. Если QR не дал позиций — распознаём текст на фото.
-    if (!parsedItems) {
-      if (qr) {
-        setStatus((qrProblem ? qrProblem + " " : "") + "Распознаём текст на фото…");
+    // 3. OCR — основной механизм: текст, сумма, дата и магазин.
+    // Если QR дал позиции, но не дал дату или магазин — OCR только дополняет их.
+    let ocrParsed = null;
+    if (!parsedItems || !meta.date || !meta.shop) {
+      if (!parsedItems) {
+        setStatus(qr
+          ? (qrProblem ? qrProblem + " " : "") + "Распознаём текст на фото…"
+          : "Загружаем распознавание…");
       } else {
-        setStatus("Загружаем распознавание…");
+        setStatus("Уточняем дату и магазин по фото…");
       }
-      const T = await loadTesseract();
-      worker = await T.createWorker("rus+eng", 1, {
-        logger: m => {
-          if (m && m.status === "recognizing text") {
-            setStatus("Распознаём чек… " + Math.round((m.progress || 0) * 100) + "%");
+      try {
+        const T = await loadTesseract();
+        worker = await T.createWorker("rus+eng", 1, {
+          logger: m => {
+            if (m && m.status === "recognizing text" && !parsedItems) {
+              setStatus("Распознаём чек… " + Math.round((m.progress || 0) * 100) + "%");
+            }
           }
-        }
-      });
-      setStatus("Распознаём чек…");
-      const { data } = await worker.recognize(currentImage);
-      parsedItems = parseReceiptText(data && data.text ? data.text : "");
+        });
+        if (!parsedItems) setStatus("Распознаём чек…");
+        const { data } = await worker.recognize(currentImage);
+        const text = data && data.text ? data.text : "";
+        ocrParsed = parseReceiptText(text);
+        const ocrMeta = extractReceiptMeta(text, ocrParsed);
+        meta = {
+          date: meta.date || ocrMeta.date,
+          shop: meta.shop || ocrMeta.shop,
+          total: ocrMeta.total || meta.total
+        };
+      } catch (e) {
+        if (!parsedItems) throw e;
+      }
     }
+    if (!parsedItems) parsedItems = ocrParsed;
 
+    receiptMeta = meta;
+    receiptId = idInfo;
     const defaultCat = defaultCategoryId();
-    items = parsedItems.items.map(it => ({ name: it.name, price: it.price, catId: defaultCat, checked: true }));
+    items = (parsedItems && parsedItems.items ? parsedItems.items : []).map(it => ({ name: it.name, price: it.price, catId: defaultCat, checked: true }));
+    showStep("result");
+    showResultMeta();
     if (!items.length) {
       setStatus(qr
-        ? (qrProblem ? qrProblem + " " : "") + "Сфотографируйте чек целиком и ближе — попробуем распознать текст на устройстве."
-        : "Позиции не распознаны. Попробуйте сфотографировать чек ближе и ровнее.");
+        ? (qrProblem ? qrProblem + " " : "") + "Позиции не распознаны. Сфотографируйте чек целиком и ближе или добавьте позиции вручную."
+        : "Позиции не распознаны. Попробуйте сфотографировать чек ближе и ровнее или добавьте позиции вручную.");
       showStep("pick");
       return;
     }
     setStatus("");
-    showStep("result");
     renderItems();
     renderSections();
   } catch (e) {
@@ -1253,19 +1464,25 @@ async function saveReceipt() {
     let idx = 0;
     let count = 0;
     let total = 0;
+    const baseTime = receiptBaseTime();
+    const idText = receiptIdText();
+    const prefix = "Чек" + (receiptMeta.shop ? " · " + receiptMeta.shop : "") + ": ";
     for (const g of groups.values()) {
       const cat = g.cat;
       const noteItems = g.items.map(x => x.name + " — " + x.price.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + currency);
-      const noteText = "Чек: " + noteItems.join(", ");
+      const noteText = prefix + noteItems.join(", ");
       await addDoc(getCol(), {
         account, type, amount: g.total, currency,
         note: noteText.length > 500 ? noteText.slice(0, 499) + "…" : noteText,
-        createdAt: Date.now() + idx++,
+        createdAt: baseTime + idx++,
         category: cat ? cat.name : "Другое",
         categoryId: cat ? cat.id : null,
         categoryIcon: cat ? cat.icon : "package",
         categoryColor: cat ? cat.color : "#64748b",
-        receiptItems: g.items
+        receiptItems: g.items,
+        receiptId: idText,
+        receiptShop: receiptMeta.shop || "",
+        receiptDate: receiptMeta.date || ""
       });
       count++;
       total = round2(total + g.total);
@@ -1318,21 +1535,10 @@ function initReceipt() {
   const saveBtn = document.getElementById("receipt-save");
   if (saveBtn) saveBtn.onclick = saveReceipt;
 
-  const tokenInput = document.getElementById("receipt-api-token");
-  const tokenSave = document.getElementById("receipt-api-save");
-  const tokenState = document.getElementById("receipt-api-state");
-  if (tokenInput) tokenInput.value = getFiscalApiToken();
-  if (tokenSave) tokenSave.onclick = () => {
-    const val = tokenInput ? tokenInput.value.trim() : "";
-    try {
-      if (val) localStorage.setItem(RECEIPT_API_TOKEN_KEY, val);
-      else localStorage.removeItem(RECEIPT_API_TOKEN_KEY);
-    } catch (_) {}
-    if (tokenInput) tokenInput.value = val;
-    if (tokenState) tokenState.textContent = val
-      ? "Токен сохранён — QR-чеки проверяются с вашим лимитом."
-      : "Токен удалён — используется бесплатная проверка.";
-  };
+  const shopInp = document.getElementById("receipt-shop");
+  if (shopInp) shopInp.oninput = () => { receiptMeta.shop = shopInp.value.trim(); };
+  const dateInp = document.getElementById("receipt-date");
+  if (dateInp) dateInp.oninput = () => { receiptMeta.date = dateInp.value; };
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && ov && ov.style.display === "flex") closeOverlay();
