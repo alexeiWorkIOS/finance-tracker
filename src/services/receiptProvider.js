@@ -1,18 +1,19 @@
 /**
- * MyCashᵖʳᵒ: services/receiptProvider — точка расширения для проверки чека по QR.
+ * MyCashᵖʳᵒ: services/receiptProvider — интерфейс проверки чека по QR.
  *
  * Решение для РБ: официального открытого API проверки покупательских чеков нет.
  * Автоматизация сайта МНС не используется. Основной механизм — OCR на устройстве
- * (Tesseract.js) и ручное редактирование полей.
+ * и ручное редактирование. Для РБ включена заглушка ByReceiptVerificationStub
+ * со статусом unavailable.
  *
  * Интерфейс ReceiptVerificationProvider:
- *   { id, title, isAvailable(), verify(qrRaw) }
- * verify возвращает { status, message?, items: [{ name, price }], meta? }.
+ *   isAvailable(): boolean
+ *   verify(qrRaw): Promise<{ status, message?, items: [{ name, price }], meta? }>
  *
  * Подключить официальный или коммерческий провайдер позже:
- *   registerReceiptProvider({ id: "mns", title: "...", isAvailable: () => true, verify });
- *   setReceiptProvider("mns");
- * Логику receipt.js переписывать не нужно.
+ *   registerReceiptProvider(new MyProvider());
+ *   setReceiptProvider("my-provider");
+ * Основную логику receipt.js переписывать не нужно.
  */
 
 export const RECEIPT_VERIFY_STATUS = {
@@ -21,6 +22,41 @@ export const RECEIPT_VERIFY_STATUS = {
   NOT_FOUND: "not_found",
   ERROR: "error"
 };
+
+/** Базовый класс-интерфейс провайдера проверки чека. */
+export class ReceiptVerificationProvider {
+  constructor(id, title) {
+    this.id = id || "provider";
+    this.title = title || "";
+  }
+  isAvailable() {
+    return false;
+  }
+  async verify() {
+    return {
+      status: RECEIPT_VERIFY_STATUS.UNAVAILABLE,
+      message: "Проверка чека недоступна.",
+      items: []
+    };
+  }
+}
+
+/** Заглушка для РБ: онлайн-проверка чека недоступна. */
+export class ByReceiptVerificationStub extends ReceiptVerificationProvider {
+  constructor() {
+    super("by-stub", "Онлайн-проверка чеков РБ недоступна");
+  }
+  isAvailable() {
+    return false;
+  }
+  async verify() {
+    return {
+      status: RECEIPT_VERIFY_STATUS.UNAVAILABLE,
+      message: "Онлайн-проверка чека РБ недоступна. Данные распознаются на устройстве.",
+      items: []
+    };
+  }
+}
 
 const unavailableProvider = {
   id: "unavailable",
@@ -37,8 +73,13 @@ const unavailableProvider = {
   }
 };
 
-const registry = new Map([["unavailable", unavailableProvider]]);
-let activeId = "unavailable";
+const byStub = new ByReceiptVerificationStub();
+
+const registry = new Map([
+  ["unavailable", unavailableProvider],
+  ["by-stub", byStub]
+]);
+let activeId = "by-stub";
 
 export function registerReceiptProvider(provider) {
   if (!provider || !provider.id || typeof provider.verify !== "function") return false;
