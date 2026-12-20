@@ -20,9 +20,14 @@ export const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 // Включаем оффлайн-кэш Firestore. Ошибки (например, несколько вкладок) не блокируют запуск.
-enableIndexedDbPersistence(db).catch(err => {
+try {
+  const p = enableIndexedDbPersistence(db);
+  if (p && typeof p.catch === "function") p.catch(err => {
+    console.warn("Firestore offline persistence:", err && err.code ? err.code : err);
+  });
+} catch (err) {
   console.warn("Firestore offline persistence:", err && err.code ? err.code : err);
-});
+}
 export const auth = getAuth(app);
 
 export {
