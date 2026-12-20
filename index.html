@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261220m">
+  <link rel="stylesheet" href="./styles/app.css?v=20261220n">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -182,15 +182,6 @@
           <span class="events-strip-sub" id="events-strip-sub">Платежи, ОСАГО и события питомцев</span>
         </span>
         <span class="ev-count" id="events-strip-count" style="display:none;"></span>
-        <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
-      </button>
-      <button class="events-strip pay-strip" id="open-payments" aria-label="Открыть календарь платежей" data-home-section="payments" data-home-title="Важные платежи">
-        <span class="events-strip-ico" aria-hidden="true" data-icon="calendar-clock" data-icon-size="19"></span>
-        <span class="events-strip-text">
-          <span class="events-strip-title">Важные платежи</span>
-          <span class="events-strip-sub" id="pay-strip-sub">Календарь обязательных платежей</span>
-        </span>
-        <span class="ev-count" id="pay-strip-count" style="display:none;"></span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
     </div>
@@ -403,32 +394,6 @@
         <button class="ev-today-btn" id="ev-today" type="button">Сегодня</button>
       </div>
       <div class="ev-day-list" id="ev-day-list"></div>
-    </div>
-  </div>
-
-  <div id="payments-view" style="display:none;">
-    <div class="top-bar">
-      <button class="link-btn" id="payments-back"><span class="ico-wrap" data-icon="chevron-left"></span>Назад</button>
-      <span style="font-weight:700; color:var(--text);">Календарь платежей</span>
-    </div>
-    <div class="card ev-card">
-      <div class="ev-nav">
-        <button class="ev-nav-btn" id="pay-prev" type="button" aria-label="Предыдущий месяц"><span data-icon="chevron-left" data-icon-size="18"></span></button>
-        <div class="ev-month" id="pay-month">—</div>
-        <button class="ev-nav-btn" id="pay-next" type="button" aria-label="Следующий месяц"><span data-icon="chevron-right" data-icon-size="18"></span></button>
-      </div>
-      <div class="ev-weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
-      <div class="ev-grid" id="pay-grid"></div>
-      <div class="ev-month-sum" id="pay-month-sum"></div>
-    </div>
-    <div class="card ev-day-card">
-      <div class="ev-day-head">
-        <button class="ev-day-nav" id="pay-day-prev" type="button" aria-label="Предыдущий день"><span data-icon="chevron-left" data-icon-size="16"></span></button>
-        <span id="pay-day-title" class="ev-day-title">—</span>
-        <button class="ev-day-nav" id="pay-day-next" type="button" aria-label="Следующий день"><span data-icon="chevron-right" data-icon-size="16"></span></button>
-        <button class="ev-today-btn" id="pay-today" type="button">Сегодня</button>
-      </div>
-      <div class="ev-day-list" id="pay-day-list"></div>
     </div>
   </div>
 
@@ -2132,7 +2097,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261220m"></script>
+  <script type="module" src="./src/main.js?v=20261220n"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

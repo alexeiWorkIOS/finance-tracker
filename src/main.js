@@ -224,7 +224,6 @@ onAuthStateChanged(auth, async user => {
     document.getElementById("ops-view").style.display = "none";
     document.getElementById("calendar-view").style.display = "none";
     document.getElementById("events-view").style.display = "none";
-    document.getElementById("payments-view").style.display = "none";
     document.getElementById("updates-view").style.display = "none";
     document.getElementById("premium-view").style.display = "none";
     document.getElementById("cat-overlay").style.display = "none";
