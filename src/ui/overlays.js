@@ -15,9 +15,12 @@ import { closeStash } from "./stash.js";
 import { closeSuggestions } from "./suggestions.js";
 import { closePalette } from "./theme.js";
 import { closeWhatsNew } from "./whatsNew.js";
+import { closeOpEdit } from "./operationEdit.js";
 
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
+  const opEditOv = document.getElementById("op-edit-overlay");
+  if (opEditOv && opEditOv.style.display === "flex") { closeOpEdit(); return; }
   const suggestionsOv = document.getElementById("suggestions-overlay");
   if (suggestionsOv && suggestionsOv.style.display === "flex") { closeSuggestions(); return; }
   const creditPayOv = document.getElementById("credit-pay-overlay");

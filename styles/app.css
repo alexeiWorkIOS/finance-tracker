@@ -3189,3 +3189,46 @@ body[data-theme="dark"] .credits-add-btn, body[data-theme="aurora"] .credits-add
 .credits-pay-sheet select { margin-top: 0; }
 .credits-pay-sheet #credit-pay-submit { margin-top: 10px; font-size: calc(14px * var(--fs, 1)); font-weight: 700; }
 
+
+/* ===== Редактирование операции ===== */
+.item-editable { cursor: pointer; border-radius: var(--r-sm); transition: background .15s ease; }
+.item-editable:hover { background: color-mix(in srgb, var(--soft) 70%, transparent); }
+.item-editable:active { background: var(--soft); }
+.op-edit-btn { display: inline-flex; align-items: center; justify-content: center; background: none; color: var(--muted); border: none; padding: 5px 6px; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s ease, background .15s ease; }
+.op-edit-btn:hover { color: var(--accent); background: var(--chip); }
+.op-edit-btn svg { display: block; }
+.op-edit-btn + .del { margin-left: 0; }
+.item-editable .del { border-radius: 8px; transition: color .15s ease, background .15s ease; }
+.item-editable .del:hover { color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
+
+.op-edit-sheet { max-width: 440px; }
+.op-edit-sheet .sheet-head { margin-bottom: 2px; }
+.op-edit-sheet .field-label { margin: 9px 0 4px; }
+.op-edit-sheet .field-label:first-of-type { margin-top: 2px; }
+.op-edit-top { display: flex; align-items: center; gap: 8px; }
+.op-edit-amount { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 0 11px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--field); transition: border-color .15s ease; }
+.op-edit-amount:focus-within { border-color: var(--accent); }
+.op-edit-amount input { flex: 1; min-width: 0; width: auto; margin: 0; padding: 10px 0; border: none; background: none; color: var(--text); font-size: calc(21px * var(--fs, 1)); font-weight: 800; letter-spacing: -.3px; -moz-appearance: textfield; appearance: textfield; }
+.op-edit-amount input:focus { outline: none; }
+.op-edit-amount input::-webkit-outer-spin-button, .op-edit-amount input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.op-edit-amount > span { flex-shrink: 0; font-size: calc(14px * var(--fs, 1)); font-weight: 700; color: var(--muted); }
+#op-edit-type { flex-shrink: 0; display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: var(--chip); }
+#op-edit-type .seg-btn { padding: 8px 10px; border: none; border-radius: 9px; background: none; box-shadow: none; color: var(--muted); font-size: calc(12px * var(--fs, 1)); font-weight: 700; line-height: 1.1; white-space: nowrap; }
+#op-edit-type .seg-btn.sel { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.16); }
+#op-edit-type .seg-btn.sel[data-op-type="expense"] { color: var(--red); }
+#op-edit-type .seg-btn.sel[data-op-type="income"] { color: var(--green); }
+.op-edit-sheet .op-edit-acc { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.op-edit-sheet .seg-btn { padding: 8px 5px; border-width: 1.5px; border-radius: var(--r-sm); background: var(--field); font-size: calc(12px * var(--fs, 1)); font-weight: 600; color: var(--text); }
+.op-edit-sheet .seg-btn.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.op-edit-sheet select, .op-edit-sheet input[type="text"], .op-edit-sheet input[type="datetime-local"] { margin-top: 0; padding: 9px 10px; font-size: calc(14px * var(--fs, 1)); border-radius: var(--r-sm); }
+.op-edit-sheet input[type="datetime-local"] { color-scheme: light; }
+body[data-theme="dark"] .op-edit-sheet input[type="datetime-local"],
+body[data-theme="aurora"] .op-edit-sheet input[type="datetime-local"],
+body.custom-dark .op-edit-sheet input[type="datetime-local"] { color-scheme: dark; }
+.op-edit-status { min-height: 14px; margin-top: 6px; font-size: calc(12px * var(--fs, 1)); line-height: 1.4; color: var(--muted); }
+.op-edit-status.err { color: var(--red); }
+.op-edit-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.op-edit-actions .main-btn, .op-edit-actions .sec-btn { margin-top: 0; padding: 11px 12px; font-size: calc(14px * var(--fs, 1)); font-weight: 700; }
+.op-edit-actions .sec-btn.op-edit-del { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
+.op-edit-actions .sec-btn.op-edit-del:hover { background: color-mix(in srgb, var(--red) 16%, transparent); }
+.op-edit-actions button:disabled { opacity: .55; cursor: default; }

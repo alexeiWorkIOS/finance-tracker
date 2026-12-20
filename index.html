@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261220d">
+  <link rel="stylesheet" href="./styles/app.css?v=20261220e">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -725,6 +725,45 @@
       </div>
     </div>
     <div id="updates-list"></div>
+  </div>
+
+  <div id="op-edit-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="op-edit-title">
+    <div class="sheet op-edit-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="op-edit-title"><span class="ico-wrap" data-icon="pencil" data-icon-size="18"></span>Редактировать операцию</div>
+        <button type="button" class="close-btn" id="op-edit-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="field-label">Сумма и тип</div>
+      <div class="op-edit-top">
+        <div class="op-edit-amount">
+          <input type="number" id="op-edit-amount" placeholder="0.00" step="0.01" inputmode="decimal" aria-label="Сумма">
+          <span id="op-edit-cur-sym">₽</span>
+        </div>
+        <div class="seg" id="op-edit-type" role="group" aria-label="Тип операции">
+          <button type="button" class="seg-btn sel" data-op-type="expense">Расход</button>
+          <button type="button" class="seg-btn" data-op-type="income">Приход</button>
+        </div>
+      </div>
+      <div class="field-label">Счёт</div>
+      <div class="seg op-edit-acc" id="op-edit-account" role="group" aria-label="Счёт">
+        <button type="button" class="seg-btn sel" data-op-account="card">Карта</button>
+        <button type="button" class="seg-btn" data-op-account="cash">Наличка</button>
+        <button type="button" class="seg-btn" data-op-account="savings">Копилка</button>
+      </div>
+      <div class="field-label">Категория</div>
+      <select id="op-edit-category" aria-label="Категория"></select>
+      <div class="field-label">Валюта</div>
+      <select id="op-edit-currency" aria-label="Валюта"></select>
+      <div class="field-label">Дата и время</div>
+      <input type="datetime-local" id="op-edit-date" aria-label="Дата и время">
+      <div class="field-label">Комментарий</div>
+      <input type="text" id="op-edit-note" maxlength="200" placeholder="Комментарий (необязательно)" aria-label="Комментарий">
+      <div class="op-edit-status" id="op-edit-status" role="status" aria-live="polite"></div>
+      <div class="op-edit-actions">
+        <button type="button" class="main-btn" id="op-edit-save">Сохранить</button>
+        <button type="button" class="sec-btn op-edit-del" id="op-edit-delete">Удалить операцию</button>
+      </div>
+    </div>
   </div>
 
   <div id="cat-overlay" class="overlay" style="display:none;">
@@ -2081,7 +2120,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261220d"></script>
+  <script type="module" src="./src/main.js?v=20261220e"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

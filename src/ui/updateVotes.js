@@ -6,6 +6,7 @@ import { collection, db, deleteDoc, doc, onSnapshot, setDoc } from "../config/fi
 import { getCol } from "../services/firestore.js";
 import { state } from "../state/store.js";
 import { openOps } from "./operations.js";
+import { openOpEdit } from "./operationEdit.js";
 import { opAuthorName } from "../services/author.js";
 import { esc, fmt } from "../utils/format.js";
 import { resolveIconName, svgIcon } from "../utils/icons.js";
@@ -126,21 +127,28 @@ export function opRow(d, withDelete) {
   const badge = "<span class='badge'>" + svgIcon(accMeta[0], 12) + accMeta[1] + "</span>";
   const color = d.categoryColor || "#64748b";
   const iconName = resolveIconName(d.categoryIcon);
-  const del = withDelete ? "<button class='del' aria-label='Удалить'>" + svgIcon("trash-2", 14) + "</button>" : "";
+  const edit = withDelete ? "<button type='button' class='op-edit-btn' aria-label='Редактировать операцию' title='Редактировать'>" + svgIcon("pencil", 14) + "</button>" : "";
+  const del = withDelete ? "<button type='button' class='del' aria-label='Удалить' title='Удалить'>" + svgIcon("trash-2", 14) + "</button>" : "";
   const author = opAuthorName(d);
   const by = author ? "<div class='op-by' title='Кто добавил операцию'><span class='op-by-ico'>" + svgIcon("user", 11) + "</span>Добавил: <b>" + esc(author) + "</b></div>" : "";
   const row = document.createElement("div");
-  row.className = "item" + (withDelete ? "" : " item-click");
+  row.className = "item" + (withDelete ? " item-editable" : " item-click");
   row.innerHTML = "<div class='item-main'><div class='item-left'><span class='cat-ico sm' style='background:" + color + "22;color:" + color + "'>" + svgIcon(iconName, 16) + "</span>" +
     "<div><div class='cat'>" + esc(d.category) + badge + "</div><div class='date'>" + dateStr + "</div>" + by + "</div></div>" +
     "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
-    (d.type === "income" ? "+" : "-") + fmt(d.amount, d.currency || state.currency) + "</span>" + del + "</div></div>" +
+    (d.type === "income" ? "+" : "-") + fmt(d.amount, d.currency || state.currency) + "</span>" + edit + del + "</div></div>" +
     (d.note ? "<div class='item-note'>" + esc(d.note) + "</div>" : "");
   if (withDelete) {
     row.querySelector(".del").onclick = (e) => {
       e.stopPropagation();
       deleteDoc(doc(getCol(), d.id));
     };
+    const editBtn = row.querySelector(".op-edit-btn");
+    if (editBtn) editBtn.onclick = (e) => {
+      e.stopPropagation();
+      openOpEdit(d);
+    };
+    row.onclick = () => openOpEdit(d);
   } else {
     row.onclick = openOps;
   }
