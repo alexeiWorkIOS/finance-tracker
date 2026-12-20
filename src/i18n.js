@@ -607,7 +607,20 @@ const RU_EN = {
   "Продолжить": "Resume",
   "Приостановлен": "Paused",
   "напоминание": "reminder",
-  "Разделов пока нет.": "No sections yet."
+  "Разделов пока нет.": "No sections yet.",
+  "Вы забанены": "You are banned",
+  "Администратор закрыл доступ к аккаунту. Если это ошибка — напишите нам, мы проверим.": "The administrator has closed access to this account. If this is a mistake, write to us and we will check.",
+  "Написать в поддержку": "Contact support",
+  "Опишите ситуацию…": "Describe your situation…",
+  "Опишите ситуацию": "Describe your situation",
+  "Ответ придёт на вашу почту": "We will reply to your email",
+  "Отправляем…": "Sending…",
+  "Напишите пару слов о ситуации": "Write a few words about your situation",
+  "Не удалось отправить сообщение. Попробуйте ещё раз.": "Could not send the message. Please try again.",
+  "Сообщение отправлено. Ответ придёт на вашу почту.": "Message sent. We will reply to your email.",
+  "Премиум активен": "Premium is active",
+  "Премиум активен · подарок": "Premium is active · gift",
+  "Премиум в подарок до ": "Premium gift until "
 };
 
 const origText = new WeakMap();

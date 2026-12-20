@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261220g">
+  <link rel="stylesheet" href="./styles/app.css?v=20261220i">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -2129,8 +2129,29 @@
     <button class="ach-toast-btn" id="ach-toast-btn" type="button">Отлично</button>
   </div>
 
+  <div id="ban-overlay" class="ban-overlay" role="dialog" aria-modal="true" aria-labelledby="ban-title" hidden>
+    <div class="ban-wrap">
+      <div class="ban-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+      </div>
+      <div class="ban-title" id="ban-title">Вы забанены</div>
+      <div class="ban-mail" id="ban-email"></div>
+      <div class="ban-text">Администратор закрыл доступ к аккаунту. Если это ошибка — напишите нам, мы проверим.</div>
+      <button type="button" class="ban-btn" id="ban-support-btn">Написать в поддержку</button>
+      <div class="ban-appeal" id="ban-appeal" hidden>
+        <textarea id="ban-appeal-text" class="ban-appeal-text" maxlength="1200" placeholder="Опишите ситуацию…" aria-label="Опишите ситуацию"></textarea>
+        <div class="ban-appeal-foot">
+          <span class="ban-appeal-hint" id="ban-appeal-hint">Ответ придёт на вашу почту</span>
+          <button type="button" class="ban-btn" id="ban-appeal-send">Отправить</button>
+        </div>
+      </div>
+      <div class="ban-done" id="ban-done" hidden>Сообщение отправлено. Ответ придёт на вашу почту.</div>
+      <button type="button" class="ban-ghost" id="ban-close-btn">Закрыть</button>
+    </div>
+  </div>
+
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261220h"></script>
+  <script type="module" src="./src/main.js?v=20261220i"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

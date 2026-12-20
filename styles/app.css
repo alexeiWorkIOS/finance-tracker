@@ -3239,3 +3239,67 @@ body.custom-dark .op-edit-sheet input[type="datetime-local"] { color-scheme: dar
 .op-edit-actions .sec-btn.op-edit-del { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
 .op-edit-actions .sec-btn.op-edit-del:hover { background: color-mix(in srgb, var(--red) 16%, transparent); }
 .op-edit-actions button:disabled { opacity: .55; cursor: default; }
+
+/* ===== Админка: подарок Премиума и бан по email ===== */
+.admin-flag { flex-shrink: 0; font-size: calc(9px * var(--fs, 1)); font-weight: 800; padding: 1px 6px; border-radius: 99px; white-space: nowrap; }
+.admin-flag.ban { background: rgba(220, 38, 38, 0.14); color: var(--red); }
+.admin-actions { display: grid; gap: 8px; margin: 0 0 10px; }
+.admin-actions-row { display: flex; gap: 6px; }
+.admin-act { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 6px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--field); color: var(--text); font: inherit; font-size: calc(12px * var(--fs, 1)); font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent; }
+.admin-act svg { flex-shrink: 0; }
+.admin-act.gift { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+.admin-act.ban { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+body[data-theme="dark"] .admin-act.gift { background: rgba(251, 191, 36, 0.12); color: #fcd34d; border-color: rgba(251, 191, 36, 0.35); }
+body[data-theme="dark"] .admin-act.ban { background: rgba(248, 113, 113, 0.12); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
+.admin-act.open { box-shadow: inset 0 0 0 1.5px currentColor; }
+.admin-actions-note { font-size: calc(11px * var(--fs, 1)); color: var(--muted); }
+.admin-actions-note.ok { color: #b45309; font-weight: 700; }
+body[data-theme="dark"] .admin-actions-note.ok { color: #fcd34d; }
+.admin-panel { display: grid; gap: 7px; padding: 10px 11px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--soft); }
+.admin-panel.gift { border-color: #fcd34d; background: #fffbeb; }
+.admin-panel.ban { border-color: #fecaca; background: #fef2f2; }
+body[data-theme="dark"] .admin-panel.gift { background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.3); }
+body[data-theme="dark"] .admin-panel.ban { background: rgba(248, 113, 113, 0.08); border-color: rgba(248, 113, 113, 0.3); }
+.admin-panel-title { display: flex; align-items: center; gap: 5px; font-size: calc(11px * var(--fs, 1)); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-panel-title svg { flex-shrink: 0; }
+.admin-panel.gift .admin-panel-title { color: #92400e; }
+.admin-panel.ban .admin-panel-title { color: #b91c1c; }
+body[data-theme="dark"] .admin-panel.gift .admin-panel-title { color: #fcd34d; }
+body[data-theme="dark"] .admin-panel.ban .admin-panel-title { color: #fca5a5; }
+.admin-panel-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.admin-day-btn { padding: 9px 4px; border-radius: var(--r-sm); border: 1.5px solid #fcd34d; background: #fff; color: #92400e; font: inherit; font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.admin-day-btn:disabled { opacity: .55; cursor: default; }
+body[data-theme="dark"] .admin-day-btn { background: rgba(15, 23, 42, 0.4); color: #fcd34d; border-color: rgba(251, 191, 36, 0.4); }
+.admin-panel-banrow { display: flex; gap: 6px; align-items: center; }
+.admin-ban-input { flex: 1; min-width: 0; margin: 0; padding: 9px 10px; border-radius: var(--r-sm); border: 1px solid #fecaca; background: var(--field); color: var(--text); font: inherit; font-size: calc(13px * var(--fs, 1)); }
+.admin-ban-btn { flex-shrink: 0; padding: 9px 12px; border-radius: var(--r-sm); border: none; background: #dc2626; color: #fff; font: inherit; font-size: calc(12.5px * var(--fs, 1)); font-weight: 800; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.admin-ban-btn.ok { background: #15803d; }
+.admin-ban-btn:disabled { opacity: .6; cursor: default; }
+.admin-panel-mail { flex: 1; min-width: 0; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; color: #7f1d1d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-panel-hint { font-size: calc(11px * var(--fs, 1)); color: var(--muted); line-height: 1.4; }
+.admin-panel-err { font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--red); line-height: 1.4; }
+.admin-panel-msg { font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--green); line-height: 1.4; }
+
+/* ===== Экран «Вы забанены» (вариант 3: тёмный экран) ===== */
+.ban-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: flex-start; padding: 24px 20px; background: #0b1120; color: #f1f5f9; overflow-y: auto; }
+.ban-overlay[hidden] { display: none; }
+.ban-overlay::before { content: ""; position: fixed; width: 340px; height: 340px; border-radius: 50%; background: rgba(220, 38, 38, 0.32); filter: blur(90px); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.ban-wrap { position: relative; z-index: 1; margin: auto; width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.ban-ico { width: 64px; height: 64px; border-radius: 20px; background: rgba(220, 38, 38, 0.16); color: #f87171; box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.4); display: flex; align-items: center; justify-content: center; }
+.ban-ico svg { width: 30px; height: 30px; display: block; }
+.ban-title { font-size: calc(24px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.3px; }
+.ban-mail { max-width: 100%; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; color: #94a3b8; background: rgba(148, 163, 184, 0.12); border-radius: 999px; padding: 5px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ban-text { font-size: calc(14px * var(--fs, 1)); line-height: 1.5; color: #cbd5e1; }
+.ban-btn { width: 100%; min-height: 46px; padding: 12px 16px; border: none; border-radius: 14px; background: #dc2626; color: #fff; font: inherit; font-size: calc(14.5px * var(--fs, 1)); font-weight: 800; cursor: pointer; box-shadow: 0 10px 24px -10px rgba(220, 38, 38, 0.8); -webkit-tap-highlight-color: transparent; }
+.ban-btn:disabled { opacity: .6; cursor: default; }
+.ban-ghost { border: none; background: none; color: #94a3b8; font: inherit; font-size: calc(13px * var(--fs, 1)); font-weight: 700; padding: 6px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ban-appeal { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.ban-appeal[hidden] { display: none; }
+.ban-appeal-text { width: 100%; min-height: 96px; padding: 11px 12px; border-radius: 13px; border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.1); color: #f1f5f9; font: inherit; font-size: calc(14px * var(--fs, 1)); line-height: 1.45; resize: vertical; }
+.ban-appeal-text::placeholder { color: #94a3b8; }
+.ban-appeal-text:focus { outline: none; border-color: #f87171; }
+.ban-appeal-foot { display: flex; flex-direction: column; gap: 8px; }
+.ban-appeal-hint { font-size: calc(12px * var(--fs, 1)); color: #94a3b8; }
+.ban-appeal-hint.err { color: #fca5a5; font-weight: 700; }
+.ban-done { width: 100%; padding: 11px 12px; border-radius: 13px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(74, 222, 128, 0.4); color: #86efac; font-size: calc(13.5px * var(--fs, 1)); font-weight: 700; line-height: 1.4; }
+.ban-done[hidden] { display: none; }

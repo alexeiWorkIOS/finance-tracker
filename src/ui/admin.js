@@ -9,6 +9,25 @@ import { updateSuggestionBadges } from "./suggestions.js";
 import { esc, fmtCompact } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
 import { avatarSvg, isAvatarValue } from "./avatar.js";
+import { banEmail, emailKey, grantPremium, GIFT_DAYS, unbanEmail } from "../services/bans.js";
+
+/* Баны, подарки Премиума и открытая панель действий в админке. */
+let adminBans = {};
+let adminGifts = {};
+let adminPanel = { uid: null, mode: null, error: "", message: "" };
+let adminBanInput = "";
+const ADMIN_BAN_SVG = "<svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='10'/><path d='m4.9 4.9 14.2 14.2'/></svg>";
+
+function dayWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "день";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "дня";
+  return "дней";
+}
+
+function adminGiftText(ts) {
+  return new Date(ts).toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+}
 
 export function isAdminUser() {
   return !!state.currentUser && makeUserId(state.currentUser.uid) === ADMIN_PUBLIC_ID;
@@ -166,6 +185,8 @@ export function renderAdmin() {
       : "—";
     const isOpen = state.adminOpenUser === u.id;
     const isOpsOpen = state.adminOpsUser === u.id;
+    const email = String(u.email || "");
+    const isBanned = !!adminBans[emailKey(email)];
     const peers = adminPeerAccounts(u);
     const isSynced = peers.length > 0;
     const peerNames = peers.map(p => p.name || "Без имени");
@@ -194,8 +215,9 @@ export function renderAdmin() {
       : "<div class='admin-avatar'>" + esc(initials) + "</div>";
     row.innerHTML = avatarHtml +
       "<div class='admin-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
-      "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i></div>" +
-      "<div class='admin-id'>" + esc(u.publicId || "—") + "</div>" +
+      "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i>" +
+      (isBanned ? "<span class='admin-flag ban'>Забанен</span>" : "") + "</div>" +
+      "<div class='admin-id'>" + esc(u.publicId || "—") + (email ? " · " + esc(email) : "") + "</div>" +
       "<div class='admin-meta'>Регистрация: " + esc(created) + " · " + esc(presenceText(u.lastSeen)) + "</div>" +
       (isSynced
         ? "<div class='admin-sync-with' title='" + esc(peerTitle) + "'>Синхронизация с <b>" +
@@ -227,6 +249,7 @@ export function renderAdmin() {
             : "");
       }
       item.appendChild(box);
+      item.appendChild(adminActionsBox(u, email));
     }
 
     if (isOpsOpen) {
@@ -291,6 +314,107 @@ function adminOpsBox(u) {
   return box;
 }
 
+function adminActionsBox(u, email) {
+  const box = document.createElement("div");
+  box.className = "admin-actions";
+  const key = emailKey(email);
+  const banned = !!adminBans[key];
+  const gift = adminGifts[u.id];
+  const panel = adminPanel.uid === u.id ? adminPanel : null;
+  let html = "<div class='admin-actions-row'>" +
+    "<button type='button' class='admin-act gift" + (panel && panel.mode === "gift" ? " open" : "") + "' data-act='gift'>" + svgIcon("crown", 14) + " Подарить Премиум</button>" +
+    "<button type='button' class='admin-act ban" + (panel && panel.mode === "ban" ? " open" : "") + "' data-act='ban'>" + ADMIN_BAN_SVG + " Забанить</button>" +
+    "</div>";
+  if (gift && gift.premiumUntil) {
+    html += "<div class='admin-actions-note ok'>Премиум до " + adminGiftText(gift.premiumUntil) + (gift.days ? " · " + gift.days + " " + dayWord(gift.days) : "") + "</div>";
+  }
+  if (panel && panel.mode === "gift") {
+    html += "<div class='admin-panel gift'><div class='admin-panel-title'>" + svgIcon("crown", 13) + " Выдать Премиум" + (email ? " · " + esc(email) : "") + "</div><div class='admin-panel-days'>" +
+      GIFT_DAYS.map(d => "<button type='button' class='admin-day-btn' data-days='" + d + "'>" + d + " " + dayWord(d) + "</button>").join("") +
+      "</div>" +
+      (panel.error ? "<div class='admin-panel-err'>" + esc(panel.error) + "</div>" : "") +
+      (panel.message ? "<div class='admin-panel-msg'>" + esc(panel.message) + "</div>" : "") + "</div>";
+  }
+  if (panel && panel.mode === "ban") {
+    html += "<div class='admin-panel ban'><div class='admin-panel-title'>" + ADMIN_BAN_SVG + " Забанить по email</div>" +
+      (banned
+        ? "<div class='admin-panel-banrow'><span class='admin-panel-mail'>" + esc(key) + "</span><button type='button' class='admin-ban-btn ok' data-act='unban'>Разбанить</button></div>"
+        : "<div class='admin-panel-banrow'><input class='admin-ban-input' type='email' placeholder='email пользователя' value='" + esc(adminBanInput || email) + "'><button type='button' class='admin-ban-btn' data-act='ban-email'>Забанить</button></div>" +
+          (panel.error ? "<div class='admin-panel-err'>" + esc(panel.error) + "</div>" : "<div class='admin-panel-hint'>Пользователь с этим email не сможет войти в приложение.</div>")) +
+      (panel.message ? "<div class='admin-panel-msg'>" + esc(panel.message) + "</div>" : "") + "</div>";
+  }
+  box.innerHTML = html;
+
+  const openPanel = mode => {
+    const same = adminPanel.uid === u.id && adminPanel.mode === mode;
+    adminPanel = same ? { uid: null, mode: null, error: "", message: "" } : { uid: u.id, mode, error: "", message: "" };
+    adminBanInput = email;
+    renderAdmin();
+  };
+  const giftBtn = box.querySelector("[data-act='gift']");
+  if (giftBtn) giftBtn.onclick = () => openPanel("gift");
+  const banBtn = box.querySelector("[data-act='ban']");
+  if (banBtn) banBtn.onclick = () => openPanel("ban");
+
+  box.querySelectorAll(".admin-day-btn").forEach(btn => {
+    btn.onclick = async () => {
+      const days = Number(btn.dataset.days);
+      btn.disabled = true;
+      try {
+        const until = await grantPremium(u.id, days);
+        adminGifts[u.id] = { premiumUntil: until, days };
+        adminPanel = { uid: u.id, mode: "gift", error: "", message: "Премиум на " + days + " " + dayWord(days) + " выдан · до " + adminGiftText(until) };
+        renderAdmin();
+      } catch (e) {
+        console.error("grant premium", e);
+        adminPanel = { uid: u.id, mode: "gift", error: "Не удалось выдать Премиум. Проверьте правила базы.", message: "" };
+        renderAdmin();
+      }
+    };
+  });
+
+  const input = box.querySelector(".admin-ban-input");
+  if (input) input.addEventListener("input", () => {
+    adminBanInput = input.value;
+    if (adminPanel.error) adminPanel.error = "";
+  });
+  const banEmailBtn = box.querySelector("[data-act='ban-email']");
+  if (banEmailBtn) banEmailBtn.onclick = async () => {
+    const mail = emailKey(input ? input.value : "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+      adminPanel = { uid: u.id, mode: "ban", error: "Введите корректный email", message: "" };
+      renderAdmin();
+      return;
+    }
+    banEmailBtn.disabled = true;
+    try {
+      await banEmail(mail);
+      adminBans[mail] = { email: mail, createdAt: Date.now() };
+      adminPanel = { uid: u.id, mode: "ban", error: "", message: "Забанен: " + mail };
+      renderAdmin();
+    } catch (e) {
+      console.error("ban", e);
+      adminPanel = { uid: u.id, mode: "ban", error: "Не удалось забанить. Проверьте правила базы.", message: "" };
+      renderAdmin();
+    }
+  };
+  const unbanBtn = box.querySelector("[data-act='unban']");
+  if (unbanBtn) unbanBtn.onclick = async () => {
+    unbanBtn.disabled = true;
+    try {
+      await unbanEmail(key);
+      delete adminBans[key];
+      adminPanel = { uid: u.id, mode: "ban", error: "", message: "Разбанен: " + key };
+      renderAdmin();
+    } catch (e) {
+      console.error("unban", e);
+      adminPanel = { uid: u.id, mode: "ban", error: "Не удалось разбанить. Проверьте правила базы.", message: "" };
+      renderAdmin();
+    }
+  };
+  return box;
+}
+
 export function adminBalanceInfo(u) {
   const cur = u.currency || state.currency;
   const num = v => Number(v) || 0;
@@ -340,6 +464,22 @@ export function openAdmin() {
   }, err => {
     console.warn("admin spaces list is unavailable", err);
   });
+  adminPanel = { uid: null, mode: null, error: "", message: "" };
+  adminBanInput = "";
+  if (state.unsubAdminBans) { state.unsubAdminBans(); state.unsubAdminBans = null; }
+  state.unsubAdminBans = onSnapshot(collection(db, "bans"), snap => {
+    const map = {};
+    snap.docs.forEach(d => { map[d.id] = d.data() || {}; });
+    adminBans = map;
+    renderAdmin();
+  }, err => { console.warn("admin bans list is unavailable", err); });
+  if (state.unsubAdminGifts) { state.unsubAdminGifts(); state.unsubAdminGifts = null; }
+  state.unsubAdminGifts = onSnapshot(collection(db, "gifts"), snap => {
+    const map = {};
+    snap.docs.forEach(d => { map[d.id] = d.data() || {}; });
+    adminGifts = map;
+    renderAdmin();
+  }, err => { console.warn("admin gifts list is unavailable", err); });
 }
 
 const RULES_CHECKS = [
@@ -406,5 +546,11 @@ export function closeAdmin() {
   state.adminTab = "active";
   if (state.unsubAdmin) { state.unsubAdmin(); state.unsubAdmin = null; }
   if (state.unsubAdminSpaces) { state.unsubAdminSpaces(); state.unsubAdminSpaces = null; }
+  if (state.unsubAdminBans) { state.unsubAdminBans(); state.unsubAdminBans = null; }
+  if (state.unsubAdminGifts) { state.unsubAdminGifts(); state.unsubAdminGifts = null; }
+  adminBans = {};
+  adminGifts = {};
+  adminPanel = { uid: null, mode: null, error: "", message: "" };
+  adminBanInput = "";
   state.adminSpaces = {};
 }

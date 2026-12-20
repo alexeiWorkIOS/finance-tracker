@@ -14,14 +14,15 @@ export async function registerUserProfile(user) {
     await runTransaction(db, async tx => {
       const profRef = doc(db, "profiles", user.uid);
       const prof = await tx.get(profRef);
+      const mailPatch = user.email ? { email: user.email } : {};
       if (prof.exists()) {
-        tx.set(profRef, { publicId, name, lastSeen: now }, { merge: true });
+        tx.set(profRef, { publicId, name, lastSeen: now, ...mailPatch }, { merge: true });
         return;
       }
       const statRef = doc(db, "stats", "users");
       const stat = await tx.get(statRef);
       const current = stat.exists() ? Number(stat.data().count) || 0 : 0;
-      tx.set(profRef, { publicId, name, createdAt: now, lastSeen: now, totalTime: 0 });
+      tx.set(profRef, { publicId, name, createdAt: now, lastSeen: now, totalTime: 0, ...mailPatch });
       tx.set(statRef, { count: current + 1, updatedAt: now }, { merge: true });
     });
     if (state.syncCode) persistSyncCode(state.syncCode);

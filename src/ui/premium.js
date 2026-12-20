@@ -2,6 +2,7 @@
  * MyCashᵖʳᵒ: ui/premium — экран Премиум (демо-режим, без оплаты).
  */
 import { PREMIUM } from "../config/content.js";
+import { db, doc, getDoc } from "../config/firebase.js";
 import { svgIcon } from "../utils/icons.js";
 
 const TRIAL_KEY = "premiumTrialUntil";
@@ -16,8 +17,28 @@ export function trialUntil() {
   return Number.isFinite(raw) && raw > 0 ? raw : 0;
 }
 
+/* Премиум в подарок от администратора (срок хранится в базе). */
+let giftUntil = 0;
+
 export function isPremiumDemo() {
-  return trialUntil() > Date.now();
+  return trialUntil() > Date.now() || giftUntil > Date.now();
+}
+
+/** Загружает подарок Премиума для пользователя; null — сбросить. */
+export function syncGiftPremium(uid) {
+  if (!uid) {
+    giftUntil = 0;
+    syncPremiumUi();
+    return;
+  }
+  getDoc(doc(db, "gifts", uid)).then(snap => {
+    giftUntil = snap.exists() ? Number((snap.data() || {}).premiumUntil) || 0 : 0;
+    syncPremiumUi();
+  }).catch(e => {
+    console.warn("gift premium", e);
+    giftUntil = 0;
+    syncPremiumUi();
+  });
 }
 
 function fmtDate(ts) {
@@ -85,16 +106,19 @@ export function syncPremiumUi() {
   const tag = document.getElementById("menu-premium-tag");
   if (tag) tag.style.display = active ? "inline-flex" : "none";
   const heroStatus = document.getElementById("prem-hero-status");
-  if (heroStatus) heroStatus.textContent = active ? "Демо-режим · Премиум активен" : "Демо-режим · оплата не подключена";
+  if (heroStatus) heroStatus.textContent = active ? "Премиум активен" : "Демо-режим · оплата не подключена";
   const trial = document.getElementById("prem-trial");
   if (trial) trial.style.display = active ? "none" : "block";
   const activeBox = document.getElementById("prem-active");
   if (activeBox) activeBox.style.display = active ? "block" : "none";
   if (active) {
+    const giftActive = giftUntil > Date.now();
     const text = document.getElementById("prem-active-text");
     const sub = document.getElementById("prem-active-sub");
-    if (text) text.textContent = "Премиум активен · демо-режим";
-    if (sub) sub.textContent = "Пробный период до " + fmtDate(trialUntil()) + ". Оплата не подключена.";
+    if (text) text.textContent = giftActive ? "Премиум активен · подарок" : "Премиум активен · демо-режим";
+    if (sub) sub.textContent = giftActive
+      ? "Премиум в подарок до " + fmtDate(giftUntil) + "."
+      : "Пробный период до " + fmtDate(trialUntil()) + ". Оплата не подключена.";
   }
   window.dispatchEvent(new CustomEvent("premiumchange"));
 }

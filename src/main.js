@@ -4,7 +4,10 @@
 import "./ui/boot.js";
 import "./i18n.js";
 import { UPDATES } from "./config/content.js";
-import { auth, db, doc, getDoc, onAuthStateChanged } from "./config/firebase.js";
+import { auth, db, doc, getDoc, onAuthStateChanged, signOut } from "./config/firebase.js";
+import { isEmailBanned } from "./services/bans.js";
+import { hideBanScreen, showBanScreen } from "./ui/banScreen.js";
+import { syncGiftPremium } from "./ui/premium.js";
 import { fillProfileFields, subscribeData } from "./services/data.js";
 import { publishBalance, registerUserProfile, startSessionTracking, stopSessionTracking } from "./services/profile.js";
 import { NOTIF_DEFAULTS } from "./services/push.js";
@@ -34,7 +37,7 @@ import "./ui/settings.js";
 import "./ui/voiceAmount.js";
 import { unsubscribeCustomEvents } from "./ui/eventsCalendar.js";
 
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
   if (state.currentUser && (!user || user.uid !== state.currentUser.uid)) stopSessionTracking();
   state.currentUser = user;
   if (state.unsub) { state.unsub(); state.unsub = null; }
@@ -52,6 +55,8 @@ onAuthStateChanged(auth, user => {
   if (state.unsubCarExpenses) { state.unsubCarExpenses(); state.unsubCarExpenses = null; }
   if (state.unsubAdmin) { state.unsubAdmin(); state.unsubAdmin = null; }
   if (state.unsubAdminSpaces) { state.unsubAdminSpaces(); state.unsubAdminSpaces = null; }
+  if (state.unsubAdminBans) { state.unsubAdminBans(); state.unsubAdminBans = null; }
+  if (state.unsubAdminGifts) { state.unsubAdminGifts(); state.unsubAdminGifts = null; }
   if (state.unsubSuggestions) { state.unsubSuggestions(); state.unsubSuggestions = null; }
   if (state.unsubGoals) { state.unsubGoals(); state.unsubGoals = null; }
   if (state.unsubProperties) { state.unsubProperties(); state.unsubProperties = null; }
@@ -150,6 +155,14 @@ onAuthStateChanged(auth, user => {
   document.body.classList.remove("sheet-open");
   updateAdminUI();
   if (user) {
+    const ban = await isEmailBanned(user.email);
+    if (ban) {
+      showBanScreen(user.email || "");
+      signOut(auth);
+      return;
+    }
+    hideBanScreen();
+    syncGiftPremium(user.uid);
     document.getElementById("auth-view").style.display = "none";
     document.getElementById("app-view").style.display = "block";
     state.avatarId = localStorage.getItem(avatarStorageKey(user.uid)) || "";
@@ -190,6 +203,7 @@ onAuthStateChanged(auth, user => {
     });
     setTimeout(maybeShowWhatsNew, 500);
   } else {
+    syncGiftPremium(null);
     unsubscribeRecurring();
     unsubscribeCustomEvents();
     state.birthday = "";

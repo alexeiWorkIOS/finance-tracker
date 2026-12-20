@@ -84,6 +84,28 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /bans/{emailKey} {
+      allow get: if signedIn();
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    match /banAppeals/{appealId} {
+      allow create: if signedIn() &&
+        request.resource.data.email is string &&
+        request.resource.data.email.size() > 0 &&
+        request.resource.data.email.size() <= 120 &&
+        request.resource.data.text is string &&
+        request.resource.data.text.size() >= 3 &&
+        request.resource.data.text.size() <= 2000 &&
+        request.resource.data.createdAt is number;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /gifts/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow list, create, update, delete: if isAdmin();
+    }
+
     match /spaces/{code} {
       allow get: if signedIn();
       allow list: if isAdmin();
