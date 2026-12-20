@@ -3416,3 +3416,26 @@ body[data-theme="dark"] .admin-ban-term.sel, body[data-theme="aurora"] .admin-ba
 .pg-text b { color: #fff; }
 .pg-btn { margin-top: 8px; width: 100%; max-width: 260px; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #fff; font-weight: 800; font-size: 12px; box-shadow: 0 10px 24px -10px rgba(245, 158, 11, 0.8); cursor: pointer; }
 .pg-ghost { font-size: 11px; font-weight: 700; color: #94a3b8; padding: 4px 8px; cursor: pointer; }
+
+/* ===== Голосовой ввод суммы и категории (вариант 1) ===== */
+.voice-modal-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 24px 20px; background: rgba(15,23,42,.45); }
+.voice-modal-overlay[hidden] { display: none; }
+.voice-modal { width: 100%; max-width: 300px; background: #fff; border-radius: 22px; padding: 18px 16px 15px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: 0 18px 40px -12px rgba(15,23,42,.5); }
+.voice-modal-mic { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(145deg,#2563eb,#0ea5e9); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 24px -10px rgba(37,99,235,.7); }
+.voice-modal-mic svg { width: 28px; height: 28px; }
+.voice-modal-title { font-size: 15px; font-weight: 800; letter-spacing: -.2px; }
+.voice-modal-text { font-size: 10.5px; color: #4b5563; line-height: 1.5; }
+.voice-modal-wave { display: flex; align-items: center; gap: 3px; height: 18px; }
+.voice-modal-wave span { width: 3px; border-radius: 99px; background: #2563eb; animation: voice-wave 1s ease-in-out infinite; }
+.voice-modal-wave span:nth-child(1){height:6px;animation-delay:.0s}
+.voice-modal-wave span:nth-child(2){height:12px;animation-delay:.1s}
+.voice-modal-wave span:nth-child(3){height:18px;animation-delay:.2s}
+.voice-modal-wave span:nth-child(4){height:10px;animation-delay:.3s}
+.voice-modal-wave span:nth-child(5){height:14px;animation-delay:.4s}
+@keyframes voice-wave { 0%,100%{transform:scaleY(.6)} 50%{transform:scaleY(1.2)} }
+.voice-modal-result { width: 100%; background: #f3f4f6; border-radius: 12px; padding: 8px 10px; font-size: 10px; color: #374151; }
+.voice-modal-result b { color: #111827; }
+.voice-modal-btns { display: flex; gap: 6px; width: 100%; }
+.voice-modal-btn { flex: 1; padding: 9px; border-radius: 11px; font-weight: 800; font-size: 10px; text-align: center; cursor: pointer; border: 0; }
+.voice-modal-btn.primary { background: linear-gradient(135deg,#2563eb,#0ea5e9); color: #fff; }
+.voice-modal-btn.soft { background: #f3f4f6; color: #374151; }
