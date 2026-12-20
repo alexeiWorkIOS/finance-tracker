@@ -341,6 +341,10 @@ function adminActionsBox(u, email) {
     adminBanInput = email;
     if (mode === "ban" && !same) { adminBanReason = ""; adminBanDays = 7; }
     renderAdmin();
+    if (mode === "ban" && !same) {
+      const banInput = document.querySelector("#admin-users-list .admin-ban-input");
+      if (banInput) setTimeout(() => { banInput.focus(); banInput.select(); }, 0);
+    }
   };
   const opsBtn = box.querySelector("[data-act='ops']");
   if (opsBtn) opsBtn.onclick = () => {
