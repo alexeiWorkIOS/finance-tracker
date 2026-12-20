@@ -36,6 +36,7 @@ import "./utils/backup.js";
 import "./ui/settings.js";
 import "./ui/voiceAmount.js";
 import "./ui/offlineStatus.js";
+import "./ui/installPrompt.js";
 import { unsubscribeCustomEvents } from "./ui/eventsCalendar.js";
 import "./ui/transfer.js";
 

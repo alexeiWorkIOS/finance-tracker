@@ -3445,3 +3445,12 @@ body[data-theme="dark"] .admin-ban-term.sel, body[data-theme="aurora"] .admin-ba
 .offline-toast.offline { background: #64748b; }
 .offline-toast.online { background: #16a34a; }
 .offline-toast[hidden] { display: none; }
+
+/* ===== Установка PWA ===== */
+.install-prompt { position: fixed; left: 12px; right: 12px; top: 12px; z-index: 100002; background: #fff; color: #111827; border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px 14px; box-shadow: 0 12px 30px -12px rgba(15,23,42,.35); display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.install-prompt[hidden] { display: none; }
+.install-prompt-text { font-size: 12px; line-height: 1.35; }
+.install-prompt-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.install-prompt-btn { border: 0; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.install-prompt-do { background: linear-gradient(135deg,#2563eb,#0ea5e9); color: #fff; }
+.install-prompt-close { background: #f3f4f6; color: #374151; }
