@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261220a">
+  <link rel="stylesheet" href="./styles/app.css?v=20261220b">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -666,31 +666,37 @@
         <div class="stash-title" id="profile-edit-title"><span class="ico-wrap" data-icon="pencil" data-icon-size="18"></span>Изменить профиль</div>
         <button class="close-btn" id="profile-edit-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
       </div>
-      <div class="pe-tabs" role="tablist" aria-label="Разделы профиля">
-        <button class="pe-tab on" type="button" role="tab" aria-selected="true" data-pe-tab="basic">Основное</button>
-        <button class="pe-tab" type="button" role="tab" aria-selected="false" data-pe-tab="avatar">Аватар</button>
-        <button class="pe-tab" type="button" role="tab" aria-selected="false" data-pe-tab="style">Оформление</button>
-      </div>
-      <div class="pe-pane on" data-pe-pane="basic">
-        <div class="field-label" style="margin-top:0;">Имя профиля</div>
-        <input type="text" id="profile-name-input" placeholder="Ваше имя" maxlength="50" style="margin-top:0;">
-        <div class="field-label">День рождения (необязательно)</div>
-        <input type="date" id="profile-birthday-input" aria-label="День рождения">
-        <div class="field-label">Флаг страны</div>
-        <div class="flag-grid" id="flag-grid" role="radiogroup" aria-label="Флаг страны"></div>
-      </div>
-      <div class="pe-pane" data-pe-pane="avatar">
-        <div class="field-label" style="margin-top:0;">Аватар</div>
-        <div class="avatar-builder" id="avatar-grid" role="group" aria-label="Конструктор аватара"></div>
-        <div class="field-label">Рамка аватара</div>
-        <div class="frame-grid" id="frame-grid" role="radiogroup" aria-label="Рамка аватара"></div>
-        <div class="frame-hint" id="frame-hint"></div>
-      </div>
-      <div class="pe-pane" data-pe-pane="style">
-        <div class="field-label" style="margin-top:0;">Оформление имени</div>
-        <div class="name-style-preview-row"><span class="name-style-preview ns-target" id="name-style-preview" data-name-style="auto">Ваше имя</span></div>
-        <div class="name-style-grid" id="name-style-grid" role="radiogroup" aria-label="Оформление имени"></div>
-        <div class="frame-hint" id="name-style-hint"></div>
+      <div class="pe-rows">
+        <div class="pe-row">
+          <label class="pe-label" for="profile-name-input">Имя</label>
+          <div class="pe-ctl"><input type="text" id="profile-name-input" placeholder="Ваше имя" maxlength="50" style="margin-top:0;"></div>
+        </div>
+        <div class="pe-row">
+          <label class="pe-label" for="profile-birthday-input">День рождения</label>
+          <div class="pe-ctl"><input type="date" id="profile-birthday-input" aria-label="День рождения"></div>
+        </div>
+        <div class="pe-row">
+          <div class="pe-label">Флаг</div>
+          <div class="pe-ctl"><div class="flag-grid" id="flag-grid" role="radiogroup" aria-label="Флаг страны"></div></div>
+        </div>
+        <div class="pe-row pe-row-ava">
+          <div class="pe-label">Аватар</div>
+          <div class="pe-ctl"><div class="avatar-builder" id="avatar-grid" role="group" aria-label="Конструктор аватара"></div></div>
+        </div>
+        <div class="pe-row pe-row-frame">
+          <div class="pe-label">Рамка</div>
+          <div class="pe-ctl">
+            <div class="frame-grid" id="frame-grid" role="radiogroup" aria-label="Рамка аватара"></div>
+            <div class="frame-hint" id="frame-hint"></div>
+          </div>
+        </div>
+        <div class="pe-row pe-row-style">
+          <div class="pe-label">Стиль имени</div>
+          <div class="pe-ctl">
+            <div class="name-style-grid" id="name-style-grid" role="radiogroup" aria-label="Оформление имени"></div>
+            <div class="frame-hint" id="name-style-hint"></div>
+          </div>
+        </div>
       </div>
       <button class="main-btn" id="profile-save">Сохранить</button>
     </div>
@@ -1938,7 +1944,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261220a"></script>
+  <script type="module" src="./src/main.js?v=20261220b"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
