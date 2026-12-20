@@ -12,18 +12,19 @@ import { svgIcon } from "../utils/icons.js";
 const ACC_LABEL = { card: "Карта", cash: "Наличка", savings: "Копилка" };
 const CAR_FIELDS = [["osago", "ОСАГО"], ["tech", "Техосмотр"], ["tires", "Шины"]];
 const MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
-const COLOR = { recurring: "#8b5cf6", car: "#f97316", debt: "#ef4444", pet: "#10b981", custom: "#3b82f6", profile: "#ec4899" };
-const KIND_ORDER = { holiday: -1, recurring: 0, car: 1, debt: 2, utility: 3, pet: 4, profile: 5, custom: 6 };
+const COLOR = { recurring: "#8b5cf6", car: "#f97316", debt: "#ef4444", credit: "#059669", pet: "#10b981", custom: "#3b82f6", profile: "#ec4899" };
+const KIND_ORDER = { holiday: -1, recurring: 0, credit: 1, car: 2, debt: 3, utility: 4, pet: 5, profile: 6, custom: 7 };
 const CAT_STYLE = {
   holiday: { color: "#f59e0b", icon: "sparkles" },
   recurring: { color: COLOR.recurring, icon: "calendar-clock" },
+  credit: { color: COLOR.credit, icon: "credit-card" },
   car: { color: COLOR.car, icon: "car" },
   pet: { color: COLOR.pet, icon: "paw-print" },
   debt: { color: COLOR.debt, icon: "hand-coins" },
   birthday: { color: COLOR.profile, icon: "cake" },
   custom: { color: COLOR.custom, icon: "bell" }
 };
-const CAT_LABEL = { holiday: "Праздник", recurring: "Регулярный платёж", car: "Машина", pet: "Питомцы", debt: "Долг", birthday: "День рождения", custom: "Своё событие" };
+const CAT_LABEL = { holiday: "Праздник", recurring: "Регулярный платёж", credit: "Кредиты и рассрочки", car: "Машина", pet: "Питомцы", debt: "Долг", birthday: "День рождения", custom: "Своё событие" };
 
 /* Большие праздники: показываются в календаре каждый год с красивыми иконками */
 const HOLIDAYS = [
@@ -184,6 +185,32 @@ export function eventsForMonth(y, m) {
       amount: Number(r.amount) || 0, sumText: fmt(Number(r.amount) || 0),
       income: r.type === "income",
       link: { type: "recurring", id: r.id }
+    });
+  });
+
+  (state.creditDocs || []).forEach(c => {
+    if (!c || c.closed) return;
+    const dt = parseDateStr(c.nextPaymentDate);
+    if (!dt || dt.y !== y || dt.m !== m) return;
+    const days = daysDiff(y, m, dt.d);
+    const overdue = days < 0;
+    const cur = c.currency || state.currency;
+    const monthly = Math.max(0, Number(c.monthlyPayment) || 0);
+    const term = Math.max(0, Math.round(Number(c.termMonths) || 0));
+    const paid = Math.max(0, Math.round(Number(c.paidMonths) || 0));
+    const subParts = [];
+    if (c.bank) subParts.push(c.bank);
+    if (term > 0) subParts.push("платёж " + Math.min(term, paid + 1) + " из " + term);
+    if (overdue) subParts.push("просрочено на " + Math.abs(days) + " дн.");
+    if (!subParts.length) subParts.push("Платёж по обязательству");
+    add(dt.d, {
+      kind: "credit", cat: "credit", id: c.id, icon: c.icon || "credit-card",
+      color: c.color || COLOR.credit,
+      title: c.name || "Кредит",
+      sub: subParts.join(" · "),
+      amount: monthly, sumText: fmt(monthly, cur),
+      income: false, overdue,
+      link: { type: "credit", creditId: c.id }
     });
   });
 
@@ -384,6 +411,10 @@ function openEvent(ev) {
   }
   if (link.type === "debt") {
     import("./debts.js").then(m => m.openDebts()).catch(() => {});
+    return;
+  }
+  if (link.type === "credit") {
+    import("./credits.js").then(m => m.openCredits(link.creditId)).catch(() => {});
     return;
   }
   if (link.type === "property") {
@@ -855,6 +886,7 @@ function paymentsForMonth(y, m) {
   Object.keys(raw).forEach(day => {
     const list = raw[day].filter(ev => {
       if (ev.kind === "recurring") return !ev.income;
+      if (ev.kind === "credit") return !ev.income;
       if (ev.kind === "car") return true;
       if (ev.kind === "debt") return String(ev.sub || "").indexOf("Я должен") === 0;
       return false;

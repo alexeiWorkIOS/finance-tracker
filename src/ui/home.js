@@ -174,6 +174,9 @@ export function renderList() {
   filtered.forEach(d => listEl.appendChild(opRow(d, true)));
 }
 
+// Обновились имена участников синхронизации — перерисовать список операций.
+window.addEventListener("syncmemberschange", () => { if (state.currentUser) render(); });
+
 export function renderRecent() {
   const el = document.getElementById("recent-list");
   if (!el) return;

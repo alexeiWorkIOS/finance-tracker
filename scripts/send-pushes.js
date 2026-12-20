@@ -245,6 +245,78 @@ function buildRecurringQueue(data, now, recs) {
   return queue;
 }
 
+/* Напоминания по кредитам, кредитным картам и рассрочкам:
+   за N дней (creditLeadDays, 0 — только в день платежа), за 1 день и в день платежа. */
+const CURRENCY_SIGN = {
+  RUB: "₽", USD: "$", EUR: "€", BYN: "Br",
+  "₽": "₽", "$": "$", "€": "€"
+};
+
+function creditKindWord(credit) {
+  const name = String(credit.name || "").toLowerCase();
+  if (credit.kind === "card") return "кредитной карте";
+  if (credit.kind === "installment") return "рассрочке";
+  if (/ипотек/.test(name)) return "ипотеке";
+  if (/авто/.test(name)) return "автокредиту";
+  return "кредиту";
+}
+
+function creditPayIndex(credit) {
+  const term = Math.max(0, Math.round(Number(credit.termMonths) || 0));
+  if (!term) return "";
+  const paid = Math.max(0, Math.round(Number(credit.paidMonths) || 0));
+  return Math.min(term, paid + 1) + " из " + term;
+}
+
+function buildCreditQueue(data, now, credits) {
+  const queue = [];
+  if (!data.creditEnabled || !credits || !credits.length) return queue;
+  const target = parseTime(data.creditTime, "10:00");
+  if (now.hour * 60 + now.minute < target.hour * 60 + target.minute) return queue;
+  const lead = Math.min(14, Math.max(0, Math.round(Number(data.creditLeadDays) || 0)));
+  const steps = lead > 0 ? [...new Set([lead, 1, 0])] : [0];
+  const sent = (data.creditSent && typeof data.creditSent === "object") ? data.creditSent : {};
+
+  credits.forEach(c => {
+    if (!c || c.closed || (Number(c.amountLeft) || 0) <= 0.005) return;
+    const dateStr = String(c.nextPaymentDate || "");
+    const days = daysUntil(dateStr, now);
+    if (days === null) return;
+    let step = null;
+    if (days < 0) step = "late";
+    else for (const s of steps) if (days <= s) step = s;
+    if (step === null) return;
+    const key = c.id + "|" + dateStr + "|" + step;
+    if (sent[key]) return;
+
+    const word = creditKindWord(c);
+    let title;
+    if (days < 0) title = "Платёж по " + word + " просрочен";
+    else if (days === 0) title = "Платёж по " + word + " сегодня";
+    else if (days === 1) title = "Платёж по " + word + " завтра";
+    else title = "Платёж по " + word + " через " + days + " дн.";
+
+    const cur = String(c.currency || "₽");
+    const amount = Number(c.monthlyPayment) || 0;
+    const sum = amount.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + (CURRENCY_SIGN[cur] || cur);
+    const parts = [];
+    if (c.bank) parts.push(shortenText(c.bank, 24));
+    const idx = creditPayIndex(c);
+    if (idx) parts.push(idx);
+    parts.push(sum);
+    if (c.name) parts.push(shortenText(c.name, 36));
+    const body = shortenText(parts.join(" · "), 180);
+
+    queue.push({
+      field: "creditSent." + key,
+      title: title,
+      body: body,
+      tag: "credit"
+    });
+  });
+  return queue;
+}
+
 /* Напоминания о событиях питомцев и своих событиях:
    за N дней (leadDays), за 1 день и в день события. */
 function leadSteps(data) {
@@ -448,7 +520,7 @@ function buildBirthdayQueue(data, now, birthday) {
   return queue;
 }
 
-function buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday, petMeds) {
+function buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday, petMeds, credits) {
   const queue = [];
   const dailyEnabled = data.daily !== undefined ? !!data.daily : !!data.enabled;
 
@@ -485,6 +557,7 @@ function buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents
   queue.push(...buildPetMedQueue(data, now, pets || [], petMeds || []));
   queue.push(...buildCustomEventQueue(data, now, customEvents || []));
   queue.push(...buildBirthdayQueue(data, now, birthday || ""));
+  queue.push(...buildCreditQueue(data, now, credits || []));
 
   return queue;
 }
@@ -551,7 +624,10 @@ async function sendReminders(db) {
       }
     }
 
-    const queue = buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday, petMeds);
+    let credits = [];
+    if (data.creditEnabled) credits = await loadCol("credits", "credits");
+
+    const queue = buildReminderQueue(data, now, cars, recs, pets, petEvents, customEvents, birthday, petMeds, credits);
     if (!queue.length) continue;
 
     tasks.push((async () => {

@@ -15,7 +15,8 @@ export const NOTIF_DEFAULTS = () => ({
   meterEnabled: false, meterDay: 20, meterTime: "10:00",
   paymentEnabled: false, paymentDay: 25, paymentTime: "10:00",
   carEnabled: false, carTime: "10:00",
-  petEnabled: false, petTime: "10:00", leadDays: 3
+  petEnabled: false, petTime: "10:00", leadDays: 3,
+  creditEnabled: false, creditTime: "10:00", creditLeadDays: 0
 });
 
 export const getNotifRef = () => state.currentUser ? doc(db, "notificationSubscriptions", state.currentUser.uid) : null;

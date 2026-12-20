@@ -8,6 +8,7 @@ import { arrayRemove, arrayUnion, collection, db, deleteDoc, doc, getDoc, getDoc
 import { subscribeData } from "./data.js";
 import { state } from "../state/store.js";
 import { avatarSvg, currentAvatarId } from "../ui/avatar.js";
+import { memberNameOf } from "./author.js";
 
 let lastPublished = "";
 let membersCode = "";
@@ -33,6 +34,7 @@ function publishMemberInfo() {
 function stopMembersListener() {
   if (unsubMembers) { unsubMembers(); unsubMembers = null; }
   membersCode = "";
+  state.syncMembersInfo = {};
 }
 
 function renderSyncMembers(members, info) {
@@ -75,7 +77,9 @@ function subscribeMembers(code) {
   unsubMembers = onSnapshot(doc(db, "spaces", code), snap => {
     if (membersCode !== code) return;
     const data = snap.exists() ? snap.data() : {};
+    state.syncMembersInfo = data.membersInfo && typeof data.membersInfo === "object" ? data.membersInfo : {};
     renderSyncMembers(data.members, data.membersInfo);
+    window.dispatchEvent(new Event("syncmemberschange"));
   }, () => {
     const box = document.getElementById("sync-members");
     if (box) box.style.display = "none";
@@ -131,7 +135,7 @@ export async function commitWrites(ops) {
 /** Все разделы, которые становятся общими в синхронизации. Тайник сюда не входит. */
 const SYNC_COLLECTIONS = [
   "transactions", "recurring", "debts", "goals", "properties", "propertyBills", "propertyMeters", "propertyRequisites",
-  "pets", "petEvents", "petVisits", "petWeights", "petMeds", "cars", "carExpenses", "events"
+  "pets", "petEvents", "petVisits", "petWeights", "petMeds", "cars", "carExpenses", "events", "credits"
 ];
 
 /** Переносит личные данные аккаунта в общее пространство (все разделы, кроме Тайника). */
@@ -193,12 +197,16 @@ export async function copyToSpace(code, merge) {
     await commitWrites(ops);
   };
   const catLink = (data, m) => { data.categoryId = (data.categoryId && m.categories[data.categoryId]) || null; };
+  const authorLink = (data, m) => {
+    catLink(data, m);
+    if (!data.addedByUid) { data.addedByUid = uid; data.addedByName = memberNameOf(state.currentUser); }
+  };
   const propLink = (data, m) => { data.propertyId = (data.propertyId && m.properties[data.propertyId]) || null; };
   const petLink = (data, m) => { data.petId = (data.petId && m.pets[data.petId]) || null; };
   const carLink = (data, m) => { data.carId = (data.carId && m.cars[data.carId]) || null; };
 
-  await copyCol("transactions", catLink);
-  await copyCol("recurring", catLink);
+  await copyCol("transactions", authorLink);
+  await copyCol("recurring", authorLink);
   await copyCol("debts");
   await copyCol("goals");
   await copyCol("properties");
@@ -216,6 +224,7 @@ export async function copyToSpace(code, merge) {
   await copyCol("cars");
   await copyCol("carExpenses", carLink);
   await copyCol("events");
+  await copyCol("credits", catLink);
 }
 
 export function persistSyncCode(code) {

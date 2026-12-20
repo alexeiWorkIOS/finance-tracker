@@ -16,11 +16,13 @@ import { renderProperties } from "../ui/propertyDashboard.js";
 import { closeMeterConfig, closeMeterReading, closePhoto } from "../ui/propertyForms.js";
 import { fillCategorySelect } from "../ui/transactions.js";
 import { subscribeRecurring, unsubscribeRecurring } from "../ui/recurring.js";
+import { renderCredits, subscribeCredits } from "../ui/credits.js";
 
 export function subscribeData() {
   if (state.unsub) { state.unsub(); state.unsub = null; }
   if (state.unsubCats) { state.unsubCats(); state.unsubCats = null; }
   if (state.unsubDebts) { state.unsubDebts(); state.unsubDebts = null; }
+  if (state.unsubCredits) { state.unsubCredits(); state.unsubCredits = null; }
   if (state.unsubProperties) { state.unsubProperties(); state.unsubProperties = null; }
   if (state.unsubPropertyBills) { state.unsubPropertyBills(); state.unsubPropertyBills = null; }
   if (state.unsubPropertyMeters) { state.unsubPropertyMeters(); state.unsubPropertyMeters = null; }
@@ -28,6 +30,7 @@ export function subscribeData() {
   if (!state.currentUser) {
     unsubscribeRecurring();
     state.debtDocs = [];
+    state.creditDocs = [];
     state.propertyDocs = [];
     state.propertyBillDocs = [];
     state.propertyMeterDocs = [];
@@ -40,6 +43,7 @@ export function subscribeData() {
     closeMeterConfig();
     closePhoto();
     renderDebts();
+    renderCredits();
     renderProperties();
     return;
   }
@@ -49,6 +53,7 @@ export function subscribeData() {
   renderCatList();
   render();
   subscribeDebts();
+  subscribeCredits();
   subscribeRecurring();
   subscribePets();
   subscribeCars();

@@ -62,6 +62,7 @@ if (hideAmountsBtn) {
     localStorage.setItem("hideAmounts", state.amountsHidden ? "1" : "0");
     syncHideAmountsBtn();
     render();
+    import("./credits.js").then(m => m.renderCredits()).catch(() => {});
   };
   syncHideAmountsBtn();
 }

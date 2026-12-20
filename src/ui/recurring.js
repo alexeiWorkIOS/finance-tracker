@@ -10,6 +10,7 @@ import { esc, fmt } from "../utils/format.js";
 import { resolveIconName, svgIcon } from "../utils/icons.js";
 import { enableRecurringReminder } from "./notifications.js";
 import { refreshEventsCalendar } from "./eventsCalendar.js";
+import { authorFields } from "../services/author.js";
 
 const ACC_LABEL = { card: "Карта", cash: "Наличка", savings: "Копилка" };
 
@@ -72,7 +73,8 @@ export async function processDueRecurring() {
         categoryId: r.categoryId || null,
         categoryIcon: r.categoryIcon || "package",
         categoryColor: r.categoryColor || "#64748b",
-        recurringId: r.id
+        recurringId: r.id,
+        ...(r.addedByUid ? { addedByUid: r.addedByUid, addedByName: r.addedByName || "" } : authorFields())
       });
       await updateDoc(doc(getRecCol(), r.id), { lastRun: mk, lastPostedAt: Date.now() });
     }
@@ -156,7 +158,8 @@ export async function createRecurringFromForm(op) {
     remind,
     time: "10:00",
     lastRun: day <= now.getDate() ? mk : "",
-    createdAt: Date.now()
+    createdAt: Date.now(),
+    ...authorFields()
   };
   let id;
   try {

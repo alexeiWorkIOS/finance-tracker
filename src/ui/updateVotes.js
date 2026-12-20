@@ -6,6 +6,7 @@ import { collection, db, deleteDoc, doc, onSnapshot, setDoc } from "../config/fi
 import { getCol } from "../services/firestore.js";
 import { state } from "../state/store.js";
 import { openOps } from "./operations.js";
+import { opAuthorName } from "../services/author.js";
 import { esc, fmt } from "../utils/format.js";
 import { resolveIconName, svgIcon } from "../utils/icons.js";
 
@@ -126,10 +127,12 @@ export function opRow(d, withDelete) {
   const color = d.categoryColor || "#64748b";
   const iconName = resolveIconName(d.categoryIcon);
   const del = withDelete ? "<button class='del' aria-label='Удалить'>" + svgIcon("trash-2", 14) + "</button>" : "";
+  const author = opAuthorName(d);
+  const by = author ? "<div class='op-by' title='Кто добавил операцию'><span class='op-by-ico'>" + svgIcon("user", 11) + "</span>Добавил: <b>" + esc(author) + "</b></div>" : "";
   const row = document.createElement("div");
   row.className = "item" + (withDelete ? "" : " item-click");
   row.innerHTML = "<div class='item-main'><div class='item-left'><span class='cat-ico sm' style='background:" + color + "22;color:" + color + "'>" + svgIcon(iconName, 16) + "</span>" +
-    "<div><div class='cat'>" + esc(d.category) + badge + "</div><div class='date'>" + dateStr + "</div></div></div>" +
+    "<div><div class='cat'>" + esc(d.category) + badge + "</div><div class='date'>" + dateStr + "</div>" + by + "</div></div>" +
     "<div style='display:flex;align-items:center;'><span class='" + (d.type === "income" ? "inc" : "exp") + "'>" +
     (d.type === "income" ? "+" : "-") + fmt(d.amount, d.currency || state.currency) + "</span>" + del + "</div></div>" +
     (d.note ? "<div class='item-note'>" + esc(d.note) + "</div>" : "");

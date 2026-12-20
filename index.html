@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261220b">
+  <link rel="stylesheet" href="./styles/app.css?v=20261220d">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -132,6 +132,15 @@
           <span class="debt-strip-sub" id="debts-strip-sub">Кто кому должен</span>
         </span>
         <span class="debt-strip-sum" id="debts-strip-sum">—</span>
+        <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
+      </button>
+      <button class="credit-strip" id="open-credits" aria-label="Открыть кредиты и рассрочки" data-home-section="credits" data-home-title="Кредиты и рассрочки">
+        <span class="credit-strip-ico" aria-hidden="true" data-icon="landmark" data-icon-size="19"></span>
+        <span class="credit-strip-text">
+          <span class="credit-strip-title">Кредиты и рассрочки</span>
+          <span class="credit-strip-sub" id="credits-strip-sub">Кредиты, карты и рассрочки</span>
+        </span>
+        <span class="credit-strip-sum" id="credits-strip-sum">—</span>
         <span class="chev" data-icon="chevron-right" data-icon-size="18"></span>
       </button>
       <button class="pet-strip" id="open-pets" aria-label="Открыть питомцев" data-home-section="pets" data-home-title="Питомцы">
@@ -353,6 +362,7 @@
         <button type="button" class="ev-fbtn active" data-ev-cat="all">Все</button>
         <button type="button" class="ev-fbtn" data-ev-cat="holiday"><i class="ev-legend-holiday"></i>Праздники</button>
         <button type="button" class="ev-fbtn" data-ev-cat="recurring"><i style="background:#8b5cf6"></i>Регулярные платежи</button>
+        <button type="button" class="ev-fbtn" data-ev-cat="credit"><i style="background:#059669"></i>Кредиты</button>
         <button type="button" class="ev-fbtn" data-ev-cat="car"><i style="background:#f97316"></i>Машина</button>
         <button type="button" class="ev-fbtn" data-ev-cat="pet"><i style="background:#10b981"></i>Питомцы</button>
         <button type="button" class="ev-fbtn" data-ev-cat="debt"><i style="background:#ef4444"></i>Долги</button>
@@ -848,6 +858,109 @@
         <div id="debt-pay-history-list"></div>
         <button type="button" class="debt-pay-undo" id="debt-pay-undo">Отменить последний платёж</button>
       </div>
+    </div>
+  </div>
+
+  <div id="credits-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="credits-title">
+    <div class="sheet credits-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="credits-title"><span class="ico-wrap" data-icon="landmark" data-icon-size="18"></span>Кредиты и рассрочки</div>
+        <button type="button" class="close-btn" id="credits-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="credits-stats">
+        <div class="credit-stat blue">
+          <span>Общий долг</span>
+          <b id="credits-total">0 ₽</b>
+          <small id="credits-count">нет обязательств</small>
+        </div>
+        <div class="credit-stat violet">
+          <span>В месяц</span>
+          <b id="credits-monthly">0 ₽</b>
+          <small id="credits-next">нет платежей</small>
+        </div>
+      </div>
+      <div class="credits-seg" id="credits-filter" role="group" aria-label="Фильтр обязательств">
+        <button type="button" class="credits-seg-btn active" data-credit-filter="all">Все</button>
+        <button type="button" class="credits-seg-btn" data-credit-filter="credit">Кредиты</button>
+        <button type="button" class="credits-seg-btn" data-credit-filter="installment">Рассрочки</button>
+      </div>
+      <div class="credits-list" id="credits-list"></div>
+      <button type="button" class="credits-closed-toggle" id="credits-closed-toggle" style="display:none;">Показать закрытые</button>
+      <div class="credits-list credits-closed-list" id="credits-closed-list" style="display:none;"></div>
+      <button type="button" class="credits-add-btn" id="credit-add-toggle"><span data-icon="plus" data-icon-size="15"></span>Добавить обязательство</button>
+      <div class="credit-form" id="credit-form" style="display:none;">
+        <div class="credit-form-head" id="credit-form-title">Новое обязательство</div>
+        <div class="field-label">Тип обязательства</div>
+        <div class="credits-kind-seg" id="credit-kind" role="group" aria-label="Тип обязательства">
+          <button type="button" class="seg-btn sel" data-credit-kind="credit">Кредит</button>
+          <button type="button" class="seg-btn" data-credit-kind="card">Кредитная карта</button>
+          <button type="button" class="seg-btn" data-credit-kind="installment">Рассрочка</button>
+        </div>
+        <div class="field-label">Название</div>
+        <input type="text" id="credit-name" placeholder="Например, Автокредит Kia Rio" maxlength="60" autocomplete="off">
+        <div class="field-label">Банк или магазин (необязательно)</div>
+        <input type="text" id="credit-bank" placeholder="Например, Альфа-Банк" maxlength="40" autocomplete="off">
+        <div class="field-label">Валюта</div>
+        <div class="seg credits-cur-seg" id="credit-currency" role="group" aria-label="Валюта обязательства">
+          <button type="button" class="seg-btn" data-credit-cur="₽">₽ Рубль</button>
+          <button type="button" class="seg-btn" data-credit-cur="$">$ Доллар</button>
+          <button type="button" class="seg-btn" data-credit-cur="€">€ Евро</button>
+          <button type="button" class="seg-btn" data-credit-cur="BYN">BYN</button>
+        </div>
+        <div class="field-label">Общая сумма (стоимость)</div>
+        <input type="number" id="credit-total" placeholder="0" step="0.01" min="0" inputmode="decimal">
+        <div class="field-label">Остаток долга</div>
+        <input type="number" id="credit-left" placeholder="0" step="0.01" min="0" inputmode="decimal">
+        <div class="field-label">Платёж в месяц</div>
+        <input type="number" id="credit-monthly" placeholder="0" step="0.01" min="0" inputmode="decimal">
+        <div class="credits-form-row">
+          <div>
+            <div class="field-label">Срок, мес. (необязательно)</div>
+            <input type="number" id="credit-term" placeholder="24" step="1" min="1" inputmode="numeric">
+          </div>
+          <div>
+            <div class="field-label">Ставка, % (необязательно)</div>
+            <input type="number" id="credit-rate" placeholder="0" step="0.01" min="0" inputmode="decimal">
+          </div>
+        </div>
+        <div class="field-label">Дата следующего платежа</div>
+        <input type="date" id="credit-next" aria-label="Дата следующего платежа">
+        <div class="field-label">Категория расхода для платежей</div>
+        <select id="credit-category" aria-label="Категория расхода"></select>
+        <div class="credits-form-actions">
+          <button type="button" class="main-btn" id="credit-save">Добавить обязательство</button>
+          <button type="button" class="sec-btn" id="credit-cancel">Отмена</button>
+          <button type="button" class="sec-btn danger-btn" id="credit-delete" style="display:none;">Удалить обязательство</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="credit-pay-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="credit-pay-title">
+    <div class="sheet credits-pay-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="credit-pay-title"><span class="ico-wrap" data-icon="check" data-icon-size="18"></span>Оплата по обязательству</div>
+        <button type="button" class="close-btn" id="credit-pay-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="credit-pay-card">
+        <div class="credit-pay-name" id="credit-pay-name"></div>
+        <div class="credit-pay-meta" id="credit-pay-meta"></div>
+        <div class="credit-pay-rest-row"><span>Остаток долга</span><b id="credit-pay-rest">0 ₽</b></div>
+      </div>
+      <div class="field-label">Сумма платежа</div>
+      <div class="debt-pay-input-wrap">
+        <input type="number" id="credit-pay-amount" placeholder="0" step="0.01" min="0" inputmode="decimal" aria-label="Сумма платежа">
+        <span class="debt-pay-cur" id="credit-pay-cur"></span>
+      </div>
+      <div class="field-label">Счёт списания</div>
+      <select id="credit-pay-account" aria-label="Счёт списания">
+        <option value="card">Карта</option>
+        <option value="cash">Наличка</option>
+        <option value="savings">Копилка</option>
+      </select>
+      <div class="credit-pay-preview" id="credit-pay-preview"></div>
+      <div class="debt-pay-error" id="credit-pay-error" hidden></div>
+      <button type="button" class="main-btn" id="credit-pay-submit">Оплатить</button>
     </div>
   </div>
 
@@ -1608,6 +1721,30 @@
             </div>
             <div class="notif-status" id="car-notif-status"></div>
           </div>
+          <div class="set-sub">Кредиты и рассрочки</div>
+          <div class="notif-box">
+            <div class="notif-row">
+              <div class="notif-row-text">
+                <div class="notif-row-title">Платежи по кредитам и рассрочкам</div>
+                <div class="notif-row-sub">Напомним о дате платежа</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="credit-reminder-toggle">
+                <span class="track"></span>
+              </label>
+            </div>
+            <div class="notif-row notif-subrow" id="credit-reminder-settings" style="display:none;">
+              <div class="notif-row-text">
+                <div class="notif-row-title">За сколько дней и во сколько</div>
+                <div class="notif-row-sub">Проверяем платежи каждый день</div>
+              </div>
+              <div class="notif-inline">
+                <select id="credit-reminder-days" aria-label="За сколько дней напоминать о платеже"></select>
+                <input type="time" id="credit-reminder-time" value="10:00" aria-label="Время напоминания о платеже по кредиту">
+              </div>
+            </div>
+            <div class="notif-status" id="credit-notif-status"></div>
+          </div>
           <div class="set-sub">Питомцы</div>
           <div class="notif-box">
             <div class="notif-row">
@@ -1944,7 +2081,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261220b"></script>
+  <script type="module" src="./src/main.js?v=20261220d"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

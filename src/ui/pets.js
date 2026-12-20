@@ -8,6 +8,7 @@ import { hexToRgb } from "./theme.js";
 import { esc, fmt } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
 import { refreshEventsCalendar } from "./eventsCalendar.js";
+import { authorFields } from "../services/author.js";
 
 export const PET_AVATARS = ["🐶", "🐱", "🐰", "🐹", "🐦", "🐠", "🐢", "🦜", "🐴", "🦔", "🐍", "🦎"];
 
@@ -814,7 +815,8 @@ export async function addPetVisit() {
           account, type: "expense", amount: cost, currency: state.currency,
           note: "Ветеринар: " + (reason || "визит") + " — " + (p.name || "питомец"),
           createdAt: date + 12 * 3600000,
-          category: cat.name, categoryId: cat.id, categoryIcon: cat.icon || "paw-print", categoryColor: cat.color || "#ec4899"
+          category: cat.name, categoryId: cat.id, categoryIcon: cat.icon || "paw-print", categoryColor: cat.color || "#ec4899",
+          ...authorFields()
         });
         await updateDoc(doc(getPetVisitCol(), vRef.id), { opId: opRef.id });
       } catch (opErr) {

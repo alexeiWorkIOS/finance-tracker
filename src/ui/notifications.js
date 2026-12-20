@@ -11,7 +11,7 @@ export function anyUtilityReminderOn() {
 }
 
 function anyPushReminderOn() {
-  return anyUtilityReminderOn() || !!state.notifPrefs.carEnabled || !!state.notifPrefs.petEnabled;
+  return anyUtilityReminderOn() || !!state.notifPrefs.carEnabled || !!state.notifPrefs.petEnabled || !!state.notifPrefs.creditEnabled;
 }
 
 export async function saveNotifPatch(patch, opts) {
@@ -134,6 +134,42 @@ export function renderNotificationUI(perm, pushError) {
   renderUtilityNotifUI(p);
   renderCarNotifUI(p);
   renderPetNotifUI(p);
+  renderCreditNotifUI(p);
+}
+
+export function renderCreditNotifUI(perm) {
+  const toggle = document.getElementById("credit-reminder-toggle");
+  const row = document.getElementById("credit-reminder-settings");
+  const status = document.getElementById("credit-notif-status");
+  const timeEl = document.getElementById("credit-reminder-time");
+  const daysEl = document.getElementById("credit-reminder-days");
+  if (!toggle) return;
+  const p = perm || (("Notification" in window) ? Notification.permission : "denied");
+  const unsupported = !("serviceWorker" in navigator) || !("Notification" in window);
+  state.notifPrefs.creditTime = utilityNotifTime(state.notifPrefs.creditTime);
+  state.notifPrefs.creditLeadDays = notifDay(state.notifPrefs.creditLeadDays, 0, 0, 14);
+  if (timeEl) timeEl.value = state.notifPrefs.creditTime;
+  if (daysEl) {
+    if (!daysEl.options.length) {
+      let html = '<option value="0">В день платежа</option>';
+      for (let n = 1; n <= 14; n++) html += '<option value="' + n + '">За ' + n + ' дн.</option>';
+      daysEl.innerHTML = html;
+    }
+    daysEl.value = String(state.notifPrefs.creditLeadDays);
+  }
+  const on = !!state.notifPrefs.creditEnabled && p === "granted";
+  toggle.checked = on;
+  if (row) row.style.display = on ? "flex" : "none";
+  let msg = "";
+  if (unsupported) msg = "В этом браузере уведомления недоступны.";
+  else if (p === "denied") msg = "Уведомления заблокированы. Разрешите их в настройках браузера.";
+  else if (!on) msg = "Включите — напомним о платежах по кредитам, картам и рассрочкам.";
+  else {
+    const lead = state.notifPrefs.creditLeadDays;
+    msg = "Включено — проверяем платежи каждый день в " + state.notifPrefs.creditTime +
+      (lead > 0 ? ", напомним за " + lead + " дн. и в день платежа." : " в день платежа.");
+  }
+  if (status) status.textContent = msg;
 }
 
 export function renderPetNotifUI(perm) {
@@ -278,7 +314,10 @@ export async function loadNotificationSettings() {
         carTime: utilityNotifTime(d.carTime),
         petEnabled: !!d.petEnabled,
         petTime: utilityNotifTime(d.petTime),
-        leadDays: notifDay(d.leadDays, 3, 1, 14)
+        leadDays: notifDay(d.leadDays, 3, 1, 14),
+        creditEnabled: !!d.creditEnabled,
+        creditTime: utilityNotifTime(d.creditTime),
+        creditLeadDays: notifDay(d.creditLeadDays, 0, 0, 14)
       };
     }
   } catch (e) { console.error("load notif", e); }
@@ -465,6 +504,63 @@ export async function savePetReminderTime() {
   renderPetNotifUI(("Notification" in window) ? Notification.permission : "denied");
 }
 
+export async function enableCreditReminder() {
+  if (!state.currentUser) return false;
+  const perm = await requestNotificationPermission();
+  if (perm !== "granted") {
+    renderNotificationUI(perm);
+    return false;
+  }
+  const token = await ensureToken();
+  if (!token) {
+    renderNotificationUI(perm);
+    const status = document.getElementById("credit-notif-status");
+    if (status) status.textContent = "Не удалось подключить push: " + pushErrorText() + ".";
+    return false;
+  }
+  const timeEl = document.getElementById("credit-reminder-time");
+  const daysEl = document.getElementById("credit-reminder-days");
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  const leadDays = notifDay(daysEl && daysEl.value, 0, 0, 14);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const patch = { ...tokenPatch(token), enabled: true, tz, creditEnabled: true, creditTime: time, creditLeadDays: leadDays };
+  const ok = await saveNotifPatch(patch);
+  if (!ok) {
+    renderNotificationUI(perm);
+    return false;
+  }
+  state.notifPrefs.enabled = true;
+  state.notifPrefs.creditEnabled = true;
+  state.notifPrefs.creditTime = time;
+  state.notifPrefs.creditLeadDays = leadDays;
+  renderNotificationUI(perm);
+  return true;
+}
+
+export async function disableCreditReminder() {
+  state.notifPrefs.creditEnabled = false;
+  const patch = { creditEnabled: false };
+  if (!state.notifPrefs.daily && !anyPushReminderOn()) {
+    patch.enabled = false;
+    state.notifPrefs.enabled = false;
+  }
+  await saveNotifPatch(patch, { silent: true });
+  renderNotificationUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
+export async function saveCreditReminderSetting() {
+  const timeEl = document.getElementById("credit-reminder-time");
+  const daysEl = document.getElementById("credit-reminder-days");
+  const time = utilityNotifTime(timeEl && timeEl.value);
+  const leadDays = notifDay(daysEl && daysEl.value, 0, 0, 14);
+  state.notifPrefs.creditTime = time;
+  state.notifPrefs.creditLeadDays = leadDays;
+  if (state.currentUser && state.notifPrefs.creditEnabled) {
+    await saveNotifPatch({ creditTime: time, creditLeadDays: leadDays }, { silent: true });
+  }
+  renderCreditNotifUI(("Notification" in window) ? Notification.permission : "denied");
+}
+
 export function utilityReminderStillUseful(kind) {
   if (!state.propertyDocs.length) return false;
   const month = propMonthKey(new Date());
@@ -573,6 +669,22 @@ if (petToggle) {
 if (petTime) petTime.onchange = savePetReminderTime;
 const petDays = document.getElementById("pet-reminder-days");
 if (petDays) petDays.onchange = savePetReminderTime;
+
+const creditToggle = document.getElementById("credit-reminder-toggle");
+const creditTime = document.getElementById("credit-reminder-time");
+const creditDays = document.getElementById("credit-reminder-days");
+if (creditToggle) {
+  creditToggle.onchange = async () => {
+    if (creditToggle.checked) {
+      const ok = await enableCreditReminder();
+      if (!ok) creditToggle.checked = false;
+    } else {
+      await disableCreditReminder();
+    }
+  };
+}
+if (creditTime) creditTime.onchange = saveCreditReminderSetting;
+if (creditDays) creditDays.onchange = saveCreditReminderSetting;
 
 ["meter", "payment"].forEach(kind => {
   const toggle = document.getElementById("utility-" + kind + "-toggle");

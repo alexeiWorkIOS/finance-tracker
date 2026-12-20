@@ -3,6 +3,7 @@
  */
 import { closeAdmin } from "./admin.js";
 import { closeDebts } from "./debts.js";
+import { closeCreditPay, closeCredits } from "./credits.js";
 import { closeCars } from "./cars.js";
 import { closeFaq } from "./faq.js";
 import { closeGoals } from "./goals.js";
@@ -19,6 +20,10 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   const suggestionsOv = document.getElementById("suggestions-overlay");
   if (suggestionsOv && suggestionsOv.style.display === "flex") { closeSuggestions(); return; }
+  const creditPayOv = document.getElementById("credit-pay-overlay");
+  if (creditPayOv && creditPayOv.style.display === "flex") { closeCreditPay(); return; }
+  const creditsOv = document.getElementById("credits-overlay");
+  if (creditsOv && creditsOv.style.display === "flex") closeCredits();
   const ov = document.getElementById("whats-new-overlay");
   if (ov && ov.style.display === "flex") closeWhatsNew();
   const stashOv = document.getElementById("stash-overlay");

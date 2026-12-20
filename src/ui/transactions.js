@@ -7,6 +7,7 @@ import { state } from "../state/store.js";
 import { render } from "./home.js";
 import { resolveIconName, svgIcon } from "../utils/icons.js";
 import { createRecurringFromForm, deleteRule, syncRecurForm } from "./recurring.js";
+import { authorFields } from "../services/author.js";
 
 const ADD_ACCOUNTS = {
   card: { icon: "credit-card", label: "Карта" },
@@ -245,7 +246,8 @@ document.getElementById("add-btn").onclick = async () => {
       category: cat ? cat.name : "Другое",
       categoryId: cat ? cat.id : null,
       categoryIcon: cat ? cat.icon : "package",
-      categoryColor: cat ? cat.color : "#64748b"
+      categoryColor: cat ? cat.color : "#64748b",
+      ...authorFields()
     });
     document.getElementById("amount").value = "";
     document.getElementById("note").value = "";

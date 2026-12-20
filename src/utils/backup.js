@@ -7,6 +7,7 @@ import { collection, db, doc, getDocs, writeBatch } from "../config/firebase.js"
 import {
   getCatCol,
   getCol,
+  getCreditCol,
   getDebtCol,
   getGoalCol,
   getPropertyBillCol,
@@ -55,7 +56,8 @@ function collections() {
     petMeds: getPetMedCol(),
     cars: getCarCol(),
     carExpenses: getCarExpenseCol(),
-    recurring: getRecCol()
+    recurring: getRecCol(),
+    credits: getCreditCol()
   };
 }
 
@@ -76,7 +78,8 @@ const fromState = {
   petMeds: () => state.petMedDocs || [],
   cars: () => state.carDocs,
   carExpenses: () => state.carExpenseDocs,
-  recurring: () => state.recDocs
+  recurring: () => state.recDocs,
+  credits: () => state.creditDocs || []
 };
 
 export function buildBackup() {
@@ -242,7 +245,7 @@ export async function restoreBackup(backup, mode) {
   };
   items.forEach(item => {
     if (item.col === "categories") link(item, "parentId", "categories");
-    if (item.col === "transactions" || item.col === "recurring") link(item, "categoryId", "categories");
+    if (item.col === "transactions" || item.col === "recurring" || item.col === "credits") link(item, "categoryId", "categories");
     if (item.col === "propertyBills" || item.col === "propertyMeters" || item.col === "propertyRequisites") {
       link(item, "propertyId", "properties");
     }
