@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261220e">
+  <link rel="stylesheet" href="./styles/app.css?v=20261220g">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -1639,6 +1639,11 @@
           <span class="set-chev" data-icon="chevron-right" data-icon-size="15"></span>
         </summary>
         <div class="set-body">
+          <div class="set-sub">Язык / Language</div>
+          <div class="seg" id="lang-seg" role="group" aria-label="Язык интерфейса / Interface language">
+            <button class="seg-btn sel" type="button" data-lang="ru" aria-pressed="true">Русский</button>
+            <button class="seg-btn" type="button" data-lang="en" aria-pressed="false">English</button>
+          </div>
           <div class="set-sub">Пол</div>
           <div class="seg" id="gender-seg">
             <button class="seg-btn" data-gender="male">Мужской</button>
@@ -2011,7 +2016,12 @@
         <span><i class="act-warn"></i>до 60%</span>
         <span><i class="act-high"></i>высокая</span>
       </div>
-      <div class="stash-sec-head"><span>Зарегистрированные</span><span id="admin-count-label"></span></div>
+      <div class="tabs admin-tabs" id="admin-tabs" role="tablist" aria-label="Разделы пользователей">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-admin-tab="active">Активные <span class="admin-tab-count" id="admin-active-count">0</span></button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-admin-tab="inactive">Не активные <span class="admin-tab-count" id="admin-inactive-count">0</span></button>
+      </div>
+      <div class="admin-tab-hint" id="admin-tab-hint">Заходили за последние 30 дней</div>
+      <div class="stash-sec-head"><span id="admin-section-label">Активные пользователи</span><span id="admin-count-label"></span></div>
       <div class="admin-users" id="admin-users-list"></div>
       <div class="admin-check">
         <div class="admin-check-head">
@@ -2021,7 +2031,7 @@
         <div class="admin-check-list" id="admin-check-list"></div>
         <div class="admin-check-hint" id="admin-check-hint"></div>
       </div>
-      <div class="admin-note">Нажмите на пользователя, чтобы увидеть его общий баланс. Нажмите на значок часов, чтобы увидеть последние 5 операций. Активность зависит от времени в приложении и давности последнего визита.</div>
+      <div class="admin-note">Нажмите на пользователя, чтобы увидеть его общий баланс. Нажмите на значок часов, чтобы увидеть последние 5 операций. Активные — заходили за последние 30 дней; не активные — не заходили дольше 30 дней или ни разу. Активность зависит от времени в приложении и давности последнего визита.</div>
     </div>
   </div>
 
@@ -2120,7 +2130,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261220e"></script>
+  <script type="module" src="./src/main.js?v=20261220g"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

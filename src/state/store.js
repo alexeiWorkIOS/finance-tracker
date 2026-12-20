@@ -33,6 +33,7 @@ export const state = {
   activeSince: 0,
   adminOpenUser: null,
   adminOpsUser: null,
+  adminTab: "active",
   lastPublishedBalances: "",
   lastPublishedOps: "",
   suggestionDocs: [],

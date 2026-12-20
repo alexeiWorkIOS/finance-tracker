@@ -2,6 +2,7 @@
  * MyCashᵖʳᵒ: main.
  */
 import "./ui/boot.js";
+import "./i18n.js";
 import { UPDATES } from "./config/content.js";
 import { auth, db, doc, getDoc, onAuthStateChanged } from "./config/firebase.js";
 import { fillProfileFields, subscribeData } from "./services/data.js";
@@ -98,6 +99,7 @@ onAuthStateChanged(auth, user => {
   state.adminSpaces = {};
   state.adminOpenUser = null;
   state.adminOpsUser = null;
+  state.adminTab = "active";
   state.lastPublishedBalances = "";
   state.lastPublishedOps = "";
   state.suggestionDocs = [];

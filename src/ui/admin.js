@@ -108,11 +108,22 @@ export function adminPeerAccounts(u) {
   return [...map.values()];
 }
 
+const ACTIVE_WINDOW_MS = 30 * 86400000;
+
+function isActiveUser(u, now) {
+  const last = Number(u && u.lastSeen) || 0;
+  return last > 0 && now - last <= ACTIVE_WINDOW_MS;
+}
+
 export function renderAdmin() {
   const users = state.adminProfiles.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   const now = Date.now();
   const online = users.filter(u => u.lastSeen && now - u.lastSeen < 90000).length;
   const totalTime = users.reduce((s, u) => s + (Number(u.totalTime) || 0), 0);
+  const activeUsers = users.filter(u => isActiveUser(u, now));
+  const inactiveUsers = users.filter(u => !isActiveUser(u, now));
+  const tab = state.adminTab === "inactive" ? "inactive" : "active";
+  const shown = tab === "inactive" ? inactiveUsers : activeUsers;
   const set = (id, text) => {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
@@ -121,7 +132,16 @@ export function renderAdmin() {
   set("admin-online", online.toLocaleString("ru-RU"));
   set("admin-total-time", formatDuration(totalTime));
   set("admin-avg-time", users.length ? formatDuration(totalTime / users.length) : "—");
-  set("admin-count-label", users.length ? users.length + " " + userWord(users.length) : "");
+  set("admin-active-count", activeUsers.length.toLocaleString("ru-RU"));
+  set("admin-inactive-count", inactiveUsers.length.toLocaleString("ru-RU"));
+  set("admin-tab-hint", tab === "inactive" ? "Не заходили дольше 30 дней или ни разу" : "Заходили за последние 30 дней");
+  set("admin-section-label", tab === "inactive" ? "Не активные пользователи" : "Активные пользователи");
+  set("admin-count-label", shown.length ? shown.length + " " + userWord(shown.length) : "");
+  document.querySelectorAll("#admin-tabs .tab").forEach(btn => {
+    const sel = btn.dataset.adminTab === tab;
+    btn.classList.toggle("active", sel);
+    btn.setAttribute("aria-selected", sel ? "true" : "false");
+  });
 
   const list = document.getElementById("admin-users-list");
   if (!list) return;
@@ -129,8 +149,15 @@ export function renderAdmin() {
     list.innerHTML = "<div class='admin-empty'>Пользователей пока нет.</div>";
     return;
   }
+  if (!shown.length) {
+    list.innerHTML = "<div class='admin-empty'>" +
+      (tab === "inactive"
+        ? "Не активных пользователей нет — все заходили за последние 30 дней."
+        : "Активных пользователей пока нет.") + "</div>";
+    return;
+  }
   list.innerHTML = "";
-  users.forEach(u => {
+  shown.forEach(u => {
     const name = u.name || "Без имени";
     const initials = name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
     const isOnline = u.lastSeen && now - u.lastSeen < 90000;
@@ -358,6 +385,16 @@ export async function runRulesCheck() {
 }
 
 document.getElementById("admin-check-btn").onclick = runRulesCheck;
+document.querySelectorAll("#admin-tabs .tab").forEach(tab => {
+  tab.onclick = () => {
+    const next = tab.dataset.adminTab === "inactive" ? "inactive" : "active";
+    if (state.adminTab === next) return;
+    state.adminTab = next;
+    state.adminOpenUser = null;
+    state.adminOpsUser = null;
+    renderAdmin();
+  };
+});
 
 export function closeAdmin() {
   const ov = document.getElementById("admin-overlay");
@@ -366,6 +403,7 @@ export function closeAdmin() {
   document.body.classList.remove("sheet-open");
   state.adminOpenUser = null;
   state.adminOpsUser = null;
+  state.adminTab = "active";
   if (state.unsubAdmin) { state.unsubAdmin(); state.unsubAdmin = null; }
   if (state.unsubAdminSpaces) { state.unsubAdminSpaces(); state.unsubAdminSpaces = null; }
   state.adminSpaces = {};
