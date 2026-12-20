@@ -463,6 +463,26 @@ export function syncAvatarFromProfile(user) {
   }).catch(() => {});
 }
 
+export function setProfileEditTab(name) {
+  const ov = document.getElementById("profile-edit-overlay");
+  if (!ov) return;
+  ov.querySelectorAll("[data-pe-tab]").forEach(btn => {
+    const on = btn.dataset.peTab === name;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  ov.querySelectorAll("[data-pe-pane]").forEach(pane => {
+    pane.classList.toggle("on", pane.dataset.pePane === name);
+  });
+}
+
+const profileEditOverlay = document.getElementById("profile-edit-overlay");
+if (profileEditOverlay) {
+  profileEditOverlay.querySelectorAll("[data-pe-tab]").forEach(btn => {
+    btn.onclick = () => setProfileEditTab(btn.dataset.peTab);
+  });
+}
+
 export function openProfileEdit() {
   const name = (state.currentUser && state.currentUser.displayName) || "";
   const input = document.getElementById("profile-name-input");
@@ -479,6 +499,7 @@ export function openProfileEdit() {
   renderAvatarPicker();
   renderFlagPicker();
   renderNameStylePicker();
+  setProfileEditTab("basic");
   document.getElementById("profile-edit-overlay").style.display = "flex";
 }
 

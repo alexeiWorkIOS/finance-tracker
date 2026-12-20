@@ -1318,6 +1318,36 @@
 
     /* Профиль: выбор аватара */
     .profile-edit-sheet { max-width: 420px; }
+    /* Профиль: вкладки «Изменить профиль» */
+    .pe-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin: 0 0 12px; padding: 3px; border-radius: var(--r-md); background: var(--soft); }
+    .pe-tab { height: 34px; border: none; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+    .pe-tab.on { background: var(--surface); color: var(--brand); font-weight: 800; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+    .pe-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .pe-pane { display: none; }
+    .pe-pane.on { display: block; }
+    .profile-edit-sheet input { margin-top: 0; }
+    .profile-edit-sheet .pe-pane .field-label { margin: 10px 0 5px; }
+    .profile-edit-sheet .flag-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .profile-edit-sheet .flag-opt { padding: 5px 6px; gap: 5px; }
+    .profile-edit-sheet .flag-opt .flag-ico { width: 18px; height: 12px; }
+    .profile-edit-sheet .flag-opt-label { font-size: calc(10px * var(--fs, 1)); }
+    .profile-edit-sheet .ab-ava { width: 68px; height: 68px; }
+    .profile-edit-sheet .ab-preview { margin-bottom: 5px; }
+    .profile-edit-sheet .ab-steps { margin-bottom: 5px; }
+    .profile-edit-sheet .ab-title { margin-bottom: 6px; }
+    .profile-edit-sheet .ab-panel { padding: 8px 8px 1px; }
+    .profile-edit-sheet .ab-row { margin-bottom: 7px; }
+    .profile-edit-sheet .ab-opt { padding: 5px 9px; }
+    .profile-edit-sheet .ab-sw { width: 24px; height: 24px; }
+    .profile-edit-sheet .ab-nav { margin-top: 7px; }
+    .profile-edit-sheet .ab-btn { padding: 8px; }
+    .profile-edit-sheet .frame-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px 6px; }
+    .profile-edit-sheet .frame-opt-preview { width: 44px; }
+    .profile-edit-sheet .frame-hint { margin: 6px 2px 10px; }
+    .profile-edit-sheet .name-style-preview-row { min-height: 38px; padding: 6px 12px; margin: 0 0 6px; }
+    .profile-edit-sheet .name-style-opt { padding: 6px 4px 5px; gap: 3px; }
+    .profile-edit-sheet .name-style-sample { font-size: calc(16px * var(--fs, 1)); }
+    .profile-edit-sheet .main-btn { margin-top: 12px; }
     .avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 2px; }
     .avatar-opt { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: none; background: none; color: var(--muted); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .avatar-opt-img { display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--line); transition: box-shadow .2s ease, transform .15s ease; }
