@@ -650,7 +650,14 @@ const RU_EN = {
   "Введите корректный email": "Enter a valid email",
   "Журнал блокировок": "Ban log",
   "Действий пока нет.": "No actions yet.",
-  "Пользователь с этим email не сможет войти в приложение до конца срока.": "A user with this email cannot sign in until the term ends."
+  "Пользователь с этим email не сможет войти в приложение до конца срока.": "A user with this email cannot sign in until the term ends.",
+  "Перевод между счетами": "Transfer between accounts",
+  "Перевести": "Transfer",
+  "Откуда": "From",
+  "Куда": "To",
+  "Сумма перевода": "Transfer amount",
+  "Выберите разные счета": "Choose different accounts",
+  "Введите сумму больше нуля": "Enter an amount greater than zero"
 };
 
 const origText = new WeakMap();

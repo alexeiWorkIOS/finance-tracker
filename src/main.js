@@ -36,6 +36,7 @@ import "./utils/backup.js";
 import "./ui/settings.js";
 import "./ui/voiceAmount.js";
 import { unsubscribeCustomEvents } from "./ui/eventsCalendar.js";
+import "./ui/transfer.js";
 
 onAuthStateChanged(auth, async user => {
   if (state.currentUser && (!user || user.uid !== state.currentUser.uid)) stopSessionTracking();

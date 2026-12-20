@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261220p">
+  <link rel="stylesheet" href="./styles/app.css?v=20261220r">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -111,6 +111,10 @@
         <button class="home-add-op" id="home-add-op" type="button" aria-label="Добавить операцию">
           <span class="home-add-op-ico" data-icon="plus" data-icon-size="16" aria-hidden="true"></span>
           <span>Добавить операцию</span>
+        </button>
+        <button class="home-add-op home-transfer-op" id="home-transfer-op" type="button" aria-label="Перевод между счетами">
+          <span class="home-add-op-ico" data-icon="send" data-icon-size="16" aria-hidden="true"></span>
+          <span>Перевод</span>
         </button>
       </div>
       <button class="ana-strip" id="open-analytics" aria-label="Открыть анализ трат" data-home-section="analytics" data-home-title="Анализ трат">
@@ -937,6 +941,33 @@
           <button type="button" class="sec-btn danger-btn" id="credit-delete" style="display:none;">Удалить обязательство</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="transfer-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="transfer-title">
+    <div class="sheet transfer-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="transfer-title"><span class="ico-wrap" data-icon="send" data-icon-size="18"></span>Перевод между счетами</div>
+        <button type="button" class="close-btn" id="transfer-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="field-label">Откуда</div>
+      <select id="transfer-from" aria-label="Счёт списания">
+        <option value="card">Карта</option>
+        <option value="cash">Наличка</option>
+        <option value="savings">Копилка</option>
+      </select>
+      <div class="field-label">Куда</div>
+      <select id="transfer-to" aria-label="Счёт зачисления">
+        <option value="card">Карта</option>
+        <option value="cash">Наличка</option>
+        <option value="savings">Копилка</option>
+      </select>
+      <div class="field-label">Сумма</div>
+      <input type="number" id="transfer-amount" placeholder="0" step="0.01" min="0" inputmode="decimal" aria-label="Сумма перевода">
+      <div class="field-label">Комментарий (необязательно)</div>
+      <input type="text" id="transfer-note" placeholder="Например, отложил на копилку" maxlength="120" autocomplete="off">
+      <div class="transfer-error" id="transfer-error" hidden></div>
+      <button type="button" class="main-btn" id="transfer-submit">Перевести</button>
     </div>
   </div>
 
@@ -2097,7 +2128,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261220p"></script>
+  <script type="module" src="./src/main.js?v=20261220r"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

@@ -141,7 +141,13 @@ export function opRow(d, withDelete) {
   if (withDelete) {
     row.querySelector(".del").onclick = (e) => {
       e.stopPropagation();
-      deleteDoc(doc(getCol(), d.id));
+      if (d.transferId) {
+        state.allDocs.filter(x => x.transferId === d.transferId).forEach(x => {
+          deleteDoc(doc(getCol(), x.id)).catch(() => {});
+        });
+      } else {
+        deleteDoc(doc(getCol(), d.id));
+      }
     };
     const editBtn = row.querySelector(".op-edit-btn");
     if (editBtn) editBtn.onclick = (e) => {
