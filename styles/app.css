@@ -3364,3 +3364,27 @@ body[data-theme="dark"] .admin-dact.red, body[data-theme="aurora"] .admin-dact.r
 .admin-dact.open { box-shadow: inset 0 0 0 1.5px currentColor; }
 .admin-detail-note { font-size: calc(9px * var(--fs, 1)); line-height: 1.35; color: var(--muted); }
 .admin-check { margin-top: 10px; }
+
+/* ===== Бан: причина, срок и журнал действий ===== */
+.ban-info { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 13px; background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.28); text-align: left; }
+.ban-info[hidden] { display: none; }
+.ban-info-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: calc(12.5px * var(--fs, 1)); }
+.ban-info-row span { color: #94a3b8; font-weight: 600; flex-shrink: 0; }
+.ban-info-row b { color: #f1f5f9; font-weight: 700; text-align: right; line-height: 1.35; }
+.admin-ban-label { font-size: calc(10px * var(--fs, 1)); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.admin-ban-opts { display: flex; flex-wrap: wrap; gap: 5px; }
+.admin-ban-opt, .admin-ban-term { padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: calc(11px * var(--fs, 1)); font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.admin-ban-opt.sel, .admin-ban-term.sel { border-color: #dc2626; background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+body[data-theme="dark"] .admin-ban-opt.sel, body[data-theme="aurora"] .admin-ban-opt.sel, body.custom-dark .admin-ban-opt.sel,
+body[data-theme="dark"] .admin-ban-term.sel, body[data-theme="aurora"] .admin-ban-term.sel, body.custom-dark .admin-ban-term.sel { color: #fca5a5; }
+.admin-ban-info { display: flex; flex-direction: column; gap: 3px; font-size: calc(11.5px * var(--fs, 1)); color: var(--muted); line-height: 1.4; }
+.admin-ban-info b { color: var(--text); font-weight: 700; }
+.admin-log { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.admin-log-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 220px; overflow-y: auto; }
+.admin-log-empty { font-size: calc(11.5px * var(--fs, 1)); color: var(--muted); }
+.admin-log-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: calc(11px * var(--fs, 1)); line-height: 1.4; }
+.admin-log-act { flex-shrink: 0; font-weight: 800; padding: 1px 6px; border-radius: 999px; font-size: calc(9.5px * var(--fs, 1)); }
+.admin-log-row.ban .admin-log-act { background: rgba(220, 38, 38, 0.14); color: var(--red); }
+.admin-log-row.ok .admin-log-act { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+.admin-log-mail { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.admin-log-meta { flex-basis: 100%; color: var(--muted); font-size: calc(10px * var(--fs, 1)); }

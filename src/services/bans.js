@@ -1,41 +1,104 @@
 /**
  * MyCashᵖʳᵒ: services/bans — бан по email, подарки Премиума и обращения в поддержку.
  */
-import { addDoc, collection, db, deleteDoc, doc, getDoc, setDoc } from "../config/firebase.js";
+import { addDoc, auth, collection, db, deleteDoc, doc, getDoc, setDoc } from "../config/firebase.js";
 
 export const BAN_SUPPORT_EMAIL = "Viktorkyxlenkov@gmail.com";
 export const GIFT_DAYS = [3, 7, 14];
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Пять причин блокировки: id и текст для пользователя и админки. */
+export const BAN_REASONS = [
+  { id: "abuse", label: "Оскорбления и агрессия" },
+  { id: "fraud", label: "Мошенничество и обман" },
+  { id: "spam", label: "Спам и реклама" },
+  { id: "fake", label: "Фейковые данные" },
+  { id: "rules", label: "Нарушение правил сервиса" }
+];
+
+/** Сроки блокировки: 0 — бессрочно. */
+export const BAN_TERMS = [
+  { days: 1, label: "1 день" },
+  { days: 7, label: "7 дней" },
+  { days: 30, label: "30 дней" },
+  { days: 0, label: "Навсегда" }
+];
+
+export function banReasonText(id) {
+  const found = BAN_REASONS.find(r => r.id === id);
+  return found ? found.label : "";
+}
+
+/** true, если бан ещё действует: срок не вышел или бан бессрочный. */
+export function isBanActive(ban, now) {
+  if (!ban) return false;
+  const until = Number(ban.until) || 0;
+  return until === 0 || until > (now || Date.now());
+}
+
+export function banUntilText(until) {
+  const ts = Number(until) || 0;
+  if (!ts) return "навсегда";
+  return "до " + new Date(ts).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" });
+}
 
 /** Ключ документа бана: email в нижнем регистре. */
 export function emailKey(email) {
   return String(email || "").trim().toLowerCase();
 }
 
-/** Возвращает данные бана, если email забанен, иначе null. */
+/** Пишет действие в журнал блокировок: кто, когда, кого, причина и срок. */
+async function writeBanLog(entry) {
+  const user = auth.currentUser;
+  try {
+    await addDoc(collection(db, "banLogs"), {
+      ...entry,
+      byUid: user ? user.uid : "",
+      byEmail: user && user.email ? user.email : "",
+      createdAt: Date.now()
+    });
+  } catch (e) {
+    console.warn("ban log", e);
+  }
+}
+
+/** Возвращает данные бана, если email забанен и срок не вышел, иначе null. */
 export async function isEmailBanned(email) {
   const key = emailKey(email);
   if (!key) return null;
   try {
     const snap = await getDoc(doc(db, "bans", key));
-    return snap.exists() ? (snap.data() || {}) : null;
+    if (!snap.exists()) return null;
+    const data = snap.data() || {};
+    return isBanActive(data) ? data : null;
   } catch (e) {
     console.warn("ban check", e);
     return null;
   }
 }
 
-export async function banEmail(email) {
+/** Блокирует email с причиной и сроком в днях (0 — навсегда). */
+export async function banEmail(email, opts) {
   const key = emailKey(email);
   if (!key) throw new Error("Пустой email");
-  await setDoc(doc(db, "bans", key), { email: key, createdAt: Date.now() }, { merge: true });
-  return key;
+  const reasonId = String((opts && opts.reason) || "");
+  const reason = banReasonText(reasonId);
+  if (!reason) throw new Error("Выберите причину блокировки");
+  const days = Number(opts && opts.days) || 0;
+  if (days && !BAN_TERMS.some(t => t.days === days)) throw new Error("Неверный срок блокировки");
+  const now = Date.now();
+  const until = days ? now + days * DAY_MS : 0;
+  const data = { email: key, reason: reasonId, reasonText: reason, days, until, createdAt: now };
+  await setDoc(doc(db, "bans", key), data, { merge: true });
+  await writeBanLog({ action: "ban", email: key, reason: reasonId, reasonText: reason, days, until });
+  return data;
 }
 
 export async function unbanEmail(email) {
   const key = emailKey(email);
   if (!key) return;
   await deleteDoc(doc(db, "bans", key));
+  await writeBanLog({ action: "unban", email: key });
 }
 
 /** Выдаёт Премиум на days дней. Возвращает время окончания (мс). */

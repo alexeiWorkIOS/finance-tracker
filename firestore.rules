@@ -89,6 +89,11 @@ service cloud.firestore {
       allow list, create, update, delete: if isAdmin();
     }
 
+    match /banLogs/{logId} {
+      allow get, list, create: if isAdmin();
+      allow update, delete: if false;
+    }
+
     match /banAppeals/{appealId} {
       allow create: if signedIn() &&
         request.resource.data.email is string &&

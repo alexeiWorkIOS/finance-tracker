@@ -9,13 +9,16 @@ import { updateSuggestionBadges } from "./suggestions.js";
 import { esc, fmtCompact } from "../utils/format.js";
 import { svgIcon } from "../utils/icons.js";
 import { avatarSvg, isAvatarValue } from "./avatar.js";
-import { banEmail, emailKey, grantPremium, GIFT_DAYS, unbanEmail } from "../services/bans.js";
+import { BAN_REASONS, BAN_TERMS, banEmail, banReasonText, banUntilText, emailKey, grantPremium, GIFT_DAYS, isBanActive, unbanEmail } from "../services/bans.js";
 
 /* Баны, подарки Премиума и открытая панель действий в админке. */
 let adminBans = {};
 let adminGifts = {};
 let adminPanel = { uid: null, mode: null, error: "", message: "" };
 let adminBanInput = "";
+let adminBanReason = "";
+let adminBanDays = 7;
+let adminLogs = [];
 const ADMIN_BAN_SVG = "<svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='10'/><path d='m4.9 4.9 14.2 14.2'/></svg>";
 
 function dayWord(n) {
@@ -177,7 +180,7 @@ export function renderAdmin() {
     const isOpen = state.adminOpenUser === u.id;
     const isOpsOpen = isOpen && state.adminOpsUser === u.id;
     const email = String(u.email || "");
-    const isBanned = !!adminBans[emailKey(email)];
+    const isBanned = isBanActive(adminBans[emailKey(email)]);
     const gift = adminGifts[u.id];
     const isPremium = !!(gift && Number(gift.premiumUntil) > now);
     const peers = adminPeerAccounts(u);
@@ -296,7 +299,8 @@ function adminActionsBox(u, email) {
   const box = document.createElement("div");
   box.className = "admin-actions";
   const key = emailKey(email);
-  const banned = !!adminBans[key];
+  const banData = adminBans[key];
+  const banned = isBanActive(banData);
   const gift = adminGifts[u.id];
   const panel = adminPanel.uid === u.id ? adminPanel : null;
   const opsOpen = state.adminOpsUser === u.id;
@@ -316,11 +320,18 @@ function adminActionsBox(u, email) {
       (panel.message ? "<div class='admin-panel-msg'>" + esc(panel.message) + "</div>" : "") + "</div>";
   }
   if (panel && panel.mode === "ban") {
-    html += "<div class='admin-panel ban'><div class='admin-panel-title'>" + ADMIN_BAN_SVG + " Забанить по email</div>" +
+    html += "<div class='admin-panel ban'><div class='admin-panel-title'>" + ADMIN_BAN_SVG + (banned ? " Блокировка по email" : " Заблокировать по email") + "</div>" +
       (banned
-        ? "<div class='admin-panel-banrow'><span class='admin-panel-mail'>" + esc(key) + "</span><button type='button' class='admin-ban-btn ok' data-act='unban'>Разбанить</button></div>"
-        : "<div class='admin-panel-banrow'><input class='admin-ban-input' type='email' placeholder='email пользователя' value='" + esc(adminBanInput || email) + "'><button type='button' class='admin-ban-btn' data-act='ban-email'>Забанить</button></div>" +
-          (panel.error ? "<div class='admin-panel-err'>" + esc(panel.error) + "</div>" : "<div class='admin-panel-hint'>Пользователь с этим email не сможет войти в приложение.</div>")) +
+        ? "<div class='admin-panel-banrow'><span class='admin-panel-mail'>" + esc(key) + "</span><button type='button' class='admin-ban-btn ok' data-act='unban'>Разблокировать</button></div>" +
+          "<div class='admin-ban-info'><span>Причина: <b>" + esc((banData && banData.reasonText) || banReasonText(banData && banData.reason) || "причина не указана") + "</b></span>" +
+          "<span>Срок: <b>" + esc(banUntilText(banData && banData.until)) + "</b></span></div>"
+        : "<div class='admin-panel-banrow'><input class='admin-ban-input' type='email' placeholder='email пользователя' value='" + esc(adminBanInput || email) + "'><button type='button' class='admin-ban-btn' data-act='ban-email'>Заблокировать</button></div>" +
+          "<div class='admin-ban-label'>Причина</div><div class='admin-ban-opts'>" +
+          BAN_REASONS.map(r => "<button type='button' class='admin-ban-opt" + (adminBanReason === r.id ? " sel" : "") + "' data-reason='" + r.id + "'>" + esc(r.label) + "</button>").join("") +
+          "</div><div class='admin-ban-label'>Срок</div><div class='admin-ban-opts'>" +
+          BAN_TERMS.map(t => "<button type='button' class='admin-ban-term" + (adminBanDays === t.days ? " sel" : "") + "' data-days='" + t.days + "'>" + esc(t.label) + "</button>").join("") +
+          "</div>" +
+          (panel.error ? "<div class='admin-panel-err'>" + esc(panel.error) + "</div>" : "<div class='admin-panel-hint'>Пользователь с этим email не сможет войти в приложение до конца срока.</div>")) +
       (panel.message ? "<div class='admin-panel-msg'>" + esc(panel.message) + "</div>" : "") + "</div>";
   }
   box.innerHTML = html;
@@ -329,6 +340,7 @@ function adminActionsBox(u, email) {
     const same = adminPanel.uid === u.id && adminPanel.mode === mode;
     adminPanel = same ? { uid: null, mode: null, error: "", message: "" } : { uid: u.id, mode, error: "", message: "" };
     adminBanInput = email;
+    if (mode === "ban" && !same) { adminBanReason = ""; adminBanDays = 7; }
     renderAdmin();
   };
   const opsBtn = box.querySelector("[data-act='ops']");
@@ -358,6 +370,20 @@ function adminActionsBox(u, email) {
     };
   });
 
+  box.querySelectorAll(".admin-ban-opt").forEach(btn => {
+    btn.onclick = () => {
+      adminBanReason = btn.dataset.reason || "";
+      if (adminPanel.error) adminPanel.error = "";
+      renderAdmin();
+    };
+  });
+  box.querySelectorAll(".admin-ban-term").forEach(btn => {
+    btn.onclick = () => {
+      adminBanDays = Number(btn.dataset.days) || 0;
+      if (adminPanel.error) adminPanel.error = "";
+      renderAdmin();
+    };
+  });
   const input = box.querySelector(".admin-ban-input");
   if (input) input.addEventListener("input", () => {
     adminBanInput = input.value;
@@ -371,11 +397,18 @@ function adminActionsBox(u, email) {
       renderAdmin();
       return;
     }
+    if (!adminBanReason) {
+      adminPanel = { uid: u.id, mode: "ban", error: "Выберите причину блокировки", message: "" };
+      renderAdmin();
+      return;
+    }
     banEmailBtn.disabled = true;
     try {
-      await banEmail(mail);
-      adminBans[mail] = { email: mail, createdAt: Date.now() };
-      adminPanel = { uid: u.id, mode: "ban", error: "", message: "Забанен: " + mail };
+      const data = await banEmail(mail, { reason: adminBanReason, days: adminBanDays });
+      adminBans[mail] = data;
+      adminPanel = { uid: u.id, mode: "ban", error: "", message: "Заблокирован: " + mail + " · " + banUntilText(data.until) };
+      adminBanReason = "";
+      adminBanDays = 7;
       renderAdmin();
     } catch (e) {
       console.error("ban", e);
@@ -389,7 +422,7 @@ function adminActionsBox(u, email) {
     try {
       await unbanEmail(key);
       delete adminBans[key];
-      adminPanel = { uid: u.id, mode: "ban", error: "", message: "Разбанен: " + key };
+      adminPanel = { uid: u.id, mode: "ban", error: "", message: "Разблокирован: " + key };
       renderAdmin();
     } catch (e) {
       console.error("unban", e);
@@ -398,6 +431,31 @@ function adminActionsBox(u, email) {
     }
   };
   return box;
+}
+
+function renderAdminLog() {
+  const list = document.getElementById("admin-log-list");
+  if (!list) return;
+  if (!adminLogs.length) {
+    list.innerHTML = "<div class='admin-log-empty'>Действий пока нет.</div>";
+    return;
+  }
+  list.innerHTML = adminLogs.map(log => {
+    const isBan = log.action === "ban";
+    const created = Number(log.createdAt) || 0;
+    const when = created
+      ? new Date(created).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+      : "—";
+    const who = log.byEmail || "Администратор";
+    const reason = log.reasonText || banReasonText(log.reason);
+    const meta = when + " · " + who +
+      (isBan && reason ? " · " + reason : "") +
+      (isBan ? " · " + banUntilText(log.until) : "");
+    return "<div class='admin-log-row " + (isBan ? "ban" : "ok") + "'>" +
+      "<span class='admin-log-act'>" + (isBan ? "Забанен" : "Разбанен") + "</span>" +
+      "<span class='admin-log-mail'>" + esc(log.email || "—") + "</span>" +
+      "<span class='admin-log-meta'>" + esc(meta) + "</span></div>";
+  }).join("");
 }
 
 export function adminBalanceInfo(u) {
@@ -469,6 +527,15 @@ export function openAdmin() {
     adminGifts = map;
     renderAdmin();
   }, err => { console.warn("admin gifts list is unavailable", err); });
+  adminBanReason = "";
+  adminBanDays = 7;
+  adminLogs = [];
+  renderAdminLog();
+  if (state.unsubAdminLogs) { state.unsubAdminLogs(); state.unsubAdminLogs = null; }
+  state.unsubAdminLogs = onSnapshot(query(collection(db, "banLogs"), orderBy("createdAt", "desc"), limit(50)), snap => {
+    adminLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderAdminLog();
+  }, err => { console.warn("admin ban logs list is unavailable", err); });
 }
 
 const RULES_CHECKS = [
@@ -548,9 +615,13 @@ export function closeAdmin() {
   if (state.unsubAdminSpaces) { state.unsubAdminSpaces(); state.unsubAdminSpaces = null; }
   if (state.unsubAdminBans) { state.unsubAdminBans(); state.unsubAdminBans = null; }
   if (state.unsubAdminGifts) { state.unsubAdminGifts(); state.unsubAdminGifts = null; }
+  if (state.unsubAdminLogs) { state.unsubAdminLogs(); state.unsubAdminLogs = null; }
   adminBans = {};
   adminGifts = {};
+  adminLogs = [];
   adminPanel = { uid: null, mode: null, error: "", message: "" };
   adminBanInput = "";
+  adminBanReason = "";
+  adminBanDays = 7;
   state.adminSpaces = {};
 }

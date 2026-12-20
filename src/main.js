@@ -157,7 +157,7 @@ onAuthStateChanged(auth, async user => {
   if (user) {
     const ban = await isEmailBanned(user.email);
     if (ban) {
-      showBanScreen(user.email || "");
+      showBanScreen(user.email || "", ban);
       signOut(auth);
       return;
     }

@@ -2,10 +2,13 @@
  * MyCashᵖʳᵒ: ui/banScreen — тёмный экран «Вы забанены» (вариант 3).
  */
 import { signOut } from "../config/firebase.js";
-import { sendBanAppeal } from "../services/bans.js";
+import { banReasonText, banUntilText, sendBanAppeal } from "../services/bans.js";
 
 const ov = document.getElementById("ban-overlay");
 const emailEl = document.getElementById("ban-email");
+const infoEl = document.getElementById("ban-info");
+const reasonEl = document.getElementById("ban-reason");
+const untilEl = document.getElementById("ban-until");
 const supportBtn = document.getElementById("ban-support-btn");
 const closeBtn = document.getElementById("ban-close-btn");
 const appealBox = document.getElementById("ban-appeal");
@@ -22,10 +25,14 @@ function setAppealOpen(open) {
   if (supportBtn) supportBtn.style.display = open ? "none" : "";
 }
 
-export function showBanScreen(email) {
+export function showBanScreen(email, ban) {
   if (!ov) return;
   currentEmail = String(email || "");
   if (emailEl) emailEl.textContent = currentEmail;
+  const reason = ban ? (ban.reasonText || banReasonText(ban.reason)) : "";
+  if (infoEl) infoEl.hidden = !ban;
+  if (reasonEl) reasonEl.textContent = reason || "причина не указана";
+  if (untilEl) untilEl.textContent = ban ? banUntilText(ban.until) : "";
   if (appealText) appealText.value = "";
   if (doneBox) doneBox.hidden = true;
   if (hintEl) {

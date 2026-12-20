@@ -627,7 +627,30 @@ const RU_EN = {
   "Забанен": "Banned",
   "Подарить Премиум": "Gift Premium",
   "Карта · нал. · копилка": "Card · cash · savings",
-  "Проверка правил базы — в кнопке «…» в шапке.": "Database rules check — the «…» button in the header."
+  "Проверка правил базы — в кнопке «…» в шапке.": "Database rules check — the «…» button in the header.",
+  "Забанить по email": "Ban by email",
+  "Заблокировать по email": "Block by email",
+  "Блокировка по email": "Block by email",
+  "Заблокировать": "Block",
+  "Разблокировать": "Unblock",
+  "Разбанен": "Unbanned",
+  "Причина": "Reason",
+  "причина не указана": "no reason",
+  "навсегда": "forever",
+  "1 день": "1 day",
+  "7 дней": "7 days",
+  "30 дней": "30 days",
+  "Навсегда": "Forever",
+  "Оскорбления и агрессия": "Abuse and aggression",
+  "Мошенничество и обман": "Fraud and deception",
+  "Спам и реклама": "Spam and ads",
+  "Фейковые данные": "Fake data",
+  "Нарушение правил сервиса": "Violation of service rules",
+  "Выберите причину блокировки": "Choose a ban reason",
+  "Введите корректный email": "Enter a valid email",
+  "Журнал блокировок": "Ban log",
+  "Действий пока нет.": "No actions yet.",
+  "Пользователь с этим email не сможет войти в приложение до конца срока.": "A user with this email cannot sign in until the term ends."
 };
 
 const origText = new WeakMap();
