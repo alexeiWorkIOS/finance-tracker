@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyCash — Админка: подарки Премиум и бан по email — 5 вариантов</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0 auto; padding: 24px 16px 56px; background: #e9edf2; color: #1f2937; max-width: 1280px; }
+  h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.2px; }
+  .lead { font-size: 12.5px; line-height: 1.5; color: #6b7280; margin: 0 0 20px; max-width: 980px; }
+  .lead b { color: #374151; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(344px, 1fr)); gap: 18px; align-items: start; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 18px; padding: 13px 13px 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 26px -18px rgba(15,23,42,.24); }
+  .c-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .c-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 6px; background: #eef2ff; color: #4338ca; font-size: 10px; font-weight: 800; margin-right: 5px; vertical-align: 1px; }
+  .c-head h2 { font-size: 13px; margin: 0; line-height: 1.25; }
+  .c-head p { font-size: 10.5px; line-height: 1.4; color: #6b7280; margin: 3px 0 0; }
+  .c-tag { flex-shrink: 0; font-size: 8.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; background: #f1f4f9; border-radius: 999px; padding: 3px 7px; white-space: nowrap; }
+
+  /* ===== Общий макет листа «Админка» ===== */
+  .mock { position: relative; border-radius: 20px; border: 1px solid #e2e8f0; background: #f4f6fb; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-height: 440px; color: #111827; font-size: 11px; line-height: 1.25; overflow: hidden; box-shadow: inset 0 1px 0 #fff, 0 10px 24px -18px rgba(15,23,42,.35); }
+  .mock button { font: inherit; line-height: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .mock button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  .mock input, .mock select { font: inherit; line-height: inherit; color: #111827; }
+  .mock svg { display: block; }
+
+  .ad-top { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .ad-shield { width: 26px; height: 26px; border-radius: 8px; background: #dcfce7; color: #15803d; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ad-shield svg { width: 14px; height: 14px; }
+  .ad-title { font-size: 13px; font-weight: 800; letter-spacing: -.1px; flex: 1; }
+  .ad-meta { font-size: 8.5px; font-weight: 700; color: #6b7280; background: #eef1f7; border: 1px solid #d5dbe6; border-radius: 99px; padding: 3px 7px; white-space: nowrap; }
+  .ad-meta.danger { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+  .hint { font-size: 8.5px; color: #6b7280; line-height: 1.4; }
+
+  .u { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 12px; background: #eef1f7; min-width: 0; }
+  .u.banned { background: #fef2f2; box-shadow: inset 0 0 0 1px #fecaca; }
+  .u-av { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 9px; font-weight: 800; background: linear-gradient(145deg, #34d399, #047857); }
+  .u.banned .u-av { background: linear-gradient(145deg, #fca5a5, #b91c1c); }
+  .u-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .u-nm { font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u-mail { font-size: 8.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+  .tag { display: inline-flex; align-items: center; gap: 3px; font-size: 8px; font-weight: 800; padding: 2px 6px; border-radius: 99px; white-space: nowrap; }
+  .tag svg { width: 9px; height: 9px; }
+  .btn svg { width: 11px; height: 11px; display: inline-block; vertical-align: -2px; }
+  .tag.prem { background: #fef3c7; color: #92400e; }
+  .tag.ban { background: #fee2e2; color: #b91c1c; }
+  .tag.on { background: #dcfce7; color: #15803d; }
+
+  /* иконки-кнопки */
+  .ibtn { width: 26px; height: 26px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: #fff; border: 1px solid #d5dbe6; color: #334155; }
+  .ibtn svg { width: 13px; height: 13px; }
+  .ibtn.gift { color: #b45309; border-color: #fcd34d; background: #fffbeb; }
+  .ibtn.ban { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+  .ibtn.sel { box-shadow: 0 0 0 2px rgba(37,99,235,.35); }
+
+  /* полоса действий под строкой */
+  .strip { border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid #d5dbe6; }
+  .strip.gift { background: #fffbeb; border-color: #fcd34d; }
+  .strip.ban { background: #fef2f2; border-color: #fecaca; }
+  .strip-t { display: flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 800; }
+  .strip-t svg { width: 12px; height: 12px; }
+  .strip-t small { font-weight: 600; color: #6b7280; margin-left: auto; font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+  .grow { display: flex; gap: 5px; flex-wrap: wrap; }
+  .gchip { flex: 1; min-width: 0; padding: 6px 4px; border-radius: 9px; background: #fff; border: 1.5px solid #fcd34d; color: #92400e; font-weight: 800; font-size: 9.5px; text-align: center; white-space: nowrap; }
+  .gchip:hover { background: #fef3c7; }
+  .gchip small { display: block; font-size: 7.5px; font-weight: 700; color: #b45309; opacity: .8; }
+  .field { width: 100%; display: block; padding: 6px 8px; border-radius: 9px; border: 1px solid #d5dbe6; background: #fff; font-size: 10px; }
+  .field::placeholder { color: #9ca3af; }
+  .field.ban { border-color: #fecaca; background: #fff; }
+  .row2 { display: flex; gap: 5px; align-items: center; }
+  .row2 .field { flex: 1; min-width: 0; }
+  .btn { padding: 6px 10px; border-radius: 9px; font-size: 9.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+  .btn.danger { background: #dc2626; color: #fff; }
+  .btn.gold { background: linear-gradient(135deg,#d97706,#f59e0b); color: #fff; }
+  .btn.ghost { background: #fff; border: 1px solid #d5dbe6; color: #334155; }
+  .btn.ghost.red { border-color: #fecaca; color: #b91c1c; }
+  .btn.ok { background: #15803d; color: #fff; }
+  .warn { font-size: 8px; color: #b91c1c; line-height: 1.35; }
+  .note { font-size: 8px; color: #6b7280; line-height: 1.35; }
+
+  /* вкладки */
+  .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: #e7ecf5; flex-shrink: 0; }
+  .seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 2px; border-radius: 9px; font-size: 9.5px; font-weight: 700; color: #6b7280; white-space: nowrap; }
+  .seg-btn em { font-style: normal; font-size: 8px; font-weight: 800; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; background: rgba(148,163,184,.18); }
+  .seg-btn.sel { background: #fff; box-shadow: 0 1px 4px rgba(15,23,42,.16); color: #15803d; }
+  .seg-btn.sel em { background: #dcfce7; color: #15803d; }
+  .seg-btn.sel.gold { color: #b45309; }
+  .seg-btn.sel.gold em { background: #fef3c7; color: #92400e; }
+
+  /* оверлей-шторка / модалка внутри макета */
+  .veil { position: absolute; inset: 0; background: rgba(15,23,42,.42); display: flex; align-items: flex-end; justify-content: center; padding: 10px; z-index: 5; }
+  .veil.center { align-items: center; }
+  .sheet { width: 100%; max-width: 100%; background: #fff; border-radius: 18px; padding: 11px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 18px 40px -12px rgba(15,23,42,.5); max-height: 100%; overflow: auto; }
+  .sheet-head { display: flex; align-items: center; gap: 7px; }
+  .sheet-head .u-av { width: 30px; height: 30px; }
+  .sheet-title { flex: 1; min-width: 0; }
+  .sheet-title b { display: block; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet-title small { font-size: 8.5px; color: #6b7280; }
+  .sheet-x { width: 24px; height: 24px; border-radius: 8px; background: #eef1f7; display: inline-flex; align-items: center; justify-content: center; color: #475569; flex-shrink: 0; }
+  .sheet-x svg { width: 12px; height: 12px; }
+  .sec-t { display: flex; align-items: center; gap: 5px; font-size: 8px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #6b7280; }
+  .sec-t svg { width: 11px; height: 11px; }
+  .sec-t > svg:first-child { flex-shrink: 0; }
+  .sec-t.red { color: #b91c1c; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .gtile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: #fffbeb; border: 1.5px solid #fde68a; color: #92400e; text-align: center; }
+  .gtile:hover { background: #fef3c7; }
+  .gtile svg { width: 15px; height: 15px; color: #d97706; }
+  .gtile b { font-size: 13px; font-weight: 800; letter-spacing: -.2px; line-height: 1.1; }
+  .gtile small { font-size: 7.5px; font-weight: 700; opacity: .8; }
+  .gtile.sel { background: linear-gradient(145deg,#d97706,#f59e0b); border-color: transparent; color: #fff; }
+  .gtile.sel svg { color: #fff; }
+  .danger-zone { border-radius: 12px; border: 1px dashed #fca5a5; background: #fef2f2; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .ban-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca; }
+  .ban-item .u-mail { color: #7f1d1d; flex: 1; min-width: 0; font-weight: 700; font-size: 9.5px; }
+  .ban-item small { font-size: 8px; color: #b91c1c; white-space: nowrap; }
+  .empty { font-size: 9.5px; color: #6b7280; text-align: center; padding: 10px 6px; border: 1px dashed #cbd5e1; border-radius: 11px; }
+  .hist { display: flex; flex-direction: column; gap: 5px; }
+  .hist-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a; font-size: 9px; }
+  .hist-item b { font-weight: 800; white-space: nowrap; }
+  .hist-item span { color: #92400e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-item small { margin-left: auto; color: #b45309; white-space: nowrap; font-size: 8px; }
+  .hist-item svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+  .legend { margin-top: 20px; font-size: 11.5px; color: #6b7280; text-align: center; line-height: 1.6; }
+  .legend b { color: #374151; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 16px); background: #111827; color: #fff; font-size: 12px; font-weight: 700; padding: 9px 14px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 30; max-width: 92vw; text-align: center; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+  <h1>Админка: подарки Премиум и бан по email — 5 вариантов</h1>
+  <p class="lead">Задача: администратор может <b>выдать пользователю Премиум на 3, 7 или 14 дней</b> и <b>забанить пользователя по email</b>. В каждом макете можно <b>нажимать кнопки, выбирать срок и вводить email</b> — всё работает вживую. Чтобы выбрать вариант, назовите его номер.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="legend">Во всех макетах одни и те же пользователи. <b>Подарок</b> сразу ставит метку «Премиум до …», <b>бан</b> красит строку в красный и добавляет метку «Забанен». Нажмите «Разбанить», чтобы вернуть доступ.</div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (function(){
+    var ICONS = {
+      shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+      crown: '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.52l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+      ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+      gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+      dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+      x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>'
+    };
+    function ico(name, sw) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+    }
+
+    var DAYS = [3, 7, 14];
+    var USERS = [
+      { id: 'anna', init: 'АО', name: 'Анна Онлайн', email: 'anna@example.com', pub: 'ANNA01', online: true },
+      { id: 'boris', init: 'БН', name: 'Борис Недавний', email: 'boris@example.com', pub: 'BORIS1' },
+      { id: 'vera', init: 'ВС', name: 'Вера Старая', email: 'vera@example.com', pub: 'VERA01', off: true },
+      { id: 'gleb', init: 'ГН', name: 'Глеб Новый', email: 'gleb@example.com', pub: 'GLEB01', off: true }
+    ];
+
+    function userById(id) { return USERS.filter(function(u){ return u.id === id; })[0]; }
+    function fmtDate(days) {
+      var d = new Date(2026, 11, 20 + days);
+      return d.getDate() + ' ' + ['янв.','февр.','мар.','апр.','мая','июн.','июл.','авг.','сент.','окт.','нояб.','дек.'][d.getMonth()];
+    }
+    function daysWord(n) {
+      var d = n % 10, h = n % 100;
+      if (d === 1 && h !== 11) return 'день';
+      if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return 'дня';
+      return 'дней';
+    }
+    function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()); }
+
+    function head(extra) {
+      return '<div class="ad-top"><span class="ad-shield">' + ico('shield', 2.1) + '</span><span class="ad-title">Админка</span>' +
+        (extra || '<span class="ad-meta">4 польз. · 1 онлайн</span>') + '</div>';
+    }
+    function userTags(u, st) {
+      var t = '';
+      if (st.gifts[u.id]) t += '<span class="tag prem">' + ico('crown', 2.4) + ' Премиум до ' + fmtDate(st.gifts[u.id]) + '</span>';
+      if (st.bans[u.id]) t += '<span class="tag ban">Забанен</span>';
+      return t ? '<span class="u-tags">' + t + '</span>' : '';
+    }
+    function userMain(u, st) {
+      return '<span class="u-main"><span class="u-nm">' + u.name + '</span>' +
+        '<span class="u-mail">' + u.email + ' · ' + u.pub + '</span>' + userTags(u, st) + '</span>';
+    }
+    function avatar(u) { return '<span class="u-av">' + u.init + '</span>'; }
+    function giftButtons(uid, style) {
+      return DAYS.map(function(d){
+        if (style === 'tile') {
+          return '<button type="button" class="gtile" data-act="gift" data-uid="' + uid + '" data-days="' + d + '">' + ico('crown', 2.1) + '<b>' + d + '</b><small>' + daysWord(d) + '</small></button>';
+        }
+        return '<button type="button" class="gchip" data-act="gift" data-uid="' + uid + '" data-days="' + d + '">' + d + ' ' + daysWord(d) + '<small>до ' + fmtDate(d) + '</small></button>';
+      }).join('');
+    }
+
+    var V = [];
+
+    /* ===== 1. Полоса действий в строке пользователя ===== */
+    V.push({
+      name: "Полоса действий в строке", tag: "inline strip",
+      desc: "В каждой строке пользователя две кнопки: подарок и бан. Нажатие раскрывает под строкой полосу с выбором срока Премиума или полем email для бана.",
+      render: function(st){
+        var html = head() + '<div class="hint">Нажмите иконку короны, чтобы подарить Премиум, или иконку бана, чтобы забанить по email.</div>';
+        USERS.forEach(function(u){
+          var banned = !!st.bans[u.id];
+          html += '<div class="u' + (banned ? ' banned' : '') + '">' + avatar(u) + userMain(u, st) +
+            '<button type="button" class="ibtn gift' + (st.open === u.id && st.mode === 'gift' ? ' sel' : '') + '" data-act="open" data-mode="gift" data-uid="' + u.id + '" title="Подарить Премиум" aria-label="Подарить Премиум">' + ico('gift', 2.1) + '</button>' +
+            '<button type="button" class="ibtn ban' + (st.open === u.id && st.mode === 'ban' ? ' sel' : '') + '" data-act="open" data-mode="ban" data-uid="' + u.id + '" title="Забанить" aria-label="Забанить">' + ico('ban', 2.1) + '</button>' +
+            '</div>';
+          if (st.open === u.id && st.mode === 'gift') {
+            html += '<div class="strip gift"><div class="strip-t">' + ico('crown', 2.2) + 'Подарить Премиум<small>' + u.email + '</small></div>' +
+              '<div class="grow">' + giftButtons(u.id, 'chip') + '</div></div>';
+          }
+          if (st.open === u.id && st.mode === 'ban') {
+            html += '<div class="strip ban"><div class="strip-t">' + ico('ban', 2.2) + 'Забанить по email<small>' + (banned ? 'уже забанен' : 'доступ закроется сразу') + '</small></div>' +
+              (banned
+                ? '<div class="row2"><span class="u-mail" style="flex:1;color:#7f1d1d;font-weight:700;">' + u.email + '</span><button type="button" class="btn ok" data-act="unban" data-uid="' + u.id + '">Разбанить</button></div>'
+                : '<div class="row2"><input class="field ban" type="email" data-input="banmail" data-uid="' + u.id + '" placeholder="email пользователя" value="' + (st.banMail || '') + '"><button type="button" class="btn danger" data-act="ban" data-uid="' + u.id + '">Забанить</button></div>' +
+                  (st.banErr ? '<div class="warn">' + st.banErr + '</div>' : '<div class="note">Пользователь не сможет войти. Разбанить можно здесь же.</div>')) +
+              '</div>';
+          }
+        });
+        return html;
+      }
+    });
+
+    /* ===== 2. Шторка действий пользователя ===== */
+    V.push({
+      name: "Шторка действий", tag: "bottom sheet",
+      desc: "В строке — кнопка «…». Она открывает шторку: сверху профиль, ниже подарок Премиума на 3 / 7 / 14 дней, внизу красная зона — бан по email с подтверждением.",
+      render: function(st){
+        var html = head() + '<div class="hint">Нажмите «…» у пользователя — откроется шторка действий.</div>' +
+          '<div style="display:flex;flex-direction:column;gap:6px;">';
+        USERS.forEach(function(u){
+          var banned = !!st.bans[u.id];
+          html += '<div class="u' + (banned ? ' banned' : '') + '">' + avatar(u) + userMain(u, st) +
+            '<button type="button" class="ibtn" data-act="sheet" data-uid="' + u.id + '" title="Действия" aria-label="Действия">' + ico('dots', 2.4) + '</button></div>';
+        });
+        html += '</div>';
+        if (st.sheet) {
+          var u = userById(st.sheet);
+          var banned = !!st.bans[u.id];
+          html += '<div class="veil" data-backdrop="1"><div class="sheet">' +
+            '<div class="sheet-head">' + avatar(u) +
+              '<span class="sheet-title"><b>' + u.name + '</b><small>' + u.email + '</small></span>' +
+              '<button type="button" class="sheet-x" data-act="close" aria-label="Закрыть">' + ico('x', 2.2) + '</button></div>' +
+            '<div class="sec-t">' + ico('crown', 2.2) + 'Подарить Премиум</div>' +
+            (st.gifts[u.id]
+              ? '<div class="hist-item">' + ico('crown', 2.2) + '<span><b>' + u.email + '</b> — Премиум до ' + fmtDate(st.gifts[u.id]) + '</span></div>'
+              : '<div class="g3">' + giftButtons(u.id, 'tile') + '</div>') +
+            '<div class="danger-zone">' +
+              '<div class="sec-t red">' + ico('ban', 2.2) + 'Забанить по email</div>' +
+              (banned
+                ? '<div class="row2"><span style="flex:1;font-size:9.5px;font-weight:700;color:#7f1d1d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + u.email + '</span><button type="button" class="btn ok" data-act="unban" data-uid="' + u.id + '">Разбанить</button></div>'
+                : (st.confirm === u.id
+                  ? '<div class="warn">Забанить ' + u.email + '? Пользователь сразу потеряет доступ к аккаунту.</div><div class="row2"><button type="button" class="btn danger" data-act="ban" data-uid="' + u.id + '">Да, забанить</button><button type="button" class="btn ghost" data-act="cancel">Отмена</button></div>'
+                  : '<div class="row2"><input class="field ban" type="email" data-input="banmail" placeholder="email пользователя" value="' + (st.banMail || '') + '"><button type="button" class="btn danger" data-act="askban" data-uid="' + u.id + '">Забанить</button></div>' +
+                    (st.banErr ? '<div class="warn">' + st.banErr + '</div>' : ''))) +
+            '</div></div></div>';
+        }
+        return html;
+      }
+    });
+
+    /* ===== 3. Отдельная вкладка «Подарки и баны» ===== */
+    V.push({
+      name: "Вкладка «Подарки и баны»", tag: "extra tab",
+      desc: "В админке появляется третья вкладка. Внутри — форма выдачи Премиума по email и форма бана, ниже списки выданных подарков и забаненных.",
+      render: function(st){
+        var bansCount = Object.keys(st.bans).length;
+        var giftsCount = Object.keys(st.gifts).length;
+        function tb(k, label, n, cls) {
+          return '<button type="button" class="seg-btn' + (st.tab === k ? ' sel ' + (cls || '') : '') + '" data-act="tab" data-tab="' + k + '">' + label + ' <em>' + n + '</em></button>';
+        }
+        var html = head() +
+          '<div class="seg" role="tablist">' + tb('active', 'Активные', 2) + tb('inactive', 'Не актив.', 2) + tb('gifts', 'Подарки', giftsCount, 'gold') + '</div>';
+        if (st.tab === 'gifts') {
+          html += '<div class="sec-t">' + ico('crown', 2.2) + 'Выдать Премиум</div>' +
+            '<input class="field" type="email" data-input="giftmail" placeholder="email пользователя" value="' + (st.giftMail || '') + '">' +
+            '<div class="row2">' + DAYS.map(function(d){
+              return '<button type="button" class="gchip" style="' + (st.days === d ? 'background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border-color:transparent;' : '') + '" data-act="days" data-days="' + d + '">' + d + ' ' + daysWord(d) + '</button>';
+            }).join('') + '</div>' +
+            '<button type="button" class="btn gold" data-act="gift-email" style="text-align:center;">Выдать Премиум на ' + st.days + ' ' + daysWord(st.days) + '</button>' +
+            (st.giftMsg ? '<div class="' + (st.giftErr ? 'warn' : 'note') + '" style="color:' + (st.giftErr ? '#b91c1c' : '#15803d') + ';font-weight:700;">' + st.giftMsg + '</div>' : '') +
+            '<div class="sec-t red">' + ico('ban', 2.2) + 'Забанить по email</div>' +
+            '<div class="row2"><input class="field ban" type="email" data-input="banmail2" placeholder="email для бана" value="' + (st.banMail2 || '') + '"><button type="button" class="btn danger" data-act="ban-email">Забанить</button></div>' +
+            (st.banErr2 ? '<div class="warn">' + st.banErr2 + '</div>' : '') +
+            '<div class="sec-t">' + ico('gift', 2.2) + 'Выданные подарки</div>' +
+            (giftsCount ? '<div class="hist">' + Object.keys(st.gifts).map(function(id){
+              var u = userById(id);
+              return '<div class="hist-item">' + ico('crown', 2.2) + '<span><b>' + u.email + '</b> · до ' + fmtDate(st.gifts[id]) + '</span><small>' + (st.gifts[id]) + ' ' + daysWord(st.gifts[id]) + '</small></div>';
+            }).join('') + '</div>' : '<div class="empty">Подарков пока нет</div>') +
+            '<div class="sec-t red">' + ico('ban', 2.2) + 'Забаненные</div>' +
+            (bansCount ? '<div class="hist">' + Object.keys(st.bans).map(function(id){
+              var u = userById(id);
+              return '<div class="ban-item"><span class="u-mail">' + u.email + '</span><button type="button" class="btn ok" data-act="unban" data-uid="' + id + '">Разбанить</button></div>';
+            }).join('') + '</div>' : '<div class="empty">Забаненных нет</div>');
+        } else {
+          var off = st.tab === 'inactive';
+          html += '<div class="hint">' + (off ? 'Не заходили дольше 30 дней' : 'Заходили за последние 30 дней') + '</div>';
+          USERS.filter(function(u){ return !!u.off === off; }).forEach(function(u){
+            var banned = !!st.bans[u.id];
+            html += '<div class="u' + (banned ? ' banned' : '') + '">' + avatar(u) + userMain(u, st) + '</div>';
+          });
+          html += '<div class="note">Подарки и баны — на вкладке «Подарки».</div>';
+        }
+        return html;
+      }
+    });
+
+    /* ===== 4. Карточка пользователя ===== */
+    V.push({
+      name: "Карточка пользователя", tag: "user card",
+      desc: "Нажатие на пользователя раскрывает его карточку: три крупные плитки подарка (3, 7, 14 дней) и красный блок «Заблокировать доступ» с подтверждением.",
+      render: function(st){
+        var html = head() + '<div class="hint">Нажмите на пользователя — раскроется карточка с подарком и баном.</div>';
+        USERS.forEach(function(u){
+          var banned = !!st.bans[u.id];
+          var open = st.open === u.id;
+          html += '<div class="u' + (banned ? ' banned' : '') + '" role="button" tabindex="0" data-act="toggle" data-uid="' + u.id + '" style="cursor:pointer;">' +
+            avatar(u) + userMain(u, st) + '<span style="color:#94a3b8;font-size:12px;font-weight:800;">' + (open ? '▾' : '▸') + '</span></div>';
+          if (open) {
+            html += '<div class="strip"><div class="sec-t">' + ico('crown', 2.2) + 'Подарить Премиум</div>' +
+              '<div class="g3">' + giftButtons(u.id, 'tile') + '</div>' +
+              (st.gifts[u.id] ? '<div class="hist-item" style="background:#f0fdf4;border-color:#bbf7d0;">' + ico('check', 2.4) + '<span style="color:#15803d;"><b>' + u.email + '</b> — Премиум до ' + fmtDate(st.gifts[u.id]) + '</span></div>' : '') +
+              '<div class="danger-zone">' +
+                (banned
+                  ? '<div class="row2"><span style="flex:1;font-size:9.5px;font-weight:700;color:#7f1d1d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + u.email + ' забанен</span><button type="button" class="btn ok" data-act="unban" data-uid="' + u.id + '">Разбанить</button></div>'
+                  : (st.confirm === u.id
+                    ? '<div class="warn">Точно забанить ' + u.email + '? Доступ закроется сразу.</div><div class="row2"><button type="button" class="btn danger" data-act="ban" data-uid="' + u.id + '">Да, забанить</button><button type="button" class="btn ghost" data-act="cancel">Отмена</button></div>'
+                    : '<div class="sec-t red">' + ico('ban', 2.2) + 'Заблокировать доступ</div><div class="row2"><input class="field ban" type="email" data-input="banmail" placeholder="email пользователя" value="' + (st.banMail || '') + '"><button type="button" class="btn danger" data-act="askban" data-uid="' + u.id + '">Забанить</button></div>' +
+                      (st.banErr ? '<div class="warn">' + st.banErr + '</div>' : '<div class="note">Бан действует по email: войти с ним больше нельзя.</div>'))) +
+              '</div></div>';
+          }
+        });
+        return html;
+      }
+    });
+
+    /* ===== 5. Быстрые кнопки и окно подтверждения ===== */
+    V.push({
+      name: "Быстрые кнопки и окно", tag: "quick + modal",
+      desc: "В строке — две подписанные кнопки «Премиум» и «Бан». Они открывают окно по центру: выбор срока или подтверждение бана. В шапке — счётчик забаненных.",
+      render: function(st){
+        var bansCount = Object.keys(st.bans).length;
+        var html = head('<span class="ad-meta' + (bansCount ? ' danger' : '') + '">' + (bansCount ? ico('ban', 2.4) + ' ' + bansCount + ' забанен' : '4 польз. · 1 онлайн') + '</span>') +
+          '<div class="hint">Кнопки в строке открывают окно: подарок Премиума или бан по email.</div>';
+        USERS.forEach(function(u){
+          var banned = !!st.bans[u.id];
+          html += '<div class="u' + (banned ? ' banned' : '') + '">' + avatar(u) + userMain(u, st) +
+            '<button type="button" class="btn" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e;padding:5px 7px;font-size:8.5px;" data-act="modal" data-type="gift" data-uid="' + u.id + '">' + ico('gift', 2.2) + ' Премиум</button>' +
+            '<button type="button" class="btn" style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:5px 7px;font-size:8.5px;" data-act="modal" data-type="ban" data-uid="' + u.id + '">' + ico('ban', 2.2) + ' Бан</button></div>';
+        });
+        if (st.modal) {
+          var u = userById(st.modal.uid);
+          var banned = !!st.bans[u.id];
+          html += '<div class="veil center" data-backdrop="1"><div class="sheet" style="border-radius:16px;">' +
+            '<div class="sheet-head">' + avatar(u) + '<span class="sheet-title"><b>' + (st.modal.type === 'gift' ? 'Подарить Премиум' : 'Забанить пользователя') + '</b><small>' + u.name + ' · ' + u.email + '</small></span>' +
+            '<button type="button" class="sheet-x" data-act="close" aria-label="Закрыть">' + ico('x', 2.2) + '</button></div>';
+          if (st.modal.type === 'gift') {
+            html += '<div class="g3">' + DAYS.map(function(d){
+              return '<button type="button" class="gtile' + (st.modal.days === d ? ' sel' : '') + '" data-act="mdays" data-days="' + d + '">' + ico('crown', 2.1) + '<b>' + d + '</b><small>' + daysWord(d) + '</small></button>';
+            }).join('') + '</div>' +
+            (st.gifts[u.id] ? '<div class="note">Уже выдан: Премиум до ' + fmtDate(st.gifts[u.id]) + '. Новый подарок заменит срок.</div>' : '') +
+            '<button type="button" class="btn gold" style="text-align:center;" data-act="gift" data-uid="' + u.id + '" data-days="' + st.modal.days + '">Выдать Премиум на ' + st.modal.days + ' ' + daysWord(st.modal.days) + ' · до ' + fmtDate(st.modal.days) + '</button>';
+          } else {
+            html += (banned
+              ? '<div class="warn">' + u.email + ' уже забанен.</div><button type="button" class="btn ok" style="text-align:center;" data-act="unban" data-uid="' + u.id + '">Разбанить</button>'
+              : '<div class="row2"><input class="field ban" type="email" data-input="banmail" placeholder="email пользователя" value="' + (st.banMail || u.email) + '"></div>' +
+                (st.banErr ? '<div class="warn">' + st.banErr + '</div>' : '') +
+                '<div class="note">Пользователь с этим email сразу потеряет доступ ко входу. Данные сохранятся.</div>' +
+                '<div class="row2"><button type="button" class="btn danger" style="flex:1;text-align:center;padding:8px 10px;" data-act="ban" data-uid="' + u.id + '">Забанить</button><button type="button" class="btn ghost" data-act="close">Отмена</button></div>');
+          }
+          html += '</div></div>';
+        }
+        return html;
+      }
+    });
+
+    var grid = document.getElementById("grid");
+    var toastEl = document.getElementById("toast");
+    var toastTimer;
+    function toast(msg){
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add("on");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 1900);
+    }
+    function newState(i){
+      if (i === 0) return { open: null, mode: null, gifts: {}, bans: {}, banMail: '', banErr: '' };
+      if (i === 1) return { sheet: null, confirm: null, gifts: {}, bans: {}, banMail: '', banErr: '' };
+      if (i === 2) return { tab: 'gifts', days: 7, gifts: {}, bans: {}, giftMail: '', banMail2: '', giftMsg: '', giftErr: false, banErr2: '' };
+      if (i === 3) return { open: null, confirm: null, gifts: {}, bans: {}, banMail: '', banErr: '' };
+      return { modal: null, gifts: {}, bans: {}, banMail: '', banErr: '' };
+    }
+    var states = V.map(function(_, i){ return newState(i); });
+    function paint(i){
+      var card = grid.children[i];
+      if (!card) return;
+      card.querySelector(".mock").innerHTML = V[i].render(states[i]);
+    }
+
+    V.forEach(function(v, i){
+      var art = document.createElement("article");
+      art.className = "card";
+      art.innerHTML = '<div class="c-head"><div><h2><span class="c-num">' + (i + 1) + '</span>' + v.name + '</h2><p>' + v.desc + '</p></div><span class="c-tag">' + v.tag + '</span></div><div class="mock"></div>';
+      grid.appendChild(art);
+      paint(i);
+    });
+
+    grid.addEventListener("click", function(e){
+      var card0 = e.target.closest && e.target.closest(".card");
+      if (!card0) return;
+      var i0 = Array.prototype.indexOf.call(grid.children, card0);
+      var st0 = states[i0];
+      var isBackdrop = e.target.classList && e.target.classList.contains("veil");
+      if (isBackdrop) {
+        if (i0 === 1) st0.sheet = null;
+        if (i0 === 4) st0.modal = null;
+        st0.confirm = null; st0.banErr = '';
+        paint(i0);
+        return;
+      }
+      var el = e.target.closest("[data-act]");
+      if (!el) return;
+      var card = el.closest(".card");
+      if (!card) return;
+      var i = Array.prototype.indexOf.call(grid.children, card);
+      var st = states[i];
+      var act = el.getAttribute("data-act");
+      var uid = el.getAttribute("data-uid");
+      var u = uid ? userById(uid) : null;
+
+      if (act === "open") {
+        var mode = el.getAttribute("data-mode");
+        st.open = (st.open === uid && st.mode === mode) ? null : uid;
+        st.mode = mode; st.banMail = u ? u.email : ''; st.banErr = '';
+        paint(i);
+      } else if (act === "sheet") {
+        st.sheet = st.sheet === uid ? null : uid;
+        st.confirm = null; st.banMail = u ? u.email : ''; st.banErr = '';
+        paint(i);
+      } else if (act === "toggle") {
+        if (e.target.closest("button")) return;
+        st.open = st.open === uid ? null : uid;
+        st.confirm = null; st.banMail = u ? u.email : ''; st.banErr = '';
+        paint(i);
+      } else if (act === "modal") {
+        st.modal = { uid: uid, type: el.getAttribute("data-type"), days: 7 };
+        st.banMail = u ? u.email : ''; st.banErr = '';
+        paint(i);
+      } else if (act === "mdays") {
+        st.modal.days = Number(el.getAttribute("data-days"));
+        paint(i);
+      } else if (act === "days") {
+        st.days = Number(el.getAttribute("data-days"));
+        paint(i);
+      } else if (act === "tab") {
+        st.tab = el.getAttribute("data-tab");
+        paint(i);
+      } else if (act === "gift") {
+        var d = Number(el.getAttribute("data-days"));
+        st.gifts[uid] = d;
+        if (i === 0) { st.open = null; }
+        if (i === 1) { st.sheet = null; st.confirm = null; }
+        if (i === 4) { st.modal = null; }
+        paint(i);
+        toast("Подарок выдан: " + u.email + " · Премиум на " + d + " " + daysWord(d) + " (до " + fmtDate(d) + ")");
+      } else if (act === "gift-email") {
+        var ge = String(st.giftMail || "").trim().toLowerCase();
+        if (!validEmail(ge)) { st.giftErr = true; st.giftMsg = "Введите корректный email"; paint(i); return; }
+        var found = USERS.filter(function(x){ return x.email.toLowerCase() === ge; })[0];
+        if (!found) { st.giftErr = true; st.giftMsg = "Пользователь с таким email не найден"; paint(i); return; }
+        st.gifts[found.id] = st.days; st.giftErr = false;
+        st.giftMsg = "Премиум на " + st.days + " " + daysWord(st.days) + " выдан: " + found.email + " (до " + fmtDate(st.days) + ")";
+        paint(i);
+        toast("Подарок выдан: " + found.email + " · " + st.days + " " + daysWord(st.days));
+      } else if (act === "askban") {
+        var mail = String(st.banMail || "").trim().toLowerCase();
+        if (!validEmail(mail)) { st.banErr = "Введите корректный email"; paint(i); return; }
+        if (mail !== u.email.toLowerCase()) { st.banErr = "Email не совпадает с почтой пользователя (" + u.email + ")"; paint(i); return; }
+        st.banErr = ''; st.confirm = uid; paint(i);
+      } else if (act === "ban") {
+        var bm = String(st.banMail || (u ? u.email : "")).trim().toLowerCase();
+        if (!validEmail(bm)) { st.banErr = "Введите корректный email"; paint(i); return; }
+        if (i === 4 && u && bm !== u.email.toLowerCase()) { st.banErr = "Email не совпадает с почтой пользователя (" + u.email + ")"; paint(i); return; }
+        var target = USERS.filter(function(x){ return x.email.toLowerCase() === bm; })[0] || u;
+        if (!target) { st.banErr = "Пользователь с таким email не найден"; paint(i); return; }
+        st.bans[target.id] = true; st.banErr = '';
+        st.open = null; st.mode = null; st.sheet = null; st.confirm = null;
+        if (i === 4) st.modal = null;
+        paint(i);
+        toast("Забанен: " + target.email);
+      } else if (act === "ban-email") {
+        var b2 = String(st.banMail2 || "").trim().toLowerCase();
+        if (!validEmail(b2)) { st.banErr2 = "Введите корректный email"; paint(i); return; }
+        var t2 = USERS.filter(function(x){ return x.email.toLowerCase() === b2; })[0];
+        if (!t2) { st.banErr2 = "Пользователь с таким email не найден"; paint(i); return; }
+        st.bans[t2.id] = true; st.banErr2 = ''; st.banMail2 = '';
+        paint(i);
+        toast("Забанен: " + t2.email);
+      } else if (act === "unban") {
+        delete st.bans[uid];
+        st.confirm = null;
+        paint(i);
+        toast("Разбанен: " + u.email);
+      } else if (act === "cancel") {
+        st.confirm = null; st.banErr = ''; paint(i);
+      } else if (act === "close") {
+        if (i === 1) st.sheet = null;
+        if (i === 4) st.modal = null;
+        st.confirm = null; st.banErr = '';
+        paint(i);
+      }
+    });
+
+    grid.addEventListener("input", function(e){
+      var el = e.target.closest("[data-input]");
+      if (!el) return;
+      var card = el.closest(".card");
+      if (!card) return;
+      var i = Array.prototype.indexOf.call(grid.children, card);
+      var st = states[i];
+      var kind = el.getAttribute("data-input");
+      var pos = el.selectionStart;
+      if (kind === "banmail") { st.banMail = el.value; st.banErr = ''; }
+      if (kind === "banmail2") { st.banMail2 = el.value; st.banErr2 = ''; }
+      if (kind === "giftmail") { st.giftMail = el.value; st.giftMsg = ''; st.giftErr = false; }
+      // keep focus and caret in the same field after repaint
+      var key = kind === "banmail" ? 'data-input="banmail"' : kind === "banmail2" ? 'data-input="banmail2"' : 'data-input="giftmail"';
+      paint(i);
+      var again = grid.children[i].querySelector("[" + key + "]");
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (err) {} }
+    });
+
+    grid.addEventListener("keydown", function(e){
+      if (e.key !== "Enter") return;
+      var el = e.target.closest("[data-act]");
+      if (el) { e.preventDefault(); el.click(); }
+    });
+  })();
+  </script>
+</body>
+</html>
