@@ -620,7 +620,14 @@ const RU_EN = {
   "Сообщение отправлено. Ответ придёт на вашу почту.": "Message sent. We will reply to your email.",
   "Премиум активен": "Premium is active",
   "Премиум активен · подарок": "Premium is active · gift",
-  "Премиум в подарок до ": "Premium gift until "
+  "Премиум в подарок до ": "Premium gift until ",
+  "онлайн": "online",
+  "польз.": "users",
+  "нет данных": "no data",
+  "Забанен": "Banned",
+  "Подарить Премиум": "Gift Premium",
+  "Карта · нал. · копилка": "Card · cash · savings",
+  "Проверка правил базы — в кнопке «…» в шапке.": "Database rules check — the «…» button in the header."
 };
 
 const origText = new WeakMap();
