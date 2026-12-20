@@ -5,7 +5,7 @@
 const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
 
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
-const { getFirestore, collection, addDoc, onSnapshot, query, orderBy, where, limit, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction, increment } = await import(sdkPath + "/firebase-firestore.js");
+const { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, query, orderBy, where, limit, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction, increment } = await import(sdkPath + "/firebase-firestore.js");
 const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile, deleteUser, reauthenticateWithCredential, EmailAuthProvider } = await import(sdkPath + "/firebase-auth.js");
 
 export const firebaseConfig = {
@@ -18,12 +18,14 @@ export const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+// Оффлайн-кэш Firestore: данные и изменения хранятся локально и синхронизируются при появлении сети.
+export const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
 export const auth = getAuth(app);
 
 export {
   initializeApp,
-  getFirestore,
   collection,
   addDoc,
   onSnapshot,

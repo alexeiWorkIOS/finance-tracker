@@ -18,13 +18,17 @@ const messaging = (() => {
 
 /* База приложения: /finance-tracker/ на GitHub Pages, / на своём домене. */
 const APP_URL = new URL("./", self.location).href;
+const CACHE_NAME = "mycash-app-v1";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener("fetch", (event) => {
@@ -36,9 +40,15 @@ self.addEventListener("fetch", (event) => {
   /* Network-first для своих файлов: обновления HTML/CSS/JS подхватываются сразу,
      без ожидания HTTP-кэша GitHub Pages. */
   event.respondWith(
-    fetch(req, { cache: "no-store" }).catch(() =>
-      caches.match(req).then(cached => cached || Response.error())
-    )
+    fetch(req, { cache: "no-store" })
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((cached) => cached || Response.error()))
   );
 });
 

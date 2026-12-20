@@ -3439,3 +3439,9 @@ body[data-theme="dark"] .admin-ban-term.sel, body[data-theme="aurora"] .admin-ba
 .voice-modal-btn { flex: 1; padding: 9px; border-radius: 11px; font-weight: 800; font-size: 10px; text-align: center; cursor: pointer; border: 0; }
 .voice-modal-btn.primary { background: linear-gradient(135deg,#2563eb,#0ea5e9); color: #fff; }
 .voice-modal-btn.soft { background: #f3f4f6; color: #374151; }
+
+/* ===== Оффлайн-статус ===== */
+.offline-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 100001; max-width: 92vw; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #fff; box-shadow: 0 10px 24px -10px rgba(15,23,42,.4); }
+.offline-toast.offline { background: #64748b; }
+.offline-toast.online { background: #16a34a; }
+.offline-toast[hidden] { display: none; }
