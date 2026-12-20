@@ -196,7 +196,7 @@ export function renderAdmin() {
     item.className = "admin-item" + (isOpen ? " open" : "") + (isSynced ? " synced" : "");
 
     const row = document.createElement("div");
-    row.className = "admin-user compact" + (isSynced ? " synced" : "") + (isBanned ? " banned" : "");
+    row.className = "admin-user compact" + (isSynced ? " synced" : "") + (isBanned ? " banned" : "") + (isPremium ? " premium" : "");
     row.tabIndex = 0;
     row.setAttribute("role", "button");
     row.setAttribute("aria-expanded", isOpen ? "true" : "false");

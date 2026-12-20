@@ -3325,6 +3325,11 @@ body[data-theme="dark"] .admin-chip.ok b, body[data-theme="aurora"] .admin-chip.
 .admin-item + .admin-item { margin-top: 2px; }
 .admin-user.compact { gap: 7px; padding: 5px 5px; border-radius: 10px; }
 .admin-user.compact.banned { background: rgba(220, 38, 38, 0.08); box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.4); }
+.admin-user.compact.premium { background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(251, 191, 36, 0.04)); box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45); }
+.admin-user.compact.premium .admin-name > span:first-child { color: #b45309; }
+.admin-user.compact.premium.banned { background: rgba(220, 38, 38, 0.08); box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.4); }
+body[data-theme="dark"] .admin-user.compact.premium, body[data-theme="aurora"] .admin-user.compact.premium, body.custom-dark .admin-user.compact.premium { background: linear-gradient(90deg, rgba(251, 191, 36, 0.18), rgba(251, 191, 36, 0.04)); box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.45); }
+body[data-theme="dark"] .admin-user.compact.premium .admin-name > span:first-child, body[data-theme="aurora"] .admin-user.compact.premium .admin-name > span:first-child, body.custom-dark .admin-user.compact.premium .admin-name > span:first-child { color: #fcd34d; }
 .admin-user.compact.synced { padding: 5px 6px; }
 .admin-avatar.sm, .admin-user.compact .admin-avatar { width: 26px; height: 26px; font-size: calc(9px * var(--fs, 1)); }
 .admin-user.compact .admin-name { gap: 4px; font-size: calc(11.5px * var(--fs, 1)); }
