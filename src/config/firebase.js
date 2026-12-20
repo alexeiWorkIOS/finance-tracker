@@ -2,10 +2,10 @@
  * MyCashᵖʳᵒ: Firebase keys and SDK initialization.
  * The SDK is loaded from the CDN, as before, so GitHub Pages needs no build step.
  */
-const sdkPath = "https://" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.0";
+const sdkPath = "https://www.gstatic.com/firebasejs/10.12.0";
 
 const { initializeApp } = await import(sdkPath + "/firebase-app.js");
-const { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, onSnapshot, query, orderBy, where, limit, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction, increment } = await import(sdkPath + "/firebase-firestore.js");
+const { getFirestore, enableIndexedDbPersistence, collection, addDoc, onSnapshot, query, orderBy, where, limit, deleteDoc, doc, updateDoc, writeBatch, getDoc, getDocs, setDoc, arrayUnion, arrayRemove, runTransaction, increment } = await import(sdkPath + "/firebase-firestore.js");
 const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile, deleteUser, reauthenticateWithCredential, EmailAuthProvider } = await import(sdkPath + "/firebase-auth.js");
 
 export const firebaseConfig = {
@@ -18,14 +18,16 @@ export const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
-// Оффлайн-кэш Firestore: данные и изменения хранятся локально и синхронизируются при появлении сети.
-export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+export const db = getFirestore(app);
+// Включаем оффлайн-кэш Firestore. Ошибки (например, несколько вкладок) не блокируют запуск.
+enableIndexedDbPersistence(db).catch(err => {
+  console.warn("Firestore offline persistence:", err && err.code ? err.code : err);
 });
 export const auth = getAuth(app);
 
 export {
   initializeApp,
+  getFirestore,
   collection,
   addDoc,
   onSnapshot,
