@@ -615,6 +615,7 @@ const origAttr = new WeakMap();
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "TEXTAREA", "NOSCRIPT", "CODE", "PRE"]);
 const ATTRS = ["placeholder", "aria-label", "title"];
 let observer = null;
+const OBSERVE_OPTS = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS };
 
 function translateString(value) {
   if (!value || !/[\u0400-\u04FF]/.test(value)) return value;
@@ -645,7 +646,8 @@ function translateTextNode(node) {
   const next = translateString(base);
   if (next !== base) {
     origText.set(node, base);
-    node.nodeValue = next;
+    // Do not write the same text again: that fires the observer forever.
+    if (node.nodeValue !== next) node.nodeValue = next;
   } else {
     origText.delete(node);
   }
@@ -659,7 +661,7 @@ function translateAttrs(el) {
     const cur = el.getAttribute(name) || "";
     const stored = store && store[name];
     if (lang === "ru") {
-      if (stored !== undefined && cur === translateString(stored)) el.setAttribute(name, stored);
+      if (stored !== undefined && cur === translateString(stored) && cur !== stored) el.setAttribute(name, stored);
       if (store) delete store[name];
       continue;
     }
@@ -672,7 +674,8 @@ function translateAttrs(el) {
     if (next !== base) {
       if (!store) { store = {}; origAttr.set(el, store); }
       store[name] = base;
-      el.setAttribute(name, next);
+      // Do not write the same value again: that fires the observer forever.
+      if (cur !== next) el.setAttribute(name, next);
     } else if (store) {
       delete store[name];
     }
@@ -712,8 +715,14 @@ export function currentLang() {
 
 export function applyLanguage() {
   document.documentElement.lang = lang === "en" ? "en" : "ru";
-  walk(document.body);
-  syncLangButtons();
+  // Pause the observer while we translate, so our own edits do not call us again.
+  if (observer) observer.disconnect();
+  try {
+    walk(document.body);
+    syncLangButtons();
+  } finally {
+    if (observer) observer.observe(document.body, OBSERVE_OPTS);
+  }
 }
 
 function syncLangButtons() {
@@ -747,7 +756,7 @@ function startObserver() {
       }
     }
   });
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  observer.observe(document.body, OBSERVE_OPTS);
 }
 
 document.addEventListener("click", e => {
