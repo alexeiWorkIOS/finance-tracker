@@ -210,6 +210,7 @@ export function renderAdmin() {
       (isPremium ? "<span class='admin-tag prem' title='Премиум до " + adminGiftText(gift.premiumUntil) + "'>" + svgIcon("crown", 12) + "</span>" : "") +
       (isBanned ? "<span class='admin-tag ban'>Забанен</span>" : "") + "</div>" +
       "<div class='admin-sub'>" + esc(u.publicId || "—") + " · " + formatDuration(u.totalTime) + "</div>" +
+      (email ? "<div class='admin-email'>" + esc(email) + "</div>" : "") +
       (isSynced
         ? "<div class='admin-sync-with' title='" + esc(peerTitle) + "'>Синхронизация с <b>" +
           esc(peerLabel) + "</b></div>"
@@ -319,7 +320,7 @@ function adminActionsBox(u, email) {
       (panel.message ? "<div class='admin-panel-msg'>" + esc(panel.message) + "</div>" : "") + "</div>";
   }
   if (panel && panel.mode === "ban") {
-    html += "<div class='admin-panel ban'><div class='admin-panel-title'>" + ADMIN_BAN_SVG + (banned ? " Блокировка по email" : " Заблокировать по email") + "</div>" +
+    html += "<div class='admin-panel ban'><div class='admin-panel-title'>" + ADMIN_BAN_SVG + (banned ? " Блокировка по email" : " Заблокировать по email") + (email ? " · " + esc(email) : "") + "</div>" +
       (banned
         ? "<div class='admin-panel-banrow'><span class='admin-panel-mail'>" + esc(key) + "</span><button type='button' class='admin-ban-btn ok' data-act='unban'>Разблокировать</button></div>" +
           "<div class='admin-ban-info'><span>Причина: <b>" + esc((banData && banData.reasonText) || banReasonText(banData && banData.reason) || "причина не указана") + "</b></span>" +

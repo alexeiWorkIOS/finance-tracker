@@ -3343,6 +3343,7 @@ body[data-theme="dark"] .admin-tag.prem, body[data-theme="aurora"] .admin-tag.pr
 body[data-theme="dark"] .admin-tag.on, body[data-theme="aurora"] .admin-tag.on, body.custom-dark .admin-tag.on { color: #4ade80; }
 body[data-theme="dark"] .admin-tag.ban, body[data-theme="aurora"] .admin-tag.ban, body.custom-dark .admin-tag.ban { color: #fca5a5; }
 .admin-sub { margin-top: 1px; font-size: calc(9.5px * var(--fs, 1)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-email { margin-top: 1px; font-size: calc(9.5px * var(--fs, 1)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .admin-user.compact .admin-sync-with { margin-top: 1px; font-size: calc(9.5px * var(--fs, 1)); }
 .admin-pct { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; padding: 2px 5px; border-radius: 999px; font-size: calc(10px * var(--fs, 1)); font-weight: 800; white-space: nowrap; }
 .admin-pct.low { background: var(--chip); color: var(--muted); }
