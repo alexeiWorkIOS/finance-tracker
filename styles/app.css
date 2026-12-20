@@ -3402,3 +3402,17 @@ body[data-theme="dark"] .admin-ban-term.sel, body[data-theme="aurora"] .admin-ba
 .admin-log-row.ok .admin-log-act { background: rgba(16, 185, 129, 0.16); color: var(--green); }
 .admin-log-mail { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .admin-log-meta { flex-basis: 100%; color: var(--muted); font-size: calc(10px * var(--fs, 1)); }
+
+/* ===== Уведомление о подарке Премиума (вариант 3) ===== */
+.premium-grant-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 24px 20px; background: #0b1120; color: #f1f5f9; overflow-y: auto; }
+.premium-grant-overlay[hidden] { display: none; }
+.premium-grant-overlay::before { content: ""; position: fixed; width: 340px; height: 340px; border-radius: 50%; background: rgba(245, 158, 11, 0.32); filter: blur(90px); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.pg-wrap { position: relative; z-index: 1; width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.pg-ico { width: 64px; height: 64px; border-radius: 20px; background: rgba(245, 158, 11, 0.16); color: #fbbf24; box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.4); display: flex; align-items: center; justify-content: center; }
+.pg-ico svg { width: 30px; height: 30px; }
+.pg-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+.pg-chip { font-size: 10px; font-weight: 700; color: #fcd34d; background: rgba(251, 191, 36, 0.12); border-radius: 99px; padding: 5px 12px; }
+.pg-text { font-size: 12px; color: #cbd5e1; line-height: 1.5; max-width: 260px; }
+.pg-text b { color: #fff; }
+.pg-btn { margin-top: 8px; width: 100%; max-width: 260px; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #fff; font-weight: 800; font-size: 12px; box-shadow: 0 10px 24px -10px rgba(245, 158, 11, 0.8); cursor: pointer; }
+.pg-ghost { font-size: 11px; font-weight: 700; color: #94a3b8; padding: 4px 8px; cursor: pointer; }

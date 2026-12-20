@@ -20,6 +20,31 @@ export function trialUntil() {
 /* Премиум в подарок от администратора (срок хранится в базе). */
 let giftUntil = 0;
 
+const grantOv = document.getElementById("premium-grant-overlay");
+const grantChip = document.getElementById("pg-chip");
+const grantTry = document.getElementById("pg-try");
+const grantLater = document.getElementById("pg-later");
+
+function dayWord(n) {
+  const d = n % 10, h = n % 100;
+  if (d === 1 && h !== 11) return "день";
+  if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "дня";
+  return "дней";
+}
+
+function showPremiumGrantNotice(days, until) {
+  if (!grantOv) return;
+  const d = Number(days) || Math.max(1, Math.round((until - Date.now()) / DAY_MS));
+  if (grantChip) grantChip.textContent = "Подарок · " + d + " " + dayWord(d) + " · до " + fmtDate(until);
+  grantOv.hidden = false;
+  document.body.classList.add("sheet-open");
+}
+
+function hidePremiumGrantNotice() {
+  if (grantOv) grantOv.hidden = true;
+  document.body.classList.remove("sheet-open");
+}
+
 export function isPremiumDemo() {
   return trialUntil() > Date.now() || giftUntil > Date.now();
 }
@@ -32,7 +57,18 @@ export function syncGiftPremium(uid) {
     return;
   }
   getDoc(doc(db, "gifts", uid)).then(snap => {
-    giftUntil = snap.exists() ? Number((snap.data() || {}).premiumUntil) || 0 : 0;
+    const data = snap.exists() ? (snap.data() || {}) : {};
+    const newUntil = snap.exists() ? Number(data.premiumUntil) || 0 : 0;
+    const newDays = snap.exists() ? Number(data.days) || 0 : 0;
+    giftUntil = newUntil;
+    if (newUntil > Date.now()) {
+      let seenUntil = 0;
+      try { seenUntil = Number(localStorage.getItem("premiumGrantSeen:" + uid) || 0); } catch (e) { seenUntil = 0; }
+      if (seenUntil !== newUntil) {
+        showPremiumGrantNotice(newDays, newUntil);
+        try { localStorage.setItem("premiumGrantSeen:" + uid, String(newUntil)); } catch (e) {}
+      }
+    }
     syncPremiumUi();
   }).catch(e => {
     console.warn("gift premium", e);
@@ -150,6 +186,14 @@ document.getElementById("prem-trial-btn").onclick = () => {
 document.getElementById("prem-stop-btn").onclick = () => {
   localStorage.removeItem(TRIAL_KEY);
   syncPremiumUi();
+};
+
+if (grantTry) grantTry.onclick = () => {
+  hidePremiumGrantNotice();
+  openPremium();
+};
+if (grantLater) grantLater.onclick = () => {
+  hidePremiumGrantNotice();
 };
 
 renderFeatures();
