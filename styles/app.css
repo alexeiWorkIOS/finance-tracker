@@ -3332,7 +3332,7 @@ body[data-theme="dark"] .admin-chip.ok b, body[data-theme="aurora"] .admin-chip.
 .admin-tag { flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: 999px; font-size: calc(8.5px * var(--fs, 1)); font-weight: 800; line-height: 1.3; white-space: nowrap; }
 .admin-tag svg, .admin-tag .ico-wrap { display: block; }
 .admin-tag.on { background: rgba(34, 197, 94, 0.16); color: #15803d; }
-.admin-tag.prem { background: #fef3c7; color: #92400e; }
+.admin-tag.prem { padding: 1px 5px; background: #fde68a; color: #b45309; }
 .admin-tag.ban { background: rgba(220, 38, 38, 0.14); color: var(--red); }
 body[data-theme="dark"] .admin-tag.prem, body[data-theme="aurora"] .admin-tag.prem, body.custom-dark .admin-tag.prem { background: rgba(251, 191, 36, 0.16); color: #fcd34d; }
 body[data-theme="dark"] .admin-tag.on, body[data-theme="aurora"] .admin-tag.on, body.custom-dark .admin-tag.on { color: #4ade80; }

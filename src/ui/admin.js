@@ -206,9 +206,8 @@ export function renderAdmin() {
       : "<div class='admin-avatar sm'>" + esc(initials) + "</div>";
     row.innerHTML = avatarHtml +
       "<div class='admin-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
-      "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i>" +
-      (isOnline ? "<span class='admin-tag on'>Онлайн</span>" : "") +
-      (isPremium ? "<span class='admin-tag prem' title='Премиум до " + adminGiftText(gift.premiumUntil) + "'>" + svgIcon("crown", 10) + "</span>" : "") +
+      "<i class='admin-dot" + (isOnline ? " online" : "") + "'" + (isOnline ? " title='Онлайн'" : "") + "></i>" +
+      (isPremium ? "<span class='admin-tag prem' title='Премиум до " + adminGiftText(gift.premiumUntil) + "'>" + svgIcon("crown", 12) + "</span>" : "") +
       (isBanned ? "<span class='admin-tag ban'>Забанен</span>" : "") + "</div>" +
       "<div class='admin-sub'>" + esc(u.publicId || "—") + " · " + formatDuration(u.totalTime) + "</div>" +
       (isSynced
