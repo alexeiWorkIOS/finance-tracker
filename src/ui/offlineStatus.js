@@ -40,4 +40,3 @@ export function initOfflineStatus() {
 }
 
 initOfflineStatus();
-EOF
