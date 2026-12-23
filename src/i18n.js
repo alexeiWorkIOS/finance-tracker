@@ -355,6 +355,7 @@ const RU_EN = {
   "Напомним о дате платежа": "We will remind you of the payment date",
   "Настройки": "Settings",
   "Наша группа в Telegram": "Our Telegram group",
+  "Не активные": "Inactive",
   "Не повторять": "Do not repeat",
   "Неделя": "Week",
   "Новая категория": "New category",

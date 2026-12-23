@@ -3317,9 +3317,15 @@ body[data-theme="dark"] .admin-chip.ok b, body[data-theme="aurora"] .admin-chip.
 .admin-more-btn { flex-shrink: 0; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: var(--chip); color: var(--muted); font: inherit; font-size: calc(16px * var(--fs, 1)); font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .admin-more-btn[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
 .admin-head .close-btn { width: 28px; height: 28px; }
-.admin-tabs-slim { padding: 3px; margin-bottom: 8px; border-radius: 11px; }
-.admin-tabs-slim .tab { padding: 5px 2px; font-size: calc(11px * var(--fs, 1)); gap: 4px; }
-.admin-tabs-slim .admin-tab-count { min-width: 15px; height: 15px; padding: 0 4px; font-size: calc(9px * var(--fs, 1)); }
+/* ===== Админка: вариант 6 — вертикальные вкладки ===== */
+.admin-split { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 8px; align-items: start; }
+.admin-tabs.admin-tabs-rail { flex-direction: column; align-items: stretch; gap: 3px; margin: 0; padding: 3px; border-radius: 11px; }
+.admin-tabs-rail .tab { flex: none; position: relative; width: 100%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding: 7px 8px; border-radius: 8px; font-size: calc(10.5px * var(--fs, 1)); font-weight: 700; line-height: 1.2; text-align: left; white-space: normal; }
+.admin-tabs-rail .tab:not(.active):hover { color: var(--text); }
+.admin-tabs-rail .tab.active { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+.admin-tabs-rail .tab.active::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.admin-tabs-rail .admin-tab-count { min-width: 17px; height: 17px; padding: 0 4px; font-size: calc(9px * var(--fs, 1)); }
+.admin-split .admin-users { max-height: 360px; }
 .admin-users { max-height: 360px; overflow-y: auto; }
 .admin-item { border-bottom: none; }
 .admin-item + .admin-item { margin-top: 2px; }
