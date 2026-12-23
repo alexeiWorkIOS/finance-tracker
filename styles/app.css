@@ -234,6 +234,8 @@
     .header-icon-btn.active { color: var(--accent); }
     .header-icon-btn.admin-shield { color: var(--red); }
     .header-icon-btn.admin-shield:hover { background: rgba(220, 38, 38, 0.12); }
+    .header-icon-btn.admin-shield svg { filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.75)) drop-shadow(0 0 8px rgba(249, 115, 22, 0.65)); animation: adminShieldFlame 1.1s ease-in-out infinite alternate; }
+    @keyframes adminShieldFlame { 0% { filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.6)) drop-shadow(0 0 5px rgba(249, 115, 22, 0.45)); opacity: 0.85; } 100% { filter: drop-shadow(0 0 7px rgba(239, 68, 68, 1)) drop-shadow(0 0 14px rgba(249, 115, 22, 0.9)); opacity: 1; } }
     .header-icon-btn svg { display: block; }
     .header-icon-btn.has-badge::after { content: ""; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--surface); }
     .header-icon-btn.has-count::after { content: attr(data-count); position: absolute; top: -3px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; font-size: calc(9px * var(--fs, 1)); font-weight: 800; line-height: 15px; text-align: center; box-shadow: 0 0 0 2px var(--surface); }

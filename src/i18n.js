@@ -650,6 +650,21 @@ const RU_EN = {
   "Выберите причину блокировки": "Choose a ban reason",
   "Введите корректный email": "Enter a valid email",
   "Журнал блокировок": "Ban log",
+  "Журнал": "Log",
+  "Правила базы": "Database rules",
+  "Недавние": "Recent",
+  "не проверялись": "not checked",
+  "проверяем…": "checking…",
+  "есть ошибки": "has errors",
+  "Скрыть проверку": "Hide check",
+  "Ничего не найдено.": "Nothing found.",
+  "Операции": "Operations",
+  "Забанить": "Ban",
+  "Выдать Премиум": "Grant Premium",
+  "Найти пользователя: имя, ID или email": "Find a user: name, ID or email",
+  "Поиск по пользователям": "Search users",
+  "Открыть сообщения об ошибках": "Open bug reports",
+  "Проверка правил базы — в нижней панели админки.": "Database rules check — in the bottom panel of the admin screen.",
   "Действий пока нет.": "No actions yet.",
   "Пользователь с этим email не сможет войти в приложение до конца срока.": "A user with this email cannot sign in until the term ends.",
   "Перевод между счетами": "Transfer between accounts",
@@ -658,7 +673,23 @@ const RU_EN = {
   "Куда": "To",
   "Сумма перевода": "Transfer amount",
   "Выберите разные счета": "Choose different accounts",
-  "Введите сумму больше нуля": "Enter an amount greater than zero"
+  "Введите сумму больше нуля": "Enter an amount greater than zero",
+
+  // Установка приложения на телефон
+  "Установить на телефон": "Install on phone",
+  "Добавьте MyCashᵖʳᵒ на экран «Домой» — приложение откроется без адресной строки и будет работать как обычное.": "Add MyCashᵖʳᵒ to your Home Screen — the app opens without the address bar and works like a regular app.",
+  "Добавьте MyCashᵖʳᵒ на главный экран — приложение откроется без адресной строки и будет работать как обычное.": "Add MyCashᵖʳᵒ to your home screen — the app opens without the address bar and works like a regular app.",
+  "Откройте MyCashᵖʳᵒ на телефоне в браузере и добавьте на главный экран.": "Open MyCashᵖʳᵒ on your phone in a browser and add it to your home screen.",
+  "После установки MyCashᵖʳᵒ откроется без адресной строки и будет работать как обычное приложение.": "After installation, MyCashᵖʳᵒ opens without the address bar and works like a regular app.",
+  "Safari на iPhone и iPad": "Safari on iPhone and iPad",
+  "Chrome на Android": "Chrome on Android",
+  "iPhone и iPad (Safari)": "iPhone and iPad (Safari)",
+  "Нажмите «⋮» в правом верхнем углу браузера.": "Tap «⋮» in the top-right corner of the browser.",
+  "Выберите «Установить приложение» или «Добавить на главный экран».": "Choose “Install app” or “Add to Home screen”.",
+  "Подтвердите установку — значок MyCashᵖʳᵒ появится на главном экране.": "Confirm the installation — the MyCashᵖʳᵒ icon will appear on your home screen.",
+  "Нажмите кнопку «Поделиться» (квадрат со стрелкой) внизу экрана Safari.": "Tap «Share» (square with an arrow) at the bottom of the Safari screen.",
+  "Прокрутите список и выберите «На экран „Домой“».": "Scroll the list and choose “Add to Home Screen”.",
+  "Нажмите «Добавить» — значок MyCashᵖʳᵒ появится на главном экране.": "Tap “Add” — the MyCashᵖʳᵒ icon will appear on your home screen."
 };
 
 const origText = new WeakMap();
