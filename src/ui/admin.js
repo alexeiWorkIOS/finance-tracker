@@ -19,7 +19,117 @@ let adminBanInput = "";
 let adminBanReason = "";
 let adminBanDays = 7;
 let adminLogs = [];
+let adminSearch = "";
+let adminRulesChecked = false;
+let adminRulesRunning = false;
+let adminRulesFailed = 0;
 const ADMIN_BAN_SVG = "<svg viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='10'/><path d='m4.9 4.9 14.2 14.2'/></svg>";
+
+function adminSetText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+function updateAdminRulesUi() {
+  const total = RULES_CHECKS.length;
+  const quick = document.getElementById("admin-quick-rules-count");
+  const summary = document.getElementById("admin-check-summary");
+  const main = document.getElementById("admin-check-toggle");
+  if (adminRulesRunning) {
+    if (quick) quick.textContent = "…";
+    if (summary) summary.textContent = "проверяем…";
+    if (main) main.classList.remove("failed");
+    return;
+  }
+  if (!adminRulesChecked) {
+    if (quick) quick.textContent = String(total);
+    if (summary) summary.textContent = "не проверялись";
+    if (main) main.classList.remove("failed");
+    return;
+  }
+  if (adminRulesFailed) {
+    if (quick) quick.textContent = Math.max(0, total - adminRulesFailed) + "/" + total;
+    if (summary) summary.textContent = "есть ошибки";
+    if (main) main.classList.add("failed");
+    return;
+  }
+  if (quick) quick.textContent = total + "/" + total;
+  if (summary) summary.textContent = total + " из " + total;
+  if (main) main.classList.remove("failed");
+}
+
+function setAdminCheckOpen(open, scrollTarget) {
+  const box = document.getElementById("admin-check");
+  if (!box) return;
+  box.hidden = !open;
+  const moreBtn = document.getElementById("admin-more-btn");
+  if (moreBtn) moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  const toggleBtn = document.getElementById("admin-check-toggle");
+  if (toggleBtn) toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open && scrollTarget) {
+    const target = scrollTarget === "log" ? box.querySelector(".admin-log") : box;
+    if (target && target.scrollIntoView) target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+
+function scrollAdminItemIntoView(uid) {
+  if (!uid) return;
+  requestAnimationFrame(() => {
+    const safe = window.CSS && CSS.escape ? CSS.escape(uid) : String(uid).replace(/["\\]/g, "\\$&");
+    const el = document.querySelector("#admin-users-list [data-admin-uid=\"" + safe + "\"]");
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+}
+
+function adminMatchesSearch(u, q) {
+  if (!q) return true;
+  const parts = [u.name, u.publicId, u.email];
+  adminPeerAccounts(u).forEach(p => parts.push(p.name, p.publicId));
+  return parts.join(" ").toLowerCase().includes(q);
+}
+
+function adminShownUsers() {
+  const now = Date.now();
+  const tab = state.adminTab === "inactive" ? "inactive" : "active";
+  const q = adminSearch.trim().toLowerCase();
+  return state.adminProfiles
+    .slice()
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+    .filter(u => isActiveUser(u, now) === (tab === "active"))
+    .filter(u => adminMatchesSearch(u, q));
+}
+
+function toggleAdminUserOps(u) {
+  state.adminOpenUser = u.id;
+  state.adminOpsUser = state.adminOpsUser === u.id ? null : u.id;
+  renderAdmin();
+  if (state.adminOpsUser) scrollAdminItemIntoView(u.id);
+}
+
+function toggleAdminUserPanel(u, email, mode) {
+  const same = adminPanel.uid === u.id && adminPanel.mode === mode;
+  state.adminOpenUser = u.id;
+  if (same) {
+    adminPanel = { uid: null, mode: null, error: "", message: "" };
+    renderAdmin();
+    return;
+  }
+  state.adminOpsUser = null;
+  adminPanel = { uid: u.id, mode, error: "", message: "" };
+  adminBanInput = email;
+  if (mode === "ban") {
+    adminBanReason = "";
+    adminBanDays = 7;
+  }
+  renderAdmin();
+  scrollAdminItemIntoView(u.id);
+  if (mode === "ban") {
+    setTimeout(() => {
+      const banInput = document.querySelector("#admin-users-list .admin-ban-input");
+      if (banInput) { banInput.focus(); banInput.select(); }
+    }, 0);
+  }
+}
 
 function dayWord(n) {
   const d = n % 10, h = n % 100;
@@ -144,7 +254,8 @@ export function renderAdmin() {
   const activeUsers = users.filter(u => isActiveUser(u, now));
   const inactiveUsers = users.filter(u => !isActiveUser(u, now));
   const tab = state.adminTab === "inactive" ? "inactive" : "active";
-  const shown = tab === "inactive" ? inactiveUsers : activeUsers;
+  const q = adminSearch.trim().toLowerCase();
+  const shown = (tab === "inactive" ? inactiveUsers : activeUsers).filter(u => adminMatchesSearch(u, q));
   const set = (id, text) => {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
@@ -153,6 +264,16 @@ export function renderAdmin() {
   set("admin-online", online.toLocaleString("ru-RU"));
   set("admin-active-count", activeUsers.length.toLocaleString("ru-RU"));
   set("admin-inactive-count", inactiveUsers.length.toLocaleString("ru-RU"));
+  updateAdminRulesUi();
+  adminSetText("admin-quick-logs-count", String(adminLogs.length));
+  adminSetText("admin-log-summary", String(adminLogs.length));
+  const premiumActive = Object.keys(adminGifts).filter(id => {
+    const gift = adminGifts[id];
+    return gift && Number(gift.premiumUntil) > now;
+  }).length;
+  adminSetText("admin-quick-gift-count", String(premiumActive));
+  const quickGift = document.getElementById("admin-quick-gift");
+  if (quickGift) quickGift.disabled = !shown.length;
   document.querySelectorAll("#admin-tabs .tab").forEach(btn => {
     const sel = btn.dataset.adminTab === tab;
     btn.classList.toggle("active", sel);
@@ -166,13 +287,21 @@ export function renderAdmin() {
     return;
   }
   if (!shown.length) {
-    list.innerHTML = "<div class='admin-empty'>" +
-      (tab === "inactive"
+    list.innerHTML = "<div class='admin-empty'>" + (q
+      ? "Ничего не найдено."
+      : tab === "inactive"
         ? "Не активных пользователей нет — все заходили за последние 30 дней."
         : "Активных пользователей пока нет.") + "</div>";
     return;
   }
   list.innerHTML = "";
+  const table = document.createElement("table");
+  table.className = "admin-table";
+  const thead = document.createElement("thead");
+  thead.innerHTML = "<tr><th>Пользователь</th><th>ID</th><th>Баланс</th><th>%</th><th>Действия</th></tr>";
+  table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+
   shown.forEach(u => {
     const name = u.name || "Без имени";
     const initials = name.trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
@@ -185,42 +314,79 @@ export function renderAdmin() {
     const isPremium = !!(gift && Number(gift.premiumUntil) > now);
     const peers = adminPeerAccounts(u);
     const isSynced = peers.length > 0;
-    const peerNames = peers.map(p => p.name || "Без имени");
     const peerTitle = peers.map(p => (p.name || "Без имени") + (p.publicId ? " · " + p.publicId : "")).join(", ");
     const peerLabel = peers.map(p => (p.name || "Без имени") + (p.publicId ? " (" + p.publicId + ")" : "")).join(", ");
     const actPct = activityPercent(u, now);
     const actLvl = activityLevel(actPct);
     const actTitle = "Активность " + actPct + "%" + (u.totalTime ? " · " + formatDuration(u.totalTime) + " в приложении" : "");
 
-    const item = document.createElement("div");
-    item.className = "admin-item" + (isOpen ? " open" : "") + (isSynced ? " synced" : "");
+    const panel = adminPanel.uid === u.id ? adminPanel : null;
+    const tr = document.createElement("tr");
+    tr.className = "admin-table-row" + (isOpen ? " open" : "") + (isSynced ? " synced" : "") + (isBanned ? " banned" : "") + (isPremium ? " premium" : "");
+    tr.dataset.adminUid = u.id;
 
-    const row = document.createElement("div");
-    row.className = "admin-user compact" + (isSynced ? " synced" : "") + (isBanned ? " banned" : "") + (isPremium ? " premium" : "");
-    row.tabIndex = 0;
-    row.setAttribute("role", "button");
-    row.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    row.setAttribute("aria-label", name + (isSynced ? " — синхронизация с " + peerLabel : "") + " — показать баланс");
+    const userTd = document.createElement("td");
     const avatarHtml = isAvatarValue(u.avatar)
-      ? "<div class='admin-avatar sm has-img'>" + avatarSvg(u.avatar, 26) + "</div>"
+      ? "<div class='admin-avatar sm has-img'>" + avatarSvg(u.avatar, 22) + "</div>"
       : "<div class='admin-avatar sm'>" + esc(initials) + "</div>";
-    row.innerHTML = avatarHtml +
-      "<div class='admin-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
-      "<i class='admin-dot" + (isOnline ? " online" : "") + "'" + (isOnline ? " title='Онлайн'" : "") + "></i>" +
-      (isPremium ? "<span class='admin-tag prem' title='Премиум до " + adminGiftText(gift.premiumUntil) + "'>" + svgIcon("crown", 12) + "</span>" : "") +
+    userTd.innerHTML = "<div class='admin-table-user'>" + avatarHtml +
+      "<div class='admin-table-user-main'><div class='admin-name'><span>" + esc(name) + "</span>" +
+      "<i class='admin-dot" + (isOnline ? " online" : "") + "'></i>" +
+      (isPremium ? "<span class='admin-tag prem'>" + svgIcon("crown", 10) + "</span>" : "") +
       (isBanned ? "<span class='admin-tag ban'>Забанен</span>" : "") + "</div>" +
-      "<div class='admin-sub'>" + esc(u.publicId || "—") + " · " + formatDuration(u.totalTime) + "</div>" +
-      (email ? "<div class='admin-email'>" + esc(email) + "</div>" : "") +
-      (isSynced
-        ? "<div class='admin-sync-with' title='" + esc(peerTitle) + "'>Синхронизация с <b>" +
-          esc(peerLabel) + "</b></div>"
-        : "") + "</div>" +
-      "<span class='admin-pct " + actLvl + "' title='" + esc(actTitle) + "'>" + actPct + "%</span>" +
-      "<span class='admin-caret'>" + svgIcon("chevron-right", 14) + "</span>";
-    item.appendChild(row);
+      (email ? "<div class='admin-email'>" + esc(email) + "</div>" : "") + "</div></div>";
+    userTd.style.cursor = "pointer";
+    userTd.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      const next = state.adminOpenUser === u.id ? null : u.id;
+      state.adminOpenUser = next;
+      if (state.adminOpsUser !== next) state.adminOpsUser = null;
+      if (next === null && adminPanel.uid === u.id) adminPanel = { uid: null, mode: null, error: "", message: "" };
+      renderAdmin();
+    });
+
+    const idTd = document.createElement("td");
+    idTd.innerHTML = "<span class='admin-table-id'>" + esc(u.publicId || "—") + "</span>" +
+      "<div class='admin-sub'>" + formatDuration(u.totalTime) + "</div>";
+
+    const info = adminBalanceInfo(u);
+    const balTd = document.createElement("td");
+    const totalText = info.total == null ? "нет данных" : fmtCompact(info.total, info.cur);
+    balTd.innerHTML = "<b" + (info.total != null && info.total < 0 ? " class='neg'" : "") + ">" + esc(totalText) + "</b>";
+
+    const pctTd = document.createElement("td");
+    pctTd.innerHTML = "<span class='admin-pct " + actLvl + "' title='" + esc(actTitle) + "'>" + actPct + "%</span>";
+
+    const actionsTd = document.createElement("td");
+    const quick = document.createElement("div");
+    quick.className = "admin-user-quick";
+    quick.innerHTML =
+      "<button type='button' class='admin-cmd-mini" + (isOpsOpen ? " open" : "") + "' data-admin-row-act='ops' aria-label='Операции' title='Операции'>" + svgIcon("clock", 12) + "</button>" +
+      "<button type='button' class='admin-cmd-mini gold" + (panel && panel.mode === "gift" ? " open" : "") + "' data-admin-row-act='gift' aria-label='Подарить Премиум' title='Подарить Премиум'>" + svgIcon("crown", 12) + "</button>" +
+      "<button type='button' class='admin-cmd-mini red" + (panel && panel.mode === "ban" ? " open" : "") + "' data-admin-row-act='ban' aria-label='Забанить' title='Забанить'>" + ADMIN_BAN_SVG + "</button>";
+    actionsTd.appendChild(quick);
+
+    tr.appendChild(userTd);
+    tr.appendChild(idTd);
+    tr.appendChild(balTd);
+    tr.appendChild(pctTd);
+    tr.appendChild(actionsTd);
+    tbody.appendChild(tr);
+
+    quick.querySelectorAll("[data-admin-row-act]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const act = btn.dataset.adminRowAct;
+        if (act === "ops") { toggleAdminUserOps(u); return; }
+        if (act === "gift" || act === "ban") toggleAdminUserPanel(u, email, act);
+      });
+    });
 
     if (isOpen) {
-      const info = adminBalanceInfo(u);
+      const detailTr = document.createElement("tr");
+      detailTr.className = "admin-detail-row";
+      const detailTd = document.createElement("td");
+      detailTd.colSpan = 5;
       const detail = document.createElement("div");
       detail.className = "admin-detail";
       const totalHtml = info.total == null
@@ -239,29 +405,17 @@ export function renderAdmin() {
       if (isOpsOpen) detail.appendChild(adminOpsBox(u));
       const note = document.createElement("div");
       note.className = "admin-detail-note";
-      note.textContent = "Проверка правил базы — в кнопке «…» в шапке.";
+      note.textContent = "Проверка правил базы — в нижней панели админки.";
       detail.appendChild(note);
-      item.appendChild(detail);
+      detailTd.appendChild(detail);
+      detailTr.appendChild(detailTd);
+      tbody.appendChild(detailTr);
     }
-
-    const toggle = () => {
-      const next = state.adminOpenUser === u.id ? null : u.id;
-      state.adminOpenUser = next;
-      if (state.adminOpsUser !== next) state.adminOpsUser = null;
-      renderAdmin();
-    };
-    row.addEventListener("click", toggle);
-    row.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggle();
-      }
-    });
-
-    list.appendChild(item);
   });
-}
 
+  table.appendChild(tbody);
+  list.appendChild(table);
+}
 const ADMIN_ACCOUNTS = { card: "Карта", cash: "Наличные", savings: "Копилка" };
 
 function adminOpsBox(u) {
@@ -438,6 +592,8 @@ function adminActionsBox(u, email) {
 }
 
 function renderAdminLog() {
+  adminSetText("admin-quick-logs-count", String(adminLogs.length));
+  adminSetText("admin-log-summary", String(adminLogs.length));
   const list = document.getElementById("admin-log-list");
   if (!list) return;
   if (!adminLogs.length) {
@@ -491,10 +647,13 @@ export function openAdmin() {
   if (checkList) checkList.innerHTML = "";
   const checkHint = document.getElementById("admin-check-hint");
   if (checkHint) checkHint.textContent = "";
-  const checkBox = document.getElementById("admin-check");
-  if (checkBox) checkBox.hidden = true;
-  const moreBtn = document.getElementById("admin-more-btn");
-  if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+  adminSearch = "";
+  const searchInput = document.getElementById("admin-search");
+  if (searchInput) searchInput.value = "";
+  adminRulesChecked = false;
+  adminRulesRunning = false;
+  adminRulesFailed = 0;
+  setAdminCheckOpen(false);
   renderAdmin();
   if (state.unsubAdmin) { state.unsubAdmin(); state.unsubAdmin = null; }
   state.unsubAdmin = onSnapshot(query(collection(db, "profiles"), orderBy("createdAt", "desc")), snap => {
@@ -555,6 +714,11 @@ export async function runRulesCheck() {
   const hint = document.getElementById("admin-check-hint");
   const btn = document.getElementById("admin-check-btn");
   if (!list || !state.currentUser) return;
+  if (adminRulesRunning) return;
+  adminRulesRunning = true;
+  adminRulesFailed = 0;
+  updateAdminRulesUi();
+  setAdminCheckOpen(true);
   if (btn) btn.disabled = true;
   list.innerHTML = "";
   if (hint) hint.textContent = "";
@@ -576,6 +740,10 @@ export async function runRulesCheck() {
       console.warn("rules check:", check.label, e);
     }
   }
+  adminRulesRunning = false;
+  adminRulesChecked = true;
+  adminRulesFailed = failed;
+  updateAdminRulesUi();
   if (hint) {
     hint.textContent = failed
       ? "Сервер отклонил запрос. Загрузите правила из файла firestore.rules командой: firebase deploy --only firestore:rules"
@@ -589,8 +757,45 @@ const adminMoreBtn = document.getElementById("admin-more-btn");
 if (adminMoreBtn) adminMoreBtn.onclick = () => {
   const box = document.getElementById("admin-check");
   if (!box) return;
-  box.hidden = !box.hidden;
-  adminMoreBtn.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+  setAdminCheckOpen(box.hidden);
+};
+const adminCheckToggle = document.getElementById("admin-check-toggle");
+if (adminCheckToggle) adminCheckToggle.onclick = () => {
+  const box = document.getElementById("admin-check");
+  if (!box) return;
+  setAdminCheckOpen(box.hidden);
+};
+const adminCheckClose = document.getElementById("admin-check-close");
+if (adminCheckClose) adminCheckClose.onclick = () => setAdminCheckOpen(false);
+const adminSearchInput = document.getElementById("admin-search");
+if (adminSearchInput) adminSearchInput.addEventListener("input", () => {
+  adminSearch = adminSearchInput.value || "";
+  renderAdmin();
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const ov = document.getElementById("admin-overlay");
+  if (!ov || ov.style.display !== "flex") return;
+  const target = e.target;
+  const tag = target && target.tagName ? target.tagName.toLowerCase() : "";
+  if (tag === "input" || tag === "textarea" || tag === "select" || (target && target.isContentEditable)) return;
+  const input = document.getElementById("admin-search");
+  if (!input) return;
+  e.preventDefault();
+  input.focus();
+  input.select();
+});
+const adminQuickRules = document.getElementById("admin-quick-rules");
+if (adminQuickRules) adminQuickRules.onclick = () => { runRulesCheck(); };
+const adminQuickLogs = document.getElementById("admin-quick-logs");
+if (adminQuickLogs) adminQuickLogs.onclick = () => setAdminCheckOpen(true, "log");
+const adminQuickGift = document.getElementById("admin-quick-gift");
+if (adminQuickGift) adminQuickGift.onclick = () => {
+  const shown = adminShownUsers();
+  const current = state.adminOpenUser ? shown.find(u => u.id === state.adminOpenUser) : null;
+  const u = current || shown[0];
+  if (!u) return;
+  toggleAdminUserPanel(u, String(u.email || ""), "gift");
 };
 document.querySelectorAll("#admin-tabs .tab").forEach(tab => {
   tab.onclick = () => {
@@ -611,10 +816,13 @@ export function closeAdmin() {
   state.adminOpenUser = null;
   state.adminOpsUser = null;
   state.adminTab = "active";
-  const checkBox = document.getElementById("admin-check");
-  if (checkBox) checkBox.hidden = true;
-  const moreBtn = document.getElementById("admin-more-btn");
-  if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+  adminSearch = "";
+  const searchInput = document.getElementById("admin-search");
+  if (searchInput) searchInput.value = "";
+  adminRulesChecked = false;
+  adminRulesRunning = false;
+  adminRulesFailed = 0;
+  setAdminCheckOpen(false);
   if (state.unsubAdmin) { state.unsubAdmin(); state.unsubAdmin = null; }
   if (state.unsubAdminSpaces) { state.unsubAdminSpaces(); state.unsubAdminSpaces = null; }
   if (state.unsubAdminBans) { state.unsubAdminBans(); state.unsubAdminBans = null; }

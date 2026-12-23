@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261223a">
+  <link rel="stylesheet" href="./styles/app.css?v=20261223d">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -593,6 +593,7 @@
       </div>
       <div class="menu-group">
         <div class="menu-group-title">Помощь</div>
+        <button class="menu-row" id="menu-install"><span class="menu-ico ico-install"><span data-icon="smartphone" data-icon-size="14"></span></span>Установить на телефон<span class="chev" data-icon="chevron-right" data-icon-size="16"></span></button>
         <button class="menu-row" id="menu-share"><span class="menu-ico ico-share"><span data-icon="send" data-icon-size="14"></span></span>Поделиться приложением<span class="chev" data-icon="chevron-right" data-icon-size="16"></span></button>
         <button class="menu-row" id="menu-faq"><span class="menu-ico ico-faq"><span data-icon="book-open" data-icon-size="14"></span></span>FAQ<span class="chev" data-icon="chevron-right" data-icon-size="16"></span></button>
         <button class="menu-row" id="menu-updates"><span class="menu-ico ico-updates"><span data-icon="megaphone" data-icon-size="14"></span></span>Что нового<span class="chev" data-icon="chevron-right" data-icon-size="16"></span></button>
@@ -678,6 +679,18 @@
         </div>
       </div>
       <button class="main-btn" id="profile-save">Сохранить</button>
+    </div>
+  </div>
+
+  <div id="install-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="sheet install-sheet">
+      <div class="sheet-head">
+        <div class="stash-title" id="install-title"><span class="ico-wrap" data-icon="smartphone" data-icon-size="18"></span>Установить на телефон</div>
+        <button type="button" class="close-btn" id="install-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
+      </div>
+      <div class="install-lead" id="install-lead"></div>
+      <div class="install-steps" id="install-steps"></div>
+      <div class="install-note" id="install-note">После установки MyCashᵖʳᵒ откроется без адресной строки и будет работать как обычное приложение.</div>
     </div>
   </div>
 
@@ -1969,9 +1982,9 @@
     </div>
   </div>
 
-  <div id="admin-overlay" class="overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="admin-title">
-    <div class="sheet admin-sheet">
-      <div class="sheet-head">
+  <div id="admin-overlay" class="overlay admin-command-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="sheet admin-sheet admin-command">
+      <div class="sheet-head admin-head">
         <div class="stash-title" id="admin-title"><span class="ico-wrap" data-icon="shield" data-icon-size="18"></span>Админка</div>
         <div class="admin-head-pills">
           <span class="admin-chip ok"><b id="admin-online">—</b> онлайн</span>
@@ -1980,25 +1993,56 @@
           <button class="close-btn" id="admin-close" aria-label="Закрыть"><span data-icon="x" data-icon-size="16"></span></button>
         </div>
       </div>
-      <div class="admin-sug-card" id="admin-sug-card" style="display:none;">
-        <span class="admin-sug-ico" id="admin-sug-ico" aria-hidden="true"></span>
-        <div class="admin-sug-main">
-          <div class="admin-sug-title">Сообщения об ошибках <span class="admin-sug-count" id="admin-sug-count">0</span></div>
-          <div class="admin-sug-sub" id="admin-sug-sub"></div>
+      <label class="admin-cmd-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="admin-search" type="search" placeholder="Найти пользователя: имя, ID или email" aria-label="Поиск по пользователям" autocomplete="off" spellcheck="false">
+        <span class="admin-kbd" aria-hidden="true">/</span>
+      </label>
+      <div class="admin-quick">
+        <button class="admin-qbtn" id="admin-quick-rules" type="button" data-admin-quick="rules">
+          <span class="admin-qbtn-ico" data-icon="shield-check" data-icon-size="13" aria-hidden="true"></span>
+          <span class="admin-qbtn-label">Правила базы</span>
+          <em id="admin-quick-rules-count">4</em>
+        </button>
+        <button class="admin-qbtn" id="admin-quick-logs" type="button" data-admin-quick="logs">
+          <span class="admin-qbtn-ico" data-icon="clipboard-list" data-icon-size="13" aria-hidden="true"></span>
+          <span class="admin-qbtn-label">Журнал блокировок</span>
+          <em id="admin-quick-logs-count">0</em>
+        </button>
+        <div class="admin-sug-card admin-qbtn warn" id="admin-sug-card" style="display:none;">
+          <span class="admin-sug-ico admin-qbtn-ico" id="admin-sug-ico" aria-hidden="true"></span>
+          <span class="admin-sug-main">
+            <span class="admin-sug-title">Сообщения об ошибках <span class="admin-sug-count" id="admin-sug-count">0</span></span>
+            <span class="admin-sug-sub" id="admin-sug-sub"></span>
+          </span>
+          <button class="admin-sug-btn" id="admin-sug-open" type="button" aria-label="Открыть сообщения об ошибках">Открыть</button>
         </div>
-        <button class="admin-sug-btn" id="admin-sug-open" type="button">Открыть</button>
+        <button class="admin-qbtn" id="admin-quick-gift" type="button" data-admin-quick="gift">
+          <span class="admin-qbtn-ico" data-icon="gift" data-icon-size="13" aria-hidden="true"></span>
+          <span class="admin-qbtn-label">Выдать Премиум</span>
+          <em id="admin-quick-gift-count">0</em>
+        </button>
       </div>
-      <div class="admin-split">
-        <div class="tabs admin-tabs admin-tabs-rail" id="admin-tabs" role="tablist" aria-label="Разделы пользователей" aria-orientation="vertical">
+      <div class="admin-cmd-sec">
+        <span>Недавние</span>
+        <div class="tabs admin-tabs" id="admin-tabs" role="tablist" aria-label="Разделы пользователей">
           <button type="button" class="tab active" role="tab" aria-selected="true" aria-controls="admin-users-list" data-admin-tab="active">Активные <span class="admin-tab-count" id="admin-active-count">0</span></button>
           <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="admin-users-list" data-admin-tab="inactive">Не активные <span class="admin-tab-count" id="admin-inactive-count">0</span></button>
         </div>
-        <div class="admin-users" id="admin-users-list" role="tabpanel"></div>
+      </div>
+      <div class="admin-users" id="admin-users-list" role="tabpanel"></div>
+      <div class="admin-cmd-check" id="admin-check-bar">
+        <span class="admin-cmd-check-ico" data-icon="check" data-icon-size="11" aria-hidden="true"></span>
+        <button class="admin-cmd-check-main" id="admin-check-toggle" type="button" aria-expanded="false">
+          <span>Правила базы</span><i>·</i><b id="admin-check-summary">не проверялись</b>
+        </button>
+        <span class="admin-cmd-check-log">Журнал <i>·</i> <b id="admin-log-summary">0</b></span>
+        <button class="admin-check-btn" id="admin-check-btn" type="button">Проверить</button>
       </div>
       <div class="admin-check" id="admin-check" hidden>
         <div class="admin-check-head">
           <span>Проверка правил базы</span>
-          <button class="admin-check-btn" id="admin-check-btn" type="button">Проверить</button>
+          <button class="admin-check-close" id="admin-check-close" type="button" aria-label="Скрыть проверку"><span data-icon="x" data-icon-size="12"></span></button>
         </div>
         <div class="admin-check-list" id="admin-check-list"></div>
         <div class="admin-check-hint" id="admin-check-hint"></div>
@@ -2143,7 +2187,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261223a"></script>
+  <script type="module" src="./src/main.js?v=20261223d"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");
