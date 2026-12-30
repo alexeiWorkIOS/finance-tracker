@@ -1,0 +1,12 @@
+<!-- Добавьте receiver внутрь <application> в app/src/main/AndroidManifest.xml -->
+<receiver xmlns:android="http://schemas.android.com/apk/res/android"
+    android:name="ru.mycash.widget.MyCashWidgetProvider"
+    android:exported="true"
+    android:label="@string/widget_label">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/mycash_widget_info" />
+</receiver>

@@ -36,10 +36,26 @@ function renderBalanceExtras(extras) {
   });
 }
 
+function syncAndroidWidget(balance, todayExpense) {
+  const bridge = window.MyCashWidget;
+  if (!bridge || typeof bridge.updateWidget !== "function") return;
+  try {
+    bridge.updateWidget(
+      String(balance),
+      String(todayExpense),
+      String(state.currency || "₽"),
+      !!state.amountsHidden
+    );
+  } catch (_) {}
+}
+
 export function render() {
   const totals = { card: { inc: 0, exp: 0 }, cash: { inc: 0, exp: 0 }, savings: { inc: 0, exp: 0 } };
   const baseCode = codeOf(state.currency) || "RUB";
   const extras = { card: { USD: 0, EUR: 0 }, cash: { USD: 0, EUR: 0 }, savings: { USD: 0, EUR: 0 } };
+  const dayStart = new Date();
+  dayStart.setHours(0, 0, 0, 0);
+  let todayExpense = 0;
   state.allDocs.forEach(d => {
     const cur = d.currency || state.currency;
     const code = codeOf(cur);
@@ -47,6 +63,10 @@ export function render() {
     if (isBase) {
       const acc = totals[d.account] ? d.account : "card";
       if (d.type === "income") totals[acc].inc += d.amount; else totals[acc].exp += d.amount;
+      if (d.type === "expense") {
+        const t = new Date(d.createdAt).getTime();
+        if (!Number.isNaN(t) && t >= dayStart.getTime()) todayExpense += Number(d.amount) || 0;
+      }
       return;
     }
     // доллары и евро — отдельные счета, не конвертация
@@ -57,6 +77,7 @@ export function render() {
   });
   const balanceOf = a => totals[a].inc - totals[a].exp;
   const cBal = balanceOf("card"), mBal = balanceOf("cash"), sBal = balanceOf("savings");
+  syncAndroidWidget(cBal + mBal + sBal, todayExpense);
   document.getElementById("card-bal").textContent = fmtCompact(cBal);
   document.getElementById("cash-bal").textContent = fmtCompact(mBal);
   document.getElementById("savings-bal").textContent = fmtCompact(sBal);

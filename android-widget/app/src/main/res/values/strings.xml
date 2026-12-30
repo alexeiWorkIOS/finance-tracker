@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">MyCash — баланс</string>
+    <string name="widget_description">Компактный виджет MyCash: общий баланс и траты за сегодня</string>
+    <string name="widget_brand">MyCash</string>
+    <string name="widget_pro">PRO</string>
+    <string name="widget_balance_label">Общий баланс</string>
+    <string name="widget_balance_placeholder">— ₽</string>
+    <string name="widget_today_empty">Сегодня без трат</string>
+    <string name="widget_today_prefix">сегодня</string>
+    <string name="widget_hidden">•••</string>
+    <string name="widget_open_desc">Открыть MyCash</string>
+    <string name="widget_logo_desc">MyCash</string>
+</resources>
