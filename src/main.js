@@ -22,6 +22,7 @@ import { loadNotificationSettings } from "./ui/notifications.js";
 import { initRates } from "./ui/rates.js";
 import { stopMeterTorch } from "./ui/propertyForms.js";
 import { hideSuggestionToast, subscribeSuggestions } from "./ui/suggestions.js";
+import { closeNewYearGreeting, maybeShowNewYearGreeting, subscribeNewYearThanks, unsubscribeNewYearThanks } from "./ui/newYear.js";
 import { unsubscribeRecurring } from "./ui/recurring.js";
 import { subscribeUpdateVotes, unsubscribeUpdateVotes } from "./ui/updateVotes.js";
 import { maybeShowWhatsNew } from "./ui/whatsNew.js";
@@ -118,6 +119,8 @@ onAuthStateChanged(auth, async user => {
   clearTimeout(state.sgToastTimer);
   clearTimeout(state.sgToastHideTimer);
   hideSuggestionToast();
+  closeNewYearGreeting();
+  unsubscribeNewYearThanks();
   unsubscribeUpdateVotes();
   const stashOv = document.getElementById("stash-overlay");
   if (stashOv) stashOv.style.display = "none";
@@ -197,6 +200,7 @@ onAuthStateChanged(auth, async user => {
     subscribeData();
     initRates();
     subscribeSuggestions();
+    subscribeNewYearThanks();
     loadNotificationSettings();
     UPDATES.forEach(u => subscribeUpdateVotes(u.version));
     registerUserProfile(user).then(ok => {
@@ -204,7 +208,10 @@ onAuthStateChanged(auth, async user => {
       startSessionTracking();
       publishBalance(true);
     });
-    setTimeout(maybeShowWhatsNew, 500);
+    setTimeout(() => {
+      maybeShowWhatsNew();
+      maybeShowNewYearGreeting();
+    }, 500);
   } else {
     syncGiftPremium(null);
     unsubscribeRecurring();

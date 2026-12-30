@@ -705,7 +705,8 @@ const RULES_CHECKS = [
   { label: "Профили", run: () => getDocs(query(collection(db, "profiles"), limit(1))) },
   { label: "Сообщения об ошибках", run: () => getDocs(query(collection(db, "suggestions"), limit(1))) },
   { label: "Синхронизация", run: () => getDocs(query(collection(db, "spaces"), limit(1))) },
-  { label: "Уведомления", run: () => getDoc(doc(db, "notificationSubscriptions", state.currentUser.uid)) }
+  { label: "Уведомления", run: () => getDoc(doc(db, "notificationSubscriptions", state.currentUser.uid)) },
+  { label: "Спасибо за Новый год", run: () => getDocs(query(collection(db, "newYearThanks"), limit(1))) }
 ];
 
 /** Reads one document from each collection, so the admin sees which server rules allow it. */

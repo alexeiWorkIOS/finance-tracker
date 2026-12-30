@@ -38,8 +38,8 @@ async function setupMessaging() {
       navigator.serviceWorker.ready
         .then(reg => reg.showNotification(n.title || "MyCashᵖʳᵒ", {
           body: n.body || "",
-          icon: "icons/icon-192.png",
-          badge: "icons/icon-192.png"
+          icon: "icons/icon-192.png?v=20261230c",
+          badge: "icons/icon-192.png?v=20261230c"
         }))
         .catch(() => {});
     });

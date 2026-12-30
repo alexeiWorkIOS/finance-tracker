@@ -60,8 +60,8 @@ if (messaging) messaging.onBackgroundMessage((payload) => {
   const d = payload.data || {};
   const options = {
     body: d.body || "",
-    icon: "icons/icon-192.png",
-    badge: "icons/icon-192.png",
+    icon: "icons/icon-192.png?v=20261230c",
+    badge: "icons/icon-192.png?v=20261230c",
     tag: d.tag || "mycash-reminder",
     data: { url: d.url || APP_URL }
   };

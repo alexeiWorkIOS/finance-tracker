@@ -111,6 +111,24 @@ service cloud.firestore {
       allow list, create, update, delete: if isAdmin();
     }
 
+    match /newYearThanks/{userId} {
+      allow get, list: if isAdmin();
+      allow create: if signedIn() &&
+        request.auth.uid == userId &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.publicId is string &&
+        request.resource.data.publicId.size() > 0 &&
+        request.resource.data.publicId.size() <= 16 &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 60 &&
+        request.resource.data.email is string &&
+        request.resource.data.email.size() <= 120 &&
+        request.resource.data.year == 2027 &&
+        request.resource.data.createdAt is number;
+      allow update, delete: if false;
+    }
+
     match /spaces/{code} {
       allow get: if signedIn();
       allow list: if isAdmin();

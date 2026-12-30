@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>MyCashᵖʳᵒ</title>
   <script>if (location.hash === "#add") document.documentElement.classList.add("add-window");</script>
-  <link rel="icon" type="image/x-icon" href="icons/favicon.ico?v=20261217a">
-  <link rel="shortcut icon" type="image/x-icon" href="icons/favicon.ico?v=20261217a">
-  <link rel="apple-touch-icon" href="icons/favicon.ico?v=20261217a">
+  <link rel="icon" type="image/x-icon" href="icons/favicon.ico?v=20261230c">
+  <link rel="shortcut icon" type="image/x-icon" href="icons/favicon.ico?v=20261230c">
+  <link rel="apple-touch-icon" href="icons/favicon-180.png?v=20261230c">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
-  <link rel="stylesheet" href="./styles/app.css?v=20261223g">
+  <link rel="stylesheet" href="./styles/app.css?v=20261230c">
 </head>
 <body>
   <div class="shirt-bg-deco" id="shirt-bg-deco" aria-hidden="true"></div>
@@ -1498,7 +1498,7 @@
         </summary>
         <div class="set-body">
           <div class="seg" id="theme-seg">
-            <button class="seg-btn theme-new" data-theme-val="aurora"><img class="theme-app-ico" src="icons/favicon.ico?v=20261217a" alt="" aria-hidden="true">MyCashᵖʳᵒ style</button>
+            <button class="seg-btn theme-new" data-theme-val="aurora"><img class="theme-app-ico" src="icons/favicon.ico?v=20261230c" alt="" aria-hidden="true">MyCashᵖʳᵒ style</button>
             <button class="seg-btn" data-theme-val="light"><span class="theme-swatch" style="--s1:#ffffff;--s2:#2563eb;--s3:#e5e7eb"></span>Светлая</button>
             <button class="seg-btn" data-theme-val="dark"><span class="theme-swatch" style="--s1:#1e293b;--s2:#60a5fa;--s3:#0f172a"></span>Тёмная</button>
             <button class="seg-btn" data-theme-val="custom"><span class="theme-swatch" id="custom-swatch" style="--s1:#eef2ff;--s2:#4f46e5;--s3:#ffffff"></span>Своя</button>
@@ -2002,7 +2002,7 @@
         <button class="admin-qbtn" id="admin-quick-rules" type="button" data-admin-quick="rules">
           <span class="admin-qbtn-ico" data-icon="shield-check" data-icon-size="13" aria-hidden="true"></span>
           <span class="admin-qbtn-label">Правила базы</span>
-          <em id="admin-quick-rules-count">4</em>
+          <em id="admin-quick-rules-count">5</em>
         </button>
         <button class="admin-qbtn" id="admin-quick-logs" type="button" data-admin-quick="logs">
           <span class="admin-qbtn-ico" data-icon="clipboard-list" data-icon-size="13" aria-hidden="true"></span>
@@ -2022,6 +2022,18 @@
           <span class="admin-qbtn-label">Выдать Премиум</span>
           <em id="admin-quick-gift-count">0</em>
         </button>
+        <button class="admin-qbtn" id="admin-ny-btn" type="button" style="display:none;">
+          <span class="admin-qbtn-ico" data-icon="heart" data-icon-size="13" aria-hidden="true"></span>
+          <span class="admin-qbtn-label">Нажали «Спасибо»</span>
+          <em id="admin-ny-count">0</em>
+        </button>
+      </div>
+      <div class="admin-ny" id="admin-ny" hidden>
+        <div class="admin-check-head">
+          <span>Нажали «Спасибо!»</span>
+          <button class="admin-check-close" id="admin-ny-close" type="button" aria-label="Скрыть список"><span data-icon="x" data-icon-size="12"></span></button>
+        </div>
+        <div class="admin-ny-list" id="admin-ny-list"></div>
       </div>
       <div class="admin-cmd-sec">
         <span>Недавние</span>
@@ -2113,6 +2125,50 @@
     </div>
   </div>
 
+  <div id="ny2027-overlay" class="ny2027-overlay" role="dialog" aria-modal="true" aria-labelledby="ny2027-title" hidden>
+    <div class="ny2027-card">
+      <svg class="ny2027-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <symbol id="ny2027-fl" viewBox="0 0 24 24">
+          <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17"/>
+            <path d="M9.4 3.8 12 5.8l2.6-2M9.4 20.2 12 18.2l2.6 2M3.4 10.2l2.8.4.2-2.9M20.6 13.8l-2.8-.4-.2 2.9M20.6 10.2l-2.8.4-.2-2.9M3.4 13.8l2.8-.4.2 2.9"/>
+          </g>
+        </symbol>
+        <symbol id="ny2027-tree-icon" viewBox="0 0 64 88">
+          <path fill="currentColor" d="M32 4 44 24h-7l10 18h-8l12 20H38v11h-4v11h-4V73h-4V62H13l12-20h-8l10-18h-7L32 4Z"/>
+        </symbol>
+      </svg>
+      <div class="ny2027-snowcap" aria-hidden="true"></div>
+      <svg class="ny2027-garland" viewBox="0 0 280 26" aria-hidden="true">
+        <path d="M4 3 Q70 26 140 10 T276 3" fill="none" stroke="#94a3b8" stroke-width="1.2" opacity=".55"/>
+        <g>
+          <circle class="ny2027-bulb" cx="24" cy="14" r="3.6" fill="#f87171" style="filter:drop-shadow(0 0 4px #f87171)"/>
+          <circle class="ny2027-bulb b2" cx="54" cy="19" r="3.6" fill="#fbbf24" style="filter:drop-shadow(0 0 4px #fbbf24)"/>
+          <circle class="ny2027-bulb b3" cx="84" cy="19" r="3.6" fill="#34d399" style="filter:drop-shadow(0 0 4px #34d399)"/>
+          <circle class="ny2027-bulb b4" cx="114" cy="15" r="3.6" fill="#60a5fa" style="filter:drop-shadow(0 0 4px #60a5fa)"/>
+          <circle class="ny2027-bulb b5" cx="144" cy="10" r="3.6" fill="#f472b6" style="filter:drop-shadow(0 0 4px #f472b6)"/>
+          <circle class="ny2027-bulb b6" cx="174" cy="13" r="3.6" fill="#fbbf24" style="filter:drop-shadow(0 0 4px #fbbf24)"/>
+          <circle class="ny2027-bulb b7" cx="204" cy="18" r="3.6" fill="#f87171" style="filter:drop-shadow(0 0 4px #f87171)"/>
+          <circle class="ny2027-bulb" cx="234" cy="19" r="3.6" fill="#34d399" style="filter:drop-shadow(0 0 4px #34d399)"/>
+          <circle class="ny2027-bulb b3" cx="262" cy="14" r="3.6" fill="#60a5fa" style="filter:drop-shadow(0 0 4px #60a5fa)"/>
+        </g>
+      </svg>
+      <svg class="ny2027-sf ny2027-sfa" aria-hidden="true"><use href="#ny2027-fl"/></svg>
+      <svg class="ny2027-sf ny2027-sfb xs" aria-hidden="true"><use href="#ny2027-fl"/></svg>
+      <svg class="ny2027-sf ny2027-sfc" aria-hidden="true"><use href="#ny2027-fl"/></svg>
+      <svg class="ny2027-sf ny2027-sfd xs" aria-hidden="true"><use href="#ny2027-fl"/></svg>
+      <svg class="ny2027-tree" aria-hidden="true"><use href="#ny2027-tree-icon"/></svg>
+      <div class="ny2027-content">
+        <div class="ny2027-eyebrow">MyCash Pro · Новый год</div>
+        <div class="ny2027-year">2027</div>
+        <h2 class="ny2027-title" id="ny2027-title">С Новым 2027 годом!</h2>
+        <p class="ny2027-text">Пусть новый год принесёт достаток, спокойствие и исполнение всех финансовых целей. Спасибо, что вы с нами!</p>
+        <div class="ny2027-sign">С уважением,<b>команда MyCash Pro</b></div>
+        <button class="ny2027-btn" id="ny2027-thanks" type="button">Спасибо!</button>
+      </div>
+    </div>
+  </div>
+
   <div id="beta-modal" class="beta-modal" role="dialog" aria-modal="true" aria-labelledby="beta-modal-title" hidden>
     <div class="beta-modal-card">
       <div class="beta-modal-ico" aria-hidden="true">
@@ -2187,7 +2243,7 @@
   </div>
 
   <script src="icons/icons.js?v=20261215b"></script>
-  <script type="module" src="./src/main.js?v=20261223g"></script>
+  <script type="module" src="./src/main.js?v=20261230c"></script>
   <script>
     (function () {
       var badge = document.getElementById("beta-badge-btn");

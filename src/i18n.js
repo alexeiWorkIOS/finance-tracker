@@ -689,7 +689,23 @@ const RU_EN = {
   "Подтвердите установку — значок MyCashᵖʳᵒ появится на главном экране.": "Confirm the installation — the MyCashᵖʳᵒ icon will appear on your home screen.",
   "Нажмите кнопку «Поделиться» (квадрат со стрелкой) внизу экрана Safari.": "Tap «Share» (square with an arrow) at the bottom of the Safari screen.",
   "Прокрутите список и выберите «На экран „Домой“».": "Scroll the list and choose “Add to Home Screen”.",
-  "Нажмите «Добавить» — значок MyCashᵖʳᵒ появится на главном экране.": "Tap “Add” — the MyCashᵖʳᵒ icon will appear on your home screen."
+  "Нажмите «Добавить» — значок MyCashᵖʳᵒ появится на главном экране.": "Tap “Add” — the MyCashᵖʳᵒ icon will appear on your home screen.",
+
+  // Новогоднее поздравление 2027
+  "MyCash Pro · Новый год": "MyCash Pro · New Year",
+  "С Новым 2027 годом!": "Happy New Year 2027!",
+  "Пусть новый год принесёт достаток, спокойствие и исполнение всех финансовых целей. Спасибо, что вы с нами!": "May the new year bring prosperity, peace, and the fulfillment of all your financial goals. Thank you for being with us!",
+  "С уважением,": "Best regards,",
+  "команда MyCash Pro": "the MyCash Pro team",
+  "Спасибо!": "Thank you!",
+  "Пользователь": "User",
+  "Пользователь нажал «Спасибо!»": "A user pressed “Thank you!”",
+  "Пользователи нажали «Спасибо!»": "Users pressed “Thank you!”",
+  "Нажали «Спасибо»": "Pressed “Thank you”",
+  "Нажали «Спасибо!»": "Pressed “Thank you!”",
+  "Пока никто не нажал «Спасибо!».": "No one has pressed “Thank you!” yet.",
+  "Скрыть список": "Hide list",
+  "Спасибо за Новый год": "New Year thanks"
 };
 
 const origText = new WeakMap();

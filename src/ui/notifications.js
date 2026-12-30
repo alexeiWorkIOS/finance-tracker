@@ -578,8 +578,8 @@ export async function showLocalNotification(title, body, tag) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
   const options = {
     body,
-    icon: "icons/icon-192.png",
-    badge: "icons/icon-192.png",
+    icon: "icons/icon-192.png?v=20261230c",
+    badge: "icons/icon-192.png?v=20261230c",
     tag: tag || "mycash-reminder",
     renotify: true,
     data: { url: "/" }

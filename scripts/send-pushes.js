@@ -15,7 +15,7 @@
 const admin = require("firebase-admin");
 
 const APP_URL = (process.env.PUSH_APP_URL || "https://alexeiworkios.github.io/finance-tracker/").replace(/\/+$/, "/");
-const ICON = APP_URL + "icons/icon-192.png";
+const ICON = APP_URL + "icons/icon-192.png?v=20261230c";
 const ADMIN_PUBLIC_ID = "MC-8FA9UKWD";
 const ADMIN_REPLY_NAME = "Администратор MyCashᵖʳᵒ";
 
